@@ -41,7 +41,7 @@ const VAZIO: Filtros = {
 export function ListaParceiros({
   parceiros, vinculos, categorias, etapas, perfis, contatos, filtroInicial,
 }: {
-  filtroInicial?: { etapa?: string | null; categoria?: string | null };
+  filtroInicial?: { etapa?: string | null; categoria?: string | null; responsavel?: string | null };
   parceiros: ParceiroLista[];
   vinculos: ParceiroCategoria[];
   categorias: Categoria[];
@@ -54,6 +54,7 @@ export function ListaParceiros({
     ...VAZIO,
     etapa: filtroInicial?.etapa || TODOS,
     categoria: filtroInicial?.categoria || TODOS,
+    responsavel: filtroInicial?.responsavel || TODOS,
   }));
   const set = (k: keyof Filtros, v: string) => setF((x) => ({ ...x, [k]: v }));
   const { data: campos = [] } = useCampos();

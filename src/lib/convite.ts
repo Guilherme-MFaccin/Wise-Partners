@@ -7,6 +7,7 @@ export type DadosConvite = {
   empresa_grupo_id?: string | null;
   parceiro_id?: string | null;
   is_diretor?: boolean;
+  is_financeiro?: boolean;
   is_responsavel_parceiro?: boolean;
   senha: string; // senha provisória, repassada à pessoa por quem cria o acesso
 };

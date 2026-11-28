@@ -11,6 +11,7 @@ export type Perfil = {
   empresa_grupo_id: string | null;
   parceiro_id: string | null;
   is_diretor: boolean;
+  is_financeiro?: boolean; // marcação Financeiro (28/11/2026): vê e paga comissões
   is_responsavel_parceiro: boolean;
   ativo: boolean;
   alertas_desativados: string[];
@@ -26,6 +27,7 @@ type AuthCtx = {
   isAdmin: boolean;
   isParcerias: boolean; // admin ou time de parcerias
   veComissao: boolean;
+  isFinanceiro: boolean;
   isInterno: boolean;
   isParceiro: boolean;
 };
@@ -74,7 +76,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     },
     isAdmin: papel === "admin",
     isParcerias: papel === "admin" || papel === "parcerias",
-    veComissao: papel === "admin" || papel === "parcerias",
+    veComissao: papel === "admin" || papel === "parcerias" || papel === "financeiro" || !!perfil?.is_financeiro,
+    isFinanceiro: papel === "financeiro" || !!perfil?.is_financeiro,
     isInterno: !!papel && papel !== "parceiro",
     isParceiro: papel === "parceiro",
   };

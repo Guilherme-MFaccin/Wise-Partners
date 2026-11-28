@@ -13,3 +13,6 @@ __pycache__/
 
 # Transcrições de reuniões internas (o mapa guarda só trechos curtos como evidência)
 mapeamentos/*/fontes/reunioes/
+
+# graphify: carimbo da última consulta (muda a cada pergunta ao grafo)
+graphify-out/cache/last_query_stamp

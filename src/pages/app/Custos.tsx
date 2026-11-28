@@ -2,6 +2,7 @@ import { Link, useSearchParams } from "react-router-dom";
 import { TrendingUp } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { Cabecalho } from "@/components/comum/Cabecalho";
+import { Visoes } from "@/components/comum/Visoes";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { CustosDiretos } from "@/components/gestao/CustosDiretos";
@@ -22,6 +23,7 @@ export default function Custos() {
 
   return (
     <div>
+      <Visoes rotulo="Canal e custo" itens={[{ to: "/app/resultado", rotulo: "Canal e CAC" }, { to: "/app/custos", rotulo: "Custos" }]} />
       <Cabecalho
         titulo="Custos do canal"
         descricao="Horas com o custo da época, comissões, custos diretos e remunerações de referência."

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import { Plus } from "lucide-react";
+import { Megaphone, Plus, UserRound } from "lucide-react";
+import { Link } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -17,14 +18,16 @@ const VISTAS = ["categorias", "funil", "lista"];
 
 // Carteira de parceiros (história 1): por categoria, funil e lista com filtros.
 export default function Parceiros() {
-  const { isParcerias } = useAuth();
+  const { isParcerias, perfil } = useAuth();
   const [params, setParams] = useSearchParams();
   // ?etapa= e ?categoria= (links do painel) abrem a lista já filtrada
   const etapaLink = params.get("etapa");
   const categoriaLink = params.get("categoria");
+  // Meus parceiros (28/11/2026, resposta G2): a antiga Minha carteira virou este filtro
+  const meus = params.get("meus") === "1";
   const vista = VISTAS.includes(params.get("vista") ?? "")
     ? params.get("vista")!
-    : etapaLink || categoriaLink ? "lista" : "categorias";
+    : etapaLink || categoriaLink || meus ? "lista" : "categorias";
   const [novo, setNovo] = useState(false);
 
   const { parceiros, vinculos, contatos, passos } = useCarteira();
@@ -39,8 +42,14 @@ export default function Parceiros() {
     <div>
       <Cabecalho
         titulo="Parceiros"
-        descricao="Carteira organizada por categoria de prateleira. A estrela marca a categoria principal de cada parceiro."
-        acoes={isParcerias && <Button onClick={() => setNovo(true)}><Plus /> Novo parceiro</Button>}
+        descricao="Quem são os parceiros, em que etapa está cada um e quem cuida de cada parceria?"
+        acoes={
+          <>
+            <Button asChild variant="outline"><Link to="/app/parceiros?vista=lista&meus=1"><UserRound /> Meus parceiros</Link></Button>
+            {isParcerias && <Button asChild variant="outline"><Link to="/app/comunicados"><Megaphone /> Comunicados</Link></Button>}
+            {isParcerias && <Button onClick={() => setNovo(true)}><Plus /> Novo parceiro</Button>}
+          </>
+        }
       />
 
       {erro ? (
@@ -72,7 +81,8 @@ export default function Parceiros() {
               filtroInicial={{
                 etapa: etapas.data?.some((e) => e.codigo === etapaLink) ? etapaLink : null,
                 categoria: categorias.data?.some((c) => c.id === categoriaLink) ? categoriaLink : null,
-              }} />
+                responsavel: meus ? perfil?.id ?? null : null,
+              }} key={meus ? "meus" : "todos"} />
           </TabsContent>
         </Tabs>
       )}

@@ -5,45 +5,22 @@ import { useAuth } from "@/hooks/useAuth";
 import { Cabecalho } from "@/components/comum/Cabecalho";
 import { Vazio } from "@/components/comum/Estados";
 import { NavegacaoSecoes, type Secao } from "@/components/comum/NavegacaoSecoes";
-import {
-  SecaoContrapartidas, SecaoEmpresas, SecaoEtapas, SecaoFeriados, SecaoIcp, SecaoNiveis, SecaoTextosEmail, SecaoTiposAtividade,
-} from "@/components/config/Secoes";
-import {
-  CHAVES_AGRUPADAS, SecaoAcoesWise, SecaoCruzamento, SecaoCustos, SecaoFase, SecaoIndicadores, SecaoPontos, SecaoRegras, SecaoRegua,
-  SecaoRequisitos, SecaoScorecard, SecaoSla,
-} from "@/components/config/SecoesV2";
+import { SecaoContrapartidas, SecaoEmpresas, SecaoEtapas, SecaoFeriados, SecaoNiveis, SecaoTextosEmail } from "@/components/config/Secoes";
 import { CategoriasCampos } from "@/components/config/CategoriasCampos";
-import { ModelosContrato } from "@/components/config/ModelosContrato";
 import { SecaoMetas } from "@/components/config/Metas";
-import { Parametros } from "@/components/config/Parametros";
-import { Backup } from "@/components/config/Backup";
 
-// Agrupadas por assunto (regras, metas e medição, operação, sistema). As páginas públicas ficam em Programa, Páginas. `admin`: aba só aparece para administradores (custos e remunerações)
+// Oito seções que mudam no dia a dia (28/11/2026, resposta G5). As outras regras ficaram fixas: requisitos de nível, SLA,
+// pontos, regras publicadas, modelos de contrato, fase, indicadores, ICP, custos, régua, ações da Wise, tipos de atividade,
+// parâmetros e backup continuam no banco com os valores atuais e mudam por pedido, sem tela.
 const ABAS: (Secao & { admin?: boolean })[] = [
-  { id: "niveis", rotulo: "Níveis, benefícios e prazos", grupo: "Regras do programa" },
-  { id: "requisitos", rotulo: "Requisitos de nível", grupo: "Regras do programa" },
-  { id: "empresas", rotulo: "Empresas e comissões", grupo: "Regras do programa" },
-  { id: "contrapartidas", rotulo: "Contrapartidas", grupo: "Regras do programa" },
-  { id: "sla", rotulo: "SLA e proteção", grupo: "Regras do programa" },
-  { id: "pontos", rotulo: "Pontos e premiação", grupo: "Regras do programa" },
-  { id: "regras", rotulo: "Regras publicadas", grupo: "Regras do programa" },
-  { id: "modelos", rotulo: "Modelos de contrato", grupo: "Regras do programa" },
-  { id: "cruzamento", rotulo: "Termo do cruzamento", grupo: "Regras do programa" },
-  { id: "fase", rotulo: "Fase do programa", grupo: "Metas e medição" },
-  { id: "metas", rotulo: "Metas", grupo: "Metas e medição" },
-  { id: "indicadores", rotulo: "Indicadores do painel", grupo: "Metas e medição" },
-  { id: "scorecard", rotulo: "Scorecard", grupo: "Metas e medição" },
-  { id: "icp", rotulo: "Critérios do ICP", grupo: "Metas e medição" },
-  { id: "custos", rotulo: "Custos e remunerações", grupo: "Metas e medição", admin: true },
-  { id: "regua", rotulo: "Régua de atendimento", grupo: "Operação" },
-  { id: "acoes", rotulo: "Ações da Wise", grupo: "Operação" },
-  { id: "etapas", rotulo: "Etapas e motivos de perda", grupo: "Operação" },
-  { id: "atividades", rotulo: "Tipos de atividade", grupo: "Operação" },
+  { id: "niveis", rotulo: "Níveis e benefícios", grupo: "Programa" },
+  { id: "empresas", rotulo: "Empresas e comissões", grupo: "Programa" },
+  { id: "contrapartidas", rotulo: "Contrapartidas", grupo: "Programa" },
+  { id: "metas", rotulo: "Metas", grupo: "Programa" },
   { id: "categorias", rotulo: "Categorias e campos", grupo: "Operação" },
+  { id: "etapas", rotulo: "Etapas e motivos de perda", grupo: "Operação" },
   { id: "emails", rotulo: "Textos de e-mail", grupo: "Operação" },
   { id: "feriados", rotulo: "Feriados", grupo: "Operação" },
-  { id: "parametros", rotulo: "Parâmetros", grupo: "Operação" },
-  { id: "backup", rotulo: "Backup", grupo: "Sistema" },
 ];
 
 // Regras do programa como dados configuráveis (princípio III). Admin edita; time de parcerias só lê.
@@ -60,35 +37,19 @@ export default function Configuracoes() {
   if (abaParam === "landing-cliente") return <Navigate to="/app/diagnosticos" replace />;
   const aba = abas.some((a) => a.id === abaParam) ? abaParam! : "niveis";
   const conteudo: Record<string, ReactNode> = {
-    empresas: <SecaoEmpresas somenteLeitura={leitura} />,
-    categorias: <CategoriasCampos somenteLeitura={leitura} />,
     niveis: <SecaoNiveis somenteLeitura={leitura} />,
-    requisitos: <SecaoRequisitos somenteLeitura={leitura} />,
-    scorecard: <SecaoScorecard somenteLeitura={leitura} />,
+    empresas: <SecaoEmpresas somenteLeitura={leitura} />,
     contrapartidas: <SecaoContrapartidas somenteLeitura={leitura} />,
-    acoes: <SecaoAcoesWise somenteLeitura={leitura} />,
-    regua: <SecaoRegua somenteLeitura={leitura} />,
-    sla: <SecaoSla somenteLeitura={leitura} />,
-    pontos: <SecaoPontos somenteLeitura={leitura} />,
-    atividades: <SecaoTiposAtividade somenteLeitura={leitura} />,
-    custos: isAdmin ? <SecaoCustos /> : null,
-    indicadores: <SecaoIndicadores somenteLeitura={leitura} />,
     metas: <SecaoMetas somenteLeitura={leitura} />,
-    fase: <SecaoFase podeDefinir={isAdmin} />,
-    regras: <SecaoRegras podePublicar={isAdmin} somenteLeitura={leitura} />,
+    categorias: <CategoriasCampos somenteLeitura={leitura} />,
     etapas: <SecaoEtapas somenteLeitura={leitura} />,
-    icp: <SecaoIcp somenteLeitura={leitura} />,
-    cruzamento: <SecaoCruzamento somenteLeitura={leitura} />,
-    modelos: <ModelosContrato somenteLeitura={leitura} />,
-    parametros: <Parametros somenteLeitura={leitura} excluir={CHAVES_AGRUPADAS} />,
-    feriados: <SecaoFeriados somenteLeitura={leitura} />,
     emails: <SecaoTextosEmail somenteLeitura={leitura} />,
-    backup: <Backup podeExportar={isAdmin} />,
+    feriados: <SecaoFeriados somenteLeitura={leitura} />,
   };
 
   return (
     <div>
-      <Cabecalho titulo="Regras e configurações" descricao={leitura ? "Você pode consultar as regras; só administradores alteram." : "Quais regras o portal aplica sozinho? Níveis, comissão, prazos, metas e a operação do programa."} />
+      <Cabecalho titulo="Regras" descricao={leitura ? "Você pode consultar as regras; só administradores alteram." : "Quais regras o portal aplica sozinho? Níveis, comissão, prazos, metas e a operação do programa."} />
       <p className="mb-4 flex gap-2 rounded-[10px] border border-menta-500/30 bg-menta-500/5 px-3 py-2 text-sm">
         <Info className="mt-0.5 h-4 w-4 shrink-0 text-menta-400" />
         Mudanças de regra valem só para registros novos; os registros existentes mantêm os valores da época.

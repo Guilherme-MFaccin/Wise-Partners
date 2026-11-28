@@ -5,6 +5,7 @@ import { Download, Info, Loader2, Receipt, Target, TriangleAlert } from "lucide-
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { Cabecalho } from "@/components/comum/Cabecalho";
+import { Visoes } from "@/components/comum/Visoes";
 import { Carregando, ErroCarga } from "@/components/comum/Estados";
 import { Pilula } from "@/components/comum/Selos";
 import { Button } from "@/components/ui/button";
@@ -73,6 +74,7 @@ function TelaResultado() {
 
   return (
     <div>
+      <Visoes rotulo="Canal e custo" itens={[{ to: "/app/resultado", rotulo: "Canal e CAC" }, { to: "/app/custos", rotulo: "Custos" }]} />
       <Cabecalho
         titulo="Resultado do canal"
         descricao="Número principal, receita atribuída, custo do canal e ROI do período."

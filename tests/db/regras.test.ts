@@ -615,8 +615,8 @@ describe("Pedido de RFP e página pública", () => {
       );
       const ev = await q.sql("select tipo, parceiro_id from public.eventos_rfp e join public.paginas_rfp p on p.id = e.pagina_id where p.pedido_id = $1 order by e.id", [ped]);
       expect(ev).toEqual([{ tipo: "abertura", parceiro_id: null }, { tipo: "clique_whatsapp", parceiro_id: P.A }]);
-      const avisados = await q.sql("select usuario_id from public.notificacoes where tipo = 'rfp_clique' order by usuario_id");
-      expect(avisados.map((a) => a.usuario_id).sort()).toEqual([U.consultor, U.parceiroA, U.parceiroA2].sort());
+      // A Prateleira saiu em 28/11/2026: o clique fica registrado, mas não gera mais aviso
+      expect(await q.sql("select usuario_id from public.notificacoes where tipo = 'rfp_clique'")).toEqual([]);
       // Parceiro fora da página não recebe clique
       expect((await q.um("select public.rfp_registrar_clique($1, $2) as c", [r.token, P.E])).c.erro).toBe("indisponivel");
       // Contrato encerrado: parceiro indisponível, sem botão

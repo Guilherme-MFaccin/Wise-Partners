@@ -13,8 +13,9 @@ describe("Ver como", () => {
       await q.como(U.parcerias);
       const contas = await q.sql("select perfil_id, papel, tipo from public.contas_para_ver_como()");
       expect(contas.some((c: any) => c.papel === "admin")).toBe(false);
-      expect(contas.find((c: any) => c.perfil_id === U.parceiroA)?.tipo).toBe("parceiro_elite");
-      expect(contas.find((c: any) => c.perfil_id === U.consultor)?.tipo).toBe("consultor");
+      // Tipos de acesso desde 28/11/2026: parceiro (o nível vai no detalhe), empresa, time do grupo e financeiro
+      expect(contas.find((c: any) => c.perfil_id === U.parceiroA)?.tipo).toBe("parceiro");
+      expect(contas.find((c: any) => c.perfil_id === U.consultor)?.tipo).toBe("time");
       await q.como(U.consultor);
       expect(await q.sql("select * from public.contas_para_ver_como()")).toEqual([]);
       await q.como(U.parceiroA);

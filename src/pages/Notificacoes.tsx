@@ -15,8 +15,13 @@ import { cn } from "@/lib/utils";
 
 type Notificacao = { id: string; tipo: string; titulo: string; mensagem: string | null; link: string | null; lida: boolean; created_at: string };
 
-// Notificações do usuário (área interna e portal do parceiro usam a mesma tela).
+// Notificações do usuário (área interna e portal do parceiro usam a mesma lista). Desde 28/11/2026 ela abre no painel do sino;
+// a página continua para os links antigos.
 export default function Notificacoes() {
+  return <div className="mx-auto max-w-3xl"><ListaNotificacoes /></div>;
+}
+
+export function ListaNotificacoes({ embutido = false, aoAbrir }: { embutido?: boolean; aoAbrir?: () => void }) {
   const { perfil } = useAuth();
   const qc = useQueryClient();
   const navigate = useNavigate();
@@ -60,6 +65,7 @@ export default function Notificacoes() {
   function abrir(n: Notificacao) {
     if (!n.lida) marcar.mutate([n.id]);
     if (!n.link) return;
+    aoAbrir?.();
     if (/^https?:\/\//.test(n.link)) window.open(n.link, "_blank", "noopener");
     else navigate(n.link);
   }
@@ -69,15 +75,23 @@ export default function Notificacoes() {
   const lista = filtro === "nao_lidas" ? todas.filter((n) => !n.lida) : todas;
 
   return (
-    <div className="mx-auto max-w-3xl">
-      <Cabecalho
-        titulo="Notificações"
-        acoes={naoLidas > 0 && (
-          <Button variant="outline" disabled={marcar.isPending} onClick={() => marcar.mutate("todas")}>
+    <div>
+      {embutido ? (
+        naoLidas > 0 && (
+          <Button variant="outline" size="sm" className="mb-3" disabled={marcar.isPending} onClick={() => marcar.mutate("todas")}>
             <CheckCheck /> Marcar todas como lidas
           </Button>
-        )}
-      />
+        )
+      ) : (
+        <Cabecalho
+          titulo="Notificações"
+          acoes={naoLidas > 0 && (
+            <Button variant="outline" disabled={marcar.isPending} onClick={() => marcar.mutate("todas")}>
+              <CheckCheck /> Marcar todas como lidas
+            </Button>
+          )}
+        />
+      )}
 
       <Tabs value={filtro} onValueChange={(v) => setFiltro(v as typeof filtro)} className="mb-4">
         <TabsList>

@@ -7,6 +7,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { AuthProvider, useAuth } from "@/hooks/useAuth";
+import { inicioInterno } from "@/lib/navegacao";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { ParceiroLayout } from "@/components/layout/ParceiroLayout";
 import { Carregando } from "@/components/comum/Estados";
@@ -20,31 +21,22 @@ const Parceiros = lazy(() => import("@/pages/app/Parceiros"));
 const FichaParceiro = lazy(() => import("@/pages/app/FichaParceiro"));
 const Indicacoes = lazy(() => import("@/pages/app/Indicacoes"));
 const Comissoes = lazy(() => import("@/pages/app/Comissoes"));
-const Rfps = lazy(() => import("@/pages/app/Rfps"));
-const RfpDetalhe = lazy(() => import("@/pages/app/RfpDetalhe"));
 const BaseAtiva = lazy(() => import("@/pages/app/BaseAtiva"));
-const Atividades = lazy(() => import("@/pages/app/Atividades"));
-const Importar = lazy(() => import("@/pages/app/Importar"));
 const Configuracoes = lazy(() => import("@/pages/app/Configuracoes"));
 const Usuarios = lazy(() => import("@/pages/app/Usuarios"));
 const Conta = lazy(() => import("@/pages/Conta"));
 const Notificacoes = lazy(() => import("@/pages/Notificacoes"));
 const Resultado = lazy(() => import("@/pages/app/Resultado"));
 const Custos = lazy(() => import("@/pages/app/Custos"));
-const Maturidade = lazy(() => import("@/pages/app/Maturidade"));
 const Acoes = lazy(() => import("@/pages/app/Acoes"));
 const Capacitacao = lazy(() => import("@/pages/app/Capacitacao"));
 const Comunicados = lazy(() => import("@/pages/app/Comunicados"));
-const Ranking = lazy(() => import("@/pages/app/Ranking"));
-const Cruzamento = lazy(() => import("@/pages/app/Cruzamento"));
-const MeuPainel = lazy(() => import("@/pages/app/MeuPainel"));
 const PrimeiroAcesso = lazy(() => import("@/pages/PrimeiroAcesso"));
 const ModeloProcessos = lazy(() => import("@/pages/app/ModeloProcessos"));
 const Tarefas = lazy(() => import("@/pages/app/Tarefas"));
 const Diagnosticos = lazy(() => import("@/pages/app/Diagnosticos"));
 const FilaCandidatos = lazy(() => import("@/pages/app/candidatos/Fila"));
 const Campanhas = lazy(() => import("@/pages/app/candidatos/Campanhas"));
-const Wireframe = lazy(() => import("@/pages/app/programa/Wireframe"));
 const OfertasCatalogo = lazy(() => import("@/pages/app/catalogo/Ofertas"));
 const PedidosCatalogo = lazy(() => import("@/pages/app/catalogo/Pedidos"));
 const ClientesGrupo = lazy(() => import("@/pages/app/catalogo/Clientes"));
@@ -58,22 +50,17 @@ const PPedidos = lazy(() => import("@/pages/parceiro/catalogo/Pedidos"));
 
 const PInicio = lazy(() => import("@/pages/parceiro/Inicio"));
 const PIndicacoes = lazy(() => import("@/pages/parceiro/Indicacoes"));
-const PRfps = lazy(() => import("@/pages/parceiro/Rfps"));
 const PFicha = lazy(() => import("@/pages/parceiro/Ficha"));
 const PMateriais = lazy(() => import("@/pages/parceiro/Materiais"));
 const PUsuarios = lazy(() => import("@/pages/parceiro/Usuarios"));
 const PNivel = lazy(() => import("@/pages/parceiro/Nivel"));
 const PParceria = lazy(() => import("@/pages/parceiro/Parceria"));
-const POnboarding = lazy(() => import("@/pages/parceiro/Onboarding"));
 const PCapacitacao = lazy(() => import("@/pages/parceiro/Capacitacao"));
 const PTrilha = lazy(() => import("@/pages/parceiro/Trilha"));
 const PIndicar = lazy(() => import("@/pages/parceiro/Indicar"));
 const PAcoes = lazy(() => import("@/pages/parceiro/Acoes"));
 const PRegras = lazy(() => import("@/pages/parceiro/Regras"));
 const PComunicados = lazy(() => import("@/pages/parceiro/Comunicados"));
-const PRanking = lazy(() => import("@/pages/parceiro/Ranking"));
-const PPesquisa = lazy(() => import("@/pages/parceiro/Pesquisa"));
-const PCruzamento = lazy(() => import("@/pages/parceiro/Cruzamento"));
 
 const PaginaRfp = lazy(() => import("@/pages/publico/PaginaRfp"));
 const IndicacaoLink = lazy(() => import("@/pages/publico/IndicacaoLink"));
@@ -85,6 +72,13 @@ const TextoLegalParceiros = lazy(() => import("@/pages/publico/TextoLegalParceir
 const queryClient = new QueryClient({ defaultOptions: { queries: { staleTime: 30_000, retry: 1, refetchOnWindowFocus: false } } });
 
 // A interface só direciona; a proteção dos dados é a RLS do banco.
+// Primeira tela do time: Tarefas para a Gestão; para os demais, a primeira aba que a pessoa vê (28/11/2026)
+function InicioInterno() {
+  const { perfil, isParcerias } = useAuth();
+  if (isParcerias || !perfil) return <Tarefas />;
+  return <Navigate to={inicioInterno([perfil.papel, ...(perfil.is_financeiro ? ["financeiro"] : [])])} replace />;
+}
+
 function Protegida({ publico, children }: { publico: "interno" | "parceiro"; children: ReactNode }) {
   const { session, perfil, carregando } = useAuth();
   if (carregando) return <Carregando />;
@@ -133,14 +127,13 @@ export default function App() {
                 <Route path="/parceiros/termo" element={<TextoLegalParceiros qual="termo" />} />
                 <Route path="/parceiros/privacidade" element={<TextoLegalParceiros qual="privacidade" />} />
                 <Route path="/app" element={<Protegida publico="interno"><AppLayout /></Protegida>}>
-                  <Route index element={<Tarefas />} />
+                  <Route index element={<InicioInterno />} />
                   <Route path="painel" element={<Painel />} />
                   <Route path="candidatos" element={<FilaCandidatos />} />
                   <Route path="candidatos/campanhas" element={<Campanhas />} />
                   <Route path="candidatos/origens" element={<Navigate to="/app/candidatos/campanhas" replace />} />
                   <Route path="diagnosticos" element={<Diagnosticos />} />
                   <Route path="programa/paginas" element={<Navigate to="/app/candidatos/campanhas" replace />} />
-                  <Route path="programa/wireframe" element={<Wireframe />} />
                   <Route path="catalogo" element={<OfertasCatalogo />} />
                   <Route path="catalogo/pedidos" element={<PedidosCatalogo />} />
                   <Route path="catalogo/clientes" element={<ClientesGrupo />} />
@@ -150,25 +143,21 @@ export default function App() {
                   <Route path="parceiros/:id" element={<FichaParceiro />} />
                   <Route path="indicacoes" element={<Indicacoes />} />
                   <Route path="comissoes" element={<Comissoes />} />
-                  <Route path="rfp" element={<Rfps />} />
-                  <Route path="rfp/:id" element={<RfpDetalhe />} />
                   <Route path="base-ativa" element={<BaseAtiva />} />
-                  <Route path="atividades" element={<Atividades />} />
                   <Route path="pendencias" element={<Navigate to="/app" replace />} />
-                  <Route path="importar" element={<Importar />} />
+                  {/* Telas que saíram na simplificação de 28/11/2026: os endereços antigos levam à tela que ficou com a função */}
+                  {[["meu-painel", "/app/parceiros"], ["atividades", "/app/parceiros"], ["rfp", "/app/catalogo/membros"], ["rfp/:id", "/app/catalogo/membros"],
+                    ["cruzamento", "/app/parceiros"], ["maturidade", "/app/painel"], ["ranking", "/app/painel"], ["programa/wireframe", "/app"],
+                    ["importar", "/app/parceiros"]].map(([de, para]) => <Route key={de} path={de} element={<Navigate to={para} replace />} />)}
                   <Route path="configuracoes" element={<Configuracoes />} />
                   <Route path="usuarios" element={<Usuarios />} />
                   <Route path="conta" element={<Conta />} />
                   <Route path="notificacoes" element={<Notificacoes />} />
                   <Route path="resultado" element={<Resultado />} />
                   <Route path="custos" element={<Custos />} />
-                  <Route path="maturidade" element={<Maturidade />} />
                   <Route path="acoes" element={<Acoes />} />
                   <Route path="capacitacao" element={<Capacitacao />} />
                   <Route path="comunicados" element={<Comunicados />} />
-                  <Route path="ranking" element={<Ranking />} />
-                  <Route path="cruzamento" element={<Cruzamento />} />
-                  <Route path="meu-painel" element={<MeuPainel />} />
                   <Route path="modelo-e-processos" element={<ModeloProcessos />} />
                 </Route>
                 <Route path="/parceiro" element={<Protegida publico="parceiro"><ParceiroLayout /></Protegida>}>
@@ -181,17 +170,15 @@ export default function App() {
                   <Route path="pedidos" element={<PPedidos />} />
                   <Route path="nivel" element={<PNivel />} />
                   <Route path="parceria" element={<PParceria />} />
-                  <Route path="onboarding" element={<POnboarding />} />
+                  <Route path="onboarding" element={<Navigate to="/parceiro" replace />} />
                   <Route path="capacitacao" element={<PCapacitacao />} />
                   <Route path="capacitacao/:trilha" element={<PTrilha />} />
                   <Route path="indicar" element={<PIndicar />} />
                   <Route path="regras" element={<PRegras />} />
                   <Route path="comunicados" element={<PComunicados />} />
-                  <Route path="ranking" element={<PRanking />} />
-                  <Route path="pesquisa" element={<PPesquisa />} />
-                  <Route path="cruzamento" element={<PCruzamento />} />
                   <Route path="indicacoes" element={<PIndicacoes />} />
-                  <Route path="rfps" element={<PRfps />} />
+                  {[["rfps", "/parceiro/catalogo"], ["ranking", "/parceiro"], ["pesquisa", "/parceiro"], ["cruzamento", "/parceiro"]]
+                    .map(([de, para]) => <Route key={de} path={de} element={<Navigate to={para} replace />} />)}
                   <Route path="ficha" element={<PFicha />} />
                   <Route path="materiais" element={<PMateriais />} />
                   <Route path="usuarios" element={<PUsuarios />} />

@@ -1,4 +1,5 @@
 import { Cabecalho } from "@/components/comum/Cabecalho";
+import { Visoes } from "@/components/comum/Visoes";
 import { Carregando, ErroCarga, Vazio } from "@/components/comum/Estados";
 import { Pilula } from "@/components/comum/Selos";
 import { RESULTADOS, usePedidos } from "@/components/catalogo/dados";
@@ -11,6 +12,7 @@ export default function PedidosCatalogo() {
   const fechados = lista.filter((p) => p.resultado === "fechado").length;
   return (
     <div>
+      <Visoes rotulo="Ofertas e pedidos" itens={[{ to: "/app/catalogo", rotulo: "Ofertas" }, { to: "/app/catalogo/pedidos", rotulo: "Pedidos" }]} />
       <Cabecalho titulo="Pedidos do catálogo" descricao={`Quem pediu o quê a quem, e o que virou negócio? ${q.isSuccess ? `${lista.length} pedidos, ${fechados} fechados.` : ""}`} />
       {q.isLoading && <Carregando />}
       {q.error && <ErroCarga erro={q.error} />}

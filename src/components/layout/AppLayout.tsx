@@ -1,9 +1,9 @@
 import { useState } from "react";
 import { Link, Outlet, useNavigate } from "react-router-dom";
-import { Bell, Menu, LogOut, Plus, UserCircle } from "lucide-react";
+import { Menu, LogOut, Plus, UserCircle } from "lucide-react";
+import { PainelAvisos } from "@/components/comum/PainelAvisos";
 import { useAuth } from "@/hooks/useAuth";
 import { AvisoSenhaProvisoria } from "@/components/conta/AvisoSenhaProvisoria";
-import { useNaoLidas } from "@/hooks/useNotificacoes";
 import { RegistroRapidoProvider, useRegistroRapido } from "@/hooks/useRegistroRapido";
 import { Logo } from "@/components/comum/Logo";
 import { Button } from "@/components/ui/button";
@@ -17,7 +17,9 @@ import { BarraAbas, MenuSecoes, filtrarSecoes } from "@/components/layout/Navega
 // Seções pela cadeia de valor do to-be (src/lib/navegacao.ts), filtradas pelo papel de quem entrou
 function useSecoes() {
   const { perfil } = useAuth();
-  return filtrarSecoes(SECOES_INTERNAS, (a) => !a.papeis || (!!perfil && a.papeis.includes(perfil.papel)));
+  // A marcação Financeiro conta como o papel "financeiro" para o menu
+  const meus = perfil ? [perfil.papel, ...(perfil.is_financeiro ? ["financeiro"] : [])] : [];
+  return filtrarSecoes(SECOES_INTERNAS, (a) => !a.papeis || a.papeis.some((x) => meus.includes(x)));
 }
 
 function Navegacao({ onNavegar }: { onNavegar?: () => void }) {
@@ -55,17 +57,7 @@ function BotaoRegistro({ className }: { className?: string }) {
 }
 
 function Sino() {
-  const { data: n = 0 } = useNaoLidas();
-  return (
-    <Link to="/app/notificacoes" className="pressionavel relative rounded-full p-2 hover:bg-white/[0.06]" aria-label="Notificações">
-      <Bell className="h-5 w-5" />
-      {n > 0 && (
-        <span className="absolute -right-0.5 -top-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-menta-500 px-1 text-[11px] font-bold text-primary-foreground">
-          {n > 99 ? "99+" : n}
-        </span>
-      )}
-    </Link>
-  );
+  return <PainelAvisos />;
 }
 
 function AbasDaSecao() {

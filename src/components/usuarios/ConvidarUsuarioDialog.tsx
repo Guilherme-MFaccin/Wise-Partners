@@ -29,6 +29,7 @@ export function ConvidarUsuarioDialog({ aberto, onClose, onConvidado }: { aberto
   const [empresa, setEmpresa] = useState<string>(perfil?.empresa_grupo_id ?? "");
   const [parceiroId, setParceiroId] = useState<string | null>(null);
   const [diretor, setDiretor] = useState(false);
+  const [financeiro, setFinanceiro] = useState(false);
   const [responsavel, setResponsavel] = useState(true);
   const [senha, setSenha] = useState(() => gerarSenha());
   const [criado, setCriado] = useState<{ email: string; senha: string } | null>(null);
@@ -39,7 +40,7 @@ export function ConvidarUsuarioDialog({ aberto, onClose, onConvidado }: { aberto
     && senha.length >= MINIMO_SENHA_PROVISORIA;
 
   function fechar() {
-    setNome(""); setEmail(""); setParceiroId(null); setDiretor(false); setResponsavel(true);
+    setNome(""); setEmail(""); setParceiroId(null); setDiretor(false); setFinanceiro(false); setResponsavel(true);
     setSenha(gerarSenha()); setCriado(null);
     setPapel(isAdmin ? "consultor" : "parceiro");
     onClose();
@@ -55,6 +56,7 @@ export function ConvidarUsuarioDialog({ aberto, onClose, onConvidado }: { aberto
         empresa_grupo_id: ehParceiro ? null : empresa,
         parceiro_id: ehParceiro ? parceiroId : null,
         is_diretor: papel === "admin" && diretor,
+        is_financeiro: !ehParceiro && financeiro,
         is_responsavel_parceiro: ehParceiro && responsavel,
         senha,
       });
@@ -99,7 +101,8 @@ export function ConvidarUsuarioDialog({ aberto, onClose, onConvidado }: { aberto
               <Select value={papel} onValueChange={(v) => setPapel(v as Papel)}>
                 <SelectTrigger><SelectValue /></SelectTrigger>
                 <SelectContent>
-                  {Object.entries(PAPEIS).map(([k, v]) => <SelectItem key={k} value={k}>{v}</SelectItem>)}
+                  {/* Dois papéis internos e o acesso de empresa (28/11/2026) */}
+                  {(["admin", "consultor", "parceiro"] as const).map((k) => <SelectItem key={k} value={k}>{PAPEIS[k]}</SelectItem>)}
                 </SelectContent>
               </Select>
             </div>
@@ -132,6 +135,10 @@ export function ConvidarUsuarioDialog({ aberto, onClose, onConvidado }: { aberto
                   <span>Diretor (aprova as assinaturas)</span>
                 </label>
               )}
+              <label className="flex gap-2 text-sm">
+                <Checkbox checked={financeiro} onCheckedChange={(c) => setFinanceiro(!!c)} className="mt-0.5" />
+                <span>Financeiro (vê e paga as comissões)</span>
+              </label>
             </>
           )}
           <CampoSenhaProvisoria id="c-senha" valor={senha} onChange={setSenha} />

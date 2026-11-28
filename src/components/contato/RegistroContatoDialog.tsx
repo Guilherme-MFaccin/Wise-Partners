@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { ClipboardCopy, FileText, ImageIcon, Loader2, Paperclip, ScanText, Sparkles, Trash2, X } from "lucide-react";
+import { useQueryClient } from "@tanstack/react-query";
+import { FileText, ImageIcon, Loader2, Paperclip, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
@@ -10,13 +10,11 @@ import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { ParceiroBusca } from "@/components/comum/ParceiroBusca";
-import { arquivoParaBase64, chamarIA, type ResultadoPrint, type ResultadoResumo } from "@/lib/ia";
-import { mensagemErro, toastErro } from "@/lib/erros";
-import { hojeISO, semTravessao } from "@/lib/formato";
-import { ETAPAS, TIPOS_CONTATO, nomeNivel, rotulo } from "@/lib/rotulos";
+import { toastErro } from "@/lib/erros";
+import { TIPOS_CONTATO } from "@/lib/rotulos";
 import { Campo } from "@/components/parceiros/ui";
 import {
-  invalidarParceiro, nomeArquivoSeguro, passoAtivo, perfisInternos, podeRegistrarContato, useParceiro, usePerfis,
+  invalidarParceiro, nomeArquivoSeguro, passoAtivo, perfisInternos, podeRegistrarContato, usePerfis,
   useProximosPassos, useTiposAtividade,
 } from "@/components/parceiros/dados";
 
@@ -41,16 +39,6 @@ function agoraLocal() {
   return d.toISOString().slice(0, 16);
 }
 
-type Revisao = {
-  resumo: string;
-  decisoes: string;
-  pendencias_wise: string;
-  pendencias_parceiro: string;
-  sugestoes: ResultadoResumo["sugestoes_ficha"];
-};
-
-const linhas = (t: string) => t.split("\n").map((x) => x.trim()).filter(Boolean);
-
 // Registro rápido de ponto de contato (história 2, FR-020 a FR-025). Meta: menos de 1 minuto no celular.
 export function RegistroContatoDialog({
   aberto, onOpenChange, parceiroIdInicial,
@@ -69,13 +57,9 @@ export function RegistroContatoDialog({
   const [atividade, setAtividade] = useState<string>(NENHUM);
   const [atividadeManual, setAtividadeManual] = useState(false);
   const [passo, setPasso] = useState({ descricao: "", data: "", responsavel_id: "" });
-  const [revisao, setRevisao] = useState<Revisao | null>(null);
-  const [mensagens, setMensagens] = useState<ResultadoPrint["mensagens"]>([]);
-  const [ia, setIa] = useState<"resumo" | "print" | null>(null);
   const [salvando, setSalvando] = useState(false);
   const arquivoRef = useRef<HTMLInputElement>(null);
 
-  const { data: parceiro } = useParceiro(parceiroId);
   const { data: passos } = useProximosPassos(parceiroId);
 
   // Cada abertura começa um registro novo
@@ -89,8 +73,6 @@ export function RegistroContatoDialog({
     setAnexos([]);
     setAtividadeManual(false);
     setPasso({ descricao: "", data: "", responsavel_id: "" });
-    setRevisao(null);
-    setMensagens([]);
   }, [aberto, parceiroIdInicial]);
 
   // Pré-seleciona o tipo de atividade pelo tipo de contato, até o usuário escolher outro
@@ -100,67 +82,12 @@ export function RegistroContatoDialog({
     setAtividade(tipos.find((t) => t.ativo && t.nome === nome)?.id ?? NENHUM);
   }, [tipo, tipos, atividadeManual]);
 
-  const imagens = anexos.filter((a) => a.type.startsWith("image/"));
-
-  async function lerPrint(img: File) {
-    setIa("print");
-    try {
-      const r = await chamarIA<ResultadoPrint>("ler_print", { imagem_base64: await arquivoParaBase64(img), mime: img.type || "image/png" });
-      setMensagens(r.mensagens ?? []);
-      const corrido = semTravessao(r.texto_corrido ?? "");
-      setTexto((t) => (t.trim() ? `${t.trim()}\n\n${corrido}` : corrido));
-      toast.success("Texto do print inserido. Revise antes de salvar.");
-    } catch (e) {
-      toast.error(`IA indisponível: ${mensagemErro(e)}. Você pode registrar manualmente.`);
-    } finally {
-      setIa(null);
-    }
-  }
-
-  async function resumir() {
-    if (!texto.trim()) {
-      toast.error("Cole ou escreva o texto do contato antes de pedir o resumo.");
-      return;
-    }
-    setIa("resumo");
-    try {
-      const ativo = passoAtivo(passos);
-      const r = await chamarIA<ResultadoResumo>("resumir_contato", {
-        texto,
-        parceiro: {
-          nome: parceiro?.nome_fantasia ?? "",
-          etapa: rotulo(ETAPAS, parceiro?.etapa),
-          nivel: parceiro?.nivel ? nomeNivel(parceiro.tipo_parceria, parceiro.nivel) : null,
-          proximo_passo: ativo ? `${ativo.descricao} (até ${ativo.data})` : null,
-        },
-        hoje: hojeISO(),
-      });
-      setRevisao({
-        resumo: semTravessao(r.resumo ?? ""),
-        decisoes: (r.decisoes ?? []).map(semTravessao).join("\n"),
-        pendencias_wise: (r.pendencias_wise ?? []).map(semTravessao).join("\n"),
-        pendencias_parceiro: (r.pendencias_parceiro ?? []).map(semTravessao).join("\n"),
-        sugestoes: r.sugestoes_ficha ?? [],
-      });
-      if (r.proximo_passo?.descricao) {
-        setPasso((x) => ({ ...x, descricao: semTravessao(r.proximo_passo!.descricao), data: r.proximo_passo!.data ?? x.data }));
-      }
-      if (r.tipo_contato_sugerido && TIPOS_CONTATO[r.tipo_contato_sugerido] && tipo === "whatsapp" && !atividadeManual) {
-        setTipo(r.tipo_contato_sugerido);
-      }
-    } catch (e) {
-      toast.error(`IA indisponível: ${mensagemErro(e)}. Você pode registrar manualmente.`);
-    } finally {
-      setIa(null);
-    }
-  }
-
   async function salvar() {
     if (!parceiroId) {
       toast.error("Escolha o parceiro.");
       return;
     }
-    if (!texto.trim() && !anexos.length && !revisao) {
+    if (!texto.trim() && !anexos.length) {
       toast.error("Escreva o que aconteceu ou anexe um arquivo.");
       return;
     }
@@ -178,23 +105,13 @@ export function RegistroContatoDialog({
         if (up.error) throw up.error;
         enviados.push({ caminho, nome: a.name, tipo: a.type });
       }
-      const resumo = revisao
-        ? {
-          resumo: revisao.resumo.trim(),
-          decisoes: linhas(revisao.decisoes),
-          pendencias_wise: linhas(revisao.pendencias_wise),
-          pendencias_parceiro: linhas(revisao.pendencias_parceiro),
-          proximo_passo: passo.descricao.trim() ? { descricao: passo.descricao.trim(), data: passo.data || null } : null,
-          sugestoes_ficha: revisao.sugestoes,
-        }
-        : null;
       const { error } = await supabase.from("pontos_contato").insert({
         parceiro_id: parceiroId,
         tipo,
         data: (quando ? new Date(quando) : new Date()).toISOString(),
         participantes: participantes.trim() || null,
         texto: texto.trim() || null,
-        resumo,
+        resumo: null,
         tipo_atividade_id: atividade === NENHUM ? null : atividade,
         anexos: enviados,
         autor_id: perfil?.id,
@@ -227,7 +144,7 @@ export function RegistroContatoDialog({
       <DialogContent className="flex h-[100dvh] max-w-2xl flex-col gap-0 p-0 sm:h-auto sm:max-h-[92vh] sm:rounded-[14px]">
         <DialogHeader className="border-b border-white/10 px-4 py-4 text-left sm:px-6">
           <DialogTitle>Registrar contato</DialogTitle>
-          <DialogDescription>A IA ajuda a resumir, mas nada é gravado antes de você salvar.</DialogDescription>
+          <DialogDescription>Duas linhas bastam: o que aconteceu e o próximo passo.</DialogDescription>
         </DialogHeader>
 
         {!pode ? (
@@ -271,9 +188,6 @@ export function RegistroContatoDialog({
                   <Button type="button" variant="outline" size="sm" onClick={() => arquivoRef.current?.click()}>
                     <Paperclip /> Anexar print ou arquivo
                   </Button>
-                  <Button type="button" variant="outline" size="sm" onClick={resumir} disabled={!!ia || !texto.trim()}>
-                    {ia === "resumo" ? <Loader2 className="animate-spin" /> : <Sparkles />} Resumir com IA
-                  </Button>
                 </div>
                 {anexos.length > 0 && (
                   <ul className="space-y-1.5">
@@ -281,11 +195,6 @@ export function RegistroContatoDialog({
                       <li key={`${a.name}-${i}`} className="flex items-center gap-2 rounded-[8px] border border-white/10 px-2 py-1.5 text-sm">
                         {a.type.startsWith("image/") ? <ImageIcon className="h-4 w-4 shrink-0" /> : <FileText className="h-4 w-4 shrink-0" />}
                         <span className="min-w-0 flex-1 truncate">{a.name}</span>
-                        {a.type.startsWith("image/") && (
-                          <Button type="button" size="sm" variant="ghost" className="h-8 px-2" disabled={!!ia} onClick={() => lerPrint(a)}>
-                            {ia === "print" ? <Loader2 className="animate-spin" /> : <ScanText />} Ler print com IA
-                          </Button>
-                        )}
                         <Button type="button" size="icon" variant="ghost" className="h-8 w-8 shrink-0" aria-label="Remover anexo"
                           onClick={() => setAnexos((l) => l.filter((_, j) => j !== i))}>
                           <Trash2 />
@@ -294,40 +203,8 @@ export function RegistroContatoDialog({
                     ))}
                   </ul>
                 )}
-                {imagens.length === 0 && anexos.length === 0 && (
-                  <p className="text-xs text-muted-foreground">Imagens, PDF ou documento de texto. Prints de conversa podem ser lidos pela IA.</p>
-                )}
+                {anexos.length === 0 && <p className="text-xs text-muted-foreground">Imagens, PDF ou documento de texto.</p>}
               </div>
-
-              {mensagens.length > 0 && (
-                <div className="rounded-[10px] border border-white/10 p-3">
-                  <div className="mb-2 flex items-center justify-between gap-2">
-                    <p className="text-xs font-semibold text-neutro-300">Mensagens lidas do print (confira autores e datas)</p>
-                    <Button type="button" size="icon" variant="ghost" className="h-7 w-7" aria-label="Fechar" onClick={() => setMensagens([])}><X /></Button>
-                  </div>
-                  <ul className="max-h-48 space-y-1.5 overflow-y-auto text-sm">
-                    {mensagens.map((m, i) => (
-                      <li key={i} className="break-words">
-                        <span className="font-semibold text-menta-300">{m.autor}</span>
-                        {m.data && <span className="text-xs text-muted-foreground"> · {m.data}</span>}
-                        <span className="block">{m.texto}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              )}
-
-              {revisao && <PainelRevisao revisao={revisao} onChange={setRevisao} onDescartar={() => setRevisao(null)} />}
-
-              <Campo rotulo="Tipo de atividade" dica="Tempo estimado só como informação.">
-                <Select value={atividade} onValueChange={(v) => { setAtividade(v); setAtividadeManual(true); }}>
-                  <SelectTrigger><SelectValue /></SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value={NENHUM}>Não registrar atividade</SelectItem>
-                    {tipos.filter((t) => t.ativo).map((t) => <SelectItem key={t.id} value={t.id}>{t.nome}</SelectItem>)}
-                  </SelectContent>
-                </Select>
-              </Campo>
 
               {/* Próximo passo: substitui o atual do parceiro */}
               <div className="space-y-3 rounded-[10px] border border-white/10 p-3">
@@ -364,7 +241,7 @@ export function RegistroContatoDialog({
 
             <div className="flex gap-2 border-t border-white/10 px-4 py-3 sm:justify-end sm:px-6">
               <Button variant="outline" className="flex-1 sm:flex-none" onClick={() => onOpenChange(false)} disabled={salvando}>Cancelar</Button>
-              <Button className="flex-1 sm:flex-none" onClick={salvar} disabled={salvando || !!ia}>
+              <Button className="flex-1 sm:flex-none" onClick={salvar} disabled={salvando}>
                 {salvando ? <Loader2 className="animate-spin" /> : null} Salvar
               </Button>
             </div>
@@ -372,46 +249,5 @@ export function RegistroContatoDialog({
         )}
       </DialogContent>
     </Dialog>
-  );
-}
-
-// Revisão do resumo da IA: tudo editável; sugestões de ficha só como lista para copiar.
-function PainelRevisao({ revisao, onChange, onDescartar }: { revisao: Revisao; onChange: (r: Revisao) => void; onDescartar: () => void }) {
-  const set = (k: keyof Omit<Revisao, "sugestoes">, v: string) => onChange({ ...revisao, [k]: v });
-  const textoSugestoes = revisao.sugestoes.map((s) => `${s.campo}: ${s.valor}${s.motivo ? ` (${s.motivo})` : ""}`).join("\n");
-  return (
-    <div className="space-y-3 rounded-[10px] border border-menta-500/40 bg-menta-500/5 p-3">
-      <div className="flex items-center justify-between gap-2">
-        <p className="flex items-center gap-2 text-sm font-semibold text-menta-300"><Sparkles className="h-4 w-4" /> Resumo da IA (revise)</p>
-        <Button type="button" size="sm" variant="ghost" className="h-7 px-2 text-xs" onClick={onDescartar}>Descartar</Button>
-      </div>
-      <Campo rotulo="Resumo"><Textarea rows={3} value={revisao.resumo} onChange={(e) => set("resumo", e.target.value)} /></Campo>
-      <Campo rotulo="Decisões (uma por linha)"><Textarea rows={2} value={revisao.decisoes} onChange={(e) => set("decisoes", e.target.value)} /></Campo>
-      <div className="grid gap-3 sm:grid-cols-2">
-        <Campo rotulo="Pendências da Wise"><Textarea rows={2} value={revisao.pendencias_wise} onChange={(e) => set("pendencias_wise", e.target.value)} /></Campo>
-        <Campo rotulo="Pendências do parceiro"><Textarea rows={2} value={revisao.pendencias_parceiro} onChange={(e) => set("pendencias_parceiro", e.target.value)} /></Campo>
-      </div>
-      <p className="text-xs text-muted-foreground">O próximo passo sugerido foi preenchido abaixo e pode ser ajustado ou limpo.</p>
-      {revisao.sugestoes.length > 0 && (
-        <div>
-          <div className="mb-1 flex items-center justify-between gap-2">
-            <p className="text-xs font-semibold text-neutro-300">Sugestões de atualização da ficha</p>
-            <Button type="button" size="sm" variant="ghost" className="h-7 px-2 text-xs"
-              onClick={() => navigator.clipboard.writeText(textoSugestoes).then(() => toast.success("Sugestões copiadas."), () => toast.error("Não foi possível copiar."))}>
-              <ClipboardCopy /> Copiar
-            </Button>
-          </div>
-          <ul className="space-y-1 text-sm">
-            {revisao.sugestoes.map((s, i) => (
-              <li key={i} className="break-words">
-                <span className="font-semibold">{s.campo}:</span> {s.valor}
-                {s.motivo && <span className="text-xs text-muted-foreground"> ({s.motivo})</span>}
-              </li>
-            ))}
-          </ul>
-          <p className="mt-1 text-xs text-muted-foreground">Não são aplicadas automaticamente. Atualize a ficha se fizer sentido.</p>
-        </div>
-      )}
-    </div>
   );
 }

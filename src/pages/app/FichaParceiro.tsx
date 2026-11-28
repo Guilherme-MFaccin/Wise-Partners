@@ -1,4 +1,6 @@
+import type { ReactNode } from "react";
 import { useParams, useSearchParams } from "react-router-dom";
+import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/useAuth";
 import { ETAPAS_PERDA } from "@/lib/rotulos";
 import { NavegacaoSecoes } from "@/components/comum/NavegacaoSecoes";
@@ -18,39 +20,42 @@ import { AbaContrapartidas } from "@/components/parceiros/ficha/AbaContrapartida
 import { AbaIndicacoes } from "@/components/parceiros/ficha/AbaIndicacoes";
 import { AbaDocumentos } from "@/components/parceiros/ficha/AbaDocumentos";
 import { AbaNossaParceria } from "@/components/parceiros/ficha/AbaNossaParceria";
-import { AbaScorecard } from "@/components/parceiros/ficha/AbaScorecard";
 import { AbaNivel } from "@/components/parceiros/ficha/AbaNivel";
 import { AbaOnboarding } from "@/components/parceiros/ficha/AbaOnboarding";
 import { AbaAcoesConjuntas } from "@/components/parceiros/ficha/AbaAcoesConjuntas";
-import { AbaMaturidade } from "@/components/parceiros/ficha/AbaMaturidade";
 import { AbaDesligamento, useFluxosDesligamento } from "@/components/parceiros/ficha/AbaDesligamento";
 import { PAPEIS_V2 } from "@/components/parceiros/ficha/v2";
 
 type Aba = { valor: string; rotulo: string; grupo?: string; fixa?: boolean; papeis?: string[]; mostrar?: boolean };
 
-// Abas por papel, agrupadas pela jornada do parceiro (Visão geral fixa no topo): a RLS devolve vazio para o que o papel não lê; aqui só evitamos abas vazias.
-// v2: a matriz de acesso (briefing técnico, seção 5) está em PAPEIS_V2; "mostrar" depende do parceiro.
-function abasDoParceiro(p: { tipo_parceria: string; data_assinatura: string | null; etapa: string }, temFluxo: boolean, isAdmin: boolean): Aba[] {
-  const comercial = p.tipo_parceria === "comercial";
-  const assinado = !!p.data_assinatura && !ETAPAS_PERDA.includes(p.etapa);
+// Ficha em quatro abas (28/11/2026, resposta G6): cada aba responde uma pergunta de quem abre a ficha.
+// Resumo (quem é e o que trouxe), Conversas (contatos e histórico), Contrato e onboarding, Parceria (o que combinamos).
+// Scorecard e Maturidade saíram; o desligamento aparece só quando existe um fluxo aberto ou alguém começa a encerrar.
+const LEITURA = ["admin", "parcerias", "consultor", "comercial"];
+function abasDoParceiro(p: { tipo_parceria: string; data_assinatura: string | null; etapa: string }, temFluxo: boolean, encerrando: boolean): Aba[] {
   return [
-    { valor: "visao", rotulo: "Visão geral", fixa: true },
-    { valor: "perfil", grupo: "Quem é", rotulo: "Perfil e categoria", papeis: ["admin", "parcerias", "consultor", "comercial"] },
-    { valor: "contatos", grupo: "Quem é", rotulo: "Contatos", papeis: ["admin", "parcerias", "consultor", "comercial"] },
-    { valor: "ficha", grupo: "Quem é", rotulo: "Ficha de apresentação", papeis: ["admin", "parcerias", "consultor", "comercial"] },
-    { valor: "documentos", grupo: "Quem é", rotulo: "Documentos", papeis: ["admin", "parcerias", "consultor", "comercial"] },
-    { valor: "contrato", grupo: "Entrada", rotulo: "Negociação e contrato", papeis: ["admin", "parcerias", "consultor", "comercial"] },
-    { valor: "onboarding", grupo: "Entrada", rotulo: "Onboarding", papeis: PAPEIS_V2.onboarding, mostrar: comercial },
-    { valor: "nossa-parceria", grupo: "Relação", rotulo: "Nossa parceria", papeis: PAPEIS_V2.nossaParceria },
-    { valor: "acoes", grupo: "Relação", rotulo: "Ações conjuntas", papeis: PAPEIS_V2.acoes, mostrar: !!p.data_assinatura },
-    { valor: "contrapartidas", grupo: "Relação", rotulo: "Contrapartidas", papeis: ["admin", "parcerias", "consultor"] },
-    { valor: "linha-do-tempo", grupo: "Relação", rotulo: "Linha do tempo", papeis: ["admin", "parcerias", "consultor", "comercial"] },
-    { valor: "indicacoes", grupo: "Resultado", rotulo: "Indicações" },
-    { valor: "nivel", grupo: "Resultado", rotulo: "Nível e revisões", papeis: PAPEIS_V2.nivel, mostrar: comercial && !!p.data_assinatura },
-    { valor: "scorecard", grupo: "Resultado", rotulo: "Scorecard", papeis: PAPEIS_V2.scorecard, mostrar: comercial },
-    { valor: "maturidade", grupo: "Resultado", rotulo: "Maturidade", papeis: PAPEIS_V2.maturidade },
-    { valor: "desligamento", grupo: "Saída", rotulo: "Desligamento", papeis: PAPEIS_V2.desligamento, mostrar: temFluxo || (isAdmin && assinado) },
+    { valor: "visao", rotulo: "Resumo", fixa: true },
+    { valor: "conversas", rotulo: "Conversas", papeis: LEITURA },
+    { valor: "contrato", rotulo: "Contrato e onboarding", papeis: LEITURA },
+    { valor: "parceria", rotulo: "Parceria", papeis: PAPEIS_V2.nossaParceria },
+    { valor: "desligamento", rotulo: "Desligamento", papeis: PAPEIS_V2.desligamento, mostrar: temFluxo || encerrando },
   ];
+}
+
+// Endereços antigos das abas (links em notificações e tarefas) apontam para a aba nova que tem o mesmo conteúdo
+const ABA_ANTIGA: Record<string, string> = {
+  perfil: "visao", indicacoes: "visao", contatos: "conversas", "linha-do-tempo": "conversas", documentos: "contrato", onboarding: "contrato",
+  "nossa-parceria": "parceria", acoes: "parceria", contrapartidas: "parceria", nivel: "parceria", ficha: "parceria", scorecard: "visao", maturidade: "visao",
+};
+
+// Bloco de uma aba composta: título e o conteúdo que antes era uma aba
+function Bloco({ titulo, children }: { titulo: string; children: ReactNode }) {
+  return (
+    <section className="min-w-0">
+      <h2 className="mb-3 text-[1.375rem] font-semibold tracking-[-0.019em]">{titulo}</h2>
+      {children}
+    </section>
+  );
 }
 
 // Ficha do parceiro (histórias 1, 2, 5 e 10). Aceita ?aba= para abrir uma aba.
@@ -68,9 +73,12 @@ export default function FichaParceiro() {
   const p = q.data;
   if (!p) return <Vazio titulo="Parceiro não encontrado.">Ele pode ter sido excluído ou você não tem acesso a esta ficha.</Vazio>;
 
-  const abas = abasDoParceiro(p, (fluxos.data?.length ?? 0) > 0, isAdmin)
+  const comercial = p.tipo_parceria === "comercial";
+  const assinado = !!p.data_assinatura && !ETAPAS_PERDA.includes(p.etapa);
+  const pedidaBruta = params.get("aba") ?? "";
+  const pedida = ABA_ANTIGA[pedidaBruta] ?? pedidaBruta;
+  const abas = abasDoParceiro(p, (fluxos.data?.length ?? 0) > 0, pedida === "desligamento" && isAdmin && assinado)
     .filter((a) => (!a.papeis || a.papeis.includes(papel)) && a.mostrar !== false);
-  const pedida = params.get("aba") ?? "";
   const aba = abas.some((a) => a.valor === pedida) ? pedida : "visao";
 
   return (
@@ -93,22 +101,37 @@ export default function FichaParceiro() {
             </div>
             {leInterno(papel) && <DadosInternos parceiroId={p.id} />}
             {veComissao && <InstrumentoParceiro parceiroId={p.id} />}
+            {LEITURA.includes(papel) && <Bloco titulo="Perfil e categoria"><AbaPerfil parceiro={p} /></Bloco>}
+            <Bloco titulo="Indicações"><AbaIndicacoes parceiroId={p.id} /></Bloco>
+            {isAdmin && assinado && !abas.some((a) => a.valor === "desligamento") && (
+              <div className="flex justify-end">
+                <Button variant="outline" size="sm" onClick={() => setParams({ aba: "desligamento" }, { replace: true })}>Encerrar parceria</Button>
+              </div>
+            )}
           </div>
         )}
-        {aba === "perfil" && <AbaPerfil parceiro={p} />}
-        {aba === "ficha" && <AbaFichaApresentacao parceiro={p} />}
-        {aba === "contatos" && <AbaContatos parceiroId={p.id} />}
-        {aba === "linha-do-tempo" && <AbaLinhaTempo parceiro={p} />}
-        {aba === "contrato" && <AbaContrato parceiroId={p.id} />}
-        {aba === "contrapartidas" && <AbaContrapartidas parceiroId={p.id} />}
-        {aba === "indicacoes" && <AbaIndicacoes parceiroId={p.id} />}
-        {aba === "documentos" && <AbaDocumentos parceiro={p} />}
-        {aba === "nossa-parceria" && <AbaNossaParceria parceiro={p} />}
-        {aba === "scorecard" && <AbaScorecard parceiro={p} />}
-        {aba === "nivel" && <AbaNivel parceiro={p} />}
-        {aba === "onboarding" && <AbaOnboarding parceiro={p} />}
-        {aba === "acoes" && <AbaAcoesConjuntas parceiroId={p.id} />}
-        {aba === "maturidade" && <AbaMaturidade parceiroId={p.id} />}
+        {aba === "conversas" && (
+          <div className="space-y-8">
+            <Bloco titulo="Contatos"><AbaContatos parceiroId={p.id} /></Bloco>
+            <Bloco titulo="Linha do tempo"><AbaLinhaTempo parceiro={p} /></Bloco>
+          </div>
+        )}
+        {aba === "contrato" && (
+          <div className="space-y-8">
+            <Bloco titulo="Negociação e contrato"><AbaContrato parceiroId={p.id} /></Bloco>
+            <Bloco titulo="Documentos"><AbaDocumentos parceiro={p} /></Bloco>
+            {comercial && PAPEIS_V2.onboarding.includes(papel) && <Bloco titulo="Onboarding"><AbaOnboarding parceiro={p} /></Bloco>}
+          </div>
+        )}
+        {aba === "parceria" && (
+          <div className="space-y-8">
+            <Bloco titulo="O que combinamos"><AbaNossaParceria parceiro={p} /></Bloco>
+            {comercial && !!p.data_assinatura && PAPEIS_V2.nivel.includes(papel) && <Bloco titulo="Nível"><AbaNivel parceiro={p} /></Bloco>}
+            {PAPEIS_V2.acoes.includes(papel) && <Bloco titulo="Contrapartidas"><AbaContrapartidas parceiroId={p.id} /></Bloco>}
+            {!!p.data_assinatura && PAPEIS_V2.acoes.includes(papel) && <Bloco titulo="Ações conjuntas"><AbaAcoesConjuntas parceiroId={p.id} /></Bloco>}
+            <Bloco titulo="Página na comunidade"><AbaFichaApresentacao parceiro={p} /></Bloco>
+          </div>
+        )}
         {aba === "desligamento" && <AbaDesligamento parceiro={p} />}
       </NavegacaoSecoes>
     </div>

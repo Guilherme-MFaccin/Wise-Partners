@@ -15,7 +15,7 @@ import { useEmpresasGrupo } from "@/components/rfp/dados";
 
 export type UsuarioLinha = {
   id: string; nome: string; email: string; papel: string; empresa_grupo_id: string | null; parceiro_id: string | null;
-  is_diretor: boolean; is_responsavel_parceiro: boolean; ativo: boolean;
+  is_diretor: boolean; is_financeiro?: boolean; is_responsavel_parceiro: boolean; ativo: boolean;
 };
 
 // Alteração de papel e acesso (só administrador; o gatilho do banco bloqueia os demais).
@@ -34,12 +34,14 @@ export function EditarUsuarioDialog({ usuario, onClose, onSalvo }: { usuario: Us
     setSalvando(true);
     try {
       // Coerência exigida pelo banco: usuário de parceiro sem empresa do grupo; interno sem parceiro; Diretor só admin
+      // Papéis antigos (parcerias, comercial, financeiro) passam para os novos ao salvar
       const { error } = await supabase.from("perfis").update({
         nome: u.nome.trim(),
-        papel: u.papel,
+        papel: u.papel === "parcerias" ? "admin" : u.papel === "comercial" || u.papel === "financeiro" ? "consultor" : u.papel,
         empresa_grupo_id: ehParceiro ? null : u.empresa_grupo_id,
         parceiro_id: ehParceiro ? u.parceiro_id : null,
         is_diretor: u.papel === "admin" && u.is_diretor,
+        is_financeiro: !ehParceiro && (!!u.is_financeiro || u.papel === "financeiro"),
         is_responsavel_parceiro: ehParceiro && u.is_responsavel_parceiro,
         ativo: u.ativo,
       }).eq("id", u.id);
@@ -69,10 +71,10 @@ export function EditarUsuarioDialog({ usuario, onClose, onSalvo }: { usuario: Us
             </div>
             <div className="space-y-1.5">
               <Label>Papel</Label>
-              <Select value={u.papel} onValueChange={(v) => set("papel", v)}>
+              <Select value={u.papel === "parcerias" ? "admin" : u.papel === "comercial" || u.papel === "financeiro" ? "consultor" : u.papel} onValueChange={(v) => set("papel", v)}>
                 <SelectTrigger><SelectValue /></SelectTrigger>
                 <SelectContent>
-                  {Object.entries(PAPEIS).map(([k, v]) => <SelectItem key={k} value={k}>{v}</SelectItem>)}
+                  {(["admin", "consultor", "parceiro"] as const).map((k) => <SelectItem key={k} value={k}>{PAPEIS[k]}</SelectItem>)}
                 </SelectContent>
               </Select>
             </div>
@@ -104,6 +106,10 @@ export function EditarUsuarioDialog({ usuario, onClose, onSalvo }: { usuario: Us
                     <Switch checked={u.is_diretor} onCheckedChange={(c) => set("is_diretor", c)} />
                   </label>
                 )}
+                <label className="flex items-center justify-between gap-3 text-sm">
+                  Financeiro (vê e paga as comissões)
+                  <Switch checked={!!u.is_financeiro || u.papel === "financeiro"} onCheckedChange={(c) => set("is_financeiro", c)} />
+                </label>
               </>
             )}
             <label className="flex items-center justify-between gap-3 text-sm">

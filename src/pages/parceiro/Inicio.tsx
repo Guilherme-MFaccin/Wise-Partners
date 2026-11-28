@@ -1,7 +1,7 @@
 import { Link, Navigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
-import { useEtapasOnboarding } from "@/components/portal/EtapasOnboarding";
-import { ArrowRight, CalendarCheck, CheckCircle2, Circle, ExternalLink, FileSearch, Handshake, ListChecks, Mail, Megaphone, MessageSquareHeart } from "lucide-react";
+import { EtapasOnboarding, useEtapasOnboarding } from "@/components/portal/EtapasOnboarding";
+import { ArrowRight, CalendarCheck, CheckCircle2, ExternalLink, Handshake, ListChecks, Mail } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { ok } from "@/lib/erros";
@@ -10,22 +10,16 @@ import { Button } from "@/components/ui/button";
 import { Cabecalho } from "@/components/comum/Cabecalho";
 import { Carregando, ErroCarga } from "@/components/comum/Estados";
 import { SeloNivel } from "@/components/comum/Selos";
-import { estadoContrapartida, useMeuParceiro, useMeusRfps, useMinhasContrapartidas, useParametro } from "@/components/portal/dados";
-import { adicionarDias, useAcoesWise, useMeuNivel, useMeusComunicados, useMinhaPesquisa, usePlanoOnboarding } from "@/components/portal/dadosV2";
-import { SeusObjetivos } from "@/components/portal/SeusObjetivos";
+import { estadoContrapartida, useMeuParceiro, useMinhasContrapartidas, useParametro } from "@/components/portal/dados";
+import { adicionarDias, useAcoesWise } from "@/components/portal/dadosV2";
 
 export default function Inicio() {
   const { perfil } = useAuth();
   const parceiroQ = useMeuParceiro();
   const p = parceiroQ.data;
   const contrapartidasQ = useMinhasContrapartidas();
-  const rfpsQ = useMeusRfps();
   const hubQ = useParametro<string>("wise_hub_url");
-  const nivelQ = useMeuNivel();
-  const onboardingQ = usePlanoOnboarding();
   const acoesWiseQ = useAcoesWise();
-  const comunicadosQ = useMeusComunicados();
-  const pesquisaQ = useMinhaPesquisa();
 
   const responsavelQ = useQuery({
     enabled: !!p?.responsavel_id,
@@ -60,9 +54,6 @@ export default function Inicio() {
   const hubUrl = typeof hubQ.data === "string" ? hubQ.data.trim() : "";
   const mostraHub = assinado && !!beneficiosQ.data?.wise_hub && !!hubUrl;
 
-  // Nível e onboarding entram no quadro "Seus objetivos"
-  const nivel = nivelQ.data;
-  const plano = onboardingQ.data?.plano;
   // Ações da semana: atrasadas e previstas para os próximos 7 dias, dos dois lados
   const hoje = hojeISO();
   const limite = adicionarDias(hoje, 7);
@@ -74,8 +65,6 @@ export default function Inicio() {
       .filter((a) => (a.estado === "planejada" || a.estado === "atrasada") && !!a.data_prevista && a.data_prevista <= limite)
       .map((a) => ({ id: a.id, nome: a.nome, data: a.data_prevista!, lado: "Wise", atrasada: a.data_prevista! < hoje })),
   ].sort((a, b) => a.data.localeCompare(b.data));
-  const naoLidos = (comunicadosQ.data ?? []).filter((l) => !l.lido_em && l.comunicado);
-  const pesquisaPendente = assinado && pesquisaQ.isSuccess && !pesquisaQ.data;
   // Empresa só cliente do grupo: a área dela é o Catálogo de parceiros (FO-19)
   if (p.tipo_parceria === "cliente") return <Navigate to="/parceiro/catalogo" replace />;
 
@@ -111,17 +100,9 @@ export default function Inicio() {
         </div>
       </section>
 
-      {pesquisaPendente && (
-        <Link to="/parceiro/pesquisa" className="flex items-center gap-3 rounded-[14px] border border-menta-500/30 bg-menta-500/5 p-4 text-sm transition-colors hover:border-menta-500/60">
-          <MessageSquareHeart className="h-5 w-5 shrink-0 text-menta-400" />
-          <span className="min-w-0 flex-1"><span className="font-semibold">Pesquisa de satisfação do trimestre.</span> Conte como está a parceria; leva menos de 1 minuto.</span>
-          <ArrowRight className="h-4 w-4 shrink-0 text-menta-400" />
-        </Link>
-      )}
+      <PrimeirosPassos parceiroId={perfil!.parceiro_id!} />
 
-      <SeusObjetivos plano={plano} marcos={onboardingQ.data?.marcos ?? []} nivel={nivel} contrapartidas={contrapartidasQ.data ?? []} />
-
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="grid gap-4">
         <Painel icone={CalendarCheck} titulo="Ações da semana" to="/parceiro/acoes" link="Ver ações conjuntas">
           {acoesSemana.length === 0 ? (
             <p className="text-muted-foreground">Nenhuma ação atrasada ou prevista para os próximos 7 dias.</p>
@@ -136,30 +117,15 @@ export default function Inicio() {
             </ul>
           )}
         </Painel>
-        <Painel icone={Megaphone} titulo={naoLidos.length ? `Comunicados não lidos (${naoLidos.length})` : "Comunicados"} to="/parceiro/comunicados" link="Ver comunicados">
-          {naoLidos.length === 0 ? (
-            <p className="text-muted-foreground">Tudo lido por aqui.</p>
-          ) : (
-            <ul className="space-y-2">
-              {naoLidos.slice(0, 3).map((l) => (
-                <li key={l.comunicado_id} className="flex gap-2">
-                  <span className="min-w-0 flex-1 font-semibold">{l.comunicado!.titulo}</span>
-                  <span className="shrink-0 text-xs text-muted-foreground">{data(l.enviado_em)}</span>
-                </li>
-              ))}
-            </ul>
-          )}
-        </Painel>
       </div>
 
-      <section className="grid gap-3 sm:grid-cols-3">
+      <section className="grid gap-3 sm:grid-cols-2">
         <Contador to="/parceiro/acoes" icone={ListChecks} titulo="Contrapartidas"
           valor={`${pendentes} pendentes`} detalhe={atrasadas ? `${atrasadas} atrasadas` : "Nenhuma atrasada"} />
         <Contador to="/parceiro/indicacoes" icone={Handshake} titulo="Indicações" valor={String(indicacoesQ.data ?? 0)} detalhe="feitas e recebidas" />
-        <Contador to="/parceiro/rfps" icone={FileSearch} titulo="Prateleira" valor={String(rfpsQ.data?.length ?? 0)} detalhe="em que vocês foram apresentados" />
       </section>
 
-      <div className="grid gap-6 lg:grid-cols-2">
+      <div className="grid gap-6">
         <section className="rounded-[14px] border border-white/10 bg-card p-4 sm:p-5">
           <h2 className="font-semibold">Entregas da Wise no seu nível</h2>
           {p.tipo_parceria === "institucional" ? (
@@ -173,7 +139,6 @@ export default function Inicio() {
           ) : <p className="mt-2 text-sm text-muted-foreground">O nível ainda não foi definido.</p>}
           {!assinado && <p className="mt-3 text-xs text-muted-foreground">As entregas começam depois da assinatura.</p>}
         </section>
-        <ResumoEtapas parceiroId={perfil!.parceiro_id!} />
       </div>
     </div>
   );
@@ -208,25 +173,17 @@ function Contador({ to, icone: Icone, titulo, valor, detalhe }: { to: string; ic
   );
 }
 
-// Primeiros passos (P-94): a próxima etapa e o caminho para a lista completa
-function ResumoEtapas({ parceiroId }: { parceiroId: string }) {
+// Primeiros passos no Início (28/11/2026, resposta R3): a lista aparece até tudo estar feito e depois some
+function PrimeirosPassos({ parceiroId }: { parceiroId: string }) {
   const q = useEtapasOnboarding(parceiroId);
   const etapas = q.data ?? [];
+  if (q.isLoading || q.error || etapas.length === 0 || etapas.every((e) => e.feita)) return null;
   const feitas = etapas.filter((e) => e.feita).length;
-  const proxima = etapas.find((e) => !e.feita);
   return (
-    <section className="flex flex-col rounded-[14px] border border-white/10 bg-card p-4 sm:p-5">
-      <h2 className="font-semibold">Primeiros passos</h2>
-      {q.isLoading ? <p className="mt-2 text-sm text-muted-foreground">Carregando...</p>
-        : q.error ? <p className="mt-2 text-sm text-muted-foreground">Não foi possível carregar as etapas agora.</p>
-        : !proxima ? <p className="mt-2 text-sm text-muted-foreground">Todas as etapas feitas. A parceria está ativa e o primeiro diagnóstico da sua base já aconteceu.</p>
-        : (
-          <>
-            <p className="mt-2 text-sm text-muted-foreground">{feitas} de {etapas.length} etapas feitas. A próxima:</p>
-            <p className="mt-1 font-semibold">{proxima.titulo}</p>
-          </>
-        )}
-      <Link to="/parceiro/onboarding" className="mt-3 inline-flex items-center gap-1 self-start text-sm text-menta-400 hover:underline">Ver os primeiros passos <ArrowRight className="h-3.5 w-3.5" /></Link>
+    <section className="rounded-[14px] border border-menta-500/30 bg-card p-4 sm:p-5" aria-labelledby="t-passos">
+      <h2 id="t-passos" className="font-semibold">Primeiros passos</h2>
+      <p className="mb-3 mt-1 text-sm text-muted-foreground">{feitas} de {etapas.length} feitos. A parceria fica ativa no primeiro cliente que se cadastra pelo seu link.</p>
+      <EtapasOnboarding parceiroId={parceiroId} area="parceiro" podeMarcar />
     </section>
   );
 }

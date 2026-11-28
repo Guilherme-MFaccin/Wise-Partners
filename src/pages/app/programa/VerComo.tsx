@@ -18,21 +18,16 @@ import { cn } from "@/lib/utils";
 // a abertura passa pela Edge Function ver-como, que registra cada uso. Administradores não entram na lista.
 type Conta = {
   perfil_id: string; nome: string; email: string; papel: string; responsavel: boolean; ativo: boolean; parceiro_id: string | null; empresa: string | null;
-  tipo: string; ultimo_acesso: string | null; ultima_visualizacao: string | null; demonstracao: boolean;
+  tipo: string; detalhe: string | null; ultimo_acesso: string | null; ultima_visualizacao: string | null; demonstracao: boolean;
 };
 
-// Tipos de acesso, na ordem da hierarquia do portal
+// Tipos de acesso (28/11/2026, respostas A1 e A2): duas áreas de empresa e o time da Wise.
+// O nível do parceiro e o selo de cliente do grupo aparecem como detalhe de cada conta (não mudam o menu).
 const TIPOS: { id: string; rotulo: string; grupo: Grupo; descricao: string }[] = [
-  { id: "cliente_grupo", rotulo: "Cliente do Grupo Tríade", grupo: "empresas", descricao: "Comunidade primeiro, com as condições; ofertas, pedidos, indicar, notificações" },
-  { id: "membro", rotulo: "Empresa da comunidade", grupo: "empresas", descricao: "Comunidade em vitrine, Conhecer a Wise Makers e notificações" },
-  { id: "parceiro_elite", rotulo: "Parceiro Elite", grupo: "parceiros", descricao: "Área do parceiro completa; oferece no catálogo" },
-  { id: "parceiro_premium", rotulo: "Parceiro Premium", grupo: "parceiros", descricao: "Área do parceiro; usa as condições do catálogo" },
-  { id: "parceiro_select", rotulo: "Parceiro Select", grupo: "parceiros", descricao: "Área do parceiro; catálogo em vitrine" },
-  { id: "parceiro_entrada", rotulo: "Parceiro em entrada", grupo: "parceiros", descricao: "Ainda sem contrato assinado" },
-  { id: "parcerias", rotulo: "Gerente de parcerias", grupo: "wise", descricao: "Área da Wise: gestão do programa e da comunidade" },
-  { id: "consultor", rotulo: "Consultor", grupo: "wise", descricao: "Área da Wise: diagnósticos, carteira e clientes do grupo" },
-  { id: "comercial", rotulo: "Comercial", grupo: "wise", descricao: "Área da Wise: indicações e clientes do grupo" },
-  { id: "financeiro", rotulo: "Financeiro", grupo: "wise", descricao: "Área da Wise: comissões" },
+  { id: "empresa", rotulo: "Empresa da comunidade", grupo: "empresas", descricao: "Comunidade e Indicar; cliente do Grupo Tríade tem o selo e as condições" },
+  { id: "parceiro", rotulo: "Parceiro", grupo: "parceiros", descricao: "Mesmo menu em qualquer nível; o nível muda o que está liberado" },
+  { id: "time", rotulo: "Time do grupo", grupo: "wise", descricao: "Indicações, diagnósticos e consulta aos parceiros" },
+  { id: "financeiro", rotulo: "Financeiro", grupo: "wise", descricao: "Comissões a pagar" },
 ];
 type Grupo = "todos" | "empresas" | "parceiros" | "wise";
 const GRUPOS: { id: Grupo; rotulo: string }[] = [
@@ -163,7 +158,7 @@ export default function VerComoAdmin() {
                     {t.contas.map((c) => (
                       <li key={c.perfil_id} className="flex flex-col gap-2 border-b border-white/5 px-4 py-3 last:border-0 sm:flex-row sm:items-center">
                         <div className="min-w-0 flex-1">
-                          <p className="truncate font-medium">{c.nome}{c.demonstracao && <span className="ml-2 align-middle"><Pilula tom="info">Demonstração</Pilula></span>}{c.responsavel && <span className="ml-2 align-middle"><Pilula>Responsável</Pilula></span>}{!c.ativo && <span className="ml-2 align-middle"><Pilula tom="perigo">Desativada</Pilula></span>}</p>
+                          <p className="truncate font-medium">{c.nome}{c.demonstracao && <span className="ml-2 align-middle"><Pilula tom="info">Demonstração</Pilula></span>}{c.detalhe && <span className="ml-2 align-middle"><Pilula tom={c.detalhe === "Cliente do Grupo Tríade" ? "alerta" : undefined}>{c.detalhe}</Pilula></span>}{c.responsavel && <span className="ml-2 align-middle"><Pilula>Responsável</Pilula></span>}{!c.ativo && <span className="ml-2 align-middle"><Pilula tom="perigo">Desativada</Pilula></span>}</p>
                           <p className="truncate text-xs text-neutro-300">{[c.empresa, c.email].filter(Boolean).join(" · ")}</p>
                           <p className="text-xs text-neutro-300">
                             {c.ultimo_acesso ? `Último acesso em ${data(c.ultimo_acesso)}` : "Ainda não entrou"}

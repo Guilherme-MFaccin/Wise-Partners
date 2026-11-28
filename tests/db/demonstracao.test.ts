@@ -16,15 +16,16 @@ async function criar(q: Q) {
   await q.sql("insert into auth.users (id, email) select gen_random_uuid(), email from public.convites where email like 'demo.%@example.com'");
   await q.sql(passo3);
   const r = await q.sql("select id, email, public.tipo_acesso(p) tipo from public.perfis p where demonstracao");
-  return Object.fromEntries(r.map((x: any) => [x.tipo, x.id])) as Record<string, string>;
+  // Chave pelo e-mail (demo.<tipo antigo>@example.com): desde 28/11/2026 o tipo de acesso agrupa as contas (parceiro, empresa, time)
+  return Object.fromEntries(r.map((x: any) => [x.email.split("@")[0].slice(5), x.id])) as Record<string, string>;
 }
 
 describe("Contas de demonstração", () => {
   it("cria uma conta para cada tipo de acesso, todas marcadas, e os scripts podem rodar de novo", () =>
     transacao(async (q) => {
       const contas = await criar(q);
-      expect(Object.keys(contas).sort()).toEqual(["cliente_grupo", "comercial", "consultor", "financeiro", "membro", "parceiro_elite",
-        "parceiro_entrada", "parceiro_premium", "parceiro_select", "parcerias"]);
+      expect(Object.keys(contas).sort()).toEqual(["cliente", "comercial", "comunidade", "consultor", "elite", "entrada", "financeiro",
+        "gerente", "premium", "select"]);
       await q.sql(passo1); await q.sql(passo3);
       expect((await q.um("select count(*)::int n from public.perfis where demonstracao")).n).toBe(10);
       expect((await q.um("select count(*)::int n from public.parceiros where demonstracao")).n).toBe(6);
@@ -50,11 +51,13 @@ describe("Contas de demonstração", () => {
       const contas = await criar(q);
       await q.como(U.admin);
       const lista = await q.sql("select tipo, demonstracao from public.contas_para_ver_como() where demonstracao");
-      expect(lista).toHaveLength(10);
-      await q.como(contas.parcerias);
+      // A conta do antigo gerente de parcerias é Gestão e, como os administradores, não entra na lista
+      expect(lista).toHaveLength(9);
+      expect([...new Set(lista.map((c: any) => c.tipo))].sort()).toEqual(["empresa", "financeiro", "parceiro", "time"]);
+      await q.como(contas.gerente);
       expect((await q.um("select count(*)::int n from public.parceiros where demonstracao")).n).toBe(6);
       expect((await q.sql("select nome from public.ranking(null, null)")).map((r: any) => r.nome)).toContain("Demonstração Parceiro Elite");
-      await q.como(contas.parceiro_elite);
+      await q.como(contas.elite);
       expect((await q.um("select public.acesso_comunidade()->>'nivel' n")).n).toBe("elite");
     }));
 
@@ -62,9 +65,9 @@ describe("Contas de demonstração", () => {
     transacao(async (q) => {
       const contas = await criar(q);
       await q.sistema();
-      await q.sql("insert into public.notificacoes (usuario_id, tipo, titulo) values ($1, 'teste', 'Aviso')", [contas.parcerias]);
-      expect((await q.um("select enviar_email from public.notificacoes where usuario_id = $1", [contas.parcerias])).enviar_email).toBe(false);
-      await q.como(contas.parcerias);
-      expect(await q.falha("update public.perfis set demonstracao = false where id = $1", [contas.parcerias])).toMatch(/administradores/);
+      await q.sql("insert into public.notificacoes (usuario_id, tipo, titulo) values ($1, 'teste', 'Aviso')", [contas.gerente]);
+      expect((await q.um("select enviar_email from public.notificacoes where usuario_id = $1", [contas.gerente])).enviar_email).toBe(false);
+      await q.como(contas.gerente);
+      expect(await q.falha("update public.perfis set demonstracao = false where id = $1", [contas.gerente])).toMatch(/administradores/);
     }));
 });

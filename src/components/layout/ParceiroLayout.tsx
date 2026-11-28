@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link, Outlet, useNavigate } from "react-router-dom";
-import { Bell, LogOut, Menu, UserCircle } from "lucide-react";
+import { LogOut, Menu, UserCircle } from "lucide-react";
+import { PainelAvisos } from "@/components/comum/PainelAvisos";
 import { useAuth } from "@/hooks/useAuth";
 import { AvisoSenhaProvisoria } from "@/components/conta/AvisoSenhaProvisoria";
 import { useNaoLidas } from "@/hooks/useNotificacoes";
@@ -34,9 +35,7 @@ export function useSecoes() {
     return (!x.responsavel || !!perfil?.is_responsavel_parceiro) && (!x.onboarding || temPlano) && (!x.comercial || comercial);
   });
   if (!membro) return secoes;
-  return secoes
-    .map((s) => ({ ...s, rotulo: s.rotuloMembro ?? s.rotulo }))
-    .sort((x, y) => ORDEM_MEMBRO.indexOf(x.id) - ORDEM_MEMBRO.indexOf(y.id));
+  return [...secoes].sort((x, y) => ORDEM_MEMBRO.indexOf(x.id) - ORDEM_MEMBRO.indexOf(y.id));
 }
 
 function Contador({ n }: { n: number }) {
@@ -57,7 +56,7 @@ function useContadores() {
 function Navegacao({ onNavegar }: { onNavegar?: () => void }) {
   const c = useContadores();
   return <MenuSecoes secoes={useSecoes()} onNavegar={onNavegar}
-    extra={(s) => (s.id === "comunidade" ? <Contador n={c.comunicados + c.notificacoes} /> : s.id === "catalogo" ? <Contador n={c.pedidos} /> : null)} />;
+    extra={(s) => (s.id === "catalogo" ? <Contador n={c.pedidos} /> : null)} />;
 }
 
 function AbasDaSecao() {
@@ -70,7 +69,8 @@ export function ParceiroLayout() {
   const navigate = useNavigate();
   const [menu, setMenu] = useState(false);
   const rolou = useRolou();
-  const { data: n = 0 } = useNaoLidas();
+  const hub = useAcessoHub();
+  const ehMembroSemParceria = !!hub.data && !hub.data.parceiroPrograma;
   const rodape = (
     <div className="borda-material shrink-0 border-t pt-4">
       <Link to="/parceiro/conta" onClick={() => setMenu(false)} className="pressionavel flex items-center gap-2 rounded-[10px] px-2 py-1.5 hover:bg-white/5">
@@ -113,10 +113,7 @@ export function ParceiroLayout() {
             </Sheet>
             <Logo className="h-6" />
           </div>
-          <Link to="/parceiro/notificacoes" className="pressionavel relative rounded-full p-2 hover:bg-white/[0.06]" aria-label="Notificações">
-            <Bell className="h-5 w-5" />
-            {n > 0 && <span className="absolute -right-0.5 -top-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-menta-500 px-1 text-[11px] font-bold text-primary-foreground">{n}</span>}
-          </Link>
+          <PainelAvisos comunicados={ehMembroSemParceria ? undefined : "/parceiro/comunicados"} />
         </header>
         <AvisoSenhaProvisoria />
         <main className="mx-auto w-full max-w-6xl px-4 pb-10 pt-4 sm:px-6"><AbasDaSecao /><Outlet /></main>

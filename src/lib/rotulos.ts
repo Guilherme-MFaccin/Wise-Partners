@@ -1,12 +1,13 @@
 // Rótulos em português para os códigos do banco. Textos sem travessão nem meia-risca.
 
 export const PAPEIS: Record<string, string> = {
-  admin: "Administrador",
-  parcerias: "Time de parcerias",
-  consultor: "Consultor ou gerente de conta",
-  comercial: "Comercial",
+  // Dois papéis internos desde 28/11/2026; os antigos aparecem com o nome do papel novo
+  admin: "Gestão",
+  parcerias: "Gestão",
+  consultor: "Time do grupo",
+  comercial: "Time do grupo",
   financeiro: "Financeiro",
-  parceiro: "Usuário de parceiro",
+  parceiro: "Usuário de empresa",
 };
 
 export const ETAPAS: Record<string, string> = {

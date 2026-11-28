@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
-import { ListChecks, Route, Sparkles } from "lucide-react";
+import { ListChecks, Route } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { Cabecalho } from "@/components/comum/Cabecalho";
@@ -12,7 +12,6 @@ import { ListaCompleta } from "@/components/painel/ListaCompleta";
 import { PainelJornada, type PainelV2 } from "@/components/painel/PainelJornada";
 import { calcularPeriodo, SeletorPeriodo, type Periodo } from "@/components/painel/periodo";
 import { normalizarPainel } from "@/components/painel/pauta";
-import { PautaDialog } from "@/components/painel/PautaDialog";
 import { BlocoMetas } from "@/components/metas/BlocoMetas";
 import { FunilReverso } from "@/components/metas/FunilReverso";
 import { useMetasTrimestre } from "@/components/metas/dados";
@@ -28,7 +27,6 @@ export default function Painel() {
   const [params, setParams] = useSearchParams();
   const aba: Aba = params.get("aba") === "lista" ? "lista" : "jornada";
   const [periodo, setPeriodo] = useState<Periodo>(() => calcularPeriodo("7d"));
-  const [pautaAberta, setPautaAberta] = useState(false);
 
   const v1 = useQuery({
     queryKey: ["painel", periodo.inicio, periodo.fim],
@@ -65,11 +63,6 @@ export default function Painel() {
       <Cabecalho
         titulo="Painel da semana"
         descricao="Estamos no ritmo das metas do trimestre e o que pede atenção nesta semana?"
-        acoes={
-          <Button onClick={() => setPautaAberta(true)} disabled={!p}>
-            <Sparkles /> Pauta da semana
-          </Button>
-        }
       />
 
       {metas.isLoading && <Carregando />}
@@ -113,7 +106,6 @@ export default function Painel() {
         </TabsContent>
       </Tabs>
 
-      <PautaDialog aberto={pautaAberta} onOpenChange={setPautaAberta} painel={p} />
     </div>
   );
 }

@@ -8,7 +8,8 @@ import { cors, erro, json } from "../_shared/cors.ts";
 import { admin, perfilDaRequisicao, urlDoApp } from "../_shared/supabase.ts";
 import { enviarEmail, layoutEmail, modeloEmail } from "../_shared/email.ts";
 
-const PAPEIS = ["admin", "parcerias", "consultor", "comercial", "financeiro", "parceiro"];
+// Dois papéis internos desde 28/11/2026 (Gestão e Time do grupo) e o acesso de empresa; Financeiro é marcação
+const PAPEIS = ["admin", "consultor", "parceiro"];
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
@@ -22,6 +23,7 @@ Deno.serve(async (req) => {
     let parceiroId: string | null = b.parceiro_id ?? null;
     let responsavel = !!b.is_responsavel_parceiro;
     const diretor = !!b.is_diretor;
+    const financeiro = !!b.is_financeiro;
     const senha = String(b.senha ?? "");
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) || !nome) return erro("Informe nome e e-mail válidos.");
     if (senha.length < 6) return erro("A senha provisória precisa de pelo menos 6 caracteres.");
@@ -31,12 +33,12 @@ Deno.serve(async (req) => {
       // tudo permitido
     } else if (quem.papel === "parcerias") {
       if (papel !== "parceiro") return erro("O time de parcerias convida apenas usuários de parceiros.", 403);
-      if (diretor) return erro("Sem permissão.", 403);
+      if (diretor || financeiro) return erro("Sem permissão.", 403);
     } else if ((quem.papel === "consultor" || quem.papel === "comercial") && papel === "parceiro" && parceiroId) {
       // Catálogo de parceiros (FO-19): consultores da Wise e a CS da Tríade criam o acesso das empresas clientes do grupo
       const { data: alvo } = await admin().from("parceiros").select("cliente_grupo").eq("id", parceiroId).maybeSingle();
-      if (!alvo?.cliente_grupo) return erro("Consultores e comercial criam acesso só para empresas clientes do grupo.", 403);
-      if (diretor) return erro("Sem permissão.", 403);
+      if (!alvo?.cliente_grupo) return erro("O Time do grupo cria acesso só para empresas clientes do grupo.", 403);
+      if (diretor || financeiro) return erro("Sem permissão.", 403);
     } else if (quem.papel === "parceiro" && quem.is_responsavel_parceiro) {
       papel = "parceiro";
       parceiroId = quem.parceiro_id;
@@ -58,7 +60,7 @@ Deno.serve(async (req) => {
       email, nome, papel,
       empresa_grupo_id: papel === "parceiro" ? null : b.empresa_grupo_id,
       parceiro_id: papel === "parceiro" ? parceiroId : null,
-      is_diretor: diretor, is_responsavel_parceiro: papel === "parceiro" && responsavel,
+      is_diretor: diretor, is_financeiro: papel !== "parceiro" && financeiro, is_responsavel_parceiro: papel === "parceiro" && responsavel,
       convidado_por: quem.id,
     };
     const up = await sb.from("convites").upsert(convite);
@@ -80,7 +82,7 @@ Deno.serve(async (req) => {
       if (at.error) return erro(at.error.message);
       const ins = await sb.from("perfis").insert({
         id: jaNoAuth.id, nome, email, papel, empresa_grupo_id: convite.empresa_grupo_id, parceiro_id: convite.parceiro_id,
-        is_diretor: convite.is_diretor, is_responsavel_parceiro: convite.is_responsavel_parceiro,
+        is_diretor: convite.is_diretor, is_financeiro: convite.is_financeiro, is_responsavel_parceiro: convite.is_responsavel_parceiro,
       });
       if (ins.error) return erro(ins.error.message);
       await sb.from("convites").delete().eq("email", email);

@@ -20,13 +20,13 @@ import { RedefinirSenhaDialog } from "@/components/usuarios/RedefinirSenhaDialog
 
 type Perfil = UsuarioLinha & { created_at: string; empresa: { nome: string } | null; parceiro: { nome_fantasia: string } | null };
 type Convite = {
-  email: string; nome: string | null; papel: string; created_at: string; is_diretor: boolean; is_responsavel_parceiro: boolean;
+  email: string; nome: string | null; papel: string; created_at: string; is_diretor: boolean; is_financeiro?: boolean; is_responsavel_parceiro: boolean;
   empresa: { nome: string } | null; parceiro: { nome_fantasia: string } | null;
 };
 type Historico = { id: number; registro_id: string; campo: string; valor_anterior: string | null; valor_novo: string | null; autor_id: string | null; created_at: string };
 
 const CAMPOS_HISTORICO: Record<string, string> = {
-  criado: "Acesso criado", senha: "Senha", email: "E-mail", papel: "Papel", ativo: "Ativo", is_diretor: "Diretor",
+  criado: "Acesso criado", senha: "Senha", email: "E-mail", papel: "Papel", ativo: "Ativo", is_diretor: "Diretor", is_financeiro: "Financeiro",
   is_responsavel_parceiro: "Responsável do parceiro", parceiro_id: "Parceiro",
 };
 
@@ -46,14 +46,14 @@ export default function Usuarios() {
     enabled: isParcerias,
     queryKey: ["usuarios"],
     queryFn: async () => ok<any>(await supabase.from("perfis")
-      .select("id, nome, email, papel, empresa_grupo_id, parceiro_id, is_diretor, is_responsavel_parceiro, ativo, created_at, empresa:empresas_grupo(nome), parceiro:parceiros!perfis_parceiro_fk(nome_fantasia)")
+      .select("id, nome, email, papel, empresa_grupo_id, parceiro_id, is_diretor, is_financeiro, is_responsavel_parceiro, ativo, created_at, empresa:empresas_grupo(nome), parceiro:parceiros!perfis_parceiro_fk(nome_fantasia)")
       .order("nome")) as Perfil[],
   });
   const convitesQ = useQuery({
     enabled: isParcerias,
     queryKey: ["convites"],
     queryFn: async () => ok<any>(await supabase.from("convites")
-      .select("email, nome, papel, created_at, is_diretor, is_responsavel_parceiro, empresa:empresas_grupo(nome), parceiro:parceiros!convites_parceiro_fk(nome_fantasia)")
+      .select("email, nome, papel, created_at, is_diretor, is_financeiro, is_responsavel_parceiro, empresa:empresas_grupo(nome), parceiro:parceiros!convites_parceiro_fk(nome_fantasia)")
       .order("created_at", { ascending: false })) as Convite[],
   });
   const historicoQ = useQuery({
@@ -109,6 +109,7 @@ export default function Usuarios() {
             <p className="font-semibold">{p.nome || p.email}</p>
             <Pilula tom="info">{rotulo(PAPEIS, p.papel)}</Pilula>
             {p.is_diretor && <Pilula tom="menta">Diretor</Pilula>}
+            {p.is_financeiro && <Pilula>Financeiro</Pilula>}
             {p.is_responsavel_parceiro && <Pilula tom="menta">Responsável do parceiro</Pilula>}
             {!p.ativo && <Pilula tom="perigo">Inativo</Pilula>}
           </div>
@@ -162,6 +163,7 @@ export default function Usuarios() {
                       <span className="font-semibold">{c.nome ?? c.email}</span>
                       <Pilula tom="info">{rotulo(PAPEIS, c.papel)}</Pilula>
                       {c.is_diretor && <Pilula tom="menta">Diretor</Pilula>}
+                      {c.is_financeiro && <Pilula>Financeiro</Pilula>}
                       {c.is_responsavel_parceiro && <Pilula tom="menta">Responsável do parceiro</Pilula>}
                     </div>
                     <p className="break-all text-muted-foreground">

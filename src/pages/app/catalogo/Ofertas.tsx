@@ -3,6 +3,7 @@ import { useSearchParams } from "react-router-dom";
 import { Check, Pause, X } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { Cabecalho } from "@/components/comum/Cabecalho";
+import { Visoes } from "@/components/comum/Visoes";
 import { Carregando, ErroCarga, Vazio } from "@/components/comum/Estados";
 import { Pilula } from "@/components/comum/Selos";
 import { Button } from "@/components/ui/button";
@@ -26,6 +27,7 @@ export default function OfertasCatalogo() {
   const lista = q.data ?? [];
   return (
     <div>
+      <Visoes rotulo="Ofertas e pedidos" itens={[{ to: "/app/catalogo", rotulo: "Ofertas" }, { to: "/app/catalogo/pedidos", rotulo: "Pedidos" }]} />
       <Cabecalho titulo="Ofertas do catálogo" descricao="Que ofertas esperam a validação da Wise e o que já está no ar para os membros?" />
       <div role="tablist" aria-label="Situação das ofertas" className="mb-5 flex w-fit max-w-full gap-1 overflow-x-auto rounded-[10px] border border-white/10 bg-card p-1">
         {VISOES.map((v) => (
