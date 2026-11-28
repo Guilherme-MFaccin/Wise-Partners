@@ -1,18 +1,20 @@
+import { ShieldCheck } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { nomeNivel, rotulo, STATUS_ATIVIDADE } from "@/lib/rotulos";
 
-// Cores dos níveis só em selos e marcações de nível (constituição).
+// Selo de nível (28/11/2026): o preto com dourado saiu. Elite em menta cheio, Premium em menta claro, Select em neutro,
+// sempre com o escudo, igual ao selo da Comunidade.
 const CORES_NIVEL: Record<string, string> = {
-  A: "bg-nivel-elite text-nivel-dourado border border-nivel-dourado/60",
-  B: "bg-nivel-premium text-puro border border-puro/20",
-  C: "bg-nivel-select text-puro border border-puro/20",
+  A: "bg-menta-500 text-primary-foreground",
+  B: "bg-menta-500/15 text-menta-400",
+  C: "bg-white/10 text-foreground",
 };
 
 export function SeloNivel({ tipo, nivel, className }: { tipo?: string | null; nivel?: string | null; className?: string }) {
   if (!nivel) return <Pilula className={className}>Sem nível</Pilula>;
   return (
-    <span className={cn("inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold", CORES_NIVEL[nivel], className)}>
-      {nomeNivel(tipo, nivel)}
+    <span className={cn("inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-semibold", CORES_NIVEL[nivel], className)}>
+      <ShieldCheck className="h-3.5 w-3.5" aria-hidden />{nomeNivel(tipo, nivel)}
     </span>
   );
 }

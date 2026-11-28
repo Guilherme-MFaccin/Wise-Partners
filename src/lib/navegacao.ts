@@ -31,36 +31,35 @@ export const SECOES_INTERNAS: SecaoNav[] = [
   {
     id: "parceiros", rotulo: "Parceiros", icone: Building2, descricao: "Carteira de parceiros e Base Ativa",
     abas: [
-      { to: "/app/parceiros", rotulo: "Carteira", papeis: GESTAO_E_TIME, prefixos: ["/app/parceiros/"] },
+      { to: "/app/parceiros", rotulo: "Carteira", papeis: GESTAO, prefixos: ["/app/parceiros/"] },
       { to: "/app/base-ativa", rotulo: "Base Ativa", papeis: GESTAO },
     ],
   },
   {
-    id: "catalogo", rotulo: "Comunidade", icone: Store, descricao: "Empresas da comunidade, ofertas e pedidos",
+    // Time do grupo (28/11/2026): a vitrine para apresentar empresas a um cliente e os links e a formação para o dia a dia
+    id: "catalogo", rotulo: "Comunidade", icone: Store, descricao: "Vitrine, empresas, ofertas, pedidos e links",
     abas: [
+      { to: "/app/comunidade", rotulo: "Vitrine", papeis: GESTAO_E_TIME, prefixos: ["/app/comunidade/"] },
       { to: "/app/catalogo/membros", rotulo: "Empresas", papeis: GESTAO, prefixos: ["/app/catalogo/clientes"] },
       { to: "/app/catalogo", rotulo: "Ofertas e pedidos", papeis: GESTAO, exato: true, prefixos: ["/app/catalogo/pedidos"] },
+      { to: "/app/links", rotulo: "Links importantes", papeis: GESTAO_E_TIME },
     ],
   },
   {
     id: "oportunidades", rotulo: "Oportunidades", icone: Handshake, descricao: "Indicações, diagnósticos e comissões",
     abas: [
-      { to: "/app/indicacoes", rotulo: "Indicações", papeis: GESTAO_E_TIME },
+      { to: "/app/indicacoes", rotulo: "Indicações", papeis: GESTAO },
       { to: "/app/diagnosticos", rotulo: "Diagnósticos", papeis: GESTAO_E_TIME },
       { to: "/app/comissoes", rotulo: "Comissões", papeis: [...GESTAO, ...FINANCEIRO] },
     ],
   },
   {
-    id: "resultados", rotulo: "Resultados", icone: BarChart3, descricao: "Estamos no ritmo? O canal se paga?",
-    abas: [
-      { to: "/app/painel", rotulo: "Painel", papeis: GESTAO },
-      { to: "/app/resultado", rotulo: "Canal e custo", papeis: ["admin"], prefixos: ["/app/custos"] },
-    ],
+    id: "resultados", rotulo: "Resultados", icone: BarChart3, descricao: "O programa está trazendo empresas, indicações e clientes?",
+    abas: [{ to: "/app/resultados", rotulo: "Resultados", papeis: GESTAO }],
   },
   {
-    id: "ajustes", rotulo: "Ajustes", icone: Settings2, descricao: "Regras, usuários, capacitação e Ver como",
+    id: "ajustes", rotulo: "Ajustes", icone: Settings2, descricao: "Usuários, capacitação e Ver como",
     abas: [
-      { to: "/app/configuracoes", rotulo: "Regras", papeis: GESTAO },
       { to: "/app/usuarios", rotulo: "Usuários", papeis: GESTAO },
       { to: "/app/capacitacao", rotulo: "Capacitação", papeis: GESTAO },
       { to: "/app/programa/ver-como", rotulo: "Ver como", papeis: GESTAO },
@@ -97,24 +96,19 @@ export const SECOES_PARCEIRO: SecaoParceiro[] = [
     ],
   },
   {
-    id: "catalogo", rotulo: "Comunidade", icone: Store, descricao: "Comunidade Wise Partners: parceiros, ofertas e pedidos",
+    // Toda empresa tem a sua página na Comunidade (28/11/2026); Minhas ofertas virou parte dela
+    id: "catalogo", rotulo: "Comunidade", icone: Store, descricao: "Comunidade Wise Partners: empresas, a sua página e os pedidos",
     abas: [
-      { to: "/parceiro/catalogo", rotulo: "Parceiros e ofertas", hub: "ver", membro: true },
-      { to: "/parceiro/ofertas", rotulo: "Minhas ofertas", hub: "ofertar", membro: true },
+      { to: "/parceiro/catalogo", rotulo: "Comunidade", hub: "ver", membro: true },
+      { to: "/parceiro/ficha", rotulo: "Minha página", membro: true },
       { to: "/parceiro/pedidos", rotulo: "Pedidos", hub: "pedidos", membro: true, contador: "pedidos" },
     ],
   },
   {
-    id: "parceria", rotulo: "Minha parceria", icone: Award, descricao: "Nível, combinados, capacitação e a sua página",
+    id: "parceria", rotulo: "Minha parceria", icone: Award, descricao: "Capacitação e as regras do programa",
     abas: [
-      { to: "/parceiro/nivel", rotulo: "Meu nível" },
-      { to: "/parceiro/parceria", rotulo: "O que combinamos" },
-      { to: "/parceiro/acoes", rotulo: "Ações conjuntas" },
-      { to: "/parceiro/ficha", rotulo: "Minha página" },
       { to: "/parceiro/capacitacao", rotulo: "Capacitação", prefixos: ["/parceiro/capacitacao/"] },
-      { to: "/parceiro/materiais", rotulo: "Kit e materiais" },
       { to: "/parceiro/regras", rotulo: "Regras" },
-      { to: "/parceiro/usuarios", rotulo: "Usuários", responsavel: true },
     ],
   },
 ];

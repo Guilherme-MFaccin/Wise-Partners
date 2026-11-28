@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { ArrowRight, Clock, Info, Lock, Search, ShieldAlert, ShieldCheck, SlidersHorizontal } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -9,6 +9,7 @@ import { ErroCarga, Vazio } from "@/components/comum/Estados";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { AvatarEmpresa, DialogoParceria } from "@/components/catalogo/Componentes";
+import { SeloNivelComunidade } from "@/components/catalogo/PaginaEmpresa";
 import { useAcessoHub, useComunidadeParceiros, type ParceiroComunidade } from "@/components/catalogo/dados";
 
 // Comunidade Wise Partners (28/11/2026, respostas T1 e X2): vitrine de parceiros no modelo de hub de soluções.
@@ -27,9 +28,12 @@ export const DORES: { id: string; rotulo: string; categorias: string[] }[] = [
   { id: "fora", rotulo: "Quero vender para fora", categorias: ["Comércio exterior e logística internacional"] },
 ];
 
+// Tipo de empresa e, para parceiros com contrato, o nível
+export const TIPOS_COMUNIDADE: { id: string; rotulo: string }[] = [
+  { id: "comercial", rotulo: "Parceiros" }, { id: "cliente", rotulo: "Empresas da comunidade" }, { id: "institucional", rotulo: "Entidades" },
+];
 export const NIVEIS_COMUNIDADE: { id: string; rotulo: string }[] = [
   { id: "elite", rotulo: "Parceiro Elite" }, { id: "premium", rotulo: "Parceiro Premium" }, { id: "select", rotulo: "Parceiro Select" },
-  { id: "empresa", rotulo: "Empresa da comunidade" },
 ];
 
 function EsqueletoCatalogo() {
@@ -104,34 +108,24 @@ function AvisoAcesso({ aoPedirParceria }: { aoPedirParceria: () => void }) {
   );
 }
 
-function SeloNivelComunidade({ nivel }: { nivel: string | null }) {
-  if (!nivel) return null;
-  const rotulo = nivel === "elite" ? "Elite" : nivel === "premium" ? "Premium" : "Select";
-  return (
-    <span className={cn("inline-flex shrink-0 items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-semibold uppercase tracking-[0.06em]",
-      nivel === "elite" ? "border-menta-500/40 bg-menta-500/10 text-menta-400" : "border-white/15 text-muted-foreground")}>
-      <ShieldCheck className="h-3 w-3" aria-hidden />{rotulo}
-    </span>
-  );
-}
-
-function CartaoParceiro({ p }: { p: ParceiroComunidade }) {
+function CartaoParceiro({ p, base }: { p: ParceiroComunidade; base: string }) {
   const anos = p.ano_fundacao ? Math.max(0, new Date().getFullYear() - p.ano_fundacao) : null;
   return (
     <li className="flex min-w-0">
-      <Link to={`/parceiro/catalogo/${p.parceiro_id}`}
+      <Link to={`${base}/${p.parceiro_id}`}
         className="pressionavel group flex w-full min-w-0 flex-col rounded-[18px] border border-white/10 bg-card p-5 transition-colors hover:border-menta-500/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
         <div className="flex items-start justify-between gap-3">
           <AvatarEmpresa nome={p.nome} caminho={p.logo_caminho} />
-          <SeloNivelComunidade nivel={p.nivel} />
+          <SeloNivelComunidade nivel={p.nivel} tipo={p.tipo} />
         </div>
         {p.categoria && <p className="mt-4 text-[11px] font-semibold uppercase tracking-[0.08em] text-muted-foreground">{p.categoria}</p>}
         <h3 className="mt-1 break-words text-[1.1875rem] font-semibold leading-snug tracking-[-0.014em]">{p.nome}</h3>
-        {(p.cliente_grupo || p.condicoes > 0 || p.propria) && (
+        {p.chamada && p.chamada !== p.categoria && <p className="mt-0.5 line-clamp-2 text-sm text-muted-foreground">{p.chamada}</p>}
+        {(p.cliente_grupo || p.ofertas > 0 || p.propria) && (
           <div className="mt-2 flex flex-wrap gap-1.5">
             {p.propria && <Pilula tom="info">Sua empresa</Pilula>}
             {p.cliente_grupo && <Pilula tom="alerta">Cliente do Grupo Tríade</Pilula>}
-            {p.condicoes > 0 && <Pilula tom="menta">Condições exclusivas</Pilula>}
+            {p.ofertas > 0 && <Pilula tom="menta">Ofertas especiais</Pilula>}
           </div>
         )}
         {p.o_que_faz && <p className="mt-3 line-clamp-3 text-sm text-muted-foreground">{p.o_que_faz}</p>}
@@ -146,16 +140,17 @@ function CartaoParceiro({ p }: { p: ParceiroComunidade }) {
   );
 }
 
-function Filtros({ parceiros, nivel, setNivel, categoria, setCategoria, selo, setSelo }: {
-  parceiros: ParceiroComunidade[]; nivel: string; setNivel: (v: string) => void; categoria: string; setCategoria: (v: string) => void;
-  selo: string; setSelo: (v: string) => void;
+function Filtros({ parceiros, tipo, setTipo, nivel, setNivel, categoria, setCategoria, selo, setSelo }: {
+  parceiros: ParceiroComunidade[]; tipo: string; setTipo: (v: string) => void; nivel: string; setNivel: (v: string) => void;
+  categoria: string; setCategoria: (v: string) => void; selo: string; setSelo: (v: string) => void;
 }) {
   const contagem = useMemo(() => {
     const m = new Map<string, number>();
     for (const p of parceiros) for (const c of new Set(p.categorias)) m.set(c, (m.get(c) ?? 0) + 1);
     return [...m.entries()].sort((a, b) => a[0].localeCompare(b[0], "pt-BR"));
   }, [parceiros]);
-  const porNivel = (id: string) => parceiros.filter((p) => (id === "empresa" ? !p.nivel : p.nivel === id)).length;
+  const porNivel = (id: string) => parceiros.filter((p) => p.nivel === id).length;
+  const porTipo = (id: string) => parceiros.filter((p) => p.tipo === id).length;
   const opcao = (ativo: boolean, rotulo: string, n: number | null, aoClicar: () => void) => (
     <button type="button" onClick={aoClicar} aria-pressed={ativo}
       className={cn("pressionavel flex min-h-9 w-full items-center justify-between gap-2 rounded-[10px] px-3 text-left text-sm hover:bg-white/5",
@@ -166,10 +161,14 @@ function Filtros({ parceiros, nivel, setNivel, categoria, setCategoria, selo, se
   );
   return (
     <div className="space-y-5">
-      <section aria-labelledby="f-nivel" className="rounded-[14px] border border-white/10 bg-card p-3">
-        <h2 id="f-nivel" className="px-1 pb-2 text-sm font-semibold">Nível de parceria</h2>
-        {NIVEIS_COMUNIDADE.map((n) => <div key={n.id}>{opcao(nivel === n.id, n.rotulo, porNivel(n.id), () => setNivel(nivel === n.id ? "" : n.id))}</div>)}
+      <section aria-labelledby="f-tipo" className="rounded-[14px] border border-white/10 bg-card p-3">
+        <h2 id="f-tipo" className="px-1 pb-2 text-sm font-semibold">Tipo de empresa</h2>
+        {TIPOS_COMUNIDADE.filter((t) => porTipo(t.id) > 0).map((t) => <div key={t.id}>{opcao(tipo === t.id, t.rotulo, porTipo(t.id), () => setTipo(tipo === t.id ? "" : t.id))}</div>)}
       </section>
+      {NIVEIS_COMUNIDADE.some((n) => porNivel(n.id) > 0) && <section aria-labelledby="f-nivel" className="rounded-[14px] border border-white/10 bg-card p-3">
+        <h2 id="f-nivel" className="px-1 pb-2 text-sm font-semibold">Nível do parceiro</h2>
+        {NIVEIS_COMUNIDADE.filter((n) => porNivel(n.id) > 0).map((n) => <div key={n.id}>{opcao(nivel === n.id, n.rotulo, porNivel(n.id), () => setNivel(nivel === n.id ? "" : n.id))}</div>)}
+      </section>}
       <section aria-labelledby="f-cat" className="rounded-[14px] border border-white/10 bg-card p-3">
         <h2 id="f-cat" className="px-1 pb-2 text-sm font-semibold">Categorias</h2>
         {opcao(!categoria, "Todas", parceiros.length, () => setCategoria(""))}
@@ -177,16 +176,18 @@ function Filtros({ parceiros, nivel, setNivel, categoria, setCategoria, selo, se
       </section>
       <section aria-labelledby="f-selo" className="rounded-[14px] border border-white/10 bg-card p-3">
         <h2 id="f-selo" className="px-1 pb-2 text-sm font-semibold">Selos</h2>
-        {opcao(selo === "condicoes", "Condições exclusivas", parceiros.filter((p) => p.condicoes > 0).length, () => setSelo(selo === "condicoes" ? "" : "condicoes"))}
+        {opcao(selo === "condicoes", "Ofertas especiais", parceiros.filter((p) => p.ofertas > 0).length, () => setSelo(selo === "condicoes" ? "" : "condicoes"))}
         {opcao(selo === "cliente", "Cliente do Grupo Tríade", parceiros.filter((p) => p.cliente_grupo).length, () => setSelo(selo === "cliente" ? "" : "cliente"))}
       </section>
     </div>
   );
 }
 
-export default function Catalogo() {
+// `interno`: a mesma vitrine para o time da Wise (/app/comunidade), com as ações do time no cabeçalho
+export default function Catalogo({ interno = false, acoes }: { interno?: boolean; acoes?: ReactNode }) {
   const acesso = useAcessoHub();
-  const lista = useComunidadeParceiros(!!acesso.data);
+  const lista = useComunidadeParceiros(interno || !!acesso.data);
+  const base = interno ? "/app/comunidade" : "/parceiro/catalogo";
   const [params, setParams] = useSearchParams();
   const [parceria, setParceria] = useState(false);
   const [filtrosAbertos, setFiltrosAbertos] = useState(false);
@@ -194,6 +195,7 @@ export default function Catalogo() {
   const categoria = params.get("categoria") ?? "";
   const dor = params.get("dor") ?? "";
   const nivel = params.get("nivel") ?? "";
+  const tipo = params.get("tipo") ?? "";
   const selo = params.get("selo") ?? "";
   const mudar = (k: string, v: string) => setParams((atual) => {
     const n = new URLSearchParams(atual);
@@ -209,26 +211,27 @@ export default function Catalogo() {
   const visiveis = parceiros.filter((p) =>
     (!categoria || p.categorias.includes(categoria))
     && (!categoriasDor || p.categorias.some((c) => categoriasDor.includes(c)))
-    && (!nivel || (nivel === "empresa" ? !p.nivel : p.nivel === nivel))
-    && (!selo || (selo === "condicoes" ? p.condicoes > 0 : p.cliente_grupo))
+    && (!tipo || p.tipo === tipo)
+    && (!nivel || p.nivel === nivel)
+    && (!selo || (selo === "condicoes" ? p.ofertas > 0 : p.cliente_grupo))
     && (!termo || `${p.nome} ${p.o_que_faz ?? ""} ${p.para_quem ?? ""} ${p.categorias.join(" ")}`.toLowerCase().includes(termo)));
-  const filtrando = !!(busca || categoria || dor || nivel || selo);
+  const filtrando = !!(busca || categoria || dor || nivel || selo || tipo);
   const podeOfertar = !!acesso.data?.ofertar;
 
-  const cab = <Cabecalho titulo="Comunidade" descricao={PERGUNTA} />;
-  if (acesso.isLoading) return <div>{cab}<EsqueletoCatalogo /></div>;
-  if (acesso.error) return <div>{cab}<ErroCarga erro={acesso.error} aoTentar={() => acesso.refetch()} /></div>;
-  if (!acesso.data?.empresa) {
+  const cab = <Cabecalho titulo="Comunidade" descricao={interno ? "Que empresas da comunidade você pode apresentar a um cliente, e o que cada uma faz?" : PERGUNTA} acoes={acoes} />;
+  if (!interno && acesso.isLoading) return <div>{cab}<EsqueletoCatalogo /></div>;
+  if (!interno && acesso.error) return <div>{cab}<ErroCarga erro={acesso.error} aoTentar={() => acesso.refetch()} /></div>;
+  if (!interno && !acesso.data?.empresa) {
     return <div>{cab}<Vazio titulo="Sem empresa vinculada">O seu usuário não está ligado a uma empresa da comunidade. Fale com a Wise para revisar o acesso.</Vazio></div>;
   }
 
-  const filtros = <Filtros parceiros={parceiros} nivel={nivel} setNivel={(v) => mudar("nivel", v)} categoria={categoria}
+  const filtros = <Filtros parceiros={parceiros} tipo={tipo} setTipo={(v) => mudar("tipo", v)} nivel={nivel} setNivel={(v) => mudar("nivel", v)} categoria={categoria}
     setCategoria={(v) => { mudar("categoria", v); setFiltrosAbertos(false); }} selo={selo} setSelo={(v) => mudar("selo", v)} />;
 
   return (
     <div>
       {cab}
-      <AvisoAcesso aoPedirParceria={() => setParceria(true)} />
+      {!interno && <AvisoAcesso aoPedirParceria={() => setParceria(true)} />}
 
       <section aria-label="Busca" className="mb-6 rounded-[18px] border border-white/10 bg-card p-4 sm:p-6">
         <div className="relative">
@@ -264,7 +267,7 @@ export default function Catalogo() {
                 {filtros}
               </SheetContent>
             </Sheet>
-            {podeOfertar && <Button asChild size="sm" variant="outline" className="lg:ml-auto"><Link to="/parceiro/ofertas">Publicar uma oferta</Link></Button>}
+            {!interno && podeOfertar && <Button asChild size="sm" variant="outline" className="lg:ml-auto"><Link to="/parceiro/ficha">Minha página</Link></Button>}
           </div>
 
           {lista.isLoading && <EsqueletoCatalogo />}
@@ -278,7 +281,7 @@ export default function Catalogo() {
             </Vazio>
           )}
           {lista.isSuccess && visiveis.length > 0 && (
-            <ul className="grid gap-4 sm:grid-cols-2 2xl:grid-cols-3">{visiveis.map((p) => <CartaoParceiro key={p.parceiro_id} p={p} />)}</ul>
+            <ul className="grid gap-4 sm:grid-cols-2 2xl:grid-cols-3">{visiveis.map((p) => <CartaoParceiro key={p.parceiro_id} p={p} base={base} />)}</ul>
           )}
         </div>
       </div>

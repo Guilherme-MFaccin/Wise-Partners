@@ -1,186 +1,134 @@
-import { useMemo, useState } from "react";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { toast } from "sonner";
-import { Clock, Loader2, Lock, Pencil, Send, X } from "lucide-react";
-import { supabase } from "@/integrations/supabase/client";
+import { useEffect, useState } from "react";
+import { Eye, Loader2, Pause, Pencil, Play, Plus, Trash2 } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
-import { ok, toastErro } from "@/lib/erros";
-import { dataHora } from "@/lib/formato";
-import { Button } from "@/components/ui/button";
-import { Label } from "@/components/ui/label";
 import { Cabecalho } from "@/components/comum/Cabecalho";
-import { Carregando, ErroCarga } from "@/components/comum/Estados";
+import { Carregando, ErroCarga, Vazio } from "@/components/comum/Estados";
 import { Pilula } from "@/components/comum/Selos";
-import { CampoInput, CampoValor, valorCampoTexto, type CampoDef } from "@/components/comum/CampoDinamico";
-import { useMeuParceiro } from "@/components/portal/dados";
+import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { DialogoOferta } from "@/components/catalogo/Componentes";
+import { PaginaEmpresa } from "@/components/catalogo/PaginaEmpresa";
+import {
+  ESTADOS_OFERTA, useApagarOferta, useMinhaPagina, useOfertas, useSalvarMinhaPagina, useSalvarOferta, type Oferta, type Solucao,
+} from "@/components/catalogo/dados";
+import { data, semTravessao } from "@/lib/formato";
 
-type Proposta = { id: string; valores: Record<string, any>; estado: string; motivo_recusa: string | null; created_at: string; revisada_em: string | null };
+// Minha página (28/11/2026): a página da empresa na Comunidade, como os outros veem. A Wise monta a página com o cadastro e o site
+// da empresa; a empresa ajusta a chamada e as soluções e publica ofertas especiais (a Wise confere antes de publicar).
 
-const igual = (a: any, b: any) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
-
-export default function Ficha() {
-  const { perfil } = useAuth();
-  const qc = useQueryClient();
-  const pid = perfil?.parceiro_id;
-  const parceiroQ = useMeuParceiro();
-  const [editando, setEditando] = useState(false);
-  const [rascunho, setRascunho] = useState<Record<string, any>>({});
-  const [enviando, setEnviando] = useState(false);
-
-  const categoriasQ = useQuery({
-    enabled: !!pid,
-    queryKey: ["portal-categorias", pid],
-    queryFn: async () => ok<any>(await supabase.from("parceiro_categorias").select("categoria_id, principal, categoria:categorias(nome)")
-      .eq("parceiro_id", pid)) as { categoria_id: string; principal: boolean; categoria: { nome: string } | null }[],
-  });
-  // A RLS esconde do parceiro os campos internos
-  const camposQ = useQuery({
-    queryKey: ["portal-campos"],
-    queryFn: async () => ok<any>(await supabase.from("campos_categoria").select("*").eq("ativo", true).order("ordem")) as CampoDef[],
-  });
-  const valoresQ = useQuery({
-    enabled: !!pid,
-    queryKey: ["portal-valores", pid],
-    queryFn: async () => ok<any>(await supabase.from("parceiro_campos").select("campo_id, valor").eq("parceiro_id", pid)) as { campo_id: string; valor: any }[],
-  });
-  const propostasQ = useQuery({
-    enabled: !!pid,
-    queryKey: ["portal-propostas", pid],
-    queryFn: async () => ok<any>(await supabase.from("propostas_ficha").select("id, valores, estado, motivo_recusa, created_at, revisada_em")
-      .eq("parceiro_id", pid).order("created_at", { ascending: false })) as Proposta[],
-  });
-
-  const p = parceiroQ.data;
-  const publicado = useMemo(() => Object.fromEntries((valoresQ.data ?? []).map((v) => [v.campo_id, v.valor])), [valoresQ.data]);
-  const pendente = (propostasQ.data ?? []).find((x) => x.estado === "pendente" && !Object.keys(x.valores ?? {}).some((k) => k.startsWith("parceria.")));
-  const historico = (propostasQ.data ?? []).filter((x) => (x.estado === "aprovada" || x.estado === "recusada") && !Object.keys(x.valores ?? {}).some((k) => k.startsWith("parceria.")));
-
-  // Seções: perfil comum (pelo tipo de parceria) e campos de cada categoria da empresa
-  const secoes = useMemo(() => {
-    if (!p) return [];
-    const campos = (camposQ.data ?? []).filter((c) => !c.interno);
-    const s: { titulo: string; campos: CampoDef[] }[] = [];
-    if (p.tipo_parceria === "comercial") {
-      s.push({ titulo: "Perfil comum", campos: campos.filter((c) => c.escopo === "comum_comercial") });
-    } else {
-      s.push({ titulo: "Perfil comum", campos: campos.filter((c) => c.escopo === "comum_institucional") });
-      if (p.perfil_institucional) s.push({ titulo: "Perfil institucional", campos: campos.filter((c) => c.escopo === "perfil" && c.perfil_institucional === p.perfil_institucional) });
-    }
-    for (const pc of [...(categoriasQ.data ?? [])].sort((a, b) => Number(b.principal) - Number(a.principal))) {
-      const cs = campos.filter((c) => c.escopo === "categoria" && c.categoria_id === pc.categoria_id);
-      if (cs.length) s.push({ titulo: pc.categoria?.nome ?? "Categoria", campos: cs });
-    }
-    return s.filter((x) => x.campos.length);
-  }, [p, camposQ.data, categoriasQ.data]);
-  const todosCampos = secoes.flatMap((s) => s.campos);
-
-  function iniciarEdicao() {
-    // Parte da ficha publicada com a proposta pendente aplicada, porque a nova proposta substitui a anterior
-    setRascunho({ ...publicado, ...(pendente?.valores ?? {}) });
-    setEditando(true);
-  }
-
-  async function enviar() {
-    const valores: Record<string, any> = {};
-    for (const c of todosCampos) {
-      if (c.parceiro_edita && !igual(rascunho[c.id], publicado[c.id])) valores[c.id] = rascunho[c.id] ?? null;
-    }
-    if (!Object.keys(valores).length) {
-      toast.info("Nenhuma alteração em relação à ficha publicada.");
-      return;
-    }
-    setEnviando(true);
-    try {
-      const { error } = await supabase.from("propostas_ficha").insert({ parceiro_id: pid, valores, estado: "pendente", proposta_por: perfil!.id });
-      if (error) throw error;
-      toast.success("Proposta enviada. A Wise vai validar antes de publicar.");
-      setEditando(false);
-      qc.invalidateQueries({ queryKey: ["portal-propostas", pid] });
-    } catch (e) {
-      toastErro(e);
-    } finally {
-      setEnviando(false);
-    }
-  }
-
-  if (parceiroQ.isLoading || camposQ.isLoading || valoresQ.isLoading || propostasQ.isLoading || categoriasQ.isLoading) return <Carregando />;
-  const erro = parceiroQ.error || camposQ.error || valoresQ.error || propostasQ.error;
-  if (erro) return <ErroCarga erro={erro} />;
-  const rotuloCampo = (id: string) => todosCampos.find((c) => c.id === id)?.rotulo ?? "Campo";
-
+function DialogoAjuste({ aberto, fechar, chamada, solucoes }: { aberto: boolean; fechar: () => void; chamada: string; solucoes: Solucao[] }) {
+  const salvar = useSalvarMinhaPagina();
+  const [c, setC] = useState(chamada);
+  const [lista, setLista] = useState<Solucao[]>(solucoes);
+  useEffect(() => { if (aberto) { setC(chamada); setLista(solucoes.length ? solucoes : [{ titulo: "", descricao: "" }]); } }, [aberto, chamada, solucoes]);
+  const mudar = (i: number, k: keyof Solucao, v: string) => setLista((l) => l.map((s, j) => (j === i ? { ...s, [k]: v } : s)));
   return (
-    <div className="space-y-6">
-      <Cabecalho titulo="Ficha de apresentação" descricao="Como a Wise apresenta a sua empresa aos clientes. Alterações valem depois da validação da Wise."
-        acoes={!editando ? (
-          <Button onClick={iniciarEdicao}><Pencil /> Propor alteração</Button>
-        ) : (
-          <>
-            <Button variant="outline" onClick={() => setEditando(false)}><X /> Cancelar</Button>
-            <Button onClick={enviar} disabled={enviando}>{enviando ? <Loader2 className="animate-spin" /> : <Send />} Enviar proposta</Button>
-          </>
-        )} />
-
-      {pendente && (
-        <div className="flex gap-2 rounded-[14px] border border-warning/40 bg-warning/10 p-4 text-sm">
-          <Clock className="mt-0.5 h-4 w-4 shrink-0 text-warning" />
-          <p>
-            Proposta enviada em {dataHora(pendente.created_at)}, aguardando validação da Wise; a ficha publicada não muda até lá.
-            {editando && " Uma nova proposta substitui a pendente."}
-          </p>
-        </div>
-      )}
-
-      {secoes.map((s) => (
-        <section key={s.titulo} className="rounded-[14px] border border-white/10 bg-card p-4 sm:p-5">
-          <h2 className="mb-4 font-semibold">{s.titulo}</h2>
-          <dl className="space-y-5">
-            {s.campos.map((c) => {
-              const proposto = pendente && c.id in pendente.valores ? pendente.valores[c.id] : undefined;
-              return (
-                <div key={c.id} className="space-y-1.5">
-                  <dt className="flex flex-wrap items-center gap-2">
-                    <Label className="text-sm">{c.rotulo}</Label>
-                    {!c.parceiro_edita && <Pilula><Lock className="mr-1 h-3 w-3" /> definido pela Wise</Pilula>}
-                  </dt>
-                  <dd className="text-sm">
-                    {editando && c.parceiro_edita ? (
-                      <>
-                        <CampoInput campo={c} valor={rascunho[c.id]} onChange={(v) => setRascunho((r) => ({ ...r, [c.id]: v }))} />
-                        {c.observacao && <p className="mt-1 text-xs text-muted-foreground">{c.observacao}</p>}
-                      </>
-                    ) : (
-                      <>
-                        <CampoValor campo={c} valor={publicado[c.id]} />
-                        {proposto !== undefined && (
-                          <p className="mt-1 text-xs text-warning">Proposto: {valorCampoTexto(c, proposto) || "vazio"}</p>
-                        )}
-                      </>
-                    )}
-                  </dd>
+    <Dialog open={aberto} onOpenChange={(v) => !v && fechar()}>
+      <DialogContent className="max-h-[92dvh] overflow-y-auto sm:max-w-xl">
+        <DialogHeader>
+          <DialogTitle>Ajustar a página</DialogTitle>
+          <DialogDescription>A chamada e as soluções são suas. O resto da página vem do seu cadastro e é revisado pela Wise.</DialogDescription>
+        </DialogHeader>
+        <div className="space-y-5">
+          <div className="space-y-1.5">
+            <div className="flex items-center justify-between"><Label htmlFor="aj-chamada">Chamada</Label><span className="text-xs tabular-nums text-muted-foreground">{c.length}/120</span></div>
+            <Input id="aj-chamada" maxLength={120} value={c} onChange={(e) => setC(e.target.value)} placeholder="Em uma linha, o que a sua empresa faz" />
+          </div>
+          <fieldset className="space-y-3">
+            <legend className="text-sm font-medium">Soluções (até 6)</legend>
+            {lista.map((s, i) => (
+              <div key={i} className="space-y-2 rounded-[14px] border border-white/10 p-3">
+                <div className="flex items-center gap-2">
+                  <Input aria-label={`Nome da solução ${i + 1}`} maxLength={80} value={s.titulo} onChange={(e) => mudar(i, "titulo", e.target.value)} placeholder="Nome do produto ou serviço" />
+                  <Button type="button" variant="ghost" size="icon" aria-label={`Tirar a solução ${i + 1}`} onClick={() => setLista((l) => l.filter((_, j) => j !== i))}><Trash2 /></Button>
                 </div>
-              );
-            })}
-          </dl>
-        </section>
-      ))}
-
-      {historico.length > 0 && (
-        <section className="rounded-[14px] border border-white/10 bg-card p-4 sm:p-5">
-          <h2 className="mb-3 font-semibold">Propostas anteriores</h2>
-          <ul className="divide-y divide-white/5">
-            {historico.map((h) => (
-              <li key={h.id} className="py-3 text-sm">
-                <div className="flex flex-wrap items-center gap-2">
-                  <Pilula tom={h.estado === "aprovada" ? "menta" : "perigo"}>{h.estado === "aprovada" ? "Aprovada" : "Recusada"}</Pilula>
-                  <span className="text-muted-foreground">Enviada em {dataHora(h.created_at)}{h.revisada_em && `, revisada em ${dataHora(h.revisada_em)}`}</span>
-                </div>
-                <p className="mt-1 text-muted-foreground">Campos: {Object.keys(h.valores ?? {}).map(rotuloCampo).join(", ")}</p>
-                {h.estado === "recusada" && h.motivo_recusa && <p className="mt-1 text-red-300">Motivo: {h.motivo_recusa}</p>}
-              </li>
+                <Textarea aria-label={`Descrição da solução ${i + 1}`} rows={2} maxLength={300} value={s.descricao ?? ""} onChange={(e) => mudar(i, "descricao", e.target.value)} placeholder="Uma frase sobre o que ela resolve" />
+              </div>
             ))}
-          </ul>
-        </section>
-      )}
+            {lista.length < 6 && <Button type="button" variant="outline" size="sm" onClick={() => setLista((l) => [...l, { titulo: "", descricao: "" }])}><Plus /> Adicionar solução</Button>}
+          </fieldset>
+        </div>
+        <DialogFooter>
+          <Button variant="ghost" onClick={fechar}>Cancelar</Button>
+          <Button disabled={salvar.isPending} onClick={() => salvar.mutate({
+            chamada: semTravessao(c.trim()),
+            solucoes: lista.filter((s) => s.titulo.trim()).map((s) => ({ titulo: semTravessao(s.titulo.trim()), descricao: s.descricao ? semTravessao(s.descricao.trim()) : null })),
+          }, { onSuccess: fechar })}>
+            {salvar.isPending && <Loader2 className="animate-spin" />}Salvar
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+function MinhasOfertas({ pid, aoEditar }: { pid: string; aoEditar: (o: Oferta) => void }) {
+  const q = useOfertas({ parceiroId: pid });
+  const salvar = useSalvarOferta();
+  const apagar = useApagarOferta();
+  const lista = q.data ?? [];
+  if (q.isLoading) return <Carregando />;
+  if (q.error) return <ErroCarga erro={q.error} aoTentar={() => q.refetch()} />;
+  if (lista.length === 0) return null;
+  return (
+    <section aria-labelledby="t-ofertas" className="mb-6">
+      <h2 id="t-ofertas" className="mb-3 text-[1.375rem] font-semibold tracking-[-0.019em]">Minhas ofertas especiais</h2>
+      <ul className="space-y-3">
+        {lista.map((o) => (
+          <li key={o.id} className="flex flex-col gap-3 rounded-[14px] border border-white/10 bg-card p-4 sm:flex-row sm:items-center">
+            <div className="min-w-0 flex-1">
+              <p className="font-semibold">{o.titulo}</p>
+              <p className="text-sm text-menta-400">{o.condicao}</p>
+              <p className="mt-0.5 text-xs text-muted-foreground">Atualizada em {data(o.updated_at)}{o.validade ? ` · válida até ${data(o.validade)}` : ""}</p>
+              {o.estado === "recusada" && o.motivo_recusa && <p className="mt-1 text-sm text-destructive">Motivo: {o.motivo_recusa}</p>}
+            </div>
+            <Pilula tom={ESTADOS_OFERTA[o.estado].tom} className="self-start sm:self-center">{ESTADOS_OFERTA[o.estado].rotulo}</Pilula>
+            <div className="flex flex-wrap gap-1">
+              <Button size="sm" variant="ghost" onClick={() => aoEditar(o)}><Pencil /> Editar</Button>
+              {o.estado === "publicada" && <Button size="sm" variant="ghost" disabled={salvar.isPending} onClick={() => salvar.mutate({ id: o.id, dados: { estado: "pausada" } })}><Pause /> Pausar</Button>}
+              {o.estado === "pausada" && <Button size="sm" variant="ghost" disabled={salvar.isPending} onClick={() => salvar.mutate({ id: o.id, dados: { estado: "em_validacao" } })}><Play /> Retomar</Button>}
+              <Button size="sm" variant="ghost" className="text-destructive" disabled={apagar.isPending} onClick={() => apagar.mutate(o.id)}><Trash2 /> Apagar</Button>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+export default function MinhaPagina() {
+  const { perfil } = useAuth();
+  const pid = perfil?.parceiro_id ?? null;
+  const q = useMinhaPagina(pid);
+  const [ajuste, setAjuste] = useState(false);
+  const [oferta, setOferta] = useState<{ aberta: boolean; o: Oferta | null }>({ aberta: false, o: null });
+  const cab = (
+    <Cabecalho titulo="Minha página" descricao="É assim que a sua empresa aparece na Comunidade. Você ajusta a chamada e as soluções e publica ofertas especiais."
+      acoes={pid && q.data ? (
+        <>
+          <Button variant="outline" onClick={() => setAjuste(true)}><Pencil /> Ajustar a página</Button>
+          <Button onClick={() => setOferta({ aberta: true, o: null })}><Plus /> Nova oferta especial</Button>
+        </>
+      ) : undefined} />
+  );
+  if (!pid) return <div>{cab}<Vazio titulo="Sem empresa vinculada">Este acesso não está ligado a uma empresa.</Vazio></div>;
+  if (q.isLoading) return <div>{cab}<Carregando /></div>;
+  if (q.error) return <div>{cab}<ErroCarga erro={q.error} aoTentar={() => q.refetch()} /></div>;
+  if (!q.data) return <div>{cab}<Vazio titulo="A sua página ainda não está na Comunidade">Ela aparece assim que a Wise liberar o seu acesso.</Vazio></div>;
+  const p = q.data;
+  return (
+    <div>
+      {cab}
+      <MinhasOfertas pid={pid} aoEditar={(o) => setOferta({ aberta: true, o })} />
+      <p className="mb-3 flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.08em] text-muted-foreground"><Eye className="h-4 w-4" aria-hidden />Como os outros veem</p>
+      <div className="rounded-[22px] border border-dashed border-white/15 p-4 sm:p-6">
+        <PaginaEmpresa p={p} modo="propria" />
+      </div>
+      <DialogoAjuste aberto={ajuste} fechar={() => setAjuste(false)} chamada={p.chamada ?? ""} solucoes={p.solucoes} />
+      <DialogoOferta aberto={oferta.aberta} oferta={oferta.o} parceiroId={pid} fechar={() => setOferta({ aberta: false, o: null })} />
     </div>
   );
 }

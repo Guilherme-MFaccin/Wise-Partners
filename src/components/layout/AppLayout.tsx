@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link, Outlet, useNavigate } from "react-router-dom";
-import { Menu, LogOut, Plus, UserCircle } from "lucide-react";
+import { Menu, LogOut, Plus, UserCircle, UserPlus } from "lucide-react";
+import { CadastrarEmpresa } from "@/components/comum/CadastrarEmpresa";
 import { PainelAvisos } from "@/components/comum/PainelAvisos";
 import { useAuth } from "@/hooks/useAuth";
 import { AvisoSenhaProvisoria } from "@/components/conta/AvisoSenhaProvisoria";
@@ -18,7 +19,9 @@ import { BarraAbas, MenuSecoes, filtrarSecoes } from "@/components/layout/Navega
 function useSecoes() {
   const { perfil } = useAuth();
   // A marcação Financeiro conta como o papel "financeiro" para o menu
-  const meus = perfil ? [perfil.papel, ...(perfil.is_financeiro ? ["financeiro"] : [])] : [];
+  // Financeiro (28/11/2026): quem é do Time do grupo com a marcação Financeiro vê só as comissões
+  const financeiroSo = !!perfil?.is_financeiro && ["consultor", "comercial", "financeiro"].includes(perfil.papel);
+  const meus = perfil ? (financeiroSo || perfil.papel === "financeiro" ? ["financeiro"] : [perfil.papel, ...(perfil.is_financeiro ? ["financeiro"] : [])]) : [];
   return filtrarSecoes(SECOES_INTERNAS, (a) => !a.papeis || a.papeis.some((x) => meus.includes(x)));
 }
 
@@ -45,15 +48,24 @@ function BarraUsuario() {
   );
 }
 
+// Gestão registra contato com parceiro; o Time do grupo cadastra a empresa de um cliente com o formulário da página (28/11/2026)
 function BotaoRegistro({ className }: { className?: string }) {
   const { abrir } = useRegistroRapido();
   const { perfil } = useAuth();
-  if (!perfil || !["admin", "parcerias", "consultor"].includes(perfil.papel)) return null;
-  return (
-    <Button onClick={() => abrir()} className={className}>
-      <Plus /> Registrar contato
-    </Button>
-  );
+  const [cadastro, setCadastro] = useState(false);
+  if (!perfil) return null;
+  if (["admin", "parcerias"].includes(perfil.papel)) {
+    return <Button onClick={() => abrir()} className={className}><Plus /> Registrar contato</Button>;
+  }
+  if (["consultor", "comercial"].includes(perfil.papel) && !perfil.is_financeiro) {
+    return (
+      <>
+        <Button onClick={() => setCadastro(true)} className={className}><UserPlus /> Cadastrar empresa</Button>
+        <CadastrarEmpresa aberto={cadastro} fechar={() => setCadastro(false)} />
+      </>
+    );
+  }
+  return null;
 }
 
 function Sino() {
@@ -69,7 +81,7 @@ function Estrutura() {
   const rolou = useRolou();
   const { abrir } = useRegistroRapido();
   const { perfil } = useAuth();
-  const podeRegistrar = !!perfil && ["admin", "parcerias", "consultor"].includes(perfil.papel);
+  const podeRegistrar = !!perfil && ["admin", "parcerias"].includes(perfil.papel);
   return (
     <div className="min-h-screen lg:grid lg:grid-cols-[240px_1fr]">
       <aside className="material-lateral borda-material sticky top-0 hidden h-screen flex-col justify-between border-r p-4 lg:flex">

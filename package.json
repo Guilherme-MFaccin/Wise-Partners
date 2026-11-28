@@ -47,6 +47,7 @@
     "react-dom": "^18.3.1",
     "react-router-dom": "^6.30.6",
     "read-excel-file": "^5.8.8",
+    "recharts": "^2.15.4",
     "sonner": "^2.0.8",
     "tailwind-merge": "^3.7.0",
     "tailwindcss-animate": "^1.0.7",

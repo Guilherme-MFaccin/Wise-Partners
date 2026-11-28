@@ -189,16 +189,19 @@ export function useCategoriasLista() {
 
 // Comunidade no modelo de vitrine de parceiros (28/11/2026): cartões, página do parceiro e contato registrado pelo portal
 export type NivelComunidade = "elite" | "premium" | "select";
+export type TipoEmpresa = "comercial" | "institucional" | "cliente";
 export type ParceiroComunidade = {
-  parceiro_id: string; nome: string; logo_caminho: string | null; categoria: string | null; categorias: string[]; o_que_faz: string | null;
+  parceiro_id: string; nome: string; logo_caminho: string | null; tipo: TipoEmpresa; categoria: string | null; categorias: string[];
+  chamada: string | null; o_que_faz: string | null;
   para_quem: string | null; nivel: NivelComunidade | null; cliente_grupo: boolean; ofertas: number; condicoes: number;
   ano_fundacao: number | null; clientes_ativos: number | null; cidade: string | null; uf: string | null; propria: boolean;
 };
 export type OfertaPerfil = {
   oferta_id: string; titulo: string; descricao: string; para_quem: string | null; validade: string | null; condicao: string | null; como_usar: string | null;
 };
+export type Solucao = { titulo: string; descricao: string | null };
 export type PerfilComunidade = Omit<ParceiroComunidade, "categoria" | "ofertas" | "condicoes"> & {
-  site: string | null; desde: string; diferenciais: string | null; segmentos: string | null; porte_cliente: string | null; regioes: string | null;
+  site: string | null; desde: string; solucoes: Solucao[]; diferenciais: string | null; segmentos: string | null; porte_cliente: string | null; regioes: string | null;
   cases: string | null; certificacoes: string | null; modelo_cobranca: string | null; ofertas: OfertaPerfil[];
   condicoes_liberadas: boolean; pode_contatar: boolean;
 };
@@ -234,6 +237,22 @@ export function usePedirContato() {
       return data as string;
     },
     onSuccess: () => qc.invalidateQueries({ queryKey: ["pedidos-hub"] }),
+    onError: toastErro,
+  });
+}
+
+export function useMinhaPagina(parceiroId: string | null | undefined) {
+  return useComunidadeParceiro(parceiroId ?? undefined);
+}
+
+export function useSalvarMinhaPagina() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ chamada, solucoes }: { chamada: string; solucoes: Solucao[] }) => {
+      const { error } = await supabase.rpc("salvar_minha_pagina" as any, { p_chamada: chamada, p_solucoes: solucoes });
+      if (error) throw error;
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["comunidade"] }),
     onError: toastErro,
   });
 }

@@ -16,13 +16,11 @@ import { AbaPerfil } from "@/components/parceiros/ficha/AbaPerfil";
 import { AbaFichaApresentacao } from "@/components/parceiros/ficha/AbaFichaApresentacao";
 import { AbaContatos } from "@/components/parceiros/ficha/AbaContatos";
 import { AbaLinhaTempo } from "@/components/parceiros/ficha/AbaLinhaTempo";
-import { AbaContrapartidas } from "@/components/parceiros/ficha/AbaContrapartidas";
 import { AbaIndicacoes } from "@/components/parceiros/ficha/AbaIndicacoes";
 import { AbaDocumentos } from "@/components/parceiros/ficha/AbaDocumentos";
 import { AbaNossaParceria } from "@/components/parceiros/ficha/AbaNossaParceria";
 import { AbaNivel } from "@/components/parceiros/ficha/AbaNivel";
 import { AbaOnboarding } from "@/components/parceiros/ficha/AbaOnboarding";
-import { AbaAcoesConjuntas } from "@/components/parceiros/ficha/AbaAcoesConjuntas";
 import { AbaDesligamento, useFluxosDesligamento } from "@/components/parceiros/ficha/AbaDesligamento";
 import { PAPEIS_V2 } from "@/components/parceiros/ficha/v2";
 
@@ -127,8 +125,6 @@ export default function FichaParceiro() {
           <div className="space-y-8">
             <Bloco titulo="O que combinamos"><AbaNossaParceria parceiro={p} /></Bloco>
             {comercial && !!p.data_assinatura && PAPEIS_V2.nivel.includes(papel) && <Bloco titulo="Nível"><AbaNivel parceiro={p} /></Bloco>}
-            {PAPEIS_V2.acoes.includes(papel) && <Bloco titulo="Contrapartidas"><AbaContrapartidas parceiroId={p.id} /></Bloco>}
-            {!!p.data_assinatura && PAPEIS_V2.acoes.includes(papel) && <Bloco titulo="Ações conjuntas"><AbaAcoesConjuntas parceiroId={p.id} /></Bloco>}
             <Bloco titulo="Página na comunidade"><AbaFichaApresentacao parceiro={p} /></Bloco>
           </div>
         )}

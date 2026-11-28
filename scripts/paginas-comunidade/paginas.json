@@ -1,0 +1,723 @@
+[
+ {
+  "id": "025ff2cf-8c77-416e-b86f-259a87ef0e00",
+  "nome": "Accion Sistemas",
+  "encontrada": true,
+  "teste": false,
+  "fontes": [
+   "https://accion.com.br"
+  ],
+  "chamada": "ERP para indústrias e distribuidoras, com módulos de vendas e logística",
+  "o_que_faz": "A Accion Sistemas é uma empresa de tecnologia de Maringá, PR, que desenvolve o ERP ACCION Seven. O sistema reúne módulos de gestão, vendas, estoque e assistência técnica. Também oferece produtos como Seven em Nuvem e certificado digital.",
+  "para_quem": "Empresas industriais, distribuidoras e importadoras.",
+  "diferenciais": [
+   "Módulos para força de vendas e mobilidade, como Portal de Vendas e Seven Mobile",
+   "Opção de ERP em nuvem",
+   "Soluções por segmento industrial"
+  ],
+  "solucoes": [
+   {
+    "titulo": "ERP ACCION Seven",
+    "descricao": "Sistema de gestão para indústrias com módulos integrados."
+   },
+   {
+    "titulo": "SGA",
+    "descricao": "Módulo de gestão de armazém."
+   },
+   {
+    "titulo": "Seven em Nuvem",
+    "descricao": "Versão do ERP oferecida em nuvem."
+   }
+  ],
+  "segmentos": [
+   "Metais sanitários",
+   "Distribuidoras e importadoras",
+   "Móveis e estofados",
+   "Metalmecânica",
+   "Bebidas",
+   "Química",
+   "Termoplásticos"
+  ],
+  "regioes": null,
+  "ano_de_fundacao": null,
+  "clientes_ativos": null
+ },
+ {
+  "id": "a7054c20-7831-4b4f-8208-c0bd995f8da4",
+  "nome": "ANYBOT",
+  "encontrada": true,
+  "teste": false,
+  "fontes": [
+   "https://anybot.com.br"
+  ],
+  "chamada": "Chatbots com IA para automatizar o atendimento e as conversas com clientes",
+  "o_que_faz": "A Anybot desenvolve fluxos de conversa com inteligência artificial para automatizar o atendimento e outras interações com clientes. Tem um motor de IA próprio, com gráficos de análise e gestão centralizada das conversas.",
+  "para_quem": "Empresas que querem automatizar atendimento, vendas e processos por conversa.",
+  "diferenciais": [
+   "Motor de IA próprio",
+   "Painéis de análise das conversas",
+   "Integração com sistemas e plataformas já usados pela empresa"
+  ],
+  "solucoes": [
+   {
+    "titulo": "Automação de conversas",
+    "descricao": "Fluxos de conversa com IA que entendem e respondem de forma natural."
+   },
+   {
+    "titulo": "Soluções de IA personalizadas",
+    "descricao": "Projetos sob medida para necessidades específicas de cada negócio."
+   },
+   {
+    "titulo": "Integrações",
+    "descricao": "Conexão das conversas com sistemas e plataformas da empresa."
+   }
+  ],
+  "segmentos": [
+   "Atendimento ao cliente",
+   "Vendas e e-commerce",
+   "Educação",
+   "Serviços financeiros",
+   "Saúde e bem-estar",
+   "Recursos humanos",
+   "Logística",
+   "Manutenção"
+  ],
+  "regioes": null,
+  "ano_de_fundacao": null,
+  "clientes_ativos": null
+ },
+ {
+  "id": "fca0bc28-0d3a-4b73-834d-64dea58845fb",
+  "nome": "Brasão Sistemas",
+  "encontrada": true,
+  "teste": false,
+  "fontes": [
+   "https://brasaosistemas.com.br"
+  ],
+  "chamada": "Software de gestão com ERP e BPM para governança e controle do negócio",
+  "o_que_faz": "A Brasão Sistemas é uma empresa de software de gestão de Itajaí, SC. Oferece ERP, BPM (automação de processos), desenvolvimentos sob medida e integrações. Também tem soluções de WMS, TMS e para o setor público.",
+  "para_quem": "Empresas de indústria, serviços, distribuição, comércio, terceiro setor e setor público, com foco em Lucro Real e Lucro Presumido.",
+  "diferenciais": [
+   "Consolidação de várias empresas (CNPJs, regimes tributários e filiais) em um só ambiente",
+   "Segurança da informação com rastreio de atividades e controle de permissões",
+   "Integração por API com outros sistemas"
+  ],
+  "solucoes": [
+   {
+    "titulo": "ERP",
+    "descricao": "Gestão integrada com módulos como RH, vendas, serviços, materiais, produção, qualidade e controladoria."
+   },
+   {
+    "titulo": "BPM",
+    "descricao": "Automação e gestão de processos de negócio."
+   },
+   {
+    "titulo": "Desenvolvimentos e integrações",
+    "descricao": "Projetos sob medida e integração com outros softwares, além de WMS, TMS e solução para o setor público."
+   }
+  ],
+  "segmentos": [
+   "Indústria",
+   "Serviços",
+   "Distribuição",
+   "Terceiro setor",
+   "Setor público",
+   "Comércio"
+  ],
+  "regioes": null,
+  "ano_de_fundacao": null,
+  "clientes_ativos": null
+ },
+ {
+  "id": "c82f8833-1751-4fe2-a730-3df82b92da54",
+  "nome": "Consistem",
+  "encontrada": true,
+  "teste": false,
+  "fontes": [
+   "https://consistem.com.br"
+  ],
+  "chamada": "Software de gestão integrada para a indústria, de Jaraguá do Sul",
+  "o_que_faz": "A Consistem Sistemas é uma empresa de software de Jaraguá do Sul, SC, que diz desenvolver tecnologia há 40 anos. Seu principal produto é o Consistem ERP, com módulos de manutenção industrial, financeiro, estoque, faturamento, custos, PCP, RH e vendas.",
+  "para_quem": "Empresas industriais de diversos segmentos que buscam gestão integrada.",
+  "diferenciais": [
+   "Processos integrados e resultado financeiro em tempo real",
+   "Demonstração gratuita",
+   "Universidade corporativa e portal do cliente"
+  ],
+  "solucoes": [
+   {
+    "titulo": "Consistem ERP",
+    "descricao": "Sistema integrado de gestão empresarial, na geração 8."
+   },
+   {
+    "titulo": "Consistem Cloud Apps",
+    "descricao": "Aplicações web que se integram ao ERP."
+   },
+   {
+    "titulo": "Gestão Tributária",
+    "descricao": "Módulo para adequação à reforma tributária, incluso na licença padrão."
+   }
+  ],
+  "segmentos": [
+   "Alimentos e bebidas",
+   "Cosméticos e farmacêuticos",
+   "Metalmecânico",
+   "Móveis",
+   "Papel e celulose",
+   "Plásticos e embalagens",
+   "Químico",
+   "Têxtil e confecção"
+  ],
+  "regioes": null,
+  "ano_de_fundacao": null,
+  "clientes_ativos": null
+ },
+ {
+  "id": "2930b942-8f20-40f3-b94f-1e88d957b265",
+  "nome": "Datasoul",
+  "encontrada": true,
+  "teste": false,
+  "fontes": [
+   "https://datasoul.digital"
+  ],
+  "chamada": "Consultoria de design, tecnologia e performance digital em Curitiba.",
+  "o_que_faz": "A Datasoul é uma consultoria digital de Curitiba, PR, que atua com design, tecnologia e performance digital. Cria experiências digitais para usuários e consumidores com foco em resultados para o negócio dos clientes.",
+  "para_quem": "Empresas que querem transformar experiências digitais em resultados de negócio.",
+  "diferenciais": [
+   "Abordagem Growth Experience, de criação de valor e resultados",
+   "Laboratório de experimentação focado em melhorar taxas de conversão"
+  ],
+  "solucoes": [
+   {
+    "titulo": "Discovery & Design",
+    "descricao": "Pesquisa de perfis, necessidades e comportamento dos usuários para definir proposta de valor e jornadas digitais."
+   },
+   {
+    "titulo": "Arquitetura & Desenvolvimento",
+    "descricao": "Construção e evolução de produtos, plataformas e interfaces com tecnologias adequadas a cada negócio."
+   },
+   {
+    "titulo": "Growth & Otimização",
+    "descricao": "Estratégias de go-to-market e aceleração de resultados, da aquisição de clientes à retenção."
+   }
+  ],
+  "segmentos": [],
+  "regioes": null,
+  "ano_de_fundacao": null,
+  "clientes_ativos": null
+ },
+ {
+  "id": "2417f2c2-cf72-40b6-810b-a1015c526abf",
+  "nome": "GRV Software",
+  "encontrada": true,
+  "teste": false,
+  "fontes": [
+   "https://grvsoftware.com.br"
+  ],
+  "chamada": "Plataforma de ERP, MES e Indústria 4.0 para a indústria, de Vinhedo",
+  "o_que_faz": "A GRV Software é uma empresa de software industrial de Vinhedo, SP. Oferece uma plataforma que integra ERP, MES, APS e IoT, cobrindo vendas, PCP, produção, qualidade e finanças. Diz ter mais de 25 anos de experiência.",
+  "para_quem": "Indústrias brasileiras, em especial de usinagem, metalurgia e plásticos.",
+  "diferenciais": [
+   "Tecnologia própria em todos os pilares, com integração nativa entre módulos",
+   "CNC Monitor lê máquinas CNC sem hardware adicional",
+   "Suporte ao padrão aberto MTConnect"
+  ],
+  "solucoes": [
+   {
+    "titulo": "GRV CPS",
+    "descricao": "ERP industrial."
+   },
+   {
+    "titulo": "MAX Factory",
+    "descricao": "MES para acompanhamento da produção."
+   },
+   {
+    "titulo": "MaxAPS",
+    "descricao": "APS em nuvem para planejamento da produção."
+   }
+  ],
+  "segmentos": [
+   "Metalmecânico",
+   "Usinagem",
+   "Estamparia",
+   "Plásticos",
+   "Autopeças",
+   "Equipamentos e máquinas",
+   "Automação",
+   "Caldeiraria"
+  ],
+  "regioes": "Indústria brasileira",
+  "ano_de_fundacao": null,
+  "clientes_ativos": null
+ },
+ {
+  "id": "ffec1f7b-69d9-4d16-af53-e7609b76b932",
+  "nome": "Habitat Senai/Fiep",
+  "encontrada": true,
+  "teste": false,
+  "fontes": [
+   "https://www.senaipr.org.br/tecnologiaeinovacao/aceleradora/uploadAddress/Edital-Habitat-Startups-Scaleups[103473].pdf",
+   "https://tiinside.com.br/en/30/01/2023/Furukawa-opens-a-space-dedicated-to-innovation-within-the-Senai-habitat-in-Curitiba/"
+  ],
+  "chamada": "Ambiente de inovação do Sistema Fiep, em Curitiba.",
+  "o_que_faz": "O Habitat Senai é um ambiente colaborativo do Sistema Fiep, em Curitiba, PR, onde empresas inovadoras e o Sistema trocam experiências. Oferece infraestrutura e apoio a empresas que desenvolvem soluções para a indústria com novas tecnologias.",
+  "para_quem": "Startups, scaleups e corporações que desenvolvem soluções para a indústria.",
+  "diferenciais": [],
+  "solucoes": [
+   {
+    "titulo": "Programa de Aceleração de Startups",
+    "descricao": "Programa de aceleração para startups com foco em empreendedorismo industrial."
+   },
+   {
+    "titulo": "Programa de Aceleração de Scaleups",
+    "descricao": "Programa de aceleração voltado a scaleups."
+   },
+   {
+    "titulo": "Programa Corporações",
+    "descricao": "Programa para corporações que se conectam ao ecossistema de inovação."
+   }
+  ],
+  "segmentos": [
+   "Indústria"
+  ],
+  "regioes": "Curitiba, PR",
+  "ano_de_fundacao": null,
+  "clientes_ativos": null
+ },
+ {
+  "id": "957615df-8a7f-4fc0-8bf0-54fbcf149001",
+  "nome": "Have Consultoria",
+  "encontrada": true,
+  "teste": false,
+  "fontes": [
+   "https://haveconsultoria.com.br"
+  ],
+  "chamada": "Consultoria que une pessoas, processos, tecnologia e finanças",
+  "o_que_faz": "A Have Consultoria e Treinamento ajuda lideranças a estruturar, gerir e transformar suas organizações. Atua em quatro frentes: pessoas, negócios, tecnologia e capital. Trabalha com um método em quatro etapas: diagnosticar, direcionar, transformar e sustentar.",
+  "para_quem": "Líderes de empresas de diversos segmentos que buscam estruturar e transformar a gestão.",
+  "diferenciais": [
+   "Visão integrada de pessoas, processos, tecnologia e finanças",
+   "Projeto ajustado ao desafio, à maturidade e às prioridades de cada organização"
+  ],
+  "solucoes": [
+   {
+    "titulo": "Have People",
+    "descricao": "Desenvolvimento de lideranças, cultura organizacional e gestão de mudança."
+   },
+   {
+    "titulo": "Have Business",
+    "descricao": "Planejamento estratégico, eficiência operacional, processos, indicadores e modelos de gestão."
+   },
+   {
+    "titulo": "Have Tech",
+    "descricao": "Implantação de Odoo Enterprise, integração de processos, automação e dados."
+   }
+  ],
+  "segmentos": [
+   "Indústria",
+   "Agronegócio e cooperativas",
+   "Construção e incorporação",
+   "Consórcios e imobiliárias",
+   "Distribuição e varejo",
+   "Tecnologia e serviços digitais",
+   "Saúde e clínicas",
+   "Terceiro setor e educação",
+   "Eventos e entretenimento"
+  ],
+  "regioes": "Escritórios em São Paulo, SP e Maringá, PR.",
+  "ano_de_fundacao": null,
+  "clientes_ativos": null
+ },
+ {
+  "id": "ccbd288b-fc69-4a7e-b865-54ef092198b4",
+  "nome": "Intalenti",
+  "encontrada": true,
+  "teste": false,
+  "fontes": [
+   "https://intalenti.com.br"
+  ],
+  "chamada": "Consultoria de gestão com recrutamento, RH e marketing para empresas",
+  "o_que_faz": "A Intalenti é uma consultoria de gestão que estrutura processos, pessoas e liderança. Atua em recrutamento, hunting, consultoria em RH, SDR e assessoria de marketing, do diagnóstico à execução.",
+  "para_quem": "CEOs e gestores de RH de empresas.",
+  "diferenciais": [
+   "Contratação de profissionais alinhados à cultura da empresa, com processo ágil",
+   "Método e plano de ação que o time do cliente consegue executar"
+  ],
+  "solucoes": [
+   {
+    "titulo": "Recrutamento e hunting",
+    "descricao": "Busca e seleção de profissionais alinhados à cultura do cliente."
+   },
+   {
+    "titulo": "Consultoria em RH",
+    "descricao": "Estruturação de pessoas e liderança com método e plano de ação."
+   },
+   {
+    "titulo": "Assessoria de marketing",
+    "descricao": "Apoio em posicionamento, conteúdo e performance."
+   }
+  ],
+  "segmentos": [],
+  "regioes": null,
+  "ano_de_fundacao": null,
+  "clientes_ativos": null
+ },
+ {
+  "id": "c782f146-68a2-40d7-88e9-716540c13a6c",
+  "nome": "lgd",
+  "encontrada": true,
+  "teste": false,
+  "fontes": [
+   "https://lgdc.com.br"
+  ],
+  "chamada": "Consultoria de tecnologia e IA para empresas, em Maringá.",
+  "o_que_faz": "A lgd é uma consultoria de tecnologia e inteligência artificial de Maringá, PR, fundada por Leonardo Galdioli. Desenvolve sistemas sob medida, automações, integrações e agentes de IA conversacional. Oferece diagnóstico gratuito de 30 minutos.",
+  "para_quem": "Empresas que querem reunir ferramentas, automatizar rotinas e usar IA na operação.",
+  "diferenciais": [
+   "Sistemas, automação e IA tratados como uma única solução",
+   "O cliente é dono do sistema e escolhe quem o mantém",
+   "Primeiros resultados em cerca de 2 semanas, entregues em etapas"
+  ],
+  "solucoes": [
+   {
+    "titulo": "Sistemas sob medida",
+    "descricao": "Sistemas que substituem várias ferramentas separadas."
+   },
+   {
+    "titulo": "Agentes de IA conversacional",
+    "descricao": "Agentes para WhatsApp, vendas e rotinas de equipe."
+   },
+   {
+    "titulo": "Automação e integrações",
+    "descricao": "Automação de cobrança, orçamentos, agendamentos e notas, e integração de CRM, ERP, planilhas e WhatsApp."
+   }
+  ],
+  "segmentos": [
+   "Varejo",
+   "Gestão de clínicas",
+   "Microindústria de alimentos",
+   "Seguros",
+   "Vendas e marketing"
+  ],
+  "regioes": null,
+  "ano_de_fundacao": null,
+  "clientes_ativos": 15
+ },
+ {
+  "id": "c136b6db-d4e8-4336-87aa-b4271e57a160",
+  "nome": "Odoo",
+  "encontrada": true,
+  "teste": false,
+  "fontes": [
+   "https://odoo.com"
+  ],
+  "chamada": "Aplicativos de gestão de código aberto, do CRM à contabilidade",
+  "o_que_faz": "A Odoo oferece um conjunto de aplicativos de gestão de código aberto, que cobre CRM, comércio eletrônico, contabilidade, estoque, ponto de venda e projetos. Está disponível nas edições Community, gratuita, e Enterprise.",
+  "para_quem": "Empresas de todos os portes, de microempresas a grandes organizações.",
+  "diferenciais": [
+   "Código aberto, com dados em PostgreSQL e sem formato proprietário",
+   "Aplicativos integrados entre si",
+   "Loja de aplicativos com mais de 40 mil apps de terceiros"
+  ],
+  "solucoes": [
+   {
+    "titulo": "Aplicativos Odoo",
+    "descricao": "Módulos de finanças, vendas, cadeia de suprimentos, RH, marketing e serviços."
+   },
+   {
+    "titulo": "Odoo Studio",
+    "descricao": "Ferramenta para personalizar os aplicativos."
+   },
+   {
+    "titulo": "Odoo.sh",
+    "descricao": "Plataforma de hospedagem em nuvem."
+   }
+  ],
+  "segmentos": [
+   "Varejo",
+   "Alimentação e hospitalidade",
+   "Imobiliário",
+   "Consultoria",
+   "Indústria",
+   "Saúde e fitness"
+  ],
+  "regioes": "Sites em mais de 30 idiomas",
+  "ano_de_fundacao": null,
+  "clientes_ativos": null
+ },
+ {
+  "id": "c11786bd-9ef7-4910-a522-a8efc34cb7f4",
+  "nome": "OnSafety",
+  "encontrada": true,
+  "teste": false,
+  "fontes": [
+   "https://onsafety.com.br"
+  ],
+  "chamada": "Plataforma em nuvem para gestão de saúde e segurança do trabalho.",
+  "o_que_faz": "A OnSafety é uma empresa de software de Maringá, PR, com plataforma em nuvem para gestão de saúde e segurança do trabalho (SST), no mercado desde 2013. A plataforma tem nove módulos, entre eles controle de EPI, treinamentos, documentos, CIPA, eSocial, saúde e PGR.",
+  "para_quem": "Empresas que precisam gerir SST e assessorias de SST, que podem entrar em um programa de parceiros.",
+  "diferenciais": [
+   "Entrega de EPI com evidência por biometria facial",
+   "Funciona offline em campo e em celulares e tablets Android",
+   "Assinaturas eletrônica e biométrica, painéis e alertas automáticos"
+  ],
+  "solucoes": [
+   {
+    "titulo": "Controle de EPI",
+    "descricao": "Gestão da entrega de EPI com biometria facial."
+   },
+   {
+    "titulo": "eSocial e PGR",
+    "descricao": "Módulos alinhados às NRs e ao eSocial, incluindo o modelo de risco ocupacional."
+   },
+   {
+    "titulo": "Saúde ocupacional",
+    "descricao": "PCMSO, atestados, avaliação psicossocial e prontuários."
+   }
+  ],
+  "segmentos": [],
+  "regioes": "Os 27 estados do Brasil",
+  "ano_de_fundacao": 2013,
+  "clientes_ativos": null
+ },
+ {
+  "id": "51fc5619-dbfe-4748-999b-6ff918d179c8",
+  "nome": "P5 Solutions",
+  "encontrada": true,
+  "teste": false,
+  "fontes": [
+   "https://p5.solutions"
+  ],
+  "chamada": "Plataforma de WhatsApp, CRM e agentes de IA para atendimento e vendas",
+  "o_que_faz": "A P5 Solutions, de Curitiba, PR, constrói e opera uma plataforma de WhatsApp, CRM e agentes de IA. Também faz integrações e software sob medida.",
+  "para_quem": "Empresas com operações de atendimento e vendas.",
+  "diferenciais": [
+   "Agentes, CRM e WhatsApp conectados aos sistemas que a empresa já usa",
+   "Implantação em até 14 dias quando aderente ao escopo padrão",
+   "API, webhooks e MCP para integração"
+  ],
+  "solucoes": [
+   {
+    "titulo": "Bia CRM",
+    "descricao": "CRM para gestão de relacionamento e vendas."
+   },
+   {
+    "titulo": "AtendeChat",
+    "descricao": "Atendimento por WhatsApp."
+   },
+   {
+    "titulo": "Agentes de IA e Automações",
+    "descricao": "Agentes de IA e automações de atendimento e vendas."
+   }
+  ],
+  "segmentos": [
+   "Academias e fitness",
+   "Saúde e clínicas",
+   "Barbearias, salões e estética",
+   "Imobiliário",
+   "Varejo e e-commerce",
+   "Recrutamento"
+  ],
+  "regioes": null,
+  "ano_de_fundacao": null,
+  "clientes_ativos": null
+ },
+ {
+  "id": "d3811789-a193-4cf0-a721-3e1a1cde0089",
+  "nome": "Paresi",
+  "encontrada": true,
+  "teste": false,
+  "fontes": [
+   "https://plataforma.paresi.social"
+  ],
+  "chamada": "Plataforma ESG brasileira para registrar, medir e comprovar ações",
+  "o_que_faz": "A Paresi é uma plataforma ESG que registra e documenta ações ambientais e sociais, ligando cada uma a indicadores GRI e aos ODS da ONU. Calcula emissões pelo GHG Protocol e gera relatórios de sustentabilidade em PDF.",
+  "para_quem": "Pequenas e médias empresas, empresas com exigências ESG de clientes, licitações ou financiadores, consultorias e áreas de suprimentos.",
+  "diferenciais": [
+   "Vínculo automático das ações a indicadores GRI e ODS",
+   "Emissões dos escopos 1, 2 e 3 pelo GHG Protocol",
+   "Evidência anexada a cada ação"
+  ],
+  "solucoes": [
+   {
+    "titulo": "Consultor Paresi",
+    "descricao": "Assistente de IA em beta que preenche registros a partir de texto ou documentos, e só salva após confirmação."
+   },
+   {
+    "titulo": "Paresi Conecta",
+    "descricao": "Painel de gestão de fornecedores, onde parceiros informam seus dados ESG para o escopo 3."
+   },
+   {
+    "titulo": "Módulos temáticos",
+    "descricao": "Seis módulos, como inventário de emissões, resíduos, diversidade e saúde e bem-estar."
+   }
+  ],
+  "segmentos": [],
+  "regioes": "Sediada no Paraná, com casos em São Paulo, Paraná e Maranhão.",
+  "ano_de_fundacao": null,
+  "clientes_ativos": null
+ },
+ {
+  "id": "969ac282-f078-4db0-ac22-667191d46cec",
+  "nome": "PluggMe Hub",
+  "encontrada": true,
+  "teste": false,
+  "fontes": [
+   "https://lp.pluggme.com.br"
+  ],
+  "chamada": "Plataforma de atendimento e vendas pelo WhatsApp",
+  "o_que_faz": "O PluggMe Hub é uma plataforma de atendimento e vendas que reúne WhatsApp, Instagram, Facebook e Telegram em um só lugar. Automatiza fluxos de atendimento e acompanhamento, e mostra leads, equipes e resultados em tempo real.",
+  "para_quem": "Empresas que vendem e atendem pelo WhatsApp e querem organizar a operação.",
+  "diferenciais": [
+   "Integração com a API oficial do WhatsApp da Meta",
+   "Adequação à LGPD",
+   "Funil de vendas em Kanban e respostas com IA"
+  ],
+  "solucoes": [
+   {
+    "titulo": "Plano Start",
+    "descricao": "Plano mensal para 1 usuário e 1 conexão."
+   },
+   {
+    "titulo": "Plano Intermediário",
+    "descricao": "Plano para 3 usuários, com WhatsApp, Instagram e Facebook."
+   },
+   {
+    "titulo": "Plano Avançado",
+    "descricao": "Plano com PIX integrado, gestão multissetor e painéis avançados."
+   }
+  ],
+  "segmentos": [],
+  "regioes": null,
+  "ano_de_fundacao": null,
+  "clientes_ativos": null
+ },
+ {
+  "id": "37d15942-8196-4a75-85a4-7ed9583ee891",
+  "nome": "Prosyst",
+  "encontrada": true,
+  "teste": false,
+  "fontes": [
+   "https://prosyst.com.br"
+  ],
+  "chamada": "ERP e MRP para gestão industrial, com mais de 40 anos de mercado.",
+  "o_que_faz": "A Prosyst desenvolve software de gestão empresarial, principalmente um ERP para indústrias, e também o nexBI, produto de business intelligence. Informa ter mais de 40 anos de mercado.",
+  "para_quem": "Indústrias, redes de lojas, distribuidoras e empresas de serviços.",
+  "diferenciais": [
+   "Mais de 40 anos de mercado",
+   "Cobertura de SPED e obrigações fiscais, com preparo para a reforma tributária",
+   "Sistemas adaptados a cada negócio"
+  ],
+  "solucoes": [
+   {
+    "titulo": "ERP e MRP",
+    "descricao": "Módulos de suprimentos, produção, comercial, financeiro, controladoria e serviços."
+   },
+   {
+    "titulo": "nexBI",
+    "descricao": "Produto de business intelligence da Prosyst."
+   }
+  ],
+  "segmentos": [
+   "Indústria seriada",
+   "Indústria por projeto",
+   "Indústria por formulações e receitas",
+   "Distribuidoras e combustíveis",
+   "Serviços",
+   "Redes de lojas"
+  ],
+  "regioes": null,
+  "ano_de_fundacao": null,
+  "clientes_ativos": null
+ },
+ {
+  "id": "b3d0d50e-2eb0-4b93-b578-c392d38f9440",
+  "nome": "ROQT",
+  "encontrada": true,
+  "teste": false,
+  "fontes": [
+   "https://roqt.com.br"
+  ],
+  "chamada": "Dados e IA para decisões de grandes empresas",
+  "o_que_faz": "A ROQT é uma consultoria de dados e IA. Estrutura o ambiente de dados dos clientes e aplica análise de dados e inteligência artificial às operações, buscando decisões mais rápidas, seguras e escaláveis.",
+  "para_quem": "Grandes empresas e empresas líderes de mercado.",
+  "diferenciais": [
+   "Parcerias oficiais com Microsoft, Databricks, Google Cloud e Anthropic",
+   "Opera a plataforma para o cliente sem exigir ampliar o time",
+   "Governança de dados de nível corporativo"
+  ],
+  "solucoes": [
+   {
+    "titulo": "Plataforma de dados e IA",
+    "descricao": "Plataforma implementada e operada pela ROQT."
+   },
+   {
+    "titulo": "Engenharia de dados",
+    "descricao": "Arquitetura de dados com lakehouse."
+   },
+   {
+    "titulo": "Ciência de dados e modelos preditivos",
+    "descricao": "IA aplicada aos dados da empresa."
+   }
+  ],
+  "segmentos": [],
+  "regioes": null,
+  "ano_de_fundacao": null,
+  "clientes_ativos": null
+ },
+ {
+  "id": "be6d7bf3-8205-483b-945b-b810667fa8bb",
+  "nome": "Sicredi Dexis",
+  "encontrada": true,
+  "teste": false,
+  "fontes": [
+   "https://www.sicredi.com.br/coop/dexis/sobre-cooperativa/"
+  ],
+  "chamada": "Cooperativa de crédito do sistema Sicredi, sediada em Maringá.",
+  "o_que_faz": "A Sicredi Dexis é uma cooperativa de crédito, poupança e investimento com sede em Maringá, PR. Teve origem em 1985 como Credimar e integra o sistema Sicredi desde 1998. Atua com 113 agências no Paraná e em São Paulo.",
+  "para_quem": "Associados da cooperativa, pessoas e empresas das regiões onde atua.",
+  "diferenciais": [],
+  "solucoes": [],
+  "segmentos": [],
+  "regioes": "Paraná e São Paulo",
+  "ano_de_fundacao": 1985,
+  "clientes_ativos": null
+ },
+ {
+  "id": "ddadb9ec-224b-46ab-aac6-203ba6d9c600",
+  "nome": "UniveB",
+  "encontrada": true,
+  "teste": false,
+  "fontes": [
+   "https://univeb.com.br"
+  ],
+  "chamada": "Treinamento corporativo em liderança, performance e tecnologia",
+  "o_que_faz": "A UniveB é uma empresa de treinamento corporativo com sede em Curitiba, PR. O site informa mais de 23 anos de atuação. Os cursos se organizam em três academias e há unidades no Paraguai e no agronegócio.",
+  "para_quem": "Empresas que querem desenvolver lideranças, equipes comerciais e competências em tecnologia.",
+  "diferenciais": [
+   "Pilar Pessoas: desenvolvimento humano, comportamental e de liderança",
+   "Pilar Processos Customizados: desenho de processos comerciais e de gestão",
+   "Pilar Indicadores: definição e gestão de indicadores de desempenho"
+  ],
+  "solucoes": [
+   {
+    "titulo": "Academia Liderança e Gestão",
+    "descricao": "Cursos como liderança de equipes, delegação e gestão de conflitos."
+   },
+   {
+    "titulo": "Academia Performance",
+    "descricao": "Cursos como perfil DISC, CRM em vendas e PNL em negociação."
+   },
+   {
+    "titulo": "Academia Tecnologia e Inovação",
+    "descricao": "Cursos como metodologias ágeis, IA para negócios e análise de dados."
+   }
+  ],
+  "segmentos": [
+   "Agronegócio"
+  ],
+  "regioes": "Brasil e Paraguai.",
+  "ano_de_fundacao": null,
+  "clientes_ativos": null
+ }
+]
