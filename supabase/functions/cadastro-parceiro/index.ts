@@ -99,9 +99,10 @@ Deno.serve(async (req) => {
       interesses: Array.isArray(b?.interesses) ? b.interesses.slice(0, 6).map((x: unknown) => texto(x, 40)) : [],
       segmento: texto(b?.segmento, 160), cidade: texto(b?.cidade, 80), uf: texto(b?.uf, 2), faturamento: texto(b?.faturamento, 20),
       vendedores: /^\d{1,5}$/.test(String(b?.vendedores ?? "")) ? String(b.vendedores) : "", como_conheceu: texto(b?.como_conheceu, 160),
+      pagina: /^[a-z0-9-]{2,40}$/.test(String(b?.pagina_slug ?? "")) ? String(b.pagina_slug) : "parceiros",
     };
 
-    const { data: fila, error: e } = await sb.rpc("entrar_fila_landing", { p: dados });
+    const { data: fila, error: e } = await sb.rpc("entrar_fila_pagina", { p: dados });
     if (e) return erro(e.message.replace(/^.*?: /, ""), e.code === "23505" ? 409 : 400);
     const { data: c } = await sb.from("config_landing").select("pixel_meta_id, capi_ativa").eq("id", 1).maybeSingle();
     if (c?.capi_ativa && c.pixel_meta_id) await eventoMeta(c.pixel_meta_id, b, email, whatsapp, req);

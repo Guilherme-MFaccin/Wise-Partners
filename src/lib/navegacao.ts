@@ -26,8 +26,8 @@ export const SECOES_INTERNAS: SecaoNav[] = [
   {
     id: "candidatos", rotulo: "Cadastros", icone: UserPlus, descricao: "Entrada única pela página do portal: clientes do grupo, empresas da comunidade e candidatos a parceiro (P-106, P-20)",
     abas: [
-      { to: "/app/candidatos", rotulo: "Fila de cadastros", papeis: GESTAO, exato: true },
-      { to: "/app/candidatos/origens", rotulo: "Origens e campanha", papeis: GESTAO },
+      { to: "/app/candidatos", rotulo: "Fila", papeis: GESTAO, exato: true },
+      { to: "/app/candidatos/campanhas", rotulo: "Campanhas", papeis: GESTAO },
     ],
   },
   {
@@ -73,7 +73,6 @@ export const SECOES_INTERNAS: SecaoNav[] = [
     abas: [
       { to: "/app/modelo-e-processos", rotulo: "Modelo e processos", papeis: TODOS_INTERNOS },
       { to: "/app/programa/wireframe", rotulo: "Wireframe", papeis: TODOS_INTERNOS },
-      { to: "/app/programa/paginas", rotulo: "Páginas", papeis: GESTAO },
       { to: "/app/programa/ver-como", rotulo: "Ver como", papeis: GESTAO },
       { to: "/app/capacitacao", rotulo: "Capacitação", papeis: SEM_FINANCEIRO },
       { to: "/app/configuracoes", rotulo: "Regras e configurações", papeis: GESTAO },

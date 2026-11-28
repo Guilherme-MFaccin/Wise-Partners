@@ -378,6 +378,90 @@ export const PADRAO_PARCEIROS: ConteudoPronto<BlocoParceiros> = {
   ],
 };
 
+// Campanha de parceiros CRM e ERP (/parceiros/crm-erp, 28/11/2026): mesma estrutura da página geral, com a conversa de quem
+// vende software de gestão. O conteúdo fica só no código: mudanças de texto são feitas pelo Claude, não pelo portal (P1).
+const SECOES_FORA_CRM_ERP = new Set<BlocoParceiros>(["caminhos", "grupo", "catalogo", "acessos"]);
+export const PADRAO_CRM_ERP: ConteudoPronto<BlocoParceiros> = {
+  secoes: {
+    ...(Object.fromEntries(Object.entries(PADRAO_PARCEIROS.secoes).map(([k, b]) => [k, { ...b, visivel: b.visivel && !SECOES_FORA_CRM_ERP.has(k as BlocoParceiros) }])) as Record<BlocoParceiros, BlocoPronto>),
+    topo: bloco({
+      eyebrow: "Wise Partners · para empresas de CRM e ERP",
+      titulo: "Seu sistema com consultoria comercial incluída, sem custo.",
+      texto: "Ofereça aos seus clientes um diagnóstico comercial da Wise Makers que vale {valor_total}. Quem estrutura o comercial usa mais o sistema, renova com você e para de pedir desconto. E você ganha comissão quando o cliente segue com a Wise.",
+      botao: "Quero ser parceiro",
+      nota: "Cadastro em 2 minutos. A gente fala com você pelo WhatsApp.",
+    }),
+    para_quem: bloco({
+      eyebrow: "Para quem é",
+      titulo: "Para empresas que vendem CRM, ERP e sistemas de gestão para outras empresas.",
+      texto: "Do time de vendas ao sucesso do cliente: a consultoria entra na venda, na implantação e na renovação.",
+      itens: [
+        { titulo: "CRM e força de vendas", texto: "Cliente com funil, metas e rotina definidos usa o CRM todo dia, e não só para cadastrar contato." },
+        { titulo: "ERP e gestão", texto: "Quem organiza o comercial alimenta o ERP com pedido, previsão e meta, e enxerga valor no sistema inteiro." },
+        { titulo: "Revendas e canais", texto: "Um argumento a mais para a revenda fechar sem baixar preço e acompanhar a base depois da venda." },
+        { titulo: "Sucesso do cliente", texto: "Um motivo concreto para falar com quem usa pouco, antes da renovação." },
+      ],
+    }),
+    como_funciona: bloco({
+      eyebrow: "Como funciona",
+      titulo: "Três passos, e o seu software passa a vir com consultoria.",
+      itens: [
+        { titulo: "Cadastre a sua empresa", texto: "Leva uns 2 minutos. Depois, a equipe da Wise fala com você pelo WhatsApp em até 24 horas úteis." },
+        { titulo: "Conversa de entrada de 45 minutos", texto: "A Wise conhece a sua base e combina com você como oferecer o diagnóstico. Em seguida, você recebe o acesso ao portal e o seu link." },
+        { titulo: "Mande o link para a sua base", texto: "Para os clientes de hoje e para cada cliente novo. Quem entrou por ele e em que pé está, você acompanha no portal." },
+      ],
+    }),
+    beneficios: bloco({
+      eyebrow: "O que muda para o seu software",
+      titulo: "Você para de disputar preço e começa a entregar resultado.",
+      itens: [
+        { titulo: "Cliente que usa o sistema renova", texto: "Com processo, o time inteiro do cliente passa a trabalhar dentro do sistema. Quem vê resultado no seu software tem motivo para continuar com você." },
+        { titulo: "Argumento na negociação além do preço", texto: "Na negociação apertada, em vez de baixar o preço, você inclui um diagnóstico comercial e o Wise Hub. O cliente leva mais, e você protege ticket e margem." },
+        { titulo: "Receita a mais, sem esforço do seu time", texto: "Quando um cliente que chegou pelo seu link segue com a Wise, você recebe 6% do mês 1 e do mês 2 da jornada e 40% da primeira mensalidade do contrato contínuo, pago ao CNPJ da sua empresa." },
+      ],
+    }),
+    faixa_meio: bloco({
+      titulo: "Mais de 40 indústrias e empresas B2B estruturadas pela Wise Makers.",
+      texto: "Agora esse método chega aos clientes do seu sistema pelas suas mãos, sem custo.",
+      botao: "Quero ser parceiro",
+      nota: "Sem custo · Sem exclusividade · Sai quando quiser",
+    }),
+    comparacao: bloco({
+      eyebrow: "Lado a lado",
+      titulo: "Vender só o sistema, ou vender o sistema com consultoria incluída.",
+      itens: so(
+        "Argumento na negociação além do preço",
+        "Diagnóstico de maturidade comercial para o cliente",
+        "Plano de ação para o cliente",
+        "Formação e ferramentas de gestão comercial (Wise Hub)",
+        "Motivo para o seu time falar com quem usa pouco",
+        "Comissão quando o cliente contrata a Wise",
+      ),
+    }),
+    perguntas: bloco({ eyebrow: "Perguntas frequentes", titulo: "O que toda empresa de software pergunta antes de entrar." }),
+    cadastro: bloco({
+      eyebrow: "Cadastro",
+      titulo: "Cadastre a sua empresa no programa de parceria.",
+      texto: "A Wise confere cada cadastro e fala com você pelo WhatsApp em até 24 horas úteis para marcar a conversa de entrada.",
+      botao: "Enviar cadastro",
+      itens: so("Sem custo para você e para o seu cliente", "Sem exclusividade nem meta", "Seu link exclusivo no portal", "Sai quando quiser, avisando com 30 dias"),
+    }),
+  },
+  perguntas: [
+    { pergunta: "Quanto custa?", resposta: "Nada. Não tem mensalidade, taxa nem custo para você ou para o seu cliente." },
+    { pergunta: "Por que é de graça? Qual é o porém?", resposta: "A Wise Makers ganha quando um cliente seu, depois do diagnóstico, decide seguir com a jornada da Wise. Isso só acontece se ele quiser. Para você, o programa é argumento de venda e retenção, sem custo." },
+    { pergunta: "A Wise vai vender outra coisa para o meu cliente?", resposta: "O diagnóstico não é apresentação de vendas. A conversa comercial só acontece se o cliente pedir, e a Wise Makers não vende software. Se ele contratar a consultoria, você recebe comissão." },
+    { pergunta: "A Wise concorre com o meu time de implantação ou de sucesso do cliente?", resposta: "Não. A Wise trata o processo comercial do cliente: meta, funil, rotina e time. Implantação, suporte e uso do seu sistema continuam com você. Na prática, o cliente chega mais preparado para usar o seu software." },
+    { pergunta: "Vai dar trabalho para o meu time?", resposta: "Depois da conversa de entrada, o trabalho é mandar o seu link. A mensagem pronta, o treinamento e o acompanhamento ficam no portal." },
+    { pergunta: "Quais dados dos meus clientes a Wise vê?", resposta: "Só o que o próprio cliente informa no diagnóstico. A Wise nunca recebe a sua lista de clientes, e o resultado individual só é compartilhado com você se o cliente autorizar." },
+    { pergunta: "Todo cliente meu faz a reunião de diagnóstico?", resposta: "A reunião com a equipe da Wise é para empresas {perfil_reuniao}. As demais fazem o autodiagnóstico online, veem o resultado na hora e recebem o acesso ao Wise Hub." },
+    { pergunta: "Como e quando recebo a comissão?", resposta: "Você recebe 6% do mês 1 e do mês 2 da jornada, se o cliente contratar, e 40% da primeira mensalidade do contrato contínuo. Cada comissão sai depois que o pagamento do cliente compensar, para o CNPJ da sua empresa, com nota fiscal. O Wise Hub não gera comissão." },
+    { pergunta: "Tem exclusividade ou meta de indicação?", resposta: "Não. Você continua trabalhando com quem quiser e não precisa bater nenhum número." },
+    { pergunta: "Posso sair quando quiser?", resposta: "Pode. Basta avisar com 30 dias, sem multa. Comissões já geradas continuam sendo pagas." },
+    { pergunta: "Quem é a Wise Makers?", resposta: "Uma consultoria de estrutura e gestão comercial de Maringá, Paraná, do Grupo Tríade. Já estruturou o comercial de mais de 40 indústrias e empresas B2B." },
+  ],
+};
+
 export const META_PARCEIROS: MetaBloco<BlocoParceiros>[] = [
   { chave: "topo", rotulo: "Topo", descricao: "Promessa, vídeo e o primeiro botão.", ocultavel: false,
     campos: { eyebrow: "Sobretítulo", titulo: "Título", texto: "Texto", botao: "Botão", nota: "Nota ao lado do botão" } },

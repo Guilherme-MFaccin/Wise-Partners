@@ -43,8 +43,7 @@ const ModeloProcessos = lazy(() => import("@/pages/app/ModeloProcessos"));
 const Tarefas = lazy(() => import("@/pages/app/Tarefas"));
 const Diagnosticos = lazy(() => import("@/pages/app/Diagnosticos"));
 const FilaCandidatos = lazy(() => import("@/pages/app/candidatos/Fila"));
-const OrigensCandidatos = lazy(() => import("@/pages/app/candidatos/Origens"));
-const Paginas = lazy(() => import("@/pages/app/programa/Paginas"));
+const Campanhas = lazy(() => import("@/pages/app/candidatos/Campanhas"));
 const Wireframe = lazy(() => import("@/pages/app/programa/Wireframe"));
 const OfertasCatalogo = lazy(() => import("@/pages/app/catalogo/Ofertas"));
 const PedidosCatalogo = lazy(() => import("@/pages/app/catalogo/Pedidos"));
@@ -125,6 +124,7 @@ export default function App() {
                 <Route path="/r/:token" element={<PaginaRfp />} />
                 <Route path="/i/:token" element={<IndicacaoLink />} />
                 <Route path="/parceiros" element={<LandingParceiros />} />
+                <Route path="/parceiros/crm-erp" element={<LandingParceiros campanha="crm-erp" />} />
                 {/* Entrada única pela página do portal (26/11/2026): os endereços da comunidade levam a ela */}
                 <Route path="/comunidade" element={<Navigate to="/parceiros" replace />} />
                 <Route path="/comunidade/cadastro" element={<Navigate to="/parceiros#cadastro" replace />} />
@@ -136,9 +136,10 @@ export default function App() {
                   <Route index element={<Tarefas />} />
                   <Route path="painel" element={<Painel />} />
                   <Route path="candidatos" element={<FilaCandidatos />} />
-                  <Route path="candidatos/origens" element={<OrigensCandidatos />} />
+                  <Route path="candidatos/campanhas" element={<Campanhas />} />
+                  <Route path="candidatos/origens" element={<Navigate to="/app/candidatos/campanhas" replace />} />
                   <Route path="diagnosticos" element={<Diagnosticos />} />
-                  <Route path="programa/paginas" element={<Paginas />} />
+                  <Route path="programa/paginas" element={<Navigate to="/app/candidatos/campanhas" replace />} />
                   <Route path="programa/wireframe" element={<Wireframe />} />
                   <Route path="catalogo" element={<OfertasCatalogo />} />
                   <Route path="catalogo/pedidos" element={<PedidosCatalogo />} />

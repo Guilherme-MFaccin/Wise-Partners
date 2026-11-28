@@ -12,7 +12,8 @@ import { FaixaEvento, FaixaLogos, QuadroCases, QuadroValorHub, Secao, SecaoDepoi
 import { BarraFixa, EsqueletoPagina, Faixa, JornadaConsultoria, ListaPerguntas, PaginaAviso, PassosNumerados, TabelaComparacao, Topo, useBarraFixa, useCabecalhoPagina } from "@/components/landing/Secoes";
 import { Button } from "@/components/ui/button";
 import { capturarOrigem, carregarConfig, iniciarMedicao, type ConfigLanding } from "@/lib/landing";
-import { PADRAO_PARCEIROS, montarConteudo, resolverDados } from "@/lib/paginas";
+import { useMedicaoPagina } from "@/lib/medicao";
+import { PADRAO_CRM_ERP, PADRAO_PARCEIROS, montarConteudo, resolverDados } from "@/lib/paginas";
 
 // Página do portal Wise Partners (/parceiros), a entrada única de qualquer empresa (26/11/2026): clientes do Grupo Tríade,
 // quem quer ser parceiro e quem quer conhecer o ecossistema. Pergunta que a página responde: "O que a minha empresa ganha no
@@ -99,10 +100,18 @@ function VisualBeneficio({ posicao }: { posicao: number }) {
   return null;
 }
 
-export default function LandingParceiros() {
+// Campanhas com endereço próprio (28/11/2026): a página geral fica em /parceiros; cada campanha tem o seu caminho e o seu texto.
+const CAMPANHAS = {
+  "crm-erp": { pagina: "parceiros-crm-erp", padrao: PADRAO_CRM_ERP, titulo: "Wise Partners | Consultoria comercial incluída no seu CRM ou ERP", interesses: ["ser_parceiro"] },
+} as const;
+export type CampanhaParceiros = keyof typeof CAMPANHAS;
+
+export default function LandingParceiros({ campanha }: { campanha?: CampanhaParceiros }) {
   const rolou = useRolou();
   const origem = useMemo(() => capturarOrigem(), []);
-  useCabecalhoPagina("Wise Partners | Ecossistema de negócios do Grupo Tríade");
+  const c = campanha ? CAMPANHAS[campanha] : null;
+  useCabecalhoPagina(c?.titulo ?? "Wise Partners | Ecossistema de negócios do Grupo Tríade");
+  const contarClique = useMedicaoPagina(c?.pagina ?? "parceiros");
 
   const { data: cfg, isLoading, isError, refetch } = useQuery<ConfigLanding>({
     queryKey: ["landing-parceiros"], queryFn: carregarConfigGuardando, retry: 1, staleTime: 5 * 60_000,
@@ -111,7 +120,8 @@ export default function LandingParceiros() {
   });
 
   const { valores, cases, vars } = useMemo(() => resolverDados(cfg), [cfg]);
-  const conteudo = useMemo(() => montarConteudo(PADRAO_PARCEIROS, cfg?.conteudo, vars), [cfg?.conteudo, vars]);
+  // A página geral ainda respeita o que foi salvo no portal antes de 28/11; a campanha usa só o texto do código
+  const conteudo = useMemo(() => (c ? montarConteudo(c.padrao, null, vars) : montarConteudo(PADRAO_PARCEIROS, cfg?.conteudo, vars)), [c, cfg?.conteudo, vars]);
   const s = conteudo.secoes;
   // A entrada é sempre pessoal (P-21 a P-23): cadastro na fila, WhatsApp, conversa de entrada e só então o acesso
   const foraDoAr = !!cfg && !cfg.publicada;
@@ -124,7 +134,8 @@ export default function LandingParceiros() {
 
   const perguntas = conteudo.perguntas;
 
-  const irParaCadastro = () => formRef.current?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+  const irParaCadastro = () => { contarClique(); rolarParaCadastro(); };
+  const rolarParaCadastro = () => formRef.current?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
   // Quem chega de /comunidade/cadastro ou de um link com #cadastro vai direto ao formulário
   useEffect(() => {
     if (!carregandoTudo && window.location.hash === "#cadastro") setTimeout(() => formRef.current?.scrollIntoView({ block: "start" }), 50);
@@ -347,7 +358,8 @@ export default function LandingParceiros() {
                     <Button variant="outline" onClick={() => refetch()}>Tentar de novo</Button>
                   </div>
                 ) : (
-                  <FormularioCadastro empresasGrupo={grupo} categorias={cfg?.categorias ?? []} botao={s.cadastro.botao} />
+                  <FormularioCadastro empresasGrupo={grupo} categorias={cfg?.categorias ?? []} botao={s.cadastro.botao}
+                    pagina={c?.pagina ?? "parceiros"} interessesIniciais={c ? [...c.interesses] : undefined} />
                 )}
               </div>
             </div>

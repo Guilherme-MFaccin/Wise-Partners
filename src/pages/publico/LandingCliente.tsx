@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { cn } from "@/lib/utils";
+import { useMedicaoPagina } from "@/lib/medicao";
 import { useRolou } from "@/hooks/useRolou";
 import { Link, useParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
@@ -116,6 +117,7 @@ export default function LandingCliente() {
   const rolou = useRolou();
   const { codigo = "" } = useParams();
   const origem = useMemo(() => capturarOrigem(), []);
+  const contarClique = useMedicaoPagina("cliente");
   const [f, setF] = useState(VAZIO);
   const [tocado, setTocado] = useState(false);
   const [enviando, setEnviando] = useState(false);
@@ -156,7 +158,8 @@ export default function LandingCliente() {
   };
   const valido = Object.values(erros).every((e) => !e);
   const mostra = (k: keyof typeof erros) => (tocado ? erros[k] : "");
-  const irParaCadastro = () => formRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  const rolarParaCadastro = () => formRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  const irParaCadastro = () => { contarClique(); rolarParaCadastro(); };
 
   async function enviar(e: FormEvent) {
     e.preventDefault();
@@ -176,7 +179,7 @@ export default function LandingCliente() {
       if (!r.id) return; // campo oculto preenchido
       registrarLead(r.icp);
       setEtapa(r.icp ? { tipo: "agenda", url: r.agenda_url } : { tipo: "diagnostico", id: r.id, chave: r.chave, email });
-      setTimeout(irParaCadastro, 50);
+      setTimeout(rolarParaCadastro, 50);
     } catch (err) {
       setFalha(err instanceof Error ? err.message : "Sem conexão com o servidor. Confira a internet e tente de novo.");
     } finally {

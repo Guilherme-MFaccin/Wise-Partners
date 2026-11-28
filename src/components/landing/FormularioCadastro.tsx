@@ -63,12 +63,14 @@ function Opcao({ marcado, aoMudar, children, id, invalido, descrito }: {
   );
 }
 
-export function FormularioCadastro({ empresasGrupo, categorias, botao, aoEnviado }: {
+export function FormularioCadastro({ empresasGrupo, categorias, botao, aoEnviado, pagina = "parceiros", interessesIniciais }: {
   empresasGrupo: EmpresaGrupo[]; categorias: { id: string; nome: string; grupo?: "comercial" | "institucional" }[]; botao?: string;
   aoEnviado?: (r: { whatsapp: string; perfil: string }) => void;
+  // Página de origem do cadastro (medição por campanha) e opções já marcadas pela campanha
+  pagina?: string; interessesIniciais?: string[];
 }) {
   const origem = useMemo(() => capturarOrigem(), []);
-  const [f, setF] = useState<Form>(VAZIO);
+  const [f, setF] = useState<Form>(() => ({ ...VAZIO, interesses: interessesIniciais ?? [] }));
   const [etapa, setEtapa] = useState(0);
   const [tocado, setTocado] = useState<Record<number, boolean>>({});
   const [enviando, setEnviando] = useState(false);
@@ -143,7 +145,7 @@ export function FormularioCadastro({ empresasGrupo, categorias, botao, aoEnviado
         method: "POST",
         headers: { ...CABECALHOS, "Content-Type": "application/json" },
         body: JSON.stringify({
-          ...origem, ...idsMeta(origem), event_id: eventId, pagina: window.location.href, website: f.website,
+          ...origem, ...idsMeta(origem), event_id: eventId, pagina: window.location.href, pagina_slug: pagina, website: f.website,
           cnpj: somenteDigitos(f.cnpj), empresa: f.empresa.trim(), site: f.site.trim(), cidade: f.cidade.trim(), uf: f.uf, segmento: f.segmento.trim(),
           faturamento: f.faturamento, vendedores: f.vendedores, cliente_grupo: f.cliente === "sim", empresas_grupo: f.cliente === "sim" ? f.empresas_grupo : [],
           interesses: f.interesses, categoria_id: f.categoria_id, clientes_ativos: querParceria ? f.clientes_ativos : "", como_conheceu: f.como_conheceu,
