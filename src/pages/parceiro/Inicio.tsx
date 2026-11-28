@@ -1,25 +1,22 @@
 import { Link, Navigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { EtapasOnboarding, useEtapasOnboarding } from "@/components/portal/EtapasOnboarding";
-import { ArrowRight, CalendarCheck, CheckCircle2, ExternalLink, Handshake, ListChecks, Mail } from "lucide-react";
+import { ExternalLink, Handshake, Mail, Store } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { ok } from "@/lib/erros";
-import { data, hojeISO } from "@/lib/formato";
+import { data } from "@/lib/formato";
 import { Button } from "@/components/ui/button";
 import { Cabecalho } from "@/components/comum/Cabecalho";
 import { Carregando, ErroCarga } from "@/components/comum/Estados";
 import { SeloNivel } from "@/components/comum/Selos";
-import { estadoContrapartida, useMeuParceiro, useMinhasContrapartidas, useParametro } from "@/components/portal/dados";
-import { adicionarDias, useAcoesWise } from "@/components/portal/dadosV2";
+import { useMeuParceiro, useParametro } from "@/components/portal/dados";
 
 export default function Inicio() {
   const { perfil } = useAuth();
   const parceiroQ = useMeuParceiro();
   const p = parceiroQ.data;
-  const contrapartidasQ = useMinhasContrapartidas();
   const hubQ = useParametro<string>("wise_hub_url");
-  const acoesWiseQ = useAcoesWise();
 
   const responsavelQ = useQuery({
     enabled: !!p?.responsavel_id,
@@ -47,24 +44,10 @@ export default function Inicio() {
   if (parceiroQ.error || !p) return <ErroCarga erro={parceiroQ.error ?? "Parceria não encontrada."} />;
 
   const assinado = !!p.data_assinatura;
-  const estados = (contrapartidasQ.data ?? []).map(estadoContrapartida);
-  const pendentes = estados.filter((e) => e.codigo === "pendente" || e.codigo === "recusada").length;
-  const atrasadas = estados.filter((e) => e.codigo === "atrasada").length;
   // Wise Hub: só nos níveis que incluem o Hub (Premium e Elite), e só depois da assinatura
   const hubUrl = typeof hubQ.data === "string" ? hubQ.data.trim() : "";
   const mostraHub = assinado && !!beneficiosQ.data?.wise_hub && !!hubUrl;
 
-  // Ações da semana: atrasadas e previstas para os próximos 7 dias, dos dois lados
-  const hoje = hojeISO();
-  const limite = adicionarDias(hoje, 7);
-  const acoesSemana = [
-    ...(contrapartidasQ.data ?? [])
-      .filter((c) => { const e = estadoContrapartida(c).codigo; return (e === "pendente" || e === "atrasada" || e === "recusada") && !!c.proxima_data && c.proxima_data <= limite; })
-      .map((c) => ({ id: c.id, nome: c.nome, data: c.proxima_data!, lado: "Sua empresa", atrasada: c.proxima_data! < hoje })),
-    ...(acoesWiseQ.data ?? [])
-      .filter((a) => (a.estado === "planejada" || a.estado === "atrasada") && !!a.data_prevista && a.data_prevista <= limite)
-      .map((a) => ({ id: a.id, nome: a.nome, data: a.data_prevista!, lado: "Wise", atrasada: a.data_prevista! < hoje })),
-  ].sort((a, b) => a.data.localeCompare(b.data));
   // Empresa só cliente do grupo: a área dela é o Catálogo de parceiros (FO-19)
   if (p.tipo_parceria === "cliente") return <Navigate to="/parceiro/catalogo" replace />;
 
@@ -102,44 +85,11 @@ export default function Inicio() {
 
       <PrimeirosPassos parceiroId={perfil!.parceiro_id!} />
 
-      <div className="grid gap-4">
-        <Painel icone={CalendarCheck} titulo="Ações da semana" to="/parceiro/acoes" link="Ver ações conjuntas">
-          {acoesSemana.length === 0 ? (
-            <p className="text-muted-foreground">Nenhuma ação atrasada ou prevista para os próximos 7 dias.</p>
-          ) : (
-            <ul className="space-y-2">
-              {acoesSemana.slice(0, 5).map((a) => (
-                <li key={a.id} className="flex gap-2">
-                  <span className="min-w-0 flex-1">{a.nome} <span className="text-xs text-muted-foreground">· {a.lado}</span></span>
-                  <span className={`shrink-0 text-xs ${a.atrasada ? "text-warning" : "text-muted-foreground"}`}>{a.atrasada ? "atrasada" : data(a.data)}</span>
-                </li>
-              ))}
-            </ul>
-          )}
-        </Painel>
-      </div>
-
       <section className="grid gap-3 sm:grid-cols-2">
-        <Contador to="/parceiro/acoes" icone={ListChecks} titulo="Contrapartidas"
-          valor={`${pendentes} pendentes`} detalhe={atrasadas ? `${atrasadas} atrasadas` : "Nenhuma atrasada"} />
         <Contador to="/parceiro/indicacoes" icone={Handshake} titulo="Indicações" valor={String(indicacoesQ.data ?? 0)} detalhe="feitas e recebidas" />
+        <Contador to="/parceiro/ficha" icone={Store} titulo="Minha página" valor="Na Comunidade" detalhe="como as empresas veem a sua" />
       </section>
 
-      <div className="grid gap-6">
-        <section className="rounded-[14px] border border-white/10 bg-card p-4 sm:p-5">
-          <h2 className="font-semibold">Entregas da Wise no seu nível</h2>
-          {p.tipo_parceria === "institucional" ? (
-            <p className="mt-2 text-sm text-muted-foreground">As entregas da parceria institucional seguem o calendário de ações combinado com a Wise.</p>
-          ) : beneficiosQ.data?.entregas?.length ? (
-            <ul className="mt-3 space-y-2 text-sm">
-              {beneficiosQ.data.entregas.map((e) => (
-                <li key={e} className="flex gap-2"><CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-menta-400" /> {e}</li>
-              ))}
-            </ul>
-          ) : <p className="mt-2 text-sm text-muted-foreground">O nível ainda não foi definido.</p>}
-          {!assinado && <p className="mt-3 text-xs text-muted-foreground">As entregas começam depois da assinatura.</p>}
-        </section>
-      </div>
     </div>
   );
 }
@@ -153,15 +103,6 @@ function Info({ titulo, children }: { titulo: string; children: React.ReactNode 
   );
 }
 
-function Painel({ icone: Icone, titulo, to, link, children }: { icone: any; titulo: string; to: string; link: string; children: React.ReactNode }) {
-  return (
-    <section className="flex flex-col rounded-[14px] border border-white/10 bg-card p-4 sm:p-5">
-      <h2 className="flex items-center gap-2 font-semibold"><Icone className="h-4 w-4 text-menta-400" /> {titulo}</h2>
-      <div className="mt-3 flex-1 text-sm">{children}</div>
-      <Link to={to} className="mt-3 inline-flex items-center gap-1 self-start text-sm text-menta-400 hover:underline">{link} <ArrowRight className="h-3.5 w-3.5" /></Link>
-    </section>
-  );
-}
 
 function Contador({ to, icone: Icone, titulo, valor, detalhe }: { to: string; icone: any; titulo: string; valor: string; detalhe: string }) {
   return (

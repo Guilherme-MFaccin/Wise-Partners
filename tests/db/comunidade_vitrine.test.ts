@@ -5,20 +5,27 @@ import { P, U, prepararDados, transacao } from "./ajuda";
 beforeAll(prepararDados);
 
 describe("Comunidade: vitrine de parceiros", () => {
-  it("mostra parceiros com contrato, com o perfil público e sem campos internos; quem não tem contrato fica de fora", () =>
+  it("mostra toda empresa do portal, com o perfil público e sem campos internos; quem saiu do funil fica de fora", () =>
     transacao(async (q) => {
       await q.como(U.parceiroB);
       const lista = await q.sql("select parceiro_id, nome, o_que_faz, nivel, propria from public.comunidade_parceiros()");
       const ids = lista.map((x: any) => x.parceiro_id);
       expect(ids).toContain(P.A);
-      expect(ids).not.toContain(P.D);
+      // Desde 28/11/2026 toda empresa está na Comunidade, com ou sem contrato; quem saiu do funil, não
+      expect(ids).toContain(P.D);
       expect(lista.find((x: any) => x.parceiro_id === P.B)?.propria).toBe(true);
       expect(lista.find((x: any) => x.parceiro_id === P.A)?.o_que_faz).toBe("Parceiro Alfa implanta ERP para indústria.");
       const perfil = (await q.um(`select public.comunidade_parceiro('${P.A}') p`)).p;
       expect(perfil.nome).toBe("Parceiro Alfa");
       expect(perfil.pode_contatar).toBe(true);
       expect(JSON.stringify(perfil)).not.toContain("principais_concorrentes");
+      await q.sistema();
+      await q.sql(`update public.parceiros set etapa = 'sem_interesse' where id = '${P.D}'`);
+      await q.como(U.parceiroB);
       expect((await q.um(`select public.comunidade_parceiro('${P.D}') p`)).p).toBeNull();
+      // Sem ficha nem página gerada, o texto vem da categoria e da cidade
+      const e = (await q.um(`select public.comunidade_parceiro('${P.C}') p`)).p;
+      expect(e.chamada).toBe("ERP");
       await q.como(null);
       expect(await q.falha("select * from public.comunidade_parceiros()")).toBeTruthy();
     }));
@@ -36,5 +43,16 @@ describe("Comunidade: vitrine de parceiros", () => {
       expect((await q.um(`select count(*)::int n from public.notificacoes where tipo = 'pedido_hub' and mensagem like '%${prot}%'`)).n).toBeGreaterThan(0);
       await q.como(U.consultor);
       expect(await q.falha(`select public.pedir_contato_comunidade('${P.A}', 'Interno')`)).toMatch(/acesso da sua empresa/);
+    }));
+
+  it("a própria empresa ajusta a chamada e as soluções da página; outra empresa não", () =>
+    transacao(async (q) => {
+      await q.como(U.parceiroA);
+      await q.sql(`select public.salvar_minha_pagina('ERP para a indústria', '[{"titulo": "Implantação", "descricao": "Em 90 dias"}]'::jsonb)`);
+      const p = (await q.um(`select public.comunidade_parceiro('${P.A}') p`)).p;
+      expect(p.chamada).toBe("ERP para a indústria");
+      expect(p.solucoes).toEqual([{ titulo: "Implantação", descricao: "Em 90 dias" }]);
+      await q.como(U.consultor);
+      expect(await q.falha(`select public.salvar_minha_pagina('x', '[]'::jsonb)`)).toMatch(/própria empresa/);
     }));
 });

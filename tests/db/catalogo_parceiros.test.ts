@@ -27,7 +27,8 @@ describe("Quem vê e quem oferece", () => {
       await q.sql(nivel(P.B, "B"));
       await q.como(U.parceiroB);
       expect((await q.sql("select titulo from public.catalogo_hub()")).map((r: any) => r.titulo)).toContain("Implantação de CRM");
-      await q.falha(OFERTA(P.B));
+      // Desde 28/11/2026 toda empresa da Comunidade publica ofertas especiais (sempre em validação pela Wise)
+      await q.sql(OFERTA(P.B));
     }));
 
   it("editar o texto de uma oferta publicada volta para validação", () =>

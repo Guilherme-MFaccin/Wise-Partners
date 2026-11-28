@@ -1,5 +1,5 @@
 // Criação de acesso (FR-001, FR-002, FR-007, FR-072). Quem pode dar acesso a quem:
-// administrador cria qualquer papel; time de parcerias cria usuários de parceiro;
+// administrador cria qualquer papel; time de parcerias cria usuários de parceiro (a empresa não cria usuários desde 28/11/2026);
 // o responsável do parceiro cria usuários da própria empresa; consultores e comercial criam o acesso de empresas
 // clientes do grupo (Catálogo de parceiros, FO-19).
 // O acesso é por e-mail e senha: a conta nasce com uma senha provisória, que quem criou repassa à pessoa.
@@ -19,9 +19,9 @@ Deno.serve(async (req) => {
     const b = await req.json();
     const email = String(b.email ?? "").trim().toLowerCase();
     const nome = String(b.nome ?? "").trim();
-    let papel = String(b.papel ?? "");
-    let parceiroId: string | null = b.parceiro_id ?? null;
-    let responsavel = !!b.is_responsavel_parceiro;
+    const papel = String(b.papel ?? "");
+    const parceiroId: string | null = b.parceiro_id ?? null;
+    const responsavel = !!b.is_responsavel_parceiro;
     const diretor = !!b.is_diretor;
     const financeiro = !!b.is_financeiro;
     const senha = String(b.senha ?? "");
@@ -39,11 +39,8 @@ Deno.serve(async (req) => {
       const { data: alvo } = await admin().from("parceiros").select("cliente_grupo").eq("id", parceiroId).maybeSingle();
       if (!alvo?.cliente_grupo) return erro("O Time do grupo cria acesso só para empresas clientes do grupo.", 403);
       if (diretor || financeiro) return erro("Sem permissão.", 403);
-    } else if (quem.papel === "parceiro" && quem.is_responsavel_parceiro) {
-      papel = "parceiro";
-      parceiroId = quem.parceiro_id;
-      responsavel = false;
     } else {
+      // Desde 28/11/2026 a empresa não cria usuários: só a Wise cria acessos (ou a empresa entra pelo formulário da página)
       return erro("Sem permissão para convidar usuários.", 403);
     }
     if (papel === "parceiro" && !parceiroId) return erro("Informe o parceiro do usuário.");

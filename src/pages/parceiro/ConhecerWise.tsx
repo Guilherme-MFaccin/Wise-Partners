@@ -3,26 +3,28 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { moeda } from "@/lib/formato";
 import { Link } from "react-router-dom";
-import { ArrowRight, ClipboardList, Lock, Sparkles, Users } from "lucide-react";
+import { ArrowRight, CheckCircle2, ClipboardList, Lock, Sparkles, Users } from "lucide-react";
 import { Cabecalho } from "@/components/comum/Cabecalho";
 import { ErroCarga } from "@/components/comum/Estados";
 import { Button } from "@/components/ui/button";
 import { useAcessoHub } from "@/components/catalogo/dados";
 import { DialogoParceria } from "@/components/catalogo/Componentes";
-import { ConteudoTrilha } from "@/pages/parceiro/Trilha";
+import { AulasWise } from "@/components/comum/AulasWise";
 
-// Conhecer a Wise Makers: o que a Wise Makers faz, o que a empresa indicada recebe e o minicurso "Como vender a Wise Makers".
-// Aberta a todas as empresas da comunidade; o link de indicação segue o acesso (parceiro ou cliente do grupo confirmado).
+// O que a Wise faz (28/11/2026): página para a empresa entender a Wise Makers em um minuto e indicar com segurança.
+// Promessa, o que o cliente recebe, para quem é, resultados, a jornada com a comissão e as aulas do minicurso em texto.
 const FATOS = [
-  { icone: Users, numero: "40+", texto: "indústrias e empresas B2B com o comercial estruturado pela Wise Makers" },
-  { icone: Sparkles, numero: "6 meses", texto: "de plano de ação no diagnóstico gratuito" },
-  { icone: ClipboardList, numero: "5x5", texto: "Matriz de Governança Comercial: cinco pilares, cinco critérios" },
+  { icone: Users, numero: "40+", texto: "indústrias e empresas B2B com o comercial estruturado" },
+  { icone: Sparkles, numero: "R$ 5 mil", texto: "é o valor de referência do diagnóstico, sem custo para o seu cliente" },
+  { icone: ClipboardList, numero: "6 meses", texto: "de plano de ação, com prioridades e indicadores" },
 ];
 const RECEBE = [
-  { titulo: "Diagnóstico comercial", texto: "Uma reunião de cerca de 2 horas com a equipe da Wise para empresas no perfil, ou o autodiagnóstico online." },
-  { titulo: "Plano de ação para 6 meses", texto: "O que priorizar nos próximos 6 meses, quem faz e como medir, por e-mail em até 2 dias úteis." },
-  { titulo: "Acesso ao Wise Hub", texto: "Imersão de mais de 20 horas, treinamentos curtos, calculadoras, planilhas e checklists." },
+  { titulo: "Reunião de diagnóstico", texto: "Cerca de 2 horas, online, pela Matriz de Governança Comercial 5x5: posicionamento, aquisição, conversão, retenção e governança do time." },
+  { titulo: "Plano de ação para 6 meses", texto: "O que priorizar, quem faz e como medir. Chega por e-mail em até 2 dias úteis." },
+  { titulo: "Acesso ao Wise Hub", texto: "Imersão de mais de 20 horas em quatro módulos, treinamentos curtos, calculadoras, planilhas e checklists." },
 ];
+const PERFIL = ["Tem dois ou mais vendedores", "Fatura a partir de R$ 250 mil por mês", "Precisa estruturar o comercial (metas, funil, rotina)", "Vende produto, não só serviço", "Não é varejo de ticket baixo e giro alto"];
+const CASES = [["Florart's Decor", "+89%"], ["Maringá Portas", "+44%"], ["Fusion Alumínios", "+26%"], ["Protectpool", "+21%"]] as const;
 
 type Jornada = { diagnostico: number; preco_mes1: number; preco_mes1_tabela: number; preco_mes2: number; preco_continuidade: number; pct_pontual: number | null; pct_continuo: number };
 
@@ -69,7 +71,7 @@ function JornadaComPrecos({ indicar }: { indicar: boolean }) {
 export default function ConhecerWise() {
   const acesso = useAcessoHub();
   const [parceria, setParceria] = useState(false);
-  const cab = <Cabecalho titulo="Conhecer a Wise Makers" descricao="O que a Wise Makers faz, e como apresentar a consultoria gratuita a quem você conhece?" />;
+  const cab = <Cabecalho titulo="O que a Wise faz" descricao="O que a Wise Makers entrega ao seu cliente, para quem é, e como indicar?" />;
   if (acesso.isLoading) {
     return (
       <div className="space-y-8">{cab}
@@ -86,59 +88,79 @@ export default function ConhecerWise() {
   const naFila = !!a?.pedido_parceria && ["fila", "contatado", "reuniao_marcada"].includes(a.pedido_parceria);
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-10">
       {cab}
+      <section className="rounded-[22px] border border-menta-500/30 bg-card p-6 sm:p-8">
+        <p className="text-xs font-semibold uppercase tracking-[0.12em] text-menta-400">Wise Makers · Grupo Tríade</p>
+        <h2 className="mt-2 max-w-[24ch] text-balance text-[1.75rem] font-bold leading-[1.15] tracking-[-0.022em] sm:text-[2.25rem]">
+          A consultoria que estrutura o comercial de indústrias e empresas B2B.
+        </h2>
+        <p className="mt-3 max-w-[60ch] text-muted-foreground">
+          Por você, o seu cliente faz um diagnóstico comercial gratuito e sai com um plano para vender mais nos próximos seis meses.
+        </p>
+        <div className="mt-5 flex flex-wrap gap-2">
+          {indicar ? <Button asChild><Link to="/parceiro/indicar">Copiar o meu link<ArrowRight className="ml-1.5 h-4 w-4" aria-hidden /></Link></Button>
+            : a?.vinculo_cliente !== "a_confirmar" && !naFila && <Button variant="outline" onClick={() => setParceria(true)}>Quero ser parceiro</Button>}
+        </div>
+        {!indicar && (
+          <p className="mt-3 flex items-start gap-2 text-sm text-muted-foreground">
+            <Lock className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
+            {a?.vinculo_cliente === "a_confirmar" ? "O seu link sai assim que a Wise confirmar que a sua empresa é cliente do grupo."
+              : naFila ? "O seu pedido para ser parceiro já está com a Wise, que fala com você pelo WhatsApp."
+              : "O link de indicação é de clientes do Grupo Tríade e de parceiros do programa."}
+          </p>
+        )}
+      </section>
+
       <section aria-label="A Wise Makers em números" className="grid gap-4 sm:grid-cols-3">
         {FATOS.map((f) => (
-          <div key={f.numero} className="rounded-[14px] border border-white/10 bg-card p-5">
+          <div key={f.numero} className="rounded-[18px] border border-white/10 bg-card p-5">
             <f.icone className="h-5 w-5 text-menta-400" aria-hidden />
-            <p className="mt-3 text-[28px] font-bold leading-none tabular-nums">{f.numero}</p>
-            <p className="mt-2 text-sm text-neutro-300">{f.texto}</p>
+            <p className="mt-3 text-[1.75rem] font-bold leading-none tabular-nums">{f.numero}</p>
+            <p className="mt-2 text-sm text-muted-foreground">{f.texto}</p>
           </div>
         ))}
       </section>
 
-      <section className="grid gap-6 lg:grid-cols-[1.3fr_1fr]">
-        <div className="rounded-[14px] border border-white/10 bg-card p-5">
-          <h2 className="text-lg font-semibold">O que a empresa indicada recebe, sem custo</h2>
-          <ul className="mt-4 space-y-4">
-            {RECEBE.map((r, i) => (
-              <li key={r.titulo} className="flex gap-3">
-                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-menta-500/40 text-xs font-bold tabular-nums text-menta-400">{i + 1}</span>
-                <div><p className="font-semibold">{r.titulo}</p><p className="mt-1 text-sm text-neutro-300">{r.texto}</p></div>
-              </li>
-            ))}
-          </ul>
+      <section aria-labelledby="t-recebe">
+        <h2 id="t-recebe" className="text-[1.375rem] font-semibold tracking-[-0.019em]">O que o seu cliente recebe, sem custo</h2>
+        <ol className="mt-4 grid gap-4 md:grid-cols-3">
+          {RECEBE.map((r, i) => (
+            <li key={r.titulo} className="rounded-[18px] border border-white/10 bg-card p-5">
+              <span className="flex h-8 w-8 items-center justify-center rounded-full bg-menta-500/15 text-sm font-bold tabular-nums text-menta-400">{i + 1}</span>
+              <p className="mt-3 font-semibold">{r.titulo}</p>
+              <p className="mt-1 text-sm text-muted-foreground">{r.texto}</p>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <section className="grid gap-4 lg:grid-cols-2">
+        <div className="rounded-[18px] border border-white/10 bg-card p-5">
+          <h2 className="text-lg font-semibold">Para quem é</h2>
+          <p className="mt-1 text-sm text-muted-foreground">A reunião com a equipe da Wise é para empresas com este perfil. As demais fazem o autodiagnóstico online e recebem o Wise Hub.</p>
+          <ul className="mt-3 space-y-2">{PERFIL.map((x) => <li key={x} className="flex gap-2 text-sm"><CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-menta-400" aria-hidden />{x}</li>)}</ul>
         </div>
-        <div className="flex flex-col rounded-[14px] border border-white/10 bg-card p-5">
-          <h2 className="text-lg font-semibold">Indique quem você conhece</h2>
-          {indicar ? (
-            <>
-              <p className="mt-2 text-sm text-neutro-300">Mande o seu link para clientes, fornecedores e parceiros que têm time comercial. Quem entra por ele fica registrado como indicação sua.</p>
-              <Button asChild className="mt-auto self-start"><Link to="/parceiro/indicar">Pegar o meu link<ArrowRight className="ml-1.5 h-4 w-4" aria-hidden /></Link></Button>
-            </>
-          ) : (
-            <>
-              <p className="mt-2 flex items-start gap-2 text-sm text-neutro-300">
-                <Lock className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
-                {a?.vinculo_cliente === "a_confirmar"
-                  ? "O link sai assim que a Wise confirmar que a sua empresa é cliente do grupo, em até 2 dias úteis."
-                  : naFila ? "O link sai quando a sua empresa entrar no programa de parceiros. O pedido já está com a Wise, que fala com você pelo WhatsApp."
-                  : "O link de indicação é de clientes do Grupo Tríade confirmados e de parceiros do programa."}
-              </p>
-              {a?.vinculo_cliente !== "a_confirmar" && !naFila && (
-                <Button variant="outline" className="mt-auto self-start" onClick={() => setParceria(true)}>Quero ser parceiro</Button>
-              )}
-            </>
-          )}
+        <div className="rounded-[18px] border border-white/10 bg-card p-5">
+          <h2 className="text-lg font-semibold">Resultados de clientes</h2>
+          <p className="mt-1 text-sm text-muted-foreground">Vendas nos meses com a Wise, comparadas aos mesmos meses do ano anterior.</p>
+          <dl className="mt-3 grid grid-cols-2 gap-3">
+            {CASES.map(([n, v]) => (
+              <div key={n} className="rounded-[14px] border border-white/10 p-3">
+                <dd className="text-[1.5rem] font-bold leading-none tabular-nums text-menta-400">{v}</dd>
+                <dt className="mt-1 text-sm text-muted-foreground">{n}</dt>
+              </div>
+            ))}
+          </dl>
         </div>
       </section>
 
       <JornadaComPrecos indicar={indicar} />
 
-      <section aria-labelledby="minicurso" className="space-y-2">
-        <p id="minicurso" className="text-xs font-semibold uppercase tracking-[0.12em] text-menta-400">Minicurso</p>
-        <ConteudoTrilha param="como_vender" embutido />
+      <section aria-labelledby="t-aulas">
+        <h2 id="t-aulas" className="text-[1.375rem] font-semibold tracking-[-0.019em]">Aulas: como apresentar a Wise</h2>
+        <p className="mb-4 mt-1 text-sm text-muted-foreground">Seis aulas curtas, em texto. Leia aqui ou faça o minicurso com certificado em Capacitação.</p>
+        <AulasWise />
       </section>
       <DialogoParceria aberto={parceria} fechar={() => setParceria(false)} />
     </div>

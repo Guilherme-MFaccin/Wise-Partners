@@ -1,6 +1,8 @@
 import { Link } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowRight, Check, CheckCircle2, Circle, Loader2 } from "lucide-react";
+import { ArrowRight, Check, CheckCircle2, Circle, Copy, HelpCircle, Loader2 } from "lucide-react";
+import { useState } from "react";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -16,8 +18,7 @@ export type Etapa = { ordem: number; chave: string; titulo: string; quem: "parce
 
 const ACAO_PARCEIRO: Record<string, { to: string; texto: string }> = {
   minicurso: { to: "/parceiro/capacitacao", texto: "Fazer o minicurso" },
-  anuncio: { to: "/parceiro/materiais", texto: "Ver o kit" },
-  link_enviado: { to: "/parceiro/indicar", texto: "Pegar o link e a mensagem" },
+  link_enviado: { to: "/parceiro/indicar", texto: "Copiar o seu link" },
   primeiro_cliente: { to: "/parceiro/indicar", texto: "Ver quem entrou pelo link" },
   primeiro_diagnostico: { to: "/parceiro/indicar", texto: "Ver quem entrou pelo link" },
 };
@@ -92,6 +93,7 @@ export function EtapasOnboarding({ parceiroId, area, podeMarcar }: { parceiroId:
                       {e.feita ? "Desfazer" : "Marcar como feito"}
                     </Button>
                   )}
+                  {e.chave === "anuncio" && !e.feita && area === "parceiro" && <ComoFazerAnuncio />}
                   {acao && !e.feita && atual && (
                     <Button asChild size="sm" variant="outline"><Link to={acao.to}>{acao.texto} <ArrowRight /></Link></Button>
                   )}
@@ -103,5 +105,43 @@ export function EtapasOnboarding({ parceiroId, area, podeMarcar }: { parceiroId:
         })}
       </ol>
     </section>
+  );
+}
+
+// O anúncio da parceria (28/11/2026): o que é, como a Wise recomenda fazer e um texto pronto para adaptar
+const TEXTO_ANUNCIO = `Temos uma novidade para os nossos clientes: agora somos parceiros da Wise Makers, consultoria de estrutura e gestão comercial do Grupo Tríade.
+
+Por sermos parceiros, nossos clientes podem fazer um diagnóstico comercial gratuito, com um plano de ação para os próximos seis meses e acesso ao Wise Hub, com treinamentos e ferramentas de gestão comercial.
+
+Quer saber onde o seu comercial trava e o que fazer para vender mais? Fale com a gente.`;
+
+function ComoFazerAnuncio() {
+  const [aberto, setAberto] = useState(false);
+  const [copiado, setCopiado] = useState(false);
+  return (
+    <>
+      <Button size="sm" variant="outline" onClick={() => setAberto(true)}><HelpCircle /> Como fazer</Button>
+      <Dialog open={aberto} onOpenChange={setAberto}>
+        <DialogContent className="max-h-[92dvh] overflow-y-auto sm:max-w-lg">
+          <DialogHeader>
+            <DialogTitle>Como publicar o anúncio da parceria</DialogTitle>
+            <DialogDescription>Um post contando aos seus clientes que a sua empresa agora é parceira da Wise Makers.</DialogDescription>
+          </DialogHeader>
+          <ol className="space-y-3 text-sm">
+            <li><span className="font-semibold">1. Onde publicar.</span> No LinkedIn e no Instagram da empresa, e no status do WhatsApp comercial. Se tiver uma lista de clientes, mande também por e-mail.</li>
+            <li><span className="font-semibold">2. O que mostrar.</span> O logo da sua empresa ao lado do logo da Wise Makers, com a frase: diagnóstico comercial gratuito para os nossos clientes.</li>
+            <li><span className="font-semibold">3. O que escrever.</span> Use o texto abaixo e adapte ao jeito da sua empresa. O importante é dizer que o diagnóstico é gratuito por ser seu cliente.</li>
+            <li><span className="font-semibold">4. Depois de publicar.</span> Volte aqui e marque como feito. Quem responder ao post, você indica com o seu link de afiliado.</li>
+          </ol>
+          <p className="whitespace-pre-line rounded-[14px] border border-white/10 bg-white/5 p-4 text-sm">{TEXTO_ANUNCIO}</p>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => navigator.clipboard?.writeText(TEXTO_ANUNCIO).then(() => { setCopiado(true); setTimeout(() => setCopiado(false), 1600); }).catch(() => toast.error("Não foi possível copiar."))}>
+              {copiado ? <Check /> : <Copy />}{copiado ? "Texto copiado" : "Copiar o texto"}
+            </Button>
+            <Button onClick={() => setAberto(false)}>Entendi</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </>
   );
 }

@@ -34,11 +34,11 @@ const config = {
   fechados: { label: "Clientes fechados", color: "hsl(var(--chart-3))" },
 } satisfies ChartConfig;
 
-function Numero({ rotulo, valor, destaque }: { rotulo: string; valor: string; destaque?: boolean }) {
+function Numero({ rotulo, valor, destaque, largo }: { rotulo: string; valor: string; destaque?: boolean; largo?: boolean }) {
   return (
-    <div className={cn("min-w-0 rounded-[14px] border bg-card p-4", destaque ? "border-menta-500/30" : "border-white/10")}>
+    <div className={cn("min-w-0 rounded-[14px] border bg-card p-4", destaque ? "border-menta-500/30" : "border-white/10", largo && "col-span-2 lg:col-span-1")}>
       <dt className="text-sm text-muted-foreground">{rotulo}</dt>
-      <dd className="mt-1 text-[1.75rem] font-bold leading-none tabular-nums">{valor}</dd>
+      <dd className="mt-1 break-words text-[1.5rem] font-bold leading-tight tabular-nums sm:text-[1.75rem]">{valor}</dd>
     </div>
   );
 }
@@ -81,8 +81,8 @@ export default function Resultados() {
             <Numero rotulo="Indicações recebidas" valor={n.indicacoes.toLocaleString("pt-BR")} />
             <Numero rotulo="Clientes fechados" valor={n.clientes_fechados.toLocaleString("pt-BR")} destaque />
             <Numero rotulo="Parceiros ativos hoje" valor={n.parceiros_ativos.toLocaleString("pt-BR")} />
-            <Numero rotulo="Comissões pagas" valor={moeda(n.comissoes_pagas)} />
-            <Numero rotulo="Comissões a pagar hoje" valor={moeda(n.comissoes_a_pagar)} />
+            <Numero rotulo="Comissões pagas" valor={moeda(n.comissoes_pagas)} largo />
+            <Numero rotulo="Comissões a pagar hoje" valor={moeda(n.comissoes_a_pagar)} largo />
           </dl>
 
           <section aria-labelledby="t-meses" className="mt-8 rounded-[18px] border border-white/10 bg-card p-4 sm:p-6">

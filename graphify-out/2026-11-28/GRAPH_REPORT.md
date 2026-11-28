@@ -1,14 +1,19 @@
 # Graph Report - wise-partners  (2026-11-28)
 
 ## Corpus Check
-- 415 files · ~484,630 words
+- 380 files · ~446,795 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 5 file(s) not represented in the graph (top: (none) 2, .example 1, .csv 1)
 
 ## Summary
-- 3578 nodes · 16675 edges · 130 communities (110 shown, 20 thin omitted)
-- Extraction: 98% EXTRACTED · 2% INFERRED · 0% AMBIGUOUS · INFERRED: 295 edges (avg confidence: 0.85)
+- 3253 nodes · 14104 edges · 130 communities (112 shown, 18 thin omitted)
+- Extraction: 98% EXTRACTED · 2% INFERRED · 0% AMBIGUOUS · INFERRED: 284 edges (avg confidence: 0.85)
 - Token cost: 751,460 input · 0 output
+
+## Graph Freshness
+- Built from commit: `7bf18b56`
+- Run `git rev-parse HEAD` and compare to check if the graph is stale.
+- Run `graphify update .` after code changes (no API cost).
 
 ## Community Hubs (Navigation)
 - Bibliotecas e componentes base
@@ -126,19 +131,20 @@
 - Contexto de autenticação
 - Faixa do Ver como
 - Carregar perfil
+- Entrada do app
 - Documentos internos
 
 ## God Nodes (most connected - your core abstractions)
-1. `Button` - 350 edges
-2. `toastErro()` - 336 edges
-3. `cn()` - 304 edges
-4. `useAuth()` - 229 edges
-5. `public.parceiros` - 197 edges
-6. `Pilula()` - 187 edges
-7. `Carregando()` - 186 edges
-8. `react` - 183 edges
-9. `ErroCarga()` - 179 edges
-10. `lucide-react` - 178 edges
+1. `Button` - 286 edges
+2. `cn()` - 268 edges
+3. `toastErro()` - 242 edges
+4. `public.parceiros` - 201 edges
+5. `useAuth()` - 188 edges
+6. `react` - 152 edges
+7. `lucide-react` - 143 edges
+8. `Carregando()` - 139 edges
+9. `Input` - 139 edges
+10. `Pilula()` - 135 edges
 
 ## Surprising Connections (you probably didn't know these)
 - `Trecho de CLAUDE.md sobre interface (versao inicial)` --semantically_similar_to--> `CLAUDE.md (instrucoes do projeto)`  [INFERRED] [semantically similar]
@@ -147,8 +153,8 @@
   DESIGN.md → .specify/memory/constitution.md
 - `Rascunho de contexto do produto para o init do Impeccable` --semantically_similar_to--> `Cinco principios do produto (pergunta por tela, numero com contexto, registrar rapido)`  [INFERRED] [semantically similar]
   docs/ux/PRODUCT_rascunho.md → PRODUCT.md
-- `salvar()` --indirect_call--> `nivel()`  [INFERRED]
-  src/components/config/SecoesV2.tsx → tests/db/catalogo_parceiros.test.ts
+- `enviar()` --indirect_call--> `respostas()`  [INFERRED]
+  src/pages/parceiro/Trilha.tsx → tests/db/landing_clientes.test.ts
 - `enviar()` --indirect_call--> `icp()`  [INFERRED]
   src/pages/publico/IndicacaoLink.tsx → supabase/functions/_shared/paginas.ts
 
@@ -156,248 +162,248 @@
 - None detected.
 
 ## Hyperedges (group relationships)
-- **Principios da constituicao que governam o programa** — _specify_memory_constitution_fonte_unica_da_verdade, _specify_memory_constitution_cada_publico_ve_so_o_seu, _specify_memory_constitution_regras_configuraveis, _specify_memory_constitution_regras_sao_lei, _specify_memory_constitution_canal_se_mede_pelo_resultado [EXTRACTED 0.95]
-- **Regras de design que valem para todo o portal** — claude_regra_apple_design, claude_wise_design_system_skill, claude_cores_so_por_tokens, design_regra_do_sinal_menta, design_regra_do_par_e_do_material [INFERRED 0.85]
 - **Paginas publicas de entrada e seus textos legais** — docs_landing_parceiros, docs_landing_clientes, docs_textos_legais_termo_adesao_2026_11_07, docs_textos_legais_politica_privacidade_2026_11_07 [EXTRACTED 0.90]
-- **Telas que abrem como lista ou grade sem as camadas de painel (heroi, apoio, grafico, acao)** — docs_ux_diagnostico_partes_a1_painel_parceiros_ficha_painel_sem_hierarquia, docs_ux_diagnostico_partes_a1_painel_parceiros_ficha_funil_sem_grafico, docs_ux_diagnostico_partes_a2_indicacoes_comissoes_baseativa_atividades_config_indicacoes_sem_camadas, docs_ux_diagnostico_partes_a2_indicacoes_comissoes_baseativa_atividades_config_atividades_sem_graficos, docs_ux_diagnostico_partes_a1_painel_parceiros_ficha_cinco_camadas_wise_dashboards [INFERRED 0.85]
-- **Defeitos de acessibilidade repetidos por copia: rotulo, foco e teclado** — docs_ux_diagnostico_partes_b_detector_auditoria_campos_sem_rotulo, docs_ux_diagnostico_partes_b_detector_auditoria_foco_quase_invisivel, docs_ux_diagnostico_partes_b_detector_auditoria_indicacoes_teclado_p0, docs_ux_diagnostico_partes_a2_indicacoes_comissoes_baseativa_atividades_config_problemas_comuns_c1_c8 [INFERRED 0.85]
-- **Falhas da pagina publica de RFP vistas pelo cliente final** — docs_ux_diagnostico_partes_a3_portal_rfp_rfp_erro_rede_vira_link_indisponivel, docs_ux_diagnostico_partes_a3_portal_rfp_rfp_sem_open_graph, docs_ux_diagnostico_partes_a3_portal_rfp_rfp_fichas_nao_comparaveis, docs_ux_diagnostico_partes_c_break_ui_rfp_cortada_375, docs_ux_diagnostico_partes_b_detector_auditoria_rfp_lcp_e_main [INFERRED 0.85]
+- **Principios da constituicao que governam o programa** — _specify_memory_constitution_fonte_unica_da_verdade, _specify_memory_constitution_cada_publico_ve_so_o_seu, _specify_memory_constitution_regras_configuraveis, _specify_memory_constitution_regras_sao_lei, _specify_memory_constitution_canal_se_mede_pelo_resultado [EXTRACTED 0.95]
 - **Regras do programa: nivel, pacote e status de atividade** — specs_001_portal_wise_partners_spec_niveis, specs_001_portal_wise_partners_spec_pacotes, specs_001_portal_wise_partners_spec_status_atividade, specs_001_portal_wise_partners_referencias_programa_playbook_wise_partners_v3_1_regua_comercial, specs_001_portal_wise_partners_referencias_programa_playbook_wise_partners_v3_1_pacotes, specs_001_portal_wise_partners_referencias_programa_instrucoes_projeto_wise_partners_niveis [EXTRACTED 0.95]
-- **Fluxo de RFP: pedido, recomendacao por IA, selecao de 3 opcoes e pagina publica** — specs_001_portal_wise_partners_spec_pedido_rfp, specs_001_portal_wise_partners_spec_regra_tres_opcoes, specs_001_portal_wise_partners_spec_pagina_publica_rfp, specs_001_portal_wise_partners_briefing_tecnico_recomendacao_rfp_filtro, specs_001_portal_wise_partners_plan_pagina_publica_edge, specs_001_portal_wise_partners_briefing_tecnico_ai_gateway [INFERRED 0.85]
-- **Fluxo de assinatura: Quadro, minuta, aprovacao do Diretor, assinatura e onboarding** — specs_001_portal_wise_partners_spec_quadro_identificacao, specs_001_portal_wise_partners_spec_geracao_contrato, specs_001_portal_wise_partners_spec_aprovacao_diretor, specs_001_portal_wise_partners_referencias_programa_playbook_wise_partners_v3_1_minuta_aprovacao, specs_001_portal_wise_partners_referencias_programa_playbook_wise_partners_v3_1_onboarding, specs_001_portal_wise_partners_plan_contrato_navegador [INFERRED 0.85]
 - **Cadeia de calculo do ROI do canal** — specs_002_evolucao_metodo_octo_spec_custo_hora, specs_002_evolucao_metodo_octo_spec_catalogo_atividades_esforco, specs_002_evolucao_metodo_octo_spec_custos_esforco, specs_002_evolucao_metodo_octo_spec_resultado_canal_roi, specs_002_evolucao_metodo_octo_api_banco_resultado_canal_fn [EXTRACTED 1.00]
 - **Fluxo de indicacao protegida (link, nucleo, protecao, SLA, qualidade)** — specs_002_evolucao_metodo_octo_spec_link_indicacao, specs_002_evolucao_metodo_octo_briefing_tecnico_edge_indicacao_publica, specs_002_evolucao_metodo_octo_briefing_tecnico_registrar_indicacao_core, specs_002_evolucao_metodo_octo_spec_protecao_180_dias, specs_002_evolucao_metodo_octo_spec_sla_indicacoes, specs_002_evolucao_metodo_octo_spec_nota_qualidade_indicacao [EXTRACTED 1.00]
+- **Defeitos de acessibilidade repetidos por copia: rotulo, foco e teclado** — docs_ux_diagnostico_partes_b_detector_auditoria_campos_sem_rotulo, docs_ux_diagnostico_partes_b_detector_auditoria_foco_quase_invisivel, docs_ux_diagnostico_partes_b_detector_auditoria_indicacoes_teclado_p0, docs_ux_diagnostico_partes_a2_indicacoes_comissoes_baseativa_atividades_config_problemas_comuns_c1_c8 [INFERRED 0.85]
+- **Fluxo de assinatura: Quadro, minuta, aprovacao do Diretor, assinatura e onboarding** — specs_001_portal_wise_partners_spec_quadro_identificacao, specs_001_portal_wise_partners_spec_geracao_contrato, specs_001_portal_wise_partners_spec_aprovacao_diretor, specs_001_portal_wise_partners_referencias_programa_playbook_wise_partners_v3_1_minuta_aprovacao, specs_001_portal_wise_partners_referencias_programa_playbook_wise_partners_v3_1_onboarding, specs_001_portal_wise_partners_plan_contrato_navegador [INFERRED 0.85]
+- **Fluxo de RFP: pedido, recomendacao por IA, selecao de 3 opcoes e pagina publica** — specs_001_portal_wise_partners_spec_pedido_rfp, specs_001_portal_wise_partners_spec_regra_tres_opcoes, specs_001_portal_wise_partners_spec_pagina_publica_rfp, specs_001_portal_wise_partners_briefing_tecnico_recomendacao_rfp_filtro, specs_001_portal_wise_partners_plan_pagina_publica_edge, specs_001_portal_wise_partners_briefing_tecnico_ai_gateway [INFERRED 0.85]
+- **Regras de design que valem para todo o portal** — claude_regra_apple_design, claude_wise_design_system_skill, claude_cores_so_por_tokens, design_regra_do_sinal_menta, design_regra_do_par_e_do_material [INFERRED 0.85]
+- **Falhas da pagina publica de RFP vistas pelo cliente final** — docs_ux_diagnostico_partes_a3_portal_rfp_rfp_erro_rede_vira_link_indisponivel, docs_ux_diagnostico_partes_a3_portal_rfp_rfp_sem_open_graph, docs_ux_diagnostico_partes_a3_portal_rfp_rfp_fichas_nao_comparaveis, docs_ux_diagnostico_partes_c_break_ui_rfp_cortada_375, docs_ux_diagnostico_partes_b_detector_auditoria_rfp_lcp_e_main [INFERRED 0.85]
 - **Ciclo de vida do nivel do parceiro** — specs_002_evolucao_metodo_octo_spec_scorecard_entrada, specs_002_evolucao_metodo_octo_spec_nivel_por_resultado, specs_002_evolucao_metodo_octo_spec_revisao_trimestral, specs_002_evolucao_metodo_octo_spec_rebaixamento_nunca_automatico, specs_002_evolucao_metodo_octo_spec_desligamento [INFERRED 0.85]
+- **Telas que abrem como lista ou grade sem as camadas de painel (heroi, apoio, grafico, acao)** — docs_ux_diagnostico_partes_a1_painel_parceiros_ficha_painel_sem_hierarquia, docs_ux_diagnostico_partes_a1_painel_parceiros_ficha_funil_sem_grafico, docs_ux_diagnostico_partes_a2_indicacoes_comissoes_baseativa_atividades_config_indicacoes_sem_camadas, docs_ux_diagnostico_partes_a2_indicacoes_comissoes_baseativa_atividades_config_atividades_sem_graficos, docs_ux_diagnostico_partes_a1_painel_parceiros_ficha_cinco_camadas_wise_dashboards [INFERRED 0.85]
 
-## Communities (130 total, 20 thin omitted)
+## Communities (130 total, 18 thin omitted)
 
 ### Community 0 - "Bibliotecas e componentes base"
-Cohesion: 0.07
-Nodes (85): lucide-react, react, sonner, @tanstack/react-query, Form, Encontro, MOTIVOS_NAO_REALIZADO, Situacao (+77 more)
+Cohesion: 0.06
+Nodes (79): lucide-react, react, react-router-dom, sonner, @supabase/supabase-js, @tanstack/react-query, Ciclo, ItemFila (+71 more)
 
 ### Community 1 - "Base Ativa, catálogo e ranking"
-Cohesion: 0.05
-Nodes (112): Ciclo, CicloCard(), ItemFila, AcessoComunidade, contatoDoPedido(), ESTADOS_OFERTA, Oferta, Pedido (+104 more)
+Cohesion: 0.10
+Nodes (65): CicloCard(), ProgressoTrilha(), AcessoComunidade, contatoDoPedido(), ESTADOS_OFERTA, NivelComunidade, Oferta, Pedido (+57 more)
 
 ### Community 2 - "Campos dinâmicos e registro de contato"
-Cohesion: 0.05
-Nodes (110): CampoDef, CampoValor(), valorCampoTexto(), ParceiroBusca(), agoraLocal(), ATIVIDADE_POR_TIPO, linhas(), PainelRevisao() (+102 more)
+Cohesion: 0.06
+Nodes (84): CampoDef, CampoValor(), valorCampoTexto(), SeloNivel(), SeloStatus(), Categoria, CFG, Etapa (+76 more)
 
 ### Community 3 - "Diálogos de ações e decisões"
-Cohesion: 0.09
-Nodes (114): ConcluirAcaoDialog(), numero(), EditarAcaoDialog(), EventoFinalDialog(), EncontroLinha(), situacaoDe(), SituacaoSelo(), FilaItem() (+106 more)
+Cohesion: 0.12
+Nodes (80): ConcluirAcaoDialog(), Form, numero(), EditarAcaoDialog(), EventoFinalDialog(), FilaItem(), PublicarDialog(), ACEITA (+72 more)
 
 ### Community 4 - "Fila de cadastros e formatos"
-Cohesion: 0.05
-Nodes (96): Cadastro, copiar(), data(), FilaParceiros(), abrirAprovacao(), confirmarAprovacao(), mudar(), INTERESSE (+88 more)
+Cohesion: 0.11
+Nodes (33): copiar(), data(), FilaParceiros(), abrirAprovacao(), confirmarAprovacao(), mudar(), linkWhats(), perfilDe() (+25 more)
 
 ### Community 5 - "Níveis, régua e contrapartidas (banco)"
-Cohesion: 0.04
-Nodes (74): public.catalogo_contrapartidas, public.niveis, public.parceiros_instrumento, public.parceiros_interno, t_upd, public.notificacoes, public.calcular_status(), public.gerar_contrapartidas() (+66 more)
+Cohesion: 0.03
+Nodes (111): public.catalogo_contrapartidas, public.niveis, public.pacotes, ciclo_ativo_por_parceiro, parceiro_uma_principal, parceiros_cnpj_unico, public.base_ativa_encontros, public.ciclos_base_ativa (+103 more)
 
 ### Community 6 - "Convites, empresas e aprovações (banco)"
-Cohesion: 0.07
-Nodes (51): public.convites, public.empresas_grupo, public.aprovacoes, public.contatos, public.parceiro_contatos, public.registrar_indicacao(), public.chamar_rotina(), public.config_num() (+43 more)
+Cohesion: 0.06
+Nodes (60): public.categorias, public.convites, public.aprovacoes, public.contatos, public.parceiro_categorias, public.parceiro_contatos, public.registrar_indicacao(), public.assinados_na_categoria() (+52 more)
 
 ### Community 7 - "Navegação e cartões da comunidade"
-Cohesion: 0.05
-Nodes (72): agruparEmpresas(), AvatarEmpresa(), CartaoEmpresa(), CartaoOferta(), Condicao(), EmpresaCatalogo, FichaEmpresa(), FiltroCategorias() (+64 more)
+Cohesion: 0.24
+Nodes (13): AvisoSenhaProvisoria(), AbasDaSecao(), AppLayout(), BarraUsuario(), BotaoRegistro(), Estrutura(), Navegacao(), Sino() (+5 more)
 
 ### Community 8 - "Seções, tarefas e visões"
-Cohesion: 0.06
-Nodes (64): BotaoSecao(), casaBusca(), emGrupos(), ListaLateral(), limpar(), NavegacaoSecoes(), normalizarBusca(), ordenarSecoes() (+56 more)
+Cohesion: 0.08
+Nodes (50): aberta(), Comentario, diasAte(), faixaPrazo(), FAIXAS_PRAZO, GRUPOS_REGRA, iniciais(), ItemChecklist (+42 more)
 
 ### Community 9 - "Comissões e indicações"
-Cohesion: 0.05
-Nodes (65): ComissaoItem(), Dado(), Comissao, ESTADOS_TODOS, estadosPermitidosFinanceiro(), ROTULO_PARCELA, SELECT_COMISSAO, somar() (+57 more)
+Cohesion: 0.09
+Nodes (45): AtualizacaoPendente(), Linha(), useConfirmarAtualizacao(), CriterioIcp, DIAS_PARADA, EmpresaGrupo, Indicacao, indicacaoParada() (+37 more)
 
 ### Community 10 - "Regras e indicações v2 (banco)"
-Cohesion: 0.04
-Nodes (55): public.criterios_icp, public.base_ativa_encontros, on_auth_user_created, public.atualizar_estado_comissao(), public.confirmar_atualizacao_indicacao(), public.is_etapa_perda(), public.notificar_parceiro(), public.notificar_responsavel() (+47 more)
+Cohesion: 0.13
+Nodes (13): public.criterios_icp, public.definir_acesso_usuario_parceiro(), public.trg_indicacao_antes(), t_indicacao_antes, link_ativo_por_parceiro, public.garantir_link_indicacao(), public.link_indicacao_valido(), public.links_indicacao (+5 more)
 
 ### Community 11 - "Testes e ajuda"
 Cohesion: 0.08
-Nodes (39): vitest, enviar(), P, pool, prepararDados(), Q, transacao(), U (+31 more)
+Nodes (38): vitest, P, pool, prepararDados(), Q, transacao(), U, visita() (+30 more)
 
 ### Community 12 - "Formulários de salvar da ficha"
-Cohesion: 0.05
-Nodes (65): salvar(), enviar(), salvar(), salvar(), LinhaIndicador(), salvar(), Aprovacao(), baixarDoStorage() (+57 more)
+Cohesion: 0.07
+Nodes (50): RegistroContatoDialog(), salvar(), Aprovacao(), excluir(), invalidarParceiro(), nomeArquivoSeguro(), ConcluirAcaoWise(), salvar() (+42 more)
 
 ### Community 13 - "Rotas do App"
-Cohesion: 0.06
-Nodes (66): Acoes, App(), Atividades, BaseAtiva, Capacitacao, ClientesGrupo, Comissoes, Comunicados (+58 more)
+Cohesion: 0.07
+Nodes (51): Acoes, App(), BaseAtiva, Capacitacao, ClientesGrupo, Comissoes, Comunicados, Configuracoes (+43 more)
 
 ### Community 14 - "Editor de páginas e cases"
-Cohesion: 0.08
-Nodes (64): AbaCases(), confirmarApagar(), mover(), mudarAtivo(), salvar(), NOVO, Rascunho, AbaMedicao() (+56 more)
+Cohesion: 0.09
+Nodes (23): CartaoEmpresaGrupo(), LINHAS_ACESSO, Marca(), NumerosCatalogo(), PERFIS_ACESSO, QuadroAcessos(), CHAVE, CHAVES_ORIGEM (+15 more)
 
 ### Community 15 - "Metas e contrapartidas v2"
-Cohesion: 0.06
-Nodes (59): ArquivosBackup(), BarraMeta(), CAMPOS_META_CONTRAPARTIDA, MetaContrapartida(), MetaDaContrapartida, PERIODICAS, baixarArquivo(), Contrapartida (+51 more)
+Cohesion: 0.10
+Nodes (30): CAMPOS_META_CONTRAPARTIDA, MetaDaContrapartida, PERIODICAS, baixarArquivo(), Contrapartida, estadoContrapartida(), MeuParceiro, MeuRfp (+22 more)
 
 ### Community 16 - "Nível sugerido e scorecard"
 Cohesion: 0.07
-Nodes (58): calcularNivelSugerido(), leInterno(), perfisInternos(), useConfigValor(), useNiveis(), FINAIS, Fluxo, FluxoAtual() (+50 more)
+Nodes (63): AbaContrato(), calcularNivelSugerido(), leInterno(), perfisInternos(), useConfigValor(), useNiveis(), useParceiro(), SeletorPapeis() (+55 more)
 
 ### Community 17 - "Funil, atividades e comprovações (banco)"
-Cohesion: 0.17
-Nodes (57): public.etapas_funil, public.tipos_atividade, public.comprovacoes, public.contrapartidas, public.propostas_ficha, public.proximos_passos, public.tarefas_onboarding, public.clientes (+49 more)
+Cohesion: 0.10
+Nodes (72): public.empresas_grupo, public.etapas_funil, public.comprovacoes, public.contrapartidas, public.propostas_ficha, public.proximos_passos, public.tarefas_onboarding, public.clientes (+64 more)
 
 ### Community 18 - "Categorias e campos (banco)"
-Cohesion: 0.07
-Nodes (53): campos_categoria_chave, public.campos_categoria, public.categorias, ciclo_ativo_por_parceiro, parceiro_uma_principal, parceiros_cnpj_unico, public.contratos_gerados, public.documentos (+45 more)
+Cohesion: 0.10
+Nodes (30): ComissaoItem(), Dado(), Comissao, ESTADOS_TODOS, estadosPermitidosFinanceiro(), ROTULO_PARCELA, SELECT_COMISSAO, somar() (+22 more)
 
 ### Community 19 - "Ações conjuntas e wireframe"
-Cohesion: 0.06
-Nodes (57): AcaoConjunta, Agrupamento, atrasada(), chaveGrupo(), concluida(), DetalheWise, encerrada(), Lado (+49 more)
+Cohesion: 0.17
+Nodes (24): AcaoConjunta, Agrupamento, atrasada(), chaveGrupo(), concluida(), DetalheWise, encerrada(), Lado (+16 more)
 
 ### Community 20 - "Tela de metas e funil"
-Cohesion: 0.07
-Nodes (54): COL_CRITERIOS, COL_FUNIL, ehRoi(), FILTRO_FUNIL, hoje(), IndMeta, MarcoCfg, Meta (+46 more)
+Cohesion: 0.15
+Nodes (24): rotuloTrimestre(), numero(), BarraMeta(), BlocoMetas(), CartaoMeta(), textoValor(), EtapaFunilReverso, fracaoDoTrimestre() (+16 more)
 
 ### Community 21 - "Onboarding e capacitação (banco)"
-Cohesion: 0.06
-Nodes (41): public.pacotes, public.ciclos_base_ativa, public.iniciar_onboarding(), public.notificar(), public.ativar_parceiro(), public.certificados, public.concluir_modulo(), public.corrigir_teste() (+33 more)
+Cohesion: 0.11
+Nodes (25): public.certificados, public.concluir_modulo(), public.corrigir_teste(), public.pessoas_certificadas(), public.publicar_trilha(), public.responsavel_certificado(), public.trg_perfil_certificados(), public.trg_trilha_parceiro() (+17 more)
 
 ### Community 22 - "Capacitação e menus"
-Cohesion: 0.07
-Nodes (51): react-router-dom, Certificado, lista(), Progresso, Tentativa, Trilha, useCertificados(), useGabarito() (+43 more)
+Cohesion: 0.11
+Nodes (26): FiltroCategorias(), Avatar, AvatarFallback, AvatarImage, Card, CardContent, CardDescription, CardFooter (+18 more)
 
 ### Community 23 - "Trilhas, certificados e cruzamento (telas)"
-Cohesion: 0.11
-Nodes (52): DetalheTrilha(), semConteudo(), ListaCertificados(), useParceirosResumo(), recorteVazio(), resumoRecorte(), useComunicados(), LeiturasDialog() (+44 more)
+Cohesion: 0.08
+Nodes (60): abrirArquivoTrilha(), BUCKET_TRILHAS, Certificado, lista(), Modulo, Pergunta, Progresso, Tentativa (+52 more)
 
 ### Community 24 - "Regras, jornada e RFPs"
-Cohesion: 0.08
-Nodes (47): SugestaoFase, IndicadorV2, excluir(), useFunilReverso(), useMetasTrimestre(), LinhaFunil(), ComentariosSatisfacao(), ORDEM_ETAPAS (+39 more)
+Cohesion: 0.13
+Nodes (27): Visoes(), SecaoMetas(), SugestaoFase, IndicadorV2, useMetasTrimestre(), ComentariosSatisfacao(), ORDEM_ETAPAS, PainelJornada() (+19 more)
 
 ### Community 25 - "Dependências do projeto"
-Cohesion: 0.05
-Nodes (56): dependencies, clsx@^2.1.1, cmdk@^1.1.1, date-fns@^4.4.0, @dnd-kit/core@6.3.1, docxtemplater@^3.71.1, lucide-react@^1.61.0, pizzip@^3.3.0 (+48 more)
+Cohesion: 0.04
+Nodes (64): dependencies, clsx@^2.1.1, cmdk@^1.1.1, date-fns@^4.4.0, @dnd-kit/core@6.3.1, docxtemplater@^3.71.1, lucide-react@^1.61.0, papaparse@^5.7.0 (+56 more)
 
 ### Community 26 - "Configuração e dias úteis (banco)"
-Cohesion: 0.07
-Nodes (38): public.config(), public.config_int(), public.configuracoes, public.feriados, public.is_admin(), public.is_consultor(), public.is_dia_util(), public.is_diretor() (+30 more)
+Cohesion: 0.06
+Nodes (44): campos_categoria_chave, public.campos_categoria, public.config(), public.config_int(), public.configuracoes, public.feriados, public.is_admin(), public.is_consultor() (+36 more)
 
 ### Community 27 - "Landing e formulário de cadastro"
-Cohesion: 0.07
-Nodes (44): LINHAS_ACESSO, Marca(), PERFIS_ACESSO, QuadroAcessos(), COMO_CONHECEU, ETAPAS, Etapas(), Form (+36 more)
+Cohesion: 0.14
+Nodes (25): Campo(), COMO_CONHECEU, ETAPAS, Etapas(), Form, FormularioCadastro(), avancar(), enviar() (+17 more)
 
 ### Community 28 - "Seções das landings"
 Cohesion: 0.14
-Nodes (41): Logo(), FaixaEvento(), FaixaLogos(), QuadroCases(), QuadroValorHub(), Secao(), SecaoDepoimentos(), Video() (+33 more)
+Nodes (39): FaixaEvento(), FaixaLogos(), QuadroCases(), QuadroValorHub(), Secao(), SecaoDepoimentos(), Video(), BarraFixa() (+31 more)
 
 ### Community 29 - "Diagnóstico de UX por tela"
 Cohesion: 0.06
 Nodes (14): A1 Avaliacao de design: Painel, Parceiros e Ficha do parceiro, Botao flutuante Registrar contato cobre conteudo no celular, Cinco camadas de painel (skill wise-dashboards), Metodo: heuristicas de Nielsen, carga cognitiva e personas (Impeccable critique A), A2 Avaliacao A: Indicacoes, Comissoes, Base Ativa, Atividades e Configuracoes, Problemas comuns C1 a C8 (kit nao usado, estados genericos, rotulos, color-scheme, botao flutuante, URL, calculo no componente), A3 Portal do parceiro (Inicio, Indicacoes) e pagina publica de RFP, Persona: dono da empresa parceira no celular (Casey, Jordan, Sam, Riley) (+6 more)
 
 ### Community 30 - "Gestão de resultado e comunicados (banco)"
-Cohesion: 0.08
-Nodes (34): public.avaliacoes_maturidade, public.comunicado_leituras, public.comunicados, public.definir_fase(), public.enviar_comunicado(), public.enviar_pesquisa_trimestral(), public.fase_programa, public.indicadores (+26 more)
+Cohesion: 0.07
+Nodes (41): public.atualizar_estado_comissao(), public.trg_comprovacao_prazo(), public.avaliacoes_maturidade, public.comunicado_leituras, public.comunicados, public.definir_fase(), public.enviar_comunicado(), public.enviar_pesquisa_trimestral() (+33 more)
 
 ### Community 31 - "Campos do editor de páginas"
-Cohesion: 0.08
-Nodes (35): BotoesOrdem(), ListaItens(), ListaPerguntasEditor(), mover(), CAMPOS_LONGOS, igual(), Bloco, BlocoCliente (+27 more)
+Cohesion: 0.07
+Nodes (36): Bloco, BlocoCliente, BlocoParceiros, BlocoPronto, BLOCOS_CLIENTE, BLOCOS_PARCEIROS, CampoLista, CAMPOS_LISTA (+28 more)
 
 ### Community 32 - "Funil, fases e selos"
-Cohesion: 0.11
-Nodes (36): Pilula(), SeloNivel(), SecaoFase(), CartaoFase(), useDefinirFase(), definir(), ItemLinha(), ItemPonto() (+28 more)
+Cohesion: 0.12
+Nodes (32): SeloEstado(), useDefinirFase(), definir(), ComissoesDaIndicacao(), abrirArquivo(), AbaDocumentos(), AbaLinhaTempo(), ESTADOS_PASSO (+24 more)
 
 ### Community 33 - "Ferramentas de desenvolvimento"
 Cohesion: 0.06
 Nodes (36): devDependencies, autoprefixer@^10.6.1, eslint@^9.39.5, @eslint/js@^9.39.5, eslint-plugin-react-hooks@^5.2.0, eslint-plugin-react-refresh@^0.5.7, globals@^17.13.0, jsdom@^29.1.1 (+28 more)
 
 ### Community 34 - "Geração de contrato"
-Cohesion: 0.10
-Nodes (27): carregarModelo(), gerar(), salvarQuadro(), Bloco, Campo, CAMPOS_QUADRO, camposVisiveis(), cx() (+19 more)
+Cohesion: 0.09
+Nodes (24): Bloco, Campo, CAMPOS_QUADRO, cx(), DadosQuadro, dataBr(), decodificar(), docxParaPdf() (+16 more)
 
 ### Community 35 - "Capacitação do parceiro"
-Cohesion: 0.14
-Nodes (29): baixarCertificadoPdf(), Certificado, HORAS_NOVA_TENTATIVA, liberaNovaTentativaEm(), Modulo, Pergunta, Progresso, Tentativa (+21 more)
+Cohesion: 0.12
+Nodes (32): baixarCertificadoPdf(), Certificado, HORAS_NOVA_TENTATIVA, liberaNovaTentativaEm(), Modulo, Pergunta, Progresso, Tentativa (+24 more)
 
 ### Community 36 - "Atividades, faixas e metas por pessoa (banco)"
-Cohesion: 0.16
-Nodes (14): public.atividades, public.pontos_contato, public.faixas, public._indicadores_valores(), public.metas_pessoa, public.painel_pessoal(), public.funil_reverso(), public._indicadores_valores() (+6 more)
+Cohesion: 0.08
+Nodes (37): public.tipos_atividade, public.atividades, public.pontos_contato, public.trg_ponto_contato(), t_ponto_contato, public.atividades_custo, public.config_int(), public.custo_hora_em() (+29 more)
 
 ### Community 37 - "Cruzamento de carteiras"
-Cohesion: 0.11
-Nodes (25): papaparse@^5.7.0, papaparse, BaseWise, Cruzamento, decidida(), empresaDoTexto(), LinhaBase, norm() (+17 more)
+Cohesion: 0.09
+Nodes (28): fluxo_aberto_por_parceiro, public.abrir_desligamento_inadequacao(), public.avaliar_desligamentos(), public.calcular_faixas(), public.cancelar_desligamento(), public.decidir_desligamento(), public.encerrar_parceria(), public.fluxos_desligamento (+20 more)
 
 ### Community 38 - "Trilhas e link de indicação"
-Cohesion: 0.12
-Nodes (22): abrirArquivoTrilha(), BUCKET_TRILHAS, Modulo, Pergunta, ACEITA, nomeDoCaminho(), CumpreNivel, Grupo (+14 more)
+Cohesion: 0.29
+Nodes (9): RadioGroup, RadioGroupItem, CABECALHOS, Campo(), CHAVE, Dados, IndicacaoLink(), Moldura() (+1 more)
 
 ### Community 39 - "Certificado em PDF"
-Cohesion: 0.12
-Nodes (23): baixarCertificado(), BORDA, buscar(), CINZA, DadosCertificado, desenhar(), ESCURO, FontesCertificado (+15 more)
+Cohesion: 0.08
+Nodes (32): pdf-lib@^1.17.1, @pdf-lib/fontkit@^1.1.1, pdf-lib, @pdf-lib/fontkit, baixarCertificado(), BORDA, buscar(), CINZA (+24 more)
 
 ### Community 40 - "Briefing técnico da v1"
 Cohesion: 0.13
 Nodes (17): Automacoes e agendamentos pg_cron, Modelos de e-mail editaveis, Matriz de permissoes aplicada por RLS, Modelo de dados ponto de partida, Pagina publica /r/:token, Dados iniciais (seed), Pilha Vite React TypeScript Supabase, Testes obrigatorios RLS e regras (+9 more)
 
 ### Community 41 - "Tabelas de configuração e PDF"
-Cohesion: 0.15
-Nodes (9): filtrarPk(), LinhaConfig(), excluir(), salvar(), paraBanco(), paraEdicao(), mover(), copiar() (+1 more)
+Cohesion: 0.17
+Nodes (8): filtrarPk(), LinhaConfig(), excluir(), salvar(), paraBanco(), paraEdicao(), mover(), DocumentoPdf
 
 ### Community 42 - "Playbook do programa"
 Cohesion: 0.13
 Nodes (23): Capacidade 12 horas por mes, Dois pilares prateleira RFP e Base Ativa, Pacotes C B A (instrucoes), Atribuicao de lead primeiro contato registrado, Base Ativa 12 semanas 6 encontros, Capacidade e agenda de terca, Carteira atual e classificacao preliminar, Certificados e materiais (+15 more)
 
 ### Community 43 - "Configurações v2 (chaves)"
-Cohesion: 0.09
-Nodes (22): CHAVES_AGRUPADAS, CHAVES_CRUZAMENTO, CHAVES_CUSTOS, CHAVES_PONTOS, CHAVES_REGRAS, CHAVES_SLA, COL_ACOES, COL_REGUA (+14 more)
+Cohesion: 0.18
+Nodes (21): BotaoSecao(), casaBusca(), emGrupos(), ListaLateral(), NavegacaoSecoes(), normalizarBusca(), ordenarSecoes(), SeletorCompacto() (+13 more)
 
 ### Community 44 - "Funções de convite e indicação pública"
-Cohesion: 0.23
-Nodes (11): PAPEIS, NEUTRO, SEM_INDEXACAO, SEM_INDEXACAO, cors, erro(), json(), admin() (+3 more)
+Cohesion: 0.06
+Nodes (62): enviar(), Anexo, chamarProvedor(), curto, ESQUEMAS, PAPEIS, Pedido, Tarefa (+54 more)
 
 ### Community 45 - "Senha e acesso"
-Cohesion: 0.26
-Nodes (15): CampoSenha(), CamposNovaSenha(), FormTrocarSenha(), salvar(), TrocarSenha(), mensagemErroAcesso(), MINIMO_SENHA_PESSOAL, problemaSenhaPessoal() (+7 more)
+Cohesion: 0.29
+Nodes (12): CamposNovaSenha(), FormTrocarSenha(), salvar(), mensagemErroAcesso(), problemaSenhaPessoal(), Entrar(), entrar(), pedirNovaSenha() (+4 more)
 
 ### Community 46 - "Blocos da landing e vídeo"
-Cohesion: 0.11
-Nodes (16): ApiYT, Campo(), CAPA_VIDEO, carregarApiYT(), CartaoDepoimento(), CASOS, CLIENTES, Depoimento (+8 more)
+Cohesion: 0.10
+Nodes (18): ApiYT, CAPA_VIDEO, carregarApiYT(), CartaoDepoimento(), CASOS, CLIENTES, Depoimento, DEPOIMENTOS (+10 more)
 
 ### Community 47 - "Funções de cadastro público"
-Cohesion: 0.18
-Nodes (16): enviar(), lista(), SEM_CACHE, texto(), eventoMeta(), SEM_CACHE, sha256(), texto() (+8 more)
+Cohesion: 0.14
+Nodes (21): AvatarEmpresa(), CartaoEmpresa(), CartaoOferta(), Condicao(), EmpresaCatalogo, FichaEmpresa(), local(), VAZIA (+13 more)
 
 ### Community 48 - "Backup, notificações e relatório semanal"
-Cohesion: 0.25
-Nodes (15): TABELAS, BENEF, GRUPOS, enviarEmail(), layoutEmail(), listaHtml(), modeloEmail(), agoraBrasilia() (+7 more)
+Cohesion: 0.17
+Nodes (22): CHAVES_LISTA, COLUNAS_CSV, dias(), horas(), meses(), NUM, NUM1, pct() (+14 more)
 
 ### Community 49 - "RFP e painel (banco)"
-Cohesion: 0.23
-Nodes (14): public.eventos_rfp, public.paginas_rfp, public.pedido_rfp_opcoes, public.pedidos_rfp, t_upd, public.assinados_na_categoria(), public.meus_rfps(), public.pode_gerir_pedido() (+6 more)
+Cohesion: 0.21
+Nodes (17): baixarDoStorage(), carregarModelo(), ContratoAssinado(), anexar(), convidar(), dadosIniciais(), Quadro(), gerar() (+9 more)
 
 ### Community 50 - "Cruzamento e maturidade (banco)"
-Cohesion: 0.15
-Nodes (12): public.concluir_acao_wise(), public.sugerir_maturidade(), public.aceitar_termo_cruzamento(), public.aceites_cruzamento, public.base_wise_cruzamento, public.coincidencias_cruzamento, public.cruzamentos, public.decidir_coincidencia() (+4 more)
+Cohesion: 0.12
+Nodes (13): public.concluir_acao_wise(), public.cumpre_nivel(), public.sugerir_maturidade(), public.aceitar_termo_cruzamento(), public.aceites_cruzamento, public.base_wise_cruzamento, public.coincidencias_cruzamento, public.cruzamentos (+5 more)
 
 ### Community 51 - "Detalhe do pedido de RFP"
-Cohesion: 0.16
-Nodes (19): useCandidatos(), useCategorias(), useConfiguracao(), useOpcoes(), usePagina(), usePedido(), DadosPedido, categoriasDaSelecao() (+11 more)
+Cohesion: 0.11
+Nodes (20): AGRUPAMENTOS_RESULTADO, EIXOS_MATURIDADE, ESTADOS_BASE_ATIVA, ESTADOS_DESLIGAMENTO, ESTADOS_PEDIDO_RFP, GRUPOS_REQUISITO, QUADRANTES_CRUZAMENTO, RESULTADOS_REVISAO (+12 more)
 
 ### Community 52 - "Configuração do TypeScript (app)"
 Cohesion: 0.10
 Nodes (20): compilerOptions, allowImportingTsExtensions, baseUrl, isolatedModules, jsx, lib, module, moduleDetection (+12 more)
 
 ### Community 53 - "Montagem de blocos da RFP"
-Cohesion: 0.24
-Nodes (17): EditorBloco(), EditorBlocos(), montarComIA(), montarPadrao(), NOMES_BLOCO, blocosParaPrevia(), CategoriaPagina, ContextoPagina (+9 more)
+Cohesion: 0.16
+Nodes (16): BarraAbas(), MenuSecoes(), Secao, Aba, AbaParceiro, casaAba(), FINANCEIRO, GESTAO (+8 more)
 
 ### Community 54 - "Landing do cliente e link (banco)"
-Cohesion: 0.15
-Nodes (12): public.definir_acesso_usuario_parceiro(), public.garantir_link_indicacao(), public.abrir_desligamento_inadequacao(), public.cadastrar_cliente_parceiro(), public.config_landing_cliente, public.definir_logo_parceiro(), public.garantir_link_cliente(), public.links_cliente (+4 more)
+Cohesion: 0.13
+Nodes (14): public.cadastrar_cliente_parceiro(), public.cadastros_cliente, public.config_landing_cliente, public.definir_logo_parceiro(), public.garantir_link_cliente(), public.links_cliente, public.registrar_diagnostico_cliente(), public.resultado_matriz_5x5() (+6 more)
 
 ### Community 55 - "Seções de configuração v1"
-Cohesion: 0.11
-Nodes (17): COL_CONTRAPARTIDAS, COL_EMPRESAS, COL_ETAPAS, COL_FERIADOS, COL_ICP, COL_NIVEIS, COL_TEXTOS, COL_TIPOS_ATIVIDADE (+9 more)
+Cohesion: 0.10
+Nodes (29): Secao, COL_CONTRAPARTIDAS, COL_EMPRESAS, COL_ETAPAS, COL_FERIADOS, COL_ICP, COL_NIVEIS, COL_TEXTOS (+21 more)
 
 ### Community 56 - "Backup e seções de configuração"
-Cohesion: 0.27
-Nodes (17): Backup(), exportar(), CategoriasCampos(), SecaoContrapartidas(), SecaoEmpresas(), SecaoEtapas(), SecaoFeriados(), SecaoIcp() (+9 more)
+Cohesion: 0.12
+Nodes (16): ACAO_MARCOS, AcaoWise, CumpreNivel, DESCRICAO_MARCOS, GrupoNivel, Leitura, Marco, MarcoConfig (+8 more)
 
 ### Community 57 - "Configuração do shadcn"
 Cohesion: 0.12
@@ -412,7 +418,7 @@ Cohesion: 0.21
 Nodes (14): OPCOES, SeletorAparencia(), Toaster(), ToasterProps, aplicarTema(), areaComTema(), definirPreferencia(), lerPreferencia() (+6 more)
 
 ### Community 60 - "Autodiagnóstico"
-Cohesion: 0.21
+Cohesion: 0.19
 Nodes (13): Autodiagnostico(), Resultado(), AFIRMACOES, ChaveCriterio, ChavePilar, chaveResposta(), CRITERIOS, ESCALA (+5 more)
 
 ### Community 61 - "Instruções do projeto e contratos"
@@ -420,8 +426,8 @@ Cohesion: 0.16
 Nodes (12): Geracao de contratos docxtemplater e PDF, Abordagem e mensagens, Comissao 40 por cento primeira mensalidade, Entregas tipicas por parceiro, Identidade visual verde menta, Papel do assistente do programa por parceiro, Funil Wise Partners etapas e campos, Mensagens padrao e regras de abordagem (+4 more)
 
 ### Community 62 - "Importação de planilhas"
-Cohesion: 0.20
-Nodes (14): falhou(), gravarLinha(), maisDias(), ResultadoLinha, acharCategoria(), CABECALHO, INDEFINIDO, LinhaImportacao (+6 more)
+Cohesion: 0.26
+Nodes (13): Campanhas, Anuncio, BotaoCopiar(), Campanhas(), CartaoPagina(), fracao(), num(), Numero() (+5 more)
 
 ### Community 63 - "Constituição e princípios"
 Cohesion: 0.18
@@ -432,12 +438,12 @@ Cohesion: 0.18
 Nodes (12): Categoria Consultoria de gestao (fronteira com a Wise), Categoria CRM e forca de vendas, Categoria Design e tecnologia digital (exclui marketing da Triade), Categoria ERP, 22 categorias comerciais com campos especificos, Perfis e categorias institucionais, Marcacao [RFP] de campos, Perfil comum a todos os parceiros comerciais (+4 more)
 
 ### Community 65 - "Tipos da RFP"
-Cohesion: 0.16
-Nodes (13): Categoria, EventoRfp, OpcaoComNome, SituacaoCategoria, AVISO_PADRAO, BlocoPublico, CAMPOS_FICHA, CategoriaSugerida (+5 more)
+Cohesion: 0.09
+Nodes (26): ehRoi(), MetasPessoas(), salvar(), MetasPrograma(), salvar(), paraBanco(), paraTela(), somavel() (+18 more)
 
 ### Community 66 - "Função ai-gateway"
-Cohesion: 0.15
-Nodes (9): Anexo, chamarProvedor(), curto, ESQUEMAS, PAPEIS, Pedido, Tarefa, textoDoPdf() (+1 more)
+Cohesion: 0.30
+Nodes (12): Barra(), Bloco(), COR_TOM, Indicador(), ItemParceiro, ListaParceiros(), Tom, Atividades() (+4 more)
 
 ### Community 67 - "IA e categorias na RFP"
 Cohesion: 0.14
@@ -448,20 +454,20 @@ Cohesion: 0.24
 Nodes (11): Materiais de apoio: contratos, dossies, identidade, spec.md Portal Wise Partners, Base Ativa fila e ciclo de 12 semanas, Regras de comissao por empresa do grupo, Catalogo de contrapartidas (Apendice D), Empresas do grupo Wise Makers, Triade, Swallow, Ficha de apresentacao publicada e proposta, Indicacoes nos dois sentidos (+3 more)
 
 ### Community 69 - "Comunicados"
-Cohesion: 0.22
-Nodes (11): Form, Grupo(), inicial(), Comunicado, Leitura, nomeNivelRecorte(), Recorte, TIPOS_COMUNICADO (+3 more)
+Cohesion: 0.26
+Nodes (10): ParceiroComunidade, useComunidadeParceiros(), AvisoAcesso(), CartaoParceiro(), Catalogo(), DORES, EsqueletoCatalogo(), Filtros() (+2 more)
 
 ### Community 70 - "Recrutamento e nível de entrada (banco)"
-Cohesion: 0.22
-Nodes (10): public.atualizar_estrategico_sugerido(), public.criterios_scorecard, public.scorecard_vigente(), public.scorecards, public.trg_scorecard(), public.trg_scorecard_depois(), t_hist, t_hist2 (+2 more)
+Cohesion: 0.27
+Nodes (9): public.criterios_scorecard, public.scorecard_vigente(), public.scorecards, public.trg_scorecard(), public.trg_scorecard_depois(), t_hist, t_hist2, t_scorecard (+1 more)
 
 ### Community 71 - "Deploy e dados de demonstração"
 Cohesion: 0.22
 Nodes (13): Dados de demonstracao so por seed_demo.sql (excecao: contas Ver como), Deploy provisorio e historico de publicacoes, Beneficios por nivel (migracao 40, fim da hierarquia de pacotes), Contas de demonstracao do Ver como (marca demonstracao, migracao 39), Proposta comercial: comissao da Wise por tipo de venda (pontual 6%, continuo 40%), Infraestrutura: Supabase (banco, auth, functions) e Netlify (site estatico), Comissao de 40% da primeira mensalidade, sem repasse minimo, Arquitetura de informacao do portal (+5 more)
 
 ### Community 72 - "Geração de PDF"
-Cohesion: 0.15
-Nodes (12): pdf-lib@^1.17.1, @pdf-lib/fontkit@^1.1.1, pdf-lib, @pdf-lib/fontkit, A4, buscar(), CINZA, ESCURO (+4 more)
+Cohesion: 0.36
+Nodes (10): usePedidosAbertos(), filtrarSecoes(), AbasDaSecao(), Contador(), Navegacao(), ParceiroLayout(), useContadores(), useSecoes() (+2 more)
 
 ### Community 73 - "Configuração do TypeScript (node)"
 Cohesion: 0.15
@@ -476,8 +482,8 @@ Cohesion: 0.27
 Nodes (11): ICP da Wise Makers (instrucoes), Niveis Elite Premium Select (instrucoes), Status de atividade por nivel, Parceiro estrategico, Regua da Parceria Comercial Elite Premium Select, Resgate escalonado, Status de atividade, ICP da Wise Makers (+3 more)
 
 ### Community 76 - "Configuração de categorias e campos"
-Cohesion: 0.17
-Nodes (9): COL_CAMPOS, COL_CATEGORIAS, COM_OPCOES, Escopo, ESCOPOS, NOVA_CATEGORIA, ColunaConfig, Opcao (+1 more)
+Cohesion: 0.06
+Nodes (43): date-fns, COL_CAMPOS, COL_CATEGORIAS, COM_OPCOES, Escopo, ESCOPOS, NOVA_CATEGORIA, COL_CRITERIOS (+35 more)
 
 ### Community 77 - "Configuração do TypeScript (base)"
 Cohesion: 0.17
@@ -512,28 +518,28 @@ Cohesion: 0.20
 Nodes (7): acoes_wise separada de contrapartidas, Tabela atividades_custo (custo fora de atividades), Correcao de seguranca de config() e config_int, Plano de acoes conjuntas nos dois sentidos, Catalogo de atividades por esforco (Apendice N), Custo-hora (remuneracao / 220 x fator de encargos), Custos do canal e esforco por atividade
 
 ### Community 85 - "Parâmetros e retrato de regras"
-Cohesion: 0.27
-Nodes (10): Parametros(), RetratoRegras(), SecaoCruzamento(), SecaoCustos(), SecaoPontos(), SecaoRegras(), publicar(), SecaoSla() (+2 more)
+Cohesion: 0.13
+Nodes (21): MetasParceiros(), ListaCriterios(), useSugestaoFase(), exportarPlanilhaCsv(), numeroCsv(), rotuloCategoria(), AcessoRestrito(), Aviso() (+13 more)
 
 ### Community 86 - "Recomendação de categorias"
-Cohesion: 0.24
-Nodes (6): concluir(), situacaoCategoria(), chave(), EtapaRecomendacao(), recomendar(), salvar()
+Cohesion: 0.35
+Nodes (9): PainelAvisos(), SheetContent, SheetContentProps, SheetDescription, SheetFooter(), SheetOverlay, SheetTitle, sheetVariants (+1 more)
 
 ### Community 87 - "Scripts do package.json"
 Cohesion: 0.22
 Nodes (9): scripts, build, build:dev, dev, lint, preview, test, test:db (+1 more)
 
 ### Community 88 - "Maturidade (radar)"
-Cohesion: 0.25
-Nodes (8): Avaliacao, CURTOS, EIXOS, Radar(), rotuloCurto(), Sugestoes, TOM_CATEGORIA, EIXOS_MATURIDADE
+Cohesion: 0.27
+Nodes (8): CORES_NIVEL, Tom, TOM_ESTADO, TOM_STATUS, TONS, useMeuNivel(), nomeNivel(), Nivel()
 
 ### Community 89 - "Página pública da RFP"
-Cohesion: 0.44
-Nodes (6): Bloco(), BlocoConsultor(), CartaoParceiro(), ConteudoPaginaRfp(), ParceiroPublico, PaginaRfp()
+Cohesion: 0.19
+Nodes (13): PaginaRfp, Bloco(), BlocoConsultor(), CartaoParceiro(), ConteudoPaginaRfp(), AVISO_PADRAO, BlocoPublico, CAMPOS_FICHA (+5 more)
 
 ### Community 90 - "Tipos de resultados de IA"
-Cohesion: 0.22
-Nodes (8): BlocoRfp, ResultadoDossie, ResultadoPagina, ResultadoPauta, ResultadoPrint, ResultadoRecomendacao, ResultadoResumo, TarefaIA
+Cohesion: 0.20
+Nodes (9): BlocoRfp, chamarIA(), ResultadoDossie, ResultadoPagina, ResultadoPauta, ResultadoPrint, ResultadoRecomendacao, ResultadoResumo (+1 more)
 
 ### Community 91 - "Indicação protegida (RPC)"
 Cohesion: 0.36
@@ -564,8 +570,8 @@ Cohesion: 0.40
 Nodes (5): class-variance-authority@^0.7.1, class-variance-authority, Badge(), BadgeProps, badgeVariants
 
 ### Community 98 - "Componente Avatar"
-Cohesion: 0.33
-Nodes (5): @radix-ui/react-avatar@^1.3.1, @radix-ui/react-avatar, Avatar, AvatarFallback, AvatarImage
+Cohesion: 0.43
+Nodes (7): public.sincronizar_tarefas(), public.tarefa_comentarios, public.tarefas, public.tarefas_sync, public.trg_tarefa(), t_tarefa, tarefas_regra_aberta
 
 ### Community 99 - "API do banco e migrações v2"
 Cohesion: 0.33
@@ -584,8 +590,8 @@ Cohesion: 0.40
 Nodes (5): Regra do ICP decide o caminho (reuniao de diagnostico ou autodiagnostico), Metas do Portal Wise Partners (cascata), Cascata de metas: Programa, Representante, Parceiro, Funil ate a meta (funil_reverso, chance e prazo por etapa), Meta principal: clientes fechados no ICP via parceiros
 
 ### Community 103 - "Componente ScrollArea"
-Cohesion: 0.50
-Nodes (4): @radix-ui/react-scroll-area@^1.4.0, @radix-ui/react-scroll-area, ScrollArea, ScrollBar
+Cohesion: 0.57
+Nodes (7): public.atualizar_visita(), public.entrar_fila_pagina(), public.metricas_campanhas(), public.metricas_paginas(), public.paginas_publicas, public.registrar_visita(), public.visitas_pagina
 
 ### Community 104 - "Parceria institucional (playbook)"
 Cohesion: 0.40
@@ -600,44 +606,52 @@ Cohesion: 0.50
 Nodes (5): painel_v2(), sugerir_fase(), painel_pessoal() (RPC), Carteira e metas por pessoa, Fase do programa (experimentacao, tracao, crescimento, otimizacao), Painel por etapa da jornada e indicadores, Pesquisa trimestral de satisfacao e NPS
 
 ### Community 107 - "Rotas protegidas e sem acesso"
-Cohesion: 0.40
-Nodes (4): Inicio(), PrimeiroAcesso, Protegida(), SemAcesso()
+Cohesion: 0.22
+Nodes (10): Inicio(), PrimeiroAcesso, Protegida(), TextoLegalParceiros, Logo(), carregarTexto(), NaoEncontrada(), TextoLegalParceiros() (+2 more)
 
 ### Community 109 - "Componente Separator"
-Cohesion: 0.50
-Nodes (3): @radix-ui/react-separator@^1.2.0, @radix-ui/react-separator, Separator
+Cohesion: 0.38
+Nodes (6): Encontro, EncontroLinha(), MOTIVOS_NAO_REALIZADO, Situacao, situacaoDe(), SituacaoSelo()
 
 ### Community 110 - "Componente Tooltip"
+Cohesion: 0.53
+Nodes (5): CABECALHOS, capturarOrigem(), rpc(), sessao(), useMedicaoPagina()
+
+### Community 113 - "Faixa do Ver como"
+Cohesion: 0.53
+Nodes (6): MembrosComunidade(), pendConfirmar(), pendConsultoria(), pendParceria(), proximoPasso(), useMembros()
+
+### Community 115 - "Entrada do app"
 Cohesion: 0.50
-Nodes (3): @radix-ui/react-tooltip@^1.4.1, @radix-ui/react-tooltip, TooltipContent
+Nodes (3): ModeloProcessos, Documento, paginaCompleta()
 
 ## Ambiguous Edges - Review These
-- `Protecao da indicacao por 180 dias` → `Fluxo de desligamento (inatividade e inadequacao)`  [AMBIGUOUS]
+- `Fluxo de desligamento (inatividade e inadequacao)` → `Protecao da indicacao por 180 dias`  [AMBIGUOUS]
   specs/002-evolucao-metodo-octo/spec.md · relation: conceptually_related_to
 
 ## Knowledge Gaps
-- **59 isolated node(s):** `@playwright/mcp`, `@upstash/context7-mcp`, `DATABASE_URL`, `IV.9 Desligamento nunca automatico (aprovacao do Diretor)`, `Wise Hub (plataforma separada; trilhas de venda ficam no portal)` (+54 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 768 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **20 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **59 isolated node(s):** `@playwright/mcp`, `@upstash/context7-mcp`, `DATABASE_URL`, `Fluxo do parceiro no cruzamento (aceite, extrairDaPlanilha, Edge Function)`, `Banco local PostgreSQL para conferir formatos` (+54 more)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 719 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **18 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `cn()` connect `Capacitação e menus` to `Bibliotecas e componentes base`, `Base Ativa, catálogo e ranking`, `Campos dinâmicos e registro de contato`, `Diálogos de ações e decisões`, `Fila de cadastros e formatos`, `Navegação e cartões da comunidade`, `Seções, tarefas e visões`, `Comissões e indicações`, `Editor de páginas e cases`, `Metas e contrapartidas v2`, `Nível sugerido e scorecard`, `Ações conjuntas e wireframe`, `Tela de metas e funil`, `Trilhas, certificados e cruzamento (telas)`, `Regras, jornada e RFPs`, `Landing e formulário de cadastro`, `Seções das landings`, `Campos do editor de páginas`, `Funil, fases e selos`, `Trilhas e link de indicação`, `Tabelas de configuração e PDF`, `Configurações v2 (chaves)`, `Detalhe do pedido de RFP`, `Backup e seções de configuração`, `Tema claro e escuro`, `Parâmetros e retrato de regras`, `Maturidade (radar)`, `Componente Badge`, `Componente Avatar`, `Componente ScrollArea`, `Componente Separator`, `Componente Tooltip`?**
-  _High betweenness centrality (0.051) - this node is a cross-community bridge._
-- **Are the 47 inferred relationships involving `toastErro()` (e.g. with `ConcluirAcaoDialog()` and `EditarAcaoDialog()`) actually correct?**
-  _`toastErro()` has 47 INFERRED edges - model-reasoned connections that need verification._
+- **Why does `Button` connect `Base Ativa, catálogo e ranking` to `Bibliotecas e componentes base`, `Campos dinâmicos e registro de contato`, `Diálogos de ações e decisões`, `Fila de cadastros e formatos`, `Navegação e cartões da comunidade`, `Seções, tarefas e visões`, `Comissões e indicações`, `Formulários de salvar da ficha`, `Rotas do App`, `Metas e contrapartidas v2`, `Nível sugerido e scorecard`, `Categorias e campos (banco)`, `Ações conjuntas e wireframe`, `Capacitação e menus`, `Trilhas, certificados e cruzamento (telas)`, `Regras, jornada e RFPs`, `Landing e formulário de cadastro`, `Seções das landings`, `Funil, fases e selos`, `Capacitação do parceiro`, `Trilhas e link de indicação`, `Tabelas de configuração e PDF`, `Configurações v2 (chaves)`, `Senha e acesso`, `Blocos da landing e vídeo`, `Funções de cadastro público`, `RFP e painel (banco)`, `Seções de configuração v1`, `Autodiagnóstico`, `Importação de planilhas`, `Tipos da RFP`, `Comunicados`, `Geração de PDF`, `Configuração de categorias e campos`, `Parâmetros e retrato de regras`, `Página pública da RFP`, `Rotas protegidas e sem acesso`, `Componente Separator`?**
+  _High betweenness centrality (0.046) - this node is a cross-community bridge._
+- **Are the 41 inferred relationships involving `toastErro()` (e.g. with `ConcluirAcaoDialog()` and `EditarAcaoDialog()`) actually correct?**
+  _`toastErro()` has 41 INFERRED edges - model-reasoned connections that need verification._
 - **What connects `@playwright/mcp`, `@upstash/context7-mcp`, `DATABASE_URL` to the rest of the system?**
   _59 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `Bibliotecas e componentes base` be split into smaller, more focused modules?**
-  _Cohesion score 0.06953020134228188 - nodes in this community are weakly interconnected._
-- **Why does `toastErro()` connect `Formulários de salvar da ficha` to `Bibliotecas e componentes base`, `Base Ativa, catálogo e ranking`, `Campos dinâmicos e registro de contato`, `Diálogos de ações e decisões`, `Fila de cadastros e formatos`, `Navegação e cartões da comunidade`, `Seções, tarefas e visões`, `Comissões e indicações`, `Testes e ajuda`, `Editor de páginas e cases`, `Metas e contrapartidas v2`, `Nível sugerido e scorecard`, `Tela de metas e funil`, `Capacitação e menus`, `Trilhas, certificados e cruzamento (telas)`, `Regras, jornada e RFPs`, `Funil, fases e selos`, `Geração de contrato`, `Capacitação do parceiro`, `Cruzamento de carteiras`, `Trilhas e link de indicação`, `Tabelas de configuração e PDF`, `Configurações v2 (chaves)`, `Detalhe do pedido de RFP`, `Backup e seções de configuração`, `Importação de planilhas`, `Comunicados`, `Parâmetros e retrato de regras`, `Recomendação de categorias`, `Maturidade (radar)`?**
-  _High betweenness centrality (0.045) - this node is a cross-community bridge._
+  _Cohesion score 0.06236054022313564 - nodes in this community are weakly interconnected._
+- **Why does `vitest` connect `Testes e ajuda` to `Vite`, `Ferramentas de desenvolvimento`, `Geração de contrato`, `Certificado em PDF`, `Configurações v2 (chaves)`, `Funções de convite e indicação pública`, `Senha e acesso`, `Dependências do projeto`, `Landing e formulário de cadastro`, `Campos do editor de páginas`?**
+  _High betweenness centrality (0.041) - this node is a cross-community bridge._
 - **Should `Base Ativa, catálogo e ranking` be split into smaller, more focused modules?**
-  _Cohesion score 0.04787175234936429 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.10355434039644566 - nodes in this community are weakly interconnected._
 
 ### Low-confidence Hints
 _AMBIGUOUS edges — the extractor was unsure. Verify before acting on these._
 
-- **What is the exact relationship between `Protecao da indicacao por 180 dias` and `Fluxo de desligamento (inatividade e inadequacao)`?**
+- **What is the exact relationship between `Fluxo de desligamento (inatividade e inadequacao)` and `Protecao da indicacao por 180 dias`?**
   _Edge tagged AMBIGUOUS (relation: conceptually_related_to) - confidence is low._
