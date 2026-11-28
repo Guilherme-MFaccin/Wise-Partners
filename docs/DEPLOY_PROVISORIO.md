@@ -159,3 +159,11 @@ Variáveis: `SUPABASE_ACCESS_TOKEN`, `NETLIFY_AUTH_TOKEN` e o Reference ID (`REF
 * Site publicado: `/parceiros/crm-erp`, Cadastros com Fila e Campanhas, menus enxutos, sino com painel, ficha em quatro abas, Regras com oito seções, Comunidade com busca, dores, filtros e página do parceiro.
 * Conferido em produção: as três migrações registradas; papéis antigos passados para os novos (o financeiro de demonstração ficou como Time do grupo com a marcação); três páginas cadastradas; funções novas presentes; entregas dos níveis sem Prateleira. `/parceiros/crm-erp` e `/parceiros` abrem em 375 px sem erro e registram a visita; as duas visitas do teste foram apagadas.
 * Fica com o patrocinador: conectar a conta de anúncios do Meta (token de leitura e número da conta) para gasto e custo por cadastro.
+
+## Publicação de 28/11/2026 (Comunidade com todas as empresas, Resultados e áreas enxutas)
+
+* Migração `20261128000044` (toda empresa ativa na Comunidade com página padronizada, ajuste da chamada e das soluções pela própria empresa, ofertas especiais para qualquer empresa da Comunidade, minicurso Como vender a Wise publicado com seis aulas e cinco perguntas, aulas para a página O que a Wise faz, Resultados por período) aplicada e registrada.
+* Texto das páginas de 19 empresas, pesquisado nos sites delas, gravado com `scripts/paginas-comunidade/gerar_sql.py`. As outras empresas usam o texto montado do cadastro até ajustarem a própria página.
+* Função `convidar-usuario` publicada sem o convite feito por parceiro: só a Wise cria contas.
+* Site publicado: Comunidade com filtros por tipo e nível, Minha página, Resultados simples, Indicar com um botão, Minha parceria só com Capacitação e Regras, Time do grupo com Comunidade e Links importantes, Financeiro só com Comissões.
+* Conferido em produção, com uma sessão simulada de uma pessoa real da Gestão (somente leitura, desfeita no fim): 33 empresas na Comunidade, nenhuma de demonstração, todas com chamada; seis aulas; Resultados respondendo. Rotas públicas abrem sem erro em 375 e 1440 px; rotas logadas levam para o login; endereços antigos redirecionam.
