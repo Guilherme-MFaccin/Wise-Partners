@@ -166,6 +166,23 @@ function SeletorCompacto({ secoes, ativa, onChange, rotulo }: { secoes: Secao[];
 export function NavegacaoSecoes({
   secoes, ativa, onChange, rotulo = "seções", children,
 }: { secoes: Secao[]; ativa: string; onChange: (id: string) => void; rotulo?: string; children: ReactNode }) {
+  // Poucas seções (28/11/2026): barra de abas simples, na ordem dada, sem busca
+  if (secoes.length <= 6) {
+    return (
+      <div>
+        <div role="tablist" aria-label={rotulo} className="mb-5 flex gap-1 overflow-x-auto border-b border-white/10 [scrollbar-width:none]">
+          {secoes.map((sc) => (
+            <button key={sc.id} type="button" role="tab" aria-selected={sc.id === ativa} onClick={() => onChange(sc.id)}
+              className={cn("pressionavel -mb-px min-h-11 shrink-0 border-b-2 px-3 text-sm font-medium transition-colors",
+                sc.id === ativa ? "border-menta-500 text-foreground" : "border-transparent text-muted-foreground hover:text-foreground")}>
+              {sc.rotulo}
+            </button>
+          ))}
+        </div>
+        <section className="min-w-0" role="tabpanel" aria-label={secoes.find((x) => x.id === ativa)?.rotulo}>{children}</section>
+      </div>
+    );
+  }
   return (
     <div className="xl:grid xl:grid-cols-[232px_minmax(0,1fr)] xl:items-start xl:gap-6">
       <div className="mb-4 xl:hidden">

@@ -91,26 +91,21 @@ describe("Scorecard e nível de entrada (Apêndice A)", () => {
       expect(par.nivel_entrada).toBe("C");
     }));
 
-  it("nota zero em complementaridade sugere não elegível; proposta exige scorecard completo e, se não elegível, administrador com motivo", () =>
+  it("nota zero em complementaridade sugere não elegível; desde 28/11/2026 a proposta não exige o scorecard", () =>
     transacao(async (q) => {
       const { s, id } = await avaliar(q, 60, { ...notas(true), complementaridade: 0 });
       expect(s.nao_elegivel_sugerido).toBe(true);
       await q.sistema();
       await q.sql("update public.parceiros set etapa = 'qualificacao' where id = $1", [id]);
+      // A ficha saiu do scorecard (resposta G6 do formulário de simplificação): a etapa avança sem ele
       await q.como(U.parcerias);
-      let msg = await q.falha("update public.parceiros set etapa = 'proposta_decisor' where id = $1", [id]);
-      expect(msg).toMatch(/elegível|elegivel|administrador/i);
-      await q.como(U.admin);
-      msg = await q.falha("update public.parceiros set etapa = 'proposta_decisor' where id = $1", [id]);
-      expect(msg).toMatch(/motivo|justific/i);
-      await q.sql("update public.parceiros set etapa = 'proposta_decisor', elegibilidade_motivo = 'Atua em nicho sem sobreposição real' where id = $1", [id]);
-      // Sem scorecard completo, parcerias não avança para proposta
+      await q.sql("update public.parceiros set etapa = 'proposta_decisor' where id = $1", [id]);
+      expect((await q.um("select etapa from public.parceiros where id = $1", [id])).etapa).toBe("proposta_decisor");
       await q.sistema();
       const p2 = await q.um("insert into public.parceiros (nome_fantasia, carteira_icp, etapa) values ('Sem score', 10, 'qualificacao') returning id");
       await q.como(U.parcerias);
-      await q.sql("insert into public.scorecards (parceiro_id, notas) values ($1, '{\"base_icp\": 0}')", [p2.id]);
-      msg = await q.falha("update public.parceiros set etapa = 'proposta_decisor' where id = $1", [p2.id]);
-      expect(msg).toMatch(/scorecard/i);
+      await q.sql("update public.parceiros set etapa = 'proposta_decisor' where id = $1", [p2.id]);
+      expect((await q.um("select etapa from public.parceiros where id = $1", [p2.id])).etapa).toBe("proposta_decisor");
     }));
 });
 

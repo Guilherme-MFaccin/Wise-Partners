@@ -186,3 +186,54 @@ export function useCategoriasLista() {
     },
   });
 }
+
+// Comunidade no modelo de vitrine de parceiros (28/11/2026): cartões, página do parceiro e contato registrado pelo portal
+export type NivelComunidade = "elite" | "premium" | "select";
+export type ParceiroComunidade = {
+  parceiro_id: string; nome: string; logo_caminho: string | null; categoria: string | null; categorias: string[]; o_que_faz: string | null;
+  para_quem: string | null; nivel: NivelComunidade | null; cliente_grupo: boolean; ofertas: number; condicoes: number;
+  ano_fundacao: number | null; clientes_ativos: number | null; cidade: string | null; uf: string | null; propria: boolean;
+};
+export type OfertaPerfil = {
+  oferta_id: string; titulo: string; descricao: string; para_quem: string | null; validade: string | null; condicao: string | null; como_usar: string | null;
+};
+export type PerfilComunidade = Omit<ParceiroComunidade, "categoria" | "ofertas" | "condicoes"> & {
+  site: string | null; desde: string; diferenciais: string | null; segmentos: string | null; porte_cliente: string | null; regioes: string | null;
+  cases: string | null; certificacoes: string | null; modelo_cobranca: string | null; ofertas: OfertaPerfil[];
+  condicoes_liberadas: boolean; pode_contatar: boolean;
+};
+
+export function useComunidadeParceiros(ativo = true) {
+  return useQuery({
+    queryKey: ["comunidade", "parceiros"], enabled: ativo, staleTime: 60_000,
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc("comunidade_parceiros" as any);
+      if (error) throw error;
+      return (data ?? []) as ParceiroComunidade[];
+    },
+  });
+}
+
+export function useComunidadeParceiro(id: string | undefined) {
+  return useQuery({
+    queryKey: ["comunidade", "parceiro", id], enabled: !!id,
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc("comunidade_parceiro" as any, { p_parceiro: id });
+      if (error) throw error;
+      return (data ?? null) as PerfilComunidade | null;
+    },
+  });
+}
+
+export function usePedirContato() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ parceiroId, mensagem }: { parceiroId: string; mensagem: string }) => {
+      const { data, error } = await supabase.rpc("pedir_contato_comunidade" as any, { p_parceiro: parceiroId, p_mensagem: mensagem || null });
+      if (error) throw error;
+      return data as string;
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["pedidos-hub"] }),
+    onError: toastErro,
+  });
+}

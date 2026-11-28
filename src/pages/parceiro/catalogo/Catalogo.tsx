@@ -1,55 +1,36 @@
 import { useMemo, useState } from "react";
-import { Link } from "react-router-dom";
-import { Clock, Info, Lock, Search, ShieldAlert } from "lucide-react";
+import { Link, useSearchParams } from "react-router-dom";
+import { ArrowRight, Clock, Info, Lock, Search, ShieldAlert, ShieldCheck, SlidersHorizontal } from "lucide-react";
+import { cn } from "@/lib/utils";
+import { Pilula } from "@/components/comum/Selos";
+import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { Cabecalho } from "@/components/comum/Cabecalho";
 import { ErroCarga, Vazio } from "@/components/comum/Estados";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import {
-  CartaoEmpresa, CartaoOferta, DialogoParceria, DialogoPedido, FichaEmpresa, FiltroCategorias, agruparEmpresas,
-} from "@/components/catalogo/Componentes";
-import { useAcessoHub, useCatalogo, type OfertaCatalogo } from "@/components/catalogo/dados";
+import { AvatarEmpresa, DialogoParceria } from "@/components/catalogo/Componentes";
+import { useAcessoHub, useComunidadeParceiros, type ParceiroComunidade } from "@/components/catalogo/dados";
 
-// Comunidade Wise Partners: a primeira tela de quem não é parceiro (26/11/2026), como uma página: o que é, os números do
-// catálogo e as ações (publicar ofertas, ver pedidos), e logo abaixo o catálogo inteiro.
-// Oferecem: parceiros Elite e clientes do Grupo Tríade. Usam as condições: clientes do grupo confirmados e parceiros Premium e Elite.
-// As demais empresas veem a vitrine (empresas e ofertas, sem a condição), com o que falta para liberar.
-const PERGUNTA = "Que empresas do ecossistema podem atender a sua, com que condição especial, e onde a sua empresa aparece?";
+// Comunidade Wise Partners (28/11/2026, respostas T1 e X2): vitrine de parceiros no modelo de hub de soluções.
+// A empresa busca pelo que precisa, começa pela dor ou filtra por categoria, nível e selo, abre a página do parceiro e fala
+// com ele pelo portal (o contato fica registrado). O consultor manda o link já filtrado: ?categoria=, ?dor= ou ?busca=.
+const PERGUNTA = "Quem resolve o gargalo da sua empresa, e com que condição especial?";
 
-// Abertura da Comunidade: o que a empresa faz aqui, os números do catálogo e o próximo passo
-function AberturaComunidade({ ofertas, empresas, categorias, podeOfertar, liberado }: {
-  ofertas: number; empresas: number; categorias: number; podeOfertar: boolean; liberado: boolean;
-}) {
-  const numero = (v: number, rotulo: string) => (
-    <div className="min-w-0">
-      <p className="text-[28px] font-bold leading-none tabular-nums">{v.toLocaleString("pt-BR")}</p>
-      <p className="mt-1 text-xs text-neutro-300">{rotulo}</p>
-    </div>
-  );
-  return (
-    <section aria-labelledby="abertura-comunidade" className="mb-6 grid gap-5 rounded-[14px] border border-white/10 bg-card p-5 sm:p-6 lg:grid-cols-[1.4fr_1fr] lg:items-center">
-      <div className="min-w-0">
-        <h2 id="abertura-comunidade" className="text-lg font-semibold">Faça negócio dentro do ecossistema do Grupo Tríade</h2>
-        <p className="mt-2 max-w-[60ch] text-sm text-neutro-300">
-          {liberado ? "Contrate das empresas da comunidade com condições só para membros" : "Conheça as empresas da comunidade e o que cada uma oferece"}
-          {podeOfertar ? ", e apresente os produtos e serviços da sua empresa para os outros membros." : "."}
-        </p>
-        {podeOfertar && (
-          <div className="mt-4 flex flex-wrap gap-2">
-            <Button asChild size="sm"><Link to="/parceiro/ofertas">Publicar uma oferta</Link></Button>
-            <Button asChild size="sm" variant="outline"><Link to="/parceiro/pedidos">Ver os pedidos</Link></Button>
-          </div>
-        )}
-      </div>
-      <div className="grid grid-cols-3 gap-4 border-t border-white/10 pt-4 lg:border-l lg:border-t-0 lg:pl-6 lg:pt-0">
-        {numero(ofertas, ofertas === 1 ? "oferta" : "ofertas")}
-        {numero(empresas, empresas === 1 ? "empresa" : "empresas")}
-        {numero(categorias, categorias === 1 ? "categoria" : "categorias")}
-      </div>
-    </section>
-  );
-}
+// Comece pela dor: cada dor leva às categorias que costumam resolvê-la
+export const DORES: { id: string; rotulo: string; categorias: string[] }[] = [
+  { id: "vender", rotulo: "Preciso vender mais", categorias: ["CRM / força de vendas", "Design e tecnologia digital", "Consultoria de gestão"] },
+  { id: "processos", rotulo: "Minha gestão e meus processos travam", categorias: ["ERP", "BPM / automação / IA", "Consultoria de gestão"] },
+  { id: "caixa", rotulo: "Meu caixa e minha margem apertam", categorias: ["Contabilidade consultiva", "Crédito, fomento e incentivos fiscais", "Jurídico e tributário", "Eficiência energética"] },
+  { id: "fabrica", rotulo: "Minha fábrica precisa produzir melhor", categorias: ["MES / PCP / Indústria 4.0", "Automação industrial e integradores", "Software de gestão da manutenção", "Consultoria de gestão da manutenção", "Metrologia, qualidade e laboratório"] },
+  { id: "time", rotulo: "Meu time precisa de estrutura", categorias: ["Recrutamento e RH", "SST (saúde e segurança do trabalho)"] },
+  { id: "dados", rotulo: "Dados, IA e segurança", categorias: ["Dados / predição (produtos)", "Consultoria de implementação de data science e IA (serviço)", "Infraestrutura / datacenter", "Segurança da informação"] },
+  { id: "fora", rotulo: "Quero vender para fora", categorias: ["Comércio exterior e logística internacional"] },
+];
+
+export const NIVEIS_COMUNIDADE: { id: string; rotulo: string }[] = [
+  { id: "elite", rotulo: "Parceiro Elite" }, { id: "premium", rotulo: "Parceiro Premium" }, { id: "select", rotulo: "Parceiro Select" },
+  { id: "empresa", rotulo: "Empresa da comunidade" },
+];
 
 function EsqueletoCatalogo() {
   return (
@@ -123,89 +104,185 @@ function AvisoAcesso({ aoPedirParceria }: { aoPedirParceria: () => void }) {
   );
 }
 
+function SeloNivelComunidade({ nivel }: { nivel: string | null }) {
+  if (!nivel) return null;
+  const rotulo = nivel === "elite" ? "Elite" : nivel === "premium" ? "Premium" : "Select";
+  return (
+    <span className={cn("inline-flex shrink-0 items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-semibold uppercase tracking-[0.06em]",
+      nivel === "elite" ? "border-menta-500/40 bg-menta-500/10 text-menta-400" : "border-white/15 text-muted-foreground")}>
+      <ShieldCheck className="h-3 w-3" aria-hidden />{rotulo}
+    </span>
+  );
+}
+
+function CartaoParceiro({ p }: { p: ParceiroComunidade }) {
+  const anos = p.ano_fundacao ? Math.max(0, new Date().getFullYear() - p.ano_fundacao) : null;
+  return (
+    <li className="flex min-w-0">
+      <Link to={`/parceiro/catalogo/${p.parceiro_id}`}
+        className="pressionavel group flex w-full min-w-0 flex-col rounded-[18px] border border-white/10 bg-card p-5 transition-colors hover:border-menta-500/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+        <div className="flex items-start justify-between gap-3">
+          <AvatarEmpresa nome={p.nome} caminho={p.logo_caminho} />
+          <SeloNivelComunidade nivel={p.nivel} />
+        </div>
+        {p.categoria && <p className="mt-4 text-[11px] font-semibold uppercase tracking-[0.08em] text-muted-foreground">{p.categoria}</p>}
+        <h3 className="mt-1 break-words text-[1.1875rem] font-semibold leading-snug tracking-[-0.014em]">{p.nome}</h3>
+        {(p.cliente_grupo || p.condicoes > 0 || p.propria) && (
+          <div className="mt-2 flex flex-wrap gap-1.5">
+            {p.propria && <Pilula tom="info">Sua empresa</Pilula>}
+            {p.cliente_grupo && <Pilula tom="alerta">Cliente do Grupo Tríade</Pilula>}
+            {p.condicoes > 0 && <Pilula tom="menta">Condições exclusivas</Pilula>}
+          </div>
+        )}
+        {p.o_que_faz && <p className="mt-3 line-clamp-3 text-sm text-muted-foreground">{p.o_que_faz}</p>}
+        <dl className="mt-auto grid gap-1 pt-4 text-xs">
+          {anos !== null && <div className="flex gap-2"><dt className="font-semibold uppercase tracking-[0.06em] text-muted-foreground">Mercado</dt><dd>{anos === 0 ? "Desde este ano" : `${anos} ${anos === 1 ? "ano" : "anos"}`}</dd></div>}
+          {p.clientes_ativos ? <div className="flex gap-2"><dt className="font-semibold uppercase tracking-[0.06em] text-muted-foreground">Clientes</dt><dd>{p.clientes_ativos.toLocaleString("pt-BR")} ativos</dd></div> : null}
+          {(p.cidade || p.uf) && <div className="flex gap-2"><dt className="font-semibold uppercase tracking-[0.06em] text-muted-foreground">Base</dt><dd>{[p.cidade, p.uf].filter(Boolean).join(", ")}</dd></div>}
+        </dl>
+        <span className="mt-4 inline-flex items-center gap-1 self-end text-sm font-semibold text-menta-400">Ver parceiro<ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none" aria-hidden /></span>
+      </Link>
+    </li>
+  );
+}
+
+function Filtros({ parceiros, nivel, setNivel, categoria, setCategoria, selo, setSelo }: {
+  parceiros: ParceiroComunidade[]; nivel: string; setNivel: (v: string) => void; categoria: string; setCategoria: (v: string) => void;
+  selo: string; setSelo: (v: string) => void;
+}) {
+  const contagem = useMemo(() => {
+    const m = new Map<string, number>();
+    for (const p of parceiros) for (const c of new Set(p.categorias)) m.set(c, (m.get(c) ?? 0) + 1);
+    return [...m.entries()].sort((a, b) => a[0].localeCompare(b[0], "pt-BR"));
+  }, [parceiros]);
+  const porNivel = (id: string) => parceiros.filter((p) => (id === "empresa" ? !p.nivel : p.nivel === id)).length;
+  const opcao = (ativo: boolean, rotulo: string, n: number | null, aoClicar: () => void) => (
+    <button type="button" onClick={aoClicar} aria-pressed={ativo}
+      className={cn("pressionavel flex min-h-9 w-full items-center justify-between gap-2 rounded-[10px] px-3 text-left text-sm hover:bg-white/5",
+        ativo ? "bg-menta-500/10 font-semibold text-foreground" : "text-muted-foreground")}>
+      <span className="min-w-0 break-words">{rotulo}</span>
+      {n !== null && <span className="shrink-0 tabular-nums text-xs">{n}</span>}
+    </button>
+  );
+  return (
+    <div className="space-y-5">
+      <section aria-labelledby="f-nivel" className="rounded-[14px] border border-white/10 bg-card p-3">
+        <h2 id="f-nivel" className="px-1 pb-2 text-sm font-semibold">Nível de parceria</h2>
+        {NIVEIS_COMUNIDADE.map((n) => <div key={n.id}>{opcao(nivel === n.id, n.rotulo, porNivel(n.id), () => setNivel(nivel === n.id ? "" : n.id))}</div>)}
+      </section>
+      <section aria-labelledby="f-cat" className="rounded-[14px] border border-white/10 bg-card p-3">
+        <h2 id="f-cat" className="px-1 pb-2 text-sm font-semibold">Categorias</h2>
+        {opcao(!categoria, "Todas", parceiros.length, () => setCategoria(""))}
+        {contagem.map(([c, n]) => <div key={c}>{opcao(categoria === c, c, n, () => setCategoria(categoria === c ? "" : c))}</div>)}
+      </section>
+      <section aria-labelledby="f-selo" className="rounded-[14px] border border-white/10 bg-card p-3">
+        <h2 id="f-selo" className="px-1 pb-2 text-sm font-semibold">Selos</h2>
+        {opcao(selo === "condicoes", "Condições exclusivas", parceiros.filter((p) => p.condicoes > 0).length, () => setSelo(selo === "condicoes" ? "" : "condicoes"))}
+        {opcao(selo === "cliente", "Cliente do Grupo Tríade", parceiros.filter((p) => p.cliente_grupo).length, () => setSelo(selo === "cliente" ? "" : "cliente"))}
+      </section>
+    </div>
+  );
+}
+
 export default function Catalogo() {
   const acesso = useAcessoHub();
-  const cat = useCatalogo(!!acesso.data);
-  const [busca, setBusca] = useState("");
-  const [categoria, setCategoria] = useState("");
-  const [visao, setVisao] = useState<"ofertas" | "empresas">("ofertas");
-  const [pedindo, setPedindo] = useState<OfertaCatalogo | null>(null);
-  const [empresaId, setEmpresaId] = useState<string | null>(null);
+  const lista = useComunidadeParceiros(!!acesso.data);
+  const [params, setParams] = useSearchParams();
   const [parceria, setParceria] = useState(false);
-  const lista = useMemo(() => cat.data ?? [], [cat.data]);
-  const categorias = useMemo(() => [...new Set(lista.flatMap((o) => (o.categoria ? [o.categoria] : o.categorias.slice(0, 1))))].sort((a, b) => a.localeCompare(b, "pt-BR")), [lista]);
+  const [filtrosAbertos, setFiltrosAbertos] = useState(false);
+  const busca = params.get("busca") ?? "";
+  const categoria = params.get("categoria") ?? "";
+  const dor = params.get("dor") ?? "";
+  const nivel = params.get("nivel") ?? "";
+  const selo = params.get("selo") ?? "";
+  const mudar = (k: string, v: string) => setParams((atual) => {
+    const n = new URLSearchParams(atual);
+    if (v) n.set(k, v); else n.delete(k);
+    if (k === "dor" && v) n.delete("categoria");
+    if (k === "categoria" && v) n.delete("dor");
+    return n;
+  }, { replace: true });
+
+  const parceiros = useMemo(() => lista.data ?? [], [lista.data]);
   const termo = busca.trim().toLowerCase();
-  const visiveis = lista.filter((o) => (!categoria || o.categoria === categoria || o.categorias.includes(categoria))
-    && (!termo || `${o.titulo} ${o.descricao} ${o.empresa} ${o.condicao ?? ""} ${o.categorias.join(" ")}`.toLowerCase().includes(termo)));
-  const empresas = useMemo(() => agruparEmpresas(visiveis), [visiveis]);
-  const todasEmpresas = useMemo(() => agruparEmpresas(lista), [lista]);
-  const empresaAberta = todasEmpresas.find((e) => e.parceiro_id === empresaId) ?? null;
+  const categoriasDor = DORES.find((d) => d.id === dor)?.categorias ?? null;
+  const visiveis = parceiros.filter((p) =>
+    (!categoria || p.categorias.includes(categoria))
+    && (!categoriasDor || p.categorias.some((c) => categoriasDor.includes(c)))
+    && (!nivel || (nivel === "empresa" ? !p.nivel : p.nivel === nivel))
+    && (!selo || (selo === "condicoes" ? p.condicoes > 0 : p.cliente_grupo))
+    && (!termo || `${p.nome} ${p.o_que_faz ?? ""} ${p.para_quem ?? ""} ${p.categorias.join(" ")}`.toLowerCase().includes(termo)));
+  const filtrando = !!(busca || categoria || dor || nivel || selo);
   const podeOfertar = !!acesso.data?.ofertar;
 
-  const cab = (
-    <Cabecalho titulo="Comunidade Wise Partners" descricao={PERGUNTA} />
-  );
+  const cab = <Cabecalho titulo="Comunidade" descricao={PERGUNTA} />;
   if (acesso.isLoading) return <div>{cab}<EsqueletoCatalogo /></div>;
   if (acesso.error) return <div>{cab}<ErroCarga erro={acesso.error} aoTentar={() => acesso.refetch()} /></div>;
   if (!acesso.data?.empresa) {
     return <div>{cab}<Vazio titulo="Sem empresa vinculada">O seu usuário não está ligado a uma empresa da comunidade. Fale com a Wise para revisar o acesso.</Vazio></div>;
   }
 
+  const filtros = <Filtros parceiros={parceiros} nivel={nivel} setNivel={(v) => mudar("nivel", v)} categoria={categoria}
+    setCategoria={(v) => { mudar("categoria", v); setFiltrosAbertos(false); }} selo={selo} setSelo={(v) => mudar("selo", v)} />;
+
   return (
     <div>
       {cab}
       <AvisoAcesso aoPedirParceria={() => setParceria(true)} />
-      {cat.isSuccess && (
-        <AberturaComunidade ofertas={lista.length} empresas={todasEmpresas.length} categorias={categorias.length} podeOfertar={podeOfertar} liberado={!!acesso.data?.ver} />
-      )}
 
-      <div className="mb-5 space-y-3">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-          <div className="relative min-w-0 flex-1 sm:max-w-md">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-neutro-300" aria-hidden />
-            <Input type="search" value={busca} onChange={(e) => setBusca(e.target.value)} placeholder="Buscar serviço, produto ou empresa" aria-label="Buscar no catálogo" className="pl-9" />
+      <section aria-label="Busca" className="mb-6 rounded-[18px] border border-white/10 bg-card p-4 sm:p-6">
+        <div className="relative">
+          <Search className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-muted-foreground" aria-hidden />
+          <Input type="search" value={busca} onChange={(e) => mudar("busca", e.target.value)} placeholder="Busque soluções, empresas ou categorias"
+            aria-label="Buscar na comunidade" className="h-12 rounded-full pl-12 text-base" />
+        </div>
+        <p className="mb-2 mt-4 text-[11px] font-semibold uppercase tracking-[0.08em] text-muted-foreground">Comece pela sua dor</p>
+        <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 [scrollbar-width:none]" role="group" aria-label="Comece pela sua dor">
+          {DORES.map((d) => (
+            <button key={d.id} type="button" aria-pressed={dor === d.id} onClick={() => mudar("dor", dor === d.id ? "" : d.id)}
+              className={cn("pressionavel min-h-9 shrink-0 rounded-full border px-4 text-sm", dor === d.id ? "border-menta-500 bg-menta-500/10 font-semibold text-foreground" : "border-white/15 text-muted-foreground hover:text-foreground")}>
+              {d.rotulo}
+            </button>
+          ))}
+        </div>
+      </section>
+
+      <div className="grid gap-6 lg:grid-cols-[260px_minmax(0,1fr)]">
+        <aside className="hidden lg:block" aria-label="Filtros">{filtros}</aside>
+        <div className="min-w-0">
+          <div className="mb-4 flex flex-wrap items-center gap-3">
+            {lista.isSuccess && (
+              <p className="text-sm text-muted-foreground" aria-live="polite">
+                <span className="tabular-nums">{visiveis.length}</span> de <span className="tabular-nums">{parceiros.length}</span> {parceiros.length === 1 ? "empresa" : "empresas"}
+              </p>
+            )}
+            {filtrando && <Button variant="ghost" size="sm" onClick={() => setParams({}, { replace: true })}>Limpar filtros</Button>}
+            <Sheet open={filtrosAbertos} onOpenChange={setFiltrosAbertos}>
+              <SheetTrigger asChild><Button variant="outline" size="sm" className="ml-auto lg:hidden"><SlidersHorizontal className="h-4 w-4" aria-hidden />Filtros</Button></SheetTrigger>
+              <SheetContent side="left" className="w-[88vw] max-w-sm overflow-y-auto p-4">
+                <SheetTitle className="mb-4">Filtros</SheetTitle>
+                {filtros}
+              </SheetContent>
+            </Sheet>
+            {podeOfertar && <Button asChild size="sm" variant="outline" className="lg:ml-auto"><Link to="/parceiro/ofertas">Publicar uma oferta</Link></Button>}
           </div>
-          <Tabs value={visao} onValueChange={(v) => setVisao(v as typeof visao)}>
-            <TabsList aria-label="Ver o catálogo por">
-              <TabsTrigger value="ofertas">Por oferta</TabsTrigger>
-              <TabsTrigger value="empresas">Por empresa</TabsTrigger>
-            </TabsList>
-          </Tabs>
-          {cat.isSuccess && lista.length > 0 && (
-            <p className="text-sm text-neutro-300 sm:ml-auto" aria-live="polite">
-              <span className="tabular-nums">{visiveis.length}</span> {visiveis.length === 1 ? "oferta" : "ofertas"} de <span className="tabular-nums">{empresas.length}</span> {empresas.length === 1 ? "empresa" : "empresas"}
-            </p>
+
+          {lista.isLoading && <EsqueletoCatalogo />}
+          {lista.error && <ErroCarga erro={lista.error} aoTentar={() => lista.refetch()} />}
+          {lista.isSuccess && visiveis.length === 0 && (
+            <Vazio titulo={parceiros.length ? "Nenhuma empresa com esta busca" : "A comunidade está começando"}>
+              {parceiros.length ? (
+                <span className="flex flex-col items-center gap-3">Mude a busca ou os filtros.
+                  <Button size="sm" variant="outline" onClick={() => setParams({}, { replace: true })}>Limpar filtros</Button></span>
+              ) : "Os parceiros aparecem aqui depois do contrato com a Wise. Volte em breve."}
+            </Vazio>
+          )}
+          {lista.isSuccess && visiveis.length > 0 && (
+            <ul className="grid gap-4 sm:grid-cols-2 2xl:grid-cols-3">{visiveis.map((p) => <CartaoParceiro key={p.parceiro_id} p={p} />)}</ul>
           )}
         </div>
-        <FiltroCategorias categorias={categorias} ativa={categoria} aoMudar={setCategoria} />
       </div>
 
-      {cat.isLoading && <EsqueletoCatalogo />}
-      {cat.error && <ErroCarga erro={cat.error} aoTentar={() => cat.refetch()} />}
-      {cat.isSuccess && visiveis.length === 0 && (
-        <Vazio titulo={lista.length ? "Nada com esta busca" : "O catálogo está começando"}>
-          {lista.length ? (
-            <span className="flex flex-col items-center gap-3">Mude a busca ou a categoria.
-              <Button size="sm" variant="outline" onClick={() => { setBusca(""); setCategoria(""); }}>Limpar a busca</Button></span>
-          ) : podeOfertar ? (
-            <span className="flex flex-col items-center gap-3">As ofertas aparecem aqui depois da validação da Wise. A sua empresa pode ser uma das primeiras.
-              <Button asChild size="sm"><Link to="/parceiro/ofertas">Cadastrar uma oferta</Link></Button></span>
-          ) : "As ofertas aparecem aqui depois da validação da Wise. Volte em breve."}
-        </Vazio>
-      )}
-
-      {cat.isSuccess && visiveis.length > 0 && (visao === "ofertas" ? (
-        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-          {visiveis.map((o) => <CartaoOferta key={o.oferta_id} o={o} aoPedir={setPedindo} aoVerEmpresa={setEmpresaId} />)}
-        </div>
-      ) : (
-        <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-          {empresas.map((e) => <li key={e.parceiro_id} className="flex"><CartaoEmpresa e={e} aoAbrir={setEmpresaId} /></li>)}
-        </ul>
-      ))}
-
-      <FichaEmpresa empresa={empresaAberta} aberta={!!empresaAberta} fechar={() => setEmpresaId(null)} aoPedir={(o) => { setEmpresaId(null); setPedindo(o); }} />
-      <DialogoPedido oferta={pedindo} fechar={() => setPedindo(null)} />
       <DialogoParceria aberto={parceria} fechar={() => setParceria(false)} />
     </div>
   );

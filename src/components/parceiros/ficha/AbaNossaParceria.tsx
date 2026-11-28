@@ -8,7 +8,6 @@ import { useAuth } from "@/hooks/useAuth";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
-import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { ParceiroBusca, useParceirosResumo } from "@/components/comum/ParceiroBusca";
@@ -95,7 +94,7 @@ export function AbaNossaParceria({ parceiro: p }: { parceiro: Parceiro }) {
 
   return (
     <div className="space-y-4">
-      <Secao titulo="Modelo de atuação" descricao="Um ou mais modelos. Alimenta o scorecard, a maturidade e o resultado por modelo.">
+      <Secao titulo="Modelo de atuação" descricao="Um ou mais modelos. Alimenta o resultado por modelo.">
         {modelos.length === 0 ? (
           <p className="text-sm text-muted-foreground">Nenhum modelo cadastrado em Configurações.</p>
         ) : (
@@ -151,25 +150,11 @@ export function AbaNossaParceria({ parceiro: p }: { parceiro: Parceiro }) {
           <Campo rotulo="Detalhe da origem" className={f.origem_tipo === "indicacao_parceiro" || f.origem_tipo === "indicacao_interna" ? "sm:col-span-2" : ""}>
             <Input value={f.origem_detalhe} onChange={(e) => set("origem_detalhe", e.target.value)} placeholder="Ex.: nome do evento, campanha" />
           </Campo>
-          <Campo rotulo="Horas por semana combinadas (primeiro mês)" dica="Sugere a nota do critério de disponibilidade no scorecard.">
+          <Campo rotulo="Horas por semana combinadas (primeiro mês)" dica="O que o parceiro disse que dedica ao programa no primeiro mês.">
             <Input inputMode="decimal" value={f.horas_semana_combinadas} onChange={(e) => set("horas_semana_combinadas", e.target.value)} placeholder="Ex.: 2" />
           </Campo>
         </div>
         <div className="mt-4 space-y-3">
-          <label className="flex items-start gap-3 text-sm">
-            <Switch checked={f.aceita_cruzamento_contrato} onCheckedChange={(v) => set("aceita_cruzamento_contrato", v)} />
-            <span>
-              Contrato v2 ou aditivo com a cláusula de cruzamento de carteiras
-              <span className="block text-xs text-muted-foreground">Libera o cruzamento de carteiras no portal do parceiro.</span>
-            </span>
-          </label>
-          <label className="flex items-start gap-3 text-sm">
-            <Switch checked={f.anonimo_ranking} onCheckedChange={(v) => set("anonimo_ranking", v)} />
-            <span>
-              Aparecer como anônimo no ranking
-              <span className="block text-xs text-muted-foreground">Outros parceiros veem "Parceiro Wise" no lugar do nome.</span>
-            </span>
-          </label>
         </div>
       </Secao>
 
@@ -211,8 +196,6 @@ function Leitura({ p, perfis, parceiros }: { p: Parceiro; perfis: any[]; parceir
           <Info rotulo="Horas por semana combinadas">
             {p.horas_semana_combinadas !== null && p.horas_semana_combinadas !== undefined ? `${Number(p.horas_semana_combinadas).toLocaleString("pt-BR")} h` : null}
           </Info>
-          <Info rotulo="Cruzamento de carteiras no contrato">{p.aceita_cruzamento_contrato ? "Sim (contrato v2 ou aditivo)" : "Não"}</Info>
-          <Info rotulo="Anônimo no ranking">{p.anonimo_ranking ? "Sim" : "Não"}</Info>
         </div>
       </Secao>
     </div>

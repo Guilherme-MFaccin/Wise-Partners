@@ -45,6 +45,7 @@ const VerComoAdmin = lazy(() => import("@/pages/app/programa/VerComo"));
 const VerComo = lazy(() => import("@/pages/VerComo"));
 const PConhecer = lazy(() => import("@/pages/parceiro/ConhecerWise"));
 const PCatalogo = lazy(() => import("@/pages/parceiro/catalogo/Catalogo"));
+const PParceiroComunidade = lazy(() => import("@/pages/parceiro/catalogo/ParceiroComunidade"));
 const POfertas = lazy(() => import("@/pages/parceiro/catalogo/Ofertas"));
 const PPedidos = lazy(() => import("@/pages/parceiro/catalogo/Pedidos"));
 
@@ -165,6 +166,7 @@ export default function App() {
                   <Route path="contrapartidas" element={<Navigate to="/parceiro/acoes" replace />} />
                   <Route path="acoes" element={<PAcoes />} />
                   <Route path="catalogo" element={<PCatalogo />} />
+                  <Route path="catalogo/:id" element={<PParceiroComunidade />} />
                   <Route path="wise-makers" element={<PConhecer />} />
                   <Route path="ofertas" element={<POfertas />} />
                   <Route path="pedidos" element={<PPedidos />} />

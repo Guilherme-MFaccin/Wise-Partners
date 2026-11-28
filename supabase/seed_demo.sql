@@ -670,6 +670,15 @@ on conflict do nothing;
 -- -------------------------------------------------------------------------------------
 -- Rotinas: status de atividade, régua, faixas e alertas como no dia a dia
 -- -------------------------------------------------------------------------------------
+-- Campanhas (28/11/2026): acessos de demonstração às páginas, para a aba Campanhas mostrar números
+insert into public.visitas_pagina (pagina, sessao, utm_source, utm_campaign, utm_content, segundos, cliques, created_at)
+select 'parceiros-crm-erp', 'demo-crm-erp-' || g, 'meta', 'parceiros-crm-erp', case when g % 2 = 0 then 'video-1' else 'carrossel-2' end,
+       30 + g * 7, (g % 3 = 0)::int, now() - make_interval(hours => g * 5)
+  from generate_series(1, 24) g;
+insert into public.visitas_pagina (pagina, sessao, segundos, cliques, created_at)
+select 'parceiros', 'demo-geral-' || g, 40 + g * 3, (g % 4 = 0)::int, now() - make_interval(hours => g * 9)
+  from generate_series(1, 9) g;
+
 select pg_temp.como(null);
 select public.rotina_diaria();
 
