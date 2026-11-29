@@ -22,8 +22,8 @@ export type Pedido = {
 };
 
 export const ESTADOS_OFERTA: Record<Oferta["estado"], { rotulo: string; tom: "neutro" | "menta" | "alerta" | "perigo" | "info" }> = {
-  rascunho: { rotulo: "Rascunho", tom: "neutro" }, em_validacao: { rotulo: "Em validação pela Wise", tom: "alerta" }, publicada: { rotulo: "Publicada", tom: "menta" },
-  pausada: { rotulo: "Pausada", tom: "neutro" }, recusada: { rotulo: "Recusada", tom: "perigo" },
+  rascunho: { rotulo: "Rascunho", tom: "neutro" }, em_validacao: { rotulo: "Publicada", tom: "menta" }, publicada: { rotulo: "Publicada", tom: "menta" },
+  pausada: { rotulo: "Pausada", tom: "neutro" }, recusada: { rotulo: "Tirada do ar pela Wise", tom: "perigo" },
 };
 export const RESULTADOS: Record<Pedido["resultado"], string> = { enviado: "Enviado", fechado: "Fechou negócio", nao_avancou: "Não avançou" };
 

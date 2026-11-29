@@ -20,14 +20,9 @@ async function empresa(q: Q, codigo: string) {
 }
 
 describe("Funil, aprovação e onboarding", () => {
-  it("bloqueia fechamento sem aprovação do Diretor e libera depois dela", () =>
+  it("fechamento não depende mais da aprovação do Diretor (29/11/2026)", () =>
     transacao(async (q) => {
       const p = await novoParceiro(q, "Funil SA", { carteira_icp: 20, etapa: "proposta_decisor" });
-      await q.como(U.parcerias);
-      const msg = await q.falha("update public.parceiros set etapa = 'fechamento' where id = $1", [p.id]);
-      expect(msg).toMatch(/aprovação do Diretor/);
-      await q.como(U.diretor);
-      await q.sql("insert into public.aprovacoes (parceiro_id, aprovado_por) values ($1, $2)", [p.id, U.diretor]);
       await q.como(U.parcerias);
       const r = await q.sql("update public.parceiros set etapa = 'fechamento' where id = $1 returning etapa", [p.id]);
       expect(r[0].etapa).toBe("fechamento");
@@ -429,14 +424,11 @@ describe("Próximos passos e rotina diária", () => {
       await q.sql("update public.parceiros set etapa = 'proposta_decisor' where id = $1", [P.D]);
       const pend = (await q.um("select public.pendencias_diarias() as p")).p;
       expect(pend.find((x: any) => x.usuario_id === U.comercial)).toBeUndefined();
+      // A aprovação do Diretor saiu (29/11/2026): proposta com o decisor não gera pendência nem aviso para ele
       const dir = pend.find((x: any) => x.usuario_id === U.diretor);
-      expect(dir.itens.aprovacoes_pendentes.some((x: any) => x.parceiro_id === P.D)).toBe(true);
-      await q.sql("update public.perfis set alertas_desativados = '{aprovacoes_pendentes}' where id = $1", [U.diretor]);
-      const pend2 = (await q.um("select public.pendencias_diarias() as p")).p;
-      expect(pend2.find((x: any) => x.usuario_id === U.diretor).itens.aprovacoes_pendentes.length).toBeGreaterThan(0);
-      // Diretor recebe aviso imediato obrigatório ao entrar em proposta com o decisor
+      expect((dir?.itens?.aprovacoes_pendentes ?? []).some((x: any) => x.parceiro_id === P.D)).toBe(false);
       const n = await q.sql("select enviar_email from public.notificacoes where usuario_id = $1 and tipo = 'aprovacao_pendente'", [U.diretor]);
-      expect(n).toEqual([{ enviar_email: true }]);
+      expect(n).toEqual([]);
     }));
 
   it("negociação parada: 4 dias úteis em contato feito, considerando feriados", () =>

@@ -1,93 +1,51 @@
-import { useState } from "react";
-import { useSearchParams } from "react-router-dom";
-import { Megaphone, Plus, UserRound } from "lucide-react";
+import { Navigate, useSearchParams } from "react-router-dom";
 import { Link } from "react-router-dom";
+import { Megaphone, UserRound } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { Button } from "@/components/ui/button";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Cabecalho } from "@/components/comum/Cabecalho";
 import { Carregando, ErroCarga } from "@/components/comum/Estados";
-import { NovoParceiroDialog } from "@/components/parceiros/NovoParceiroDialog";
-import { VisaoCategorias } from "@/components/parceiros/VisaoCategorias";
-import { QuadroFunil } from "@/components/parceiros/QuadroFunil";
-import { LinhaFunil } from "@/components/metas/FunilReverso";
 import { ListaParceiros } from "@/components/parceiros/ListaParceiros";
 import { useCarteira, useCategorias, useEtapas, usePerfis } from "@/components/parceiros/dados";
 
-const VISTAS = ["categorias", "funil", "lista"];
-
-// Carteira de parceiros (história 1): por categoria, funil e lista com filtros.
+// Empresas (29/11/2026): todas as empresas da base em lista, parceiros, clientes do grupo e empresas da comunidade, com os filtros
+// da vitrine (tipo, nível, categoria, busca) e os da gestão (etapa, responsável, cidade). Cada linha abre a ficha.
+// O funil foi para Cadastros; a visão por categoria é a Vitrine.
 export default function Parceiros() {
   const { isParcerias, perfil } = useAuth();
-  const [params, setParams] = useSearchParams();
-  // ?etapa= e ?categoria= (links do painel) abrem a lista já filtrada
+  const [params] = useSearchParams();
+  // Links antigos: ?vista=funil leva ao funil em Cadastros, ?vista=categorias à vitrine
+  const vista = params.get("vista");
   const etapaLink = params.get("etapa");
   const categoriaLink = params.get("categoria");
-  // Meus parceiros (28/11/2026, resposta G2): a antiga Minha carteira virou este filtro
   const meus = params.get("meus") === "1";
-  const vista = VISTAS.includes(params.get("vista") ?? "")
-    ? params.get("vista")!
-    : etapaLink || categoriaLink || meus ? "lista" : "categorias";
-  const [novo, setNovo] = useState(false);
-
-  const { parceiros, vinculos, contatos, passos } = useCarteira();
+  const { parceiros, vinculos, contatos } = useCarteira();
   const categorias = useCategorias();
   const etapas = useEtapas();
   const perfis = usePerfis();
+  if (vista === "funil") return <Navigate to="/app/candidatos/funil" replace />;
+  if (vista === "categorias") return <Navigate to="/app/comunidade" replace />;
 
   const carregando = parceiros.isLoading || vinculos.isLoading || categorias.isLoading || etapas.isLoading;
   const erro = parceiros.error || vinculos.error || categorias.error || etapas.error;
-
   return (
     <div>
-      <Cabecalho
-        titulo="Parceiros"
-        descricao="Quem são os parceiros, em que etapa está cada um e quem cuida de cada parceria?"
+      <Cabecalho titulo="Empresas" descricao="Quais empresas estão na base, de que tipo, em que etapa e quem cuida de cada uma?"
         acoes={
           <>
-            <Button asChild variant="outline"><Link to="/app/parceiros?vista=lista&meus=1"><UserRound /> Meus parceiros</Link></Button>
+            <Button asChild variant="outline"><Link to={meus ? "/app/parceiros" : "/app/parceiros?meus=1"}><UserRound /> {meus ? "Todas as empresas" : "Minhas empresas"}</Link></Button>
             {isParcerias && <Button asChild variant="outline"><Link to="/app/comunicados"><Megaphone /> Comunicados</Link></Button>}
-            {isParcerias && <Button onClick={() => setNovo(true)}><Plus /> Novo parceiro</Button>}
           </>
-        }
-      />
-
-      {erro ? (
-        <ErroCarga erro={erro} />
-      ) : carregando ? (
-        <Carregando />
-      ) : (
-        <Tabs value={vista} onValueChange={(v) => setParams((atual) => {
-          const n = new URLSearchParams(atual);
-          n.set("vista", v);
-          return n;
-        }, { replace: true })}>
-          <TabsList className="mb-4">
-            <TabsTrigger value="categorias">Por categoria</TabsTrigger>
-            <TabsTrigger value="funil">Funil</TabsTrigger>
-            <TabsTrigger value="lista">Lista</TabsTrigger>
-          </TabsList>
-          <TabsContent value="categorias">
-            <VisaoCategorias parceiros={parceiros.data ?? []} vinculos={vinculos.data ?? []} categorias={categorias.data ?? []} etapas={etapas.data ?? []} />
-          </TabsContent>
-          <TabsContent value="funil">
-            <LinhaFunil versao={parceiros.dataUpdatedAt} />
-            <QuadroFunil parceiros={parceiros.data ?? []} etapas={etapas.data ?? []} vinculos={vinculos.data ?? []}
-              categorias={categorias.data ?? []} passos={passos.data ?? []} podeEditar={isParcerias} />
-          </TabsContent>
-          <TabsContent value="lista">
-            <ListaParceiros parceiros={parceiros.data ?? []} vinculos={vinculos.data ?? []} categorias={categorias.data ?? []}
-              etapas={etapas.data ?? []} perfis={perfis.data ?? []} contatos={contatos.data ?? []}
-              filtroInicial={{
-                etapa: etapas.data?.some((e) => e.codigo === etapaLink) ? etapaLink : null,
-                categoria: categorias.data?.some((c) => c.id === categoriaLink) ? categoriaLink : null,
-                responsavel: meus ? perfil?.id ?? null : null,
-              }} key={meus ? "meus" : "todos"} />
-          </TabsContent>
-        </Tabs>
+        } />
+      {erro ? <ErroCarga erro={erro} aoTentar={() => parceiros.refetch()} /> : carregando ? <Carregando /> : (
+        <ListaParceiros parceiros={parceiros.data ?? []} vinculos={vinculos.data ?? []} categorias={categorias.data ?? []}
+          etapas={etapas.data ?? []} perfis={perfis.data ?? []} contatos={contatos.data ?? []}
+          filtroInicial={{
+            etapa: etapas.data?.some((e) => e.codigo === etapaLink) ? etapaLink : null,
+            categoria: categorias.data?.some((c) => c.id === categoriaLink) ? categoriaLink : null,
+            responsavel: meus ? perfil?.id ?? null : null,
+          }} key={meus ? "meus" : "todos"} />
       )}
-
-      {isParcerias && <NovoParceiroDialog aberto={novo} onOpenChange={setNovo} />}
     </div>
   );
 }

@@ -13,6 +13,7 @@ import { ParceiroBusca } from "@/components/comum/ParceiroBusca";
 import { toastErro } from "@/lib/erros";
 import { TIPOS_CONTATO } from "@/lib/rotulos";
 import { Campo } from "@/components/parceiros/ui";
+import { ImportarArquivo, RevisaoLeitura, lerContatoComIA, type LeituraContato } from "./LeituraIA";
 import {
   invalidarParceiro, nomeArquivoSeguro, passoAtivo, perfisInternos, podeRegistrarContato, usePerfis,
   useProximosPassos, useTiposAtividade,
@@ -59,6 +60,14 @@ export function RegistroContatoDialog({
   const [passo, setPasso] = useState({ descricao: "", data: "", responsavel_id: "" });
   const [salvando, setSalvando] = useState(false);
   const arquivoRef = useRef<HTMLInputElement>(null);
+  // Leitura pela IA
+  const [lendo, setLendo] = useState(false);
+  const [nomeLido, setNomeLido] = useState<string | null>(null);
+  const [ia, setIa] = useState<{ leitura: LeituraContato; id: string | null; etapaAtual: string } | null>(null);
+  const [resumoIA, setResumoIA] = useState("");
+  const [novas, setNovas] = useState<Set<number>>(new Set());
+  const [concluir, setConcluir] = useState<Set<string>>(new Set());
+  const [mudarEtapa, setMudarEtapa] = useState(true);
 
   const { data: passos } = useProximosPassos(parceiroId);
 
@@ -73,7 +82,41 @@ export function RegistroContatoDialog({
     setAnexos([]);
     setAtividadeManual(false);
     setPasso({ descricao: "", data: "", responsavel_id: "" });
+    setIa(null);
+    setNomeLido(null);
   }, [aberto, parceiroIdInicial]);
+
+  async function ler(arquivo: File | null) {
+    setLendo(true);
+    setNomeLido(arquivo?.name ?? "texto colado");
+    try {
+      const { resposta, textoExtraido } = await lerContatoComIA(arquivo, arquivo ? "" : texto, parceiroId);
+      if (!("leitura" in resposta)) {
+        toast.message("Não deu para saber de qual empresa é esta conversa. Escolha a empresa e importe de novo.");
+        return;
+      }
+      const l = resposta.leitura;
+      setParceiroId(resposta.parceiro_id);
+      setTipo(l.tipo_contato);
+      if (l.data_contato) setQuando(`${l.data_contato}T09:00`);
+      if (l.participantes) setParticipantes(l.participantes);
+      if (textoExtraido && !texto.trim()) setTexto(textoExtraido.slice(0, 200000));
+      if (arquivo && !anexos.some((a) => a.name === arquivo.name && a.size === arquivo.size)) setAnexos((a) => [...a, arquivo]);
+      setPasso(l.proximo_passo
+        ? { descricao: l.proximo_passo.descricao, data: l.proximo_passo.data ?? "", responsavel_id: l.proximo_passo.responsavel_id ?? "" }
+        : { descricao: "", data: "", responsavel_id: "" });
+      setIa({ leitura: l, id: resposta.leitura_id, etapaAtual: resposta.etapa_atual });
+      setResumoIA(l.resumo);
+      setNovas(new Set(l.outras_tarefas.map((_, i) => i)));
+      setConcluir(new Set(l.tarefas_concluidas.map((t) => t.tarefa_id)));
+      setMudarEtapa(true);
+      toast.success(resposta.identificacao ? "Conversa lida. A empresa foi identificada pela IA: confira." : "Conversa lida. Confira antes de salvar.");
+    } catch (e) {
+      toastErro(e);
+    } finally {
+      setLendo(false);
+    }
+  }
 
   // Pré-seleciona o tipo de atividade pelo tipo de contato, até o usuário escolher outro
   useEffect(() => {
@@ -104,6 +147,29 @@ export function RegistroContatoDialog({
         const up = await supabase.storage.from("anexos").upload(caminho, a, { contentType: a.type || undefined });
         if (up.error) throw up.error;
         enviados.push({ caminho, nome: a.name, tipo: a.type });
+      }
+      if (ia) {
+        const l = ia.leitura;
+        const { data: r, error: erroIa } = await supabase.rpc("registrar_contato_lido" as any, {
+          p_parceiro: parceiroId, p_tipo: tipo, p_data: (quando ? new Date(quando) : new Date()).toISOString(),
+          p_participantes: participantes.trim() || null, p_texto: texto.trim() || null,
+          p_resumo: { resumo: resumoIA.trim(), decisoes: l.decisoes, pendencias_wise: l.pendencias_wise, pendencias_parceiro: l.pendencias_parceiro, proximo_passo: l.proximo_passo, lido_pela_ia: true },
+          p_anexos: enviados,
+          p_passo: passo.descricao.trim() ? { descricao: passo.descricao.trim(), data: passo.data, responsavel_id: passo.responsavel_id || null } : null,
+          p_tarefas: l.outras_tarefas.filter((_, i) => novas.has(i)),
+          p_concluir: [...concluir],
+          p_etapa: l.etapa_sugerida && mudarEtapa ? l.etapa_sugerida.codigo : null,
+          p_leitura: ia.id,
+        });
+        if (erroIa) throw erroIa;
+        const res = r as { tarefas_criadas: number; tarefas_concluidas: number; aviso: string | null };
+        invalidarParceiro(qc, parceiroId);
+        qc.invalidateQueries({ queryKey: ["tarefas"] });
+        qc.invalidateQueries({ queryKey: ["painel"] });
+        toast.success(["Contato registrado", res.tarefas_criadas ? `${res.tarefas_criadas} tarefa(s) criada(s)` : null, res.tarefas_concluidas ? `${res.tarefas_concluidas} concluída(s)` : null].filter(Boolean).join(". ") + ".");
+        if (res.aviso) toast.message(res.aviso);
+        onOpenChange(false);
+        return;
       }
       const { error } = await supabase.from("pontos_contato").insert({
         parceiro_id: parceiroId,
@@ -144,7 +210,7 @@ export function RegistroContatoDialog({
       <DialogContent className="flex h-[100dvh] max-w-2xl flex-col gap-0 p-0 sm:h-auto sm:max-h-[92vh] sm:rounded-[14px]">
         <DialogHeader className="border-b border-white/10 px-4 py-4 text-left sm:px-6">
           <DialogTitle>Registrar contato</DialogTitle>
-          <DialogDescription>Duas linhas bastam: o que aconteceu e o próximo passo.</DialogDescription>
+          <DialogDescription>Importe a conversa e a IA preenche, ou escreva duas linhas: o que aconteceu e o próximo passo.</DialogDescription>
         </DialogHeader>
 
         {!pode ? (
@@ -152,7 +218,9 @@ export function RegistroContatoDialog({
         ) : (
           <>
             <div className="flex-1 space-y-4 overflow-y-auto px-4 py-4 sm:px-6">
-              <Campo rotulo="Parceiro" obrigatorio>
+              <ImportarArquivo lendo={lendo} nome={nomeLido} aoEscolher={(f) => ler(f)} aoLerTexto={() => ler(null)} podeLerTexto={!!texto.trim() && !ia} />
+
+              <Campo rotulo="Empresa" obrigatorio dica="Ao importar, pode deixar em branco: a IA descobre.">
                 <ParceiroBusca valor={parceiroId} onChange={setParceiroId} />
               </Campo>
 
@@ -175,6 +243,12 @@ export function RegistroContatoDialog({
               <Campo rotulo="O que aconteceu" dica="Cole a conversa, o e-mail ou a transcrição já feita (Gemini, gravador do celular).">
                 <Textarea rows={7} value={texto} onChange={(e) => setTexto(e.target.value)} className="min-h-[160px]" />
               </Campo>
+
+              {ia && (
+                <RevisaoLeitura leitura={ia.leitura} resumo={resumoIA} setResumo={setResumoIA} novas={novas} setNovas={setNovas}
+                  concluir={concluir} setConcluir={setConcluir} mudarEtapa={mudarEtapa} setMudarEtapa={setMudarEtapa} etapaAtual={ia.etapaAtual}
+                  nomePerfil={(id) => perfis.find((x) => x.id === id)?.nome ?? "sem responsável"} />
+              )}
 
               {/* Anexos */}
               <div className="space-y-2">

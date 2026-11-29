@@ -19,7 +19,7 @@ import { invalidarParceiro, useConfigValor } from "./dados";
 
 export type ParceiroEtapa = { id: string; etapa: string; nome_fantasia: string; motivo_perda?: string | null };
 
-// Troca de etapa do funil. As regras (scorecard antes da proposta, aprovação do Diretor para fechamento,
+// Troca de etapa do funil. As regras (scorecard antes da proposta,
 // contrato assinado para onboarding, data de retomada na nutrição) ficam no banco; aqui só pedimos os dados.
 // Usado pelo seletor de etapa e pelo arrastar e soltar do quadro do funil. `aoMudar` recebe a etapa nova antes
 // de gravar (para o quadro mover o cartão na hora) e `null` se o banco recusar (o cartão volta).

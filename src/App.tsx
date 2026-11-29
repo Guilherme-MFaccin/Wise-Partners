@@ -32,11 +32,10 @@ const Tarefas = lazy(() => import("@/pages/app/Tarefas"));
 const Diagnosticos = lazy(() => import("@/pages/app/Diagnosticos"));
 const FilaCandidatos = lazy(() => import("@/pages/app/candidatos/Fila"));
 const Campanhas = lazy(() => import("@/pages/app/candidatos/Campanhas"));
+const FunilEntrada = lazy(() => import("@/pages/app/candidatos/Funil"));
 const Resultados = lazy(() => import("@/pages/app/Resultados"));
 const VitrineInterna = lazy(() => import("@/pages/app/comunidade/Vitrine"));
 const LinksImportantes = lazy(() => import("@/pages/app/comunidade/Links"));
-const OfertasCatalogo = lazy(() => import("@/pages/app/catalogo/Ofertas"));
-const PedidosCatalogo = lazy(() => import("@/pages/app/catalogo/Pedidos"));
 const ClientesGrupo = lazy(() => import("@/pages/app/catalogo/Clientes"));
 const MembrosComunidade = lazy(() => import("@/pages/app/catalogo/Membros"));
 const VerComoAdmin = lazy(() => import("@/pages/app/programa/VerComo"));
@@ -128,11 +127,12 @@ export default function App() {
                   <Route path="links" element={<LinksImportantes />} />
                   <Route path="candidatos" element={<FilaCandidatos />} />
                   <Route path="candidatos/campanhas" element={<Campanhas />} />
+                  <Route path="candidatos/funil" element={<FunilEntrada />} />
                   <Route path="candidatos/origens" element={<Navigate to="/app/candidatos/campanhas" replace />} />
                   <Route path="diagnosticos" element={<Diagnosticos />} />
                   <Route path="programa/paginas" element={<Navigate to="/app/candidatos/campanhas" replace />} />
-                  <Route path="catalogo" element={<OfertasCatalogo />} />
-                  <Route path="catalogo/pedidos" element={<PedidosCatalogo />} />
+                  <Route path="catalogo" element={<Navigate to="/app/comunidade" replace />} />
+                  <Route path="catalogo/pedidos" element={<Navigate to="/app/comunidade" replace />} />
                   <Route path="catalogo/clientes" element={<ClientesGrupo />} />
                   <Route path="catalogo/membros" element={<MembrosComunidade />} />
                   <Route path="programa/ver-como" element={<VerComoAdmin />} />

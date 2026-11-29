@@ -16,8 +16,9 @@ import { Pilula } from "@/components/comum/Selos";
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { useAuth } from "@/hooks/useAuth";
+import { DetalheCadastro, type CadastroCompleto } from "./DetalheCadastro";
 
-type Cadastro = {
+type Cadastro = CadastroCompleto & {
   id: string; created_at: string; parceiro_id: string | null; empresa: string; nome: string; email: string; whatsapp: string; cargo: string | null;
   site: string | null; origem?: string | null; categoria_nome: string | null; clientes_ativos: number | null; utm_campaign: string | null; utm_content: string | null;
   status: string; observacao: string | null; aprovado_em: string | null;
@@ -72,6 +73,7 @@ export function FilaParceiros({ agendaUrl }: { agendaUrl: string | null }) {
   const [aprovando, setAprovando] = useState(false);
   const [acesso, setAcesso] = useState<{ nome: string; email: string; whatsapp: string; senha: string; parceiro_id: string; erro?: string; jaTinha?: boolean } | null>(null);
   const [verHistorico, setVerHistorico] = useState(false);
+  const [detalhe, setDetalhe] = useState<Cadastro | null>(null);
   const [modo, setModo] = useState<Modo>("parceiro");
   const [empresaGrupo, setEmpresaGrupo] = useState("");
   const [tipoAcesso, setTipoAcesso] = useState<Modo>("parceiro");
@@ -90,7 +92,7 @@ export function FilaParceiros({ agendaUrl }: { agendaUrl: string | null }) {
   const cad = useQuery({
     queryKey: ["config", "landing", "cadastros"],
     queryFn: async () => ok<any>(await supabase.from("cadastros_landing")
-      .select("id, created_at, parceiro_id, empresa, nome, email, whatsapp, cargo, site, categoria_nome, clientes_ativos, utm_campaign, utm_content, status, observacao, aprovado_em, origem, cliente_grupo, empresas_grupo, interesses, segmento, cidade, uf, vendedores, termo_versao")
+      .select("id, created_at, parceiro_id, empresa, nome, email, whatsapp, cargo, site, categoria_nome, clientes_ativos, utm_campaign, utm_content, status, observacao, aprovado_em, origem, cliente_grupo, empresas_grupo, interesses, segmento, cidade, uf, vendedores, termo_versao, cnpj, faturamento, como_conheceu, referencia, pagina, utm_source, aceite_em, termo_uso_versao, privacidade_versao")
       .order("created_at", { ascending: false }).limit(300)) as Cadastro[],
   });
   const recarregar = () => qc.invalidateQueries({ queryKey: ["config", "landing", "cadastros"] });
@@ -171,7 +173,7 @@ export function FilaParceiros({ agendaUrl }: { agendaUrl: string | null }) {
                 <TableRow key={c.id} className="align-top">
                   <TableCell className="whitespace-nowrap tabular-nums">{data(c.created_at)}</TableCell>
                   <TableCell className="min-w-[170px]">
-                    <span className="font-medium">{c.empresa}</span>
+                    <button type="button" className="text-left font-medium text-menta-400 hover:underline" onClick={() => setDetalhe(c)}>{c.empresa}</button>
                     <span className="mt-1 block">
                       {perfilDe(c) === "cliente_grupo" ? <Pilula tom="alerta">Cliente do grupo{nomeGrupo(c.empresas_grupo) ? `: ${nomeGrupo(c.empresas_grupo)}` : ""}</Pilula>
                         : perfilDe(c) === "parceiro" ? <Pilula tom="info">Quer ser parceiro</Pilula> : <Pilula>Comunidade</Pilula>}
@@ -185,7 +187,7 @@ export function FilaParceiros({ agendaUrl }: { agendaUrl: string | null }) {
                   </TableCell>
                   <TableCell className="min-w-[170px]">
                     {c.nome}{c.cargo && <span className="block text-xs text-neutro-300">{c.cargo}</span>}
-                    <span className="block text-xs text-neutro-300">{c.whatsapp}</span>
+                    <a className="block text-xs tabular-nums text-neutro-300 hover:text-foreground" href={`tel:+${c.whatsapp.replace(/\D/g, "").replace(/^(\d{10,11})$/, "55$1")}`}>{c.whatsapp}</a>
                     <span className="block break-all text-xs text-neutro-300">{c.email}</span>
                   </TableCell>
                   <TableCell className="text-xs text-neutro-300">{c.utm_campaign ?? "Sem campanha"}<span className="block">{c.utm_content ?? "Sem anúncio"}</span></TableCell>
@@ -210,6 +212,7 @@ export function FilaParceiros({ agendaUrl }: { agendaUrl: string | null }) {
                           <a href={linkWhats(c.whatsapp, msgAgenda(c))} target="_blank" rel="noreferrer"><CalendarDays className="h-3.5 w-3.5" /> Mandar a agenda</a>
                         </Button>
                       )}
+                      <Button size="sm" variant="ghost" className="h-8 w-full justify-start text-xs" onClick={() => setDetalhe(c)}>Ver todos os dados</Button>
                       <Button size="sm" variant="outline" className="h-8 w-full justify-start border-menta-500/40 text-xs text-menta-300 hover:text-menta-200" onClick={() => abrirAprovacao(c)}><UserCheck className="h-3.5 w-3.5" /> {perfilDe(c) === "parceiro" ? "Aprovar e criar acesso" : "Adicionar e criar acesso"}</Button>
                     </div>
                   </TableCell>
@@ -233,8 +236,8 @@ export function FilaParceiros({ agendaUrl }: { agendaUrl: string | null }) {
                   {historico.map((c) => (
                     <TableRow key={c.id}>
                       <TableCell className="whitespace-nowrap tabular-nums">{data(c.created_at)}</TableCell>
-                      <TableCell>{c.parceiro_id ? <Link className="text-menta-300 hover:underline" to={`/app/parceiros/${c.parceiro_id}`}>{c.empresa}</Link> : c.empresa}</TableCell>
-                      <TableCell>{c.nome}<span className="block text-xs text-neutro-300">{c.email}</span></TableCell>
+                      <TableCell>{c.parceiro_id ? <Link className="text-menta-300 hover:underline" to={`/app/parceiros/${c.parceiro_id}`}>{c.empresa}</Link> : <button type="button" className="text-left hover:underline" onClick={() => setDetalhe(c)}>{c.empresa}</button>}</TableCell>
+                      <TableCell>{c.nome}<span className="block text-xs tabular-nums text-neutro-300">{c.whatsapp}</span><span className="block text-xs text-neutro-300">{c.email}</span></TableCell>
                       <TableCell className="text-xs text-neutro-300">{c.utm_campaign ?? "Sem campanha"}<span className="block">{c.utm_content ?? "Sem anúncio"}</span></TableCell>
                       <TableCell className={c.status === "falhou" ? "text-destructive" : ""}>{SITUACAO[c.status] ?? c.status}</TableCell>
                     </TableRow>
@@ -311,10 +314,11 @@ export function FilaParceiros({ agendaUrl }: { agendaUrl: string | null }) {
           <DialogFooter>
             {acesso && (tipoAcesso === "parceiro"
               ? <Button asChild variant="ghost"><Link to={`/app/parceiros/${acesso.parceiro_id}`}>Abrir a ficha do parceiro</Link></Button>
-              : <Button asChild variant="ghost"><Link to="/app/catalogo/membros?filtro=todas">Ver em Comunidade, Empresas</Link></Button>)}
+              : <Button asChild variant="ghost"><Link to={`/app/parceiros/${acesso.parceiro_id}`}>Abrir a ficha da empresa</Link></Button>)}
           </DialogFooter>
         </DialogContent>
       </Dialog>
+      <DetalheCadastro c={detalhe} grupo={nomeGrupo} fechar={() => setDetalhe(null)} />
     </div>
   );
 }

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { CheckCircle2, Download, FileText, Loader2, Lock, Mail, Upload, XCircle } from "lucide-react";
+import { Download, FileText, Loader2, Mail, Upload } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { Button } from "@/components/ui/button";
@@ -9,20 +9,18 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { Carregando } from "@/components/comum/Estados";
-import { Pilula } from "@/components/comum/Selos";
 import { toastErro } from "@/lib/erros";
 import { data as fmtData, dataHora, hojeISO } from "@/lib/formato";
-import { ETAPAS, ETAPAS_FUNIL, ETAPAS_PERDA } from "@/lib/rotulos";
+import { ETAPAS_PERDA } from "@/lib/rotulos";
 import { camposVisiveis, gerarMinuta, validarQuadro, type DadosQuadro, type TipoContrato } from "@/lib/contrato";
 import { convidarUsuario } from "@/lib/convite";
 import { gerarSenha } from "@/lib/senha";
 import { CredenciaisCriadas } from "@/components/usuarios/SenhaProvisoria";
 import { cn } from "@/lib/utils";
 
-// Aba "Negociação e contrato" da ficha (História 4): funil, aprovação do Diretor, Quadro de
-// Identificação, minuta em Word e PDF, contrato assinado, onboarding com convite e perdas.
+// Aba "Contrato" da ficha (História 4), só para parceiros: Quadro de Identificação, minuta em Word e PDF e contrato assinado.
+// A etapa e as perdas ficam no seletor do cabeçalho da ficha (29/11/2026); a aprovação do Diretor saiu.
 
 function Secao({ titulo, children, acoes }: { titulo: string; children: React.ReactNode; acoes?: React.ReactNode }) {
   return (
@@ -49,9 +47,8 @@ export function AbaContrato({ parceiroId }: { parceiroId: string }) {
   const { data: ctx, isLoading } = useQuery({
     queryKey: ["contrato", parceiroId],
     queryFn: async () => {
-      const [p, apr, quadros, contratos, assinados, cats, contatos] = await Promise.all([
+      const [p, quadros, contratos, assinados, cats, contatos] = await Promise.all([
         supabase.from("parceiros").select("*, responsavel:perfis!parceiros_responsavel_id_fkey(nome)").eq("id", parceiroId).single(),
-        supabase.from("aprovacoes").select("*, autor:perfis!aprovacoes_aprovado_por_fkey(nome)").eq("parceiro_id", parceiroId).order("created_at"),
         supabase.from("quadros_identificacao").select("*").eq("parceiro_id", parceiroId).order("versao", { ascending: false }),
         supabase.from("contratos_gerados").select("*").eq("parceiro_id", parceiroId).order("versao", { ascending: false }),
         supabase.from("documentos").select("*").eq("parceiro_id", parceiroId).eq("tipo", "contrato_assinado").order("created_at", { ascending: false }),
@@ -65,7 +62,6 @@ export function AbaContrato({ parceiroId }: { parceiroId: string }) {
       }
       return {
         parceiro: p.data as any,
-        aprovacoes: (apr.data ?? []) as any[],
         quadros: (quadros.data ?? []) as any[],
         contratos: (contratos.data ?? []) as any[],
         assinados: (assinados.data ?? []) as any[],
@@ -83,141 +79,19 @@ export function AbaContrato({ parceiroId }: { parceiroId: string }) {
   };
 
   if (isLoading || !ctx) return <Carregando />;
-  const { parceiro, aprovacoes } = ctx;
-  const aprovado = aprovacoes.length > 0;
+  const { parceiro } = ctx;
+  // A aprovação do Diretor saiu (29/11/2026): o contrato segue direto. A etapa muda pelo seletor do cabeçalho da ficha.
+  const aprovado = true;
   const tipo: TipoContrato = parceiro.tipo_parceria === "institucional" ? "institucional" : "comercial";
 
   return (
     <div className="space-y-4">
-      <Funil parceiro={parceiro} aprovado={aprovado} podeEditar={isParcerias} onMudou={invalidar} />
-      <Aprovacao parceiro={parceiro} aprovacoes={aprovacoes} isDiretor={!!perfil?.is_diretor} onMudou={invalidar} />
       {(isParcerias || ctx.quadros.length > 0) && (
         <Quadro tipo={tipo} ctx={ctx} podeEditar={isParcerias} nomeWise={perfil?.nome ?? ""} onMudou={invalidar} />
       )}
       <ContratoAssinado parceiro={parceiro} assinados={ctx.assinados} aprovado={aprovado} contatos={ctx.contatos}
         podeEditar={isParcerias} onMudou={invalidar} />
     </div>
-  );
-}
-
-// ---------------------------------------------------------------------------
-function Funil({ parceiro, aprovado, podeEditar, onMudou }: { parceiro: any; aprovado: boolean; podeEditar: boolean; onMudou: () => void }) {
-  const [perda, setPerda] = useState<string | null>(null);
-  const [detalhe, setDetalhe] = useState("");
-  const mudar = useMutation({
-    mutationFn: async (v: { etapa: string; motivo_perda?: string | null }) => {
-      const { error } = await supabase.from("parceiros").update(v).eq("id", parceiro.id);
-      if (error) throw error;
-    },
-    onSuccess: () => { toast.success("Etapa atualizada"); onMudou(); },
-    onError: toastErro,
-  });
-  const idx = ETAPAS_FUNIL.indexOf(parceiro.etapa);
-  const perdido = ETAPAS_PERDA.includes(parceiro.etapa);
-
-  return (
-    <Secao titulo="Etapa da negociação" acoes={<Pilula tom={perdido ? "perigo" : "menta"}>{ETAPAS[parceiro.etapa]}</Pilula>}>
-      <ol className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-        {ETAPAS_FUNIL.map((e, i) => {
-          const bloqueada = (e === "fechamento" && !aprovado) || (e === "onboarding" && (!aprovado || !parceiro.data_assinatura))
-            || (e === "parceria_ativa" && !parceiro.data_assinatura);
-          return (
-            <li key={e}>
-              <button
-                type="button"
-                disabled={!podeEditar || e === parceiro.etapa || bloqueada || mudar.isPending}
-                onClick={() => mudar.mutate({ etapa: e })}
-                className={cn(
-                  "flex w-full items-center gap-2 rounded-[8px] border px-3 py-2 text-left text-xs font-medium transition-colors",
-                  e === parceiro.etapa ? "border-menta-500 bg-menta-500/10 text-menta-300" :
-                    i < idx && !perdido ? "border-white/10 text-neutro-300" : "border-white/10 text-neutro-500",
-                  podeEditar && e !== parceiro.etapa && !bloqueada && "hover:border-menta-500/60 hover:text-white",
-                )}
-                title={bloqueada ? (e === "fechamento" ? "Exige aprovação do Diretor" : "Exige aprovação e contrato assinado") : undefined}
-              >
-                <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-white/10 text-[10px]">{i + 1}</span>
-                <span className="min-w-0 flex-1">{ETAPAS[e]}</span>
-                {bloqueada && <Lock className="h-3 w-3 shrink-0" />}
-              </button>
-            </li>
-          );
-        })}
-      </ol>
-      {podeEditar && !perdido && (
-        <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-white/10 pt-4">
-          <span className="text-sm text-muted-foreground">Registrar perda:</span>
-          {ETAPAS_PERDA.map((e) => (
-            <Button key={e} size="sm" variant="outline" onClick={() => { setPerda(e); setDetalhe(""); }}>
-              <XCircle /> {ETAPAS[e]}
-            </Button>
-          ))}
-        </div>
-      )}
-      {perdido && parceiro.motivo_perda && <p className="mt-3 text-sm text-muted-foreground">Detalhe: {parceiro.motivo_perda}</p>}
-      {podeEditar && perdido && (
-        <div className="mt-4 border-t border-white/10 pt-4">
-          <Button size="sm" variant="outline" onClick={() => mudar.mutate({ etapa: "sem_contato", motivo_perda: null })}>Reabrir negociação</Button>
-        </div>
-      )}
-
-      <AlertDialog open={!!perda} onOpenChange={(v) => !v && setPerda(null)}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Registrar perda: {perda ? ETAPAS[perda] : ""}</AlertDialogTitle>
-            <AlertDialogDescription>
-              {perda === "parceria_encerrada"
-                ? "O parceiro sai das recomendações na hora e as páginas de RFP antigas passam a mostrá-lo como indisponível."
-                : "O parceiro sai do funil ativo. É possível reabrir a negociação depois."}
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <div className="space-y-2">
-            <Label>Detalhe do motivo (opcional)</Label>
-            <Textarea value={detalhe} onChange={(e) => setDetalhe(e.target.value)} rows={3} />
-          </div>
-          <AlertDialogFooter>
-            <AlertDialogCancel>Cancelar</AlertDialogCancel>
-            <AlertDialogAction onClick={() => perda && mudar.mutate({ etapa: perda, motivo_perda: detalhe.trim() || null })}>Confirmar</AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
-    </Secao>
-  );
-}
-
-// ---------------------------------------------------------------------------
-function Aprovacao({ parceiro, aprovacoes, isDiretor, onMudou }: { parceiro: any; aprovacoes: any[]; isDiretor: boolean; onMudou: () => void }) {
-  const { perfil } = useAuth();
-  const [obs, setObs] = useState("");
-  const aprovar = useMutation({
-    mutationFn: async () => {
-      const { error } = await supabase.from("aprovacoes").insert({ parceiro_id: parceiro.id, tipo: "assinatura", aprovado_por: perfil!.id, observacao: obs.trim() || null });
-      if (error) throw error;
-    },
-    onSuccess: () => { toast.success("Assinatura aprovada"); setObs(""); onMudou(); },
-    onError: toastErro,
-  });
-  const a = aprovacoes[0];
-  return (
-    <Secao titulo="Aprovação do Diretor">
-      {a ? (
-        <p className="flex items-start gap-2 text-sm">
-          <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-menta-400" />
-          <span>Assinatura aprovada por {a.autor?.nome ?? "Diretor"} em {dataHora(a.created_at)}.{a.observacao ? ` ${a.observacao}` : ""}</span>
-        </p>
-      ) : isDiretor ? (
-        <div className="space-y-3">
-          <p className="text-sm text-muted-foreground">A passagem para fechamento só acontece depois da sua aprovação.</p>
-          <Textarea placeholder="Observação (opcional)" value={obs} onChange={(e) => setObs(e.target.value)} rows={2} />
-          <Button onClick={() => aprovar.mutate()} disabled={aprovar.isPending}>
-            {aprovar.isPending && <Loader2 className="animate-spin" />} Aprovar assinatura
-          </Button>
-        </div>
-      ) : (
-        <p className="text-sm text-muted-foreground">
-          Aguardando a aprovação do Diretor. {parceiro.etapa === "proposta_decisor" ? "Ele já foi avisado." : "O aviso sai quando o parceiro entra em proposta com o decisor."}
-        </p>
-      )}
-    </Secao>
   );
 }
 
@@ -501,7 +375,7 @@ function ContratoAssinado({ parceiro, assinados, aprovado, contatos, podeEditar,
             <Label>Data de assinatura</Label>
             <Input type="date" value={dataAss} onChange={(e) => setDataAss(e.target.value)} />
           </div>
-          <Button onClick={anexar} disabled={enviando || !arquivo || !aprovado} title={!aprovado ? "Exige a aprovação do Diretor" : undefined}>
+          <Button onClick={anexar} disabled={enviando || !arquivo || !aprovado}>
             {enviando ? <Loader2 className="animate-spin" /> : <Upload />} Anexar
           </Button>
         </div>

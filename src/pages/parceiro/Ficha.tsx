@@ -17,7 +17,7 @@ import {
 import { data, semTravessao } from "@/lib/formato";
 
 // Minha página (28/11/2026): a página da empresa na Comunidade, como os outros veem. A Wise monta a página com o cadastro e o site
-// da empresa; a empresa ajusta a chamada e as soluções e publica ofertas especiais (a Wise confere antes de publicar).
+// da empresa; a empresa ajusta a chamada e as soluções e publica ofertas especiais direto, sem passar pela Wise.
 
 function DialogoAjuste({ aberto, fechar, chamada, solucoes }: { aberto: boolean; fechar: () => void; chamada: string; solucoes: Solucao[] }) {
   const salvar = useSalvarMinhaPagina();
@@ -89,7 +89,7 @@ function MinhasOfertas({ pid, aoEditar }: { pid: string; aoEditar: (o: Oferta) =
             <div className="flex flex-wrap gap-1">
               <Button size="sm" variant="ghost" onClick={() => aoEditar(o)}><Pencil /> Editar</Button>
               {o.estado === "publicada" && <Button size="sm" variant="ghost" disabled={salvar.isPending} onClick={() => salvar.mutate({ id: o.id, dados: { estado: "pausada" } })}><Pause /> Pausar</Button>}
-              {o.estado === "pausada" && <Button size="sm" variant="ghost" disabled={salvar.isPending} onClick={() => salvar.mutate({ id: o.id, dados: { estado: "em_validacao" } })}><Play /> Retomar</Button>}
+              {o.estado === "pausada" && <Button size="sm" variant="ghost" disabled={salvar.isPending} onClick={() => salvar.mutate({ id: o.id, dados: { estado: "publicada" } })}><Play /> Retomar</Button>}
               <Button size="sm" variant="ghost" className="text-destructive" disabled={apagar.isPending} onClick={() => apagar.mutate(o.id)}><Trash2 /> Apagar</Button>
             </div>
           </li>

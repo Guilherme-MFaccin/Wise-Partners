@@ -71,7 +71,7 @@ export function CabecalhoFicha({ parceiro: p, estrategico }: { parceiro: Parceir
   return (
     <div className="mb-6 space-y-4">
       <Link to="/app/parceiros" className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-white">
-        <ArrowLeft className="h-4 w-4" /> Parceiros
+        <ArrowLeft className="h-4 w-4" /> Empresas
       </Link>
       <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
         <div className="min-w-0 space-y-2">

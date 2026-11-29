@@ -10,16 +10,14 @@ const nivel = (pid: string, n: string) => `update public.parceiros set nivel = '
   data_assinatura = coalesce(data_assinatura, public.hoje() - 30) where id = '${pid}'`;
 
 describe("Quem vê e quem oferece", () => {
-  it("Elite oferece; a oferta só aparece depois da validação; Select não vê o catálogo; Premium vê", () =>
+  it("Elite oferece e a oferta entra no ar na hora (29/11/2026); Select vê a vitrine sem a condição; Premium vê", () =>
     transacao(async (q) => {
       await q.sistema();
       await q.sql(nivel(P.A, "A"));
       await q.sql(nivel(P.B, "C"));
       await q.como(U.parceiroA);
       const oferta = (await q.um(OFERTA(P.A))).id;
-      await q.falha(`update public.ofertas_hub set estado = 'publicada' where id = '${oferta}'`);
-      await q.como(U.parcerias);
-      await q.sql(`update public.ofertas_hub set estado = 'publicada' where id = '${oferta}'`);
+      expect((await q.um(`select estado from public.ofertas_hub where id = '${oferta}'`)).estado).toBe("publicada");
       await q.como(U.parceiroB);
       // Select vê a vitrine (empresa e oferta), sem a condição
       expect(await q.sql("select titulo, condicao, liberada from public.catalogo_hub()")).toEqual([{ titulo: "Implantação de CRM", condicao: null, liberada: false }]);
@@ -27,11 +25,11 @@ describe("Quem vê e quem oferece", () => {
       await q.sql(nivel(P.B, "B"));
       await q.como(U.parceiroB);
       expect((await q.sql("select titulo from public.catalogo_hub()")).map((r: any) => r.titulo)).toContain("Implantação de CRM");
-      // Desde 28/11/2026 toda empresa da Comunidade publica ofertas especiais (sempre em validação pela Wise)
+      // Desde 28/11/2026 toda empresa da Comunidade publica ofertas especiais; desde 29/11/2026 sem passar pela Wise
       await q.sql(OFERTA(P.B));
     }));
 
-  it("editar o texto de uma oferta publicada volta para validação", () =>
+  it("editar o texto de uma oferta publicada mantém a oferta no ar (29/11/2026)", () =>
     transacao(async (q) => {
       await q.sistema();
       await q.sql(nivel(P.A, "A"));
@@ -39,7 +37,7 @@ describe("Quem vê e quem oferece", () => {
       const oferta = (await q.um(OFERTA(P.A, "publicada"))).id;
       await q.como(U.parceiroA);
       await q.sql(`update public.ofertas_hub set condicao = '30% de desconto' where id = '${oferta}'`);
-      expect((await q.um(`select estado from public.ofertas_hub where id = '${oferta}'`)).estado).toBe("em_validacao");
+      expect((await q.um(`select estado from public.ofertas_hub where id = '${oferta}'`)).estado).toBe("publicada");
     }));
 });
 

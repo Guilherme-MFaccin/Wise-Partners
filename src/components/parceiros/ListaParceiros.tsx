@@ -186,7 +186,7 @@ export function ListaParceiros({
 
         <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
           <p className="text-sm text-muted-foreground">
-            {filtrados.length} de {parceiros.length} parceiros
+            {filtrados.length} de {parceiros.length} empresas
             {campoSel && valores.isLoading ? " · carregando valores do campo..." : ""}
           </p>
           {ativos > 0 && (
@@ -196,7 +196,7 @@ export function ListaParceiros({
       </div>
 
       {!filtrados.length ? (
-        <Vazio titulo="Nenhum parceiro atende aos filtros." />
+        <Vazio titulo="Nenhuma empresa atende aos filtros." />
       ) : (
         <>
           {/* Computador: tabela */}
@@ -204,7 +204,7 @@ export function ListaParceiros({
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Parceiro</TableHead>
+                  <TableHead>Empresa</TableHead>
                   <TableHead>Categoria principal</TableHead>
                   <TableHead>Nível</TableHead>
                   <TableHead>Etapa</TableHead>

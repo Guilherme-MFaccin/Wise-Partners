@@ -256,9 +256,8 @@ export function DialogoPedido({ oferta, fechar }: { oferta: OfertaCatalogo | nul
 
 const VAZIA: Partial<Oferta> = { titulo: "", descricao: "", para_quem: "", condicao: "", como_usar: "", validade: null, categoria_id: null };
 
-// Criar ou editar oferta. Vai sempre para a validação da Wise; publicada e editada, volta para validação.
+// Criar ou editar oferta especial. A empresa publica direto na própria página (29/11/2026).
 // Nova oferta especial (28/11/2026): formulário curto com a prévia de como a oferta aparece na página, ao lado.
-// Toda oferta passa pela validação da Wise antes de aparecer.
 export function DialogoOferta({ aberto, oferta, parceiroId, fechar }: { aberto: boolean; oferta: Oferta | null; parceiroId: string; fechar: () => void }) {
   const salvar = useSalvarOferta();
   const [f, setF] = useState<Partial<Oferta>>(VAZIA);
@@ -279,7 +278,8 @@ export function DialogoOferta({ aberto, oferta, parceiroId, fechar }: { aberto: 
     const dados: Partial<Oferta> = {
       parceiro_id: parceiroId, titulo: limpo(f.titulo) ?? "", descricao: limpo(f.descricao) ?? "", para_quem: limpo(f.para_quem), condicao: limpo(f.condicao) ?? "",
       como_usar: limpo(f.como_usar), validade: f.validade || null, categoria_id: f.categoria_id || null,
-      ...(oferta && ["pausada", "recusada", "rascunho", "publicada"].includes(oferta.estado) ? { estado: "em_validacao" as const } : {}),
+      // A empresa publica direto (29/11/2026): oferta nova ou editada vai para o ar na hora
+      ...(!oferta || ["recusada", "rascunho", "em_validacao"].includes(oferta.estado) ? { estado: "publicada" as const } : {}),
     };
     salvar.mutate({ id: oferta?.id, dados }, { onSuccess: fechar });
   }
@@ -290,7 +290,7 @@ export function DialogoOferta({ aberto, oferta, parceiroId, fechar }: { aberto: 
       <DialogContent className="max-h-[92dvh] overflow-y-auto sm:max-w-3xl">
         <DialogHeader>
           <DialogTitle>{oferta ? "Editar oferta especial" : "Nova oferta especial"}</DialogTitle>
-          <DialogDescription>Uma condição só para quem é da comunidade. A Wise confere e publica em até 2 dias úteis.</DialogDescription>
+          <DialogDescription>Uma condição só para quem é da comunidade. Ela entra na sua página assim que você salvar.</DialogDescription>
         </DialogHeader>
         <div className="grid gap-6 md:grid-cols-[minmax(0,1fr)_260px]">
           <form id="form-oferta" onSubmit={enviar} className="space-y-4" noValidate>

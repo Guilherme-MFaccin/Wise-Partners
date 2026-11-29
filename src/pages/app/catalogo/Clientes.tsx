@@ -55,7 +55,7 @@ export default function ClientesGrupo() {
   const clientes = lista.data ?? [];
   return (
     <div>
-      <Visoes rotulo="Empresas" itens={[{ to: "/app/catalogo/membros", rotulo: "Todas as empresas" }, { to: "/app/catalogo/clientes", rotulo: "Clientes do grupo" }]} />
+      <Visoes rotulo="Empresas" itens={[{ to: "/app/parceiros", rotulo: "Todas as empresas" }, { to: "/app/catalogo/membros", rotulo: "Membros da comunidade" }, { to: "/app/catalogo/clientes", rotulo: "Clientes do grupo" }]} />
       <Cabecalho titulo="Clientes do grupo"
         descricao="Quais clientes do Grupo Tríade já entraram no catálogo de parceiros e quem ainda precisa do acesso?"
         acoes={<Button onClick={() => setNovo(true)}><Plus /> Cadastrar cliente</Button>} />

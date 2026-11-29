@@ -1,5 +1,5 @@
 import {
-  Award, BarChart3, Building2, Store, Handshake, Home, ListChecks, Send, Settings2, UserPlus, type LucideIcon,
+  Award, BarChart3, Store, Handshake, Home, ListChecks, Send, Settings2, UserPlus, type LucideIcon,
 } from "lucide-react";
 
 // Arquitetura do portal (v4, 28/11/2026, formulário de simplificação): menos seções, poucas abas, só o que se usa toda semana.
@@ -22,26 +22,23 @@ export const SECOES_INTERNAS: SecaoNav[] = [
     abas: [{ to: "/app", rotulo: "Tarefas", exato: true, papeis: GESTAO }],
   },
   {
-    id: "candidatos", rotulo: "Cadastros", icone: UserPlus, descricao: "Quem chegou pelas páginas e de qual campanha",
+    // Cadastros (29/11/2026): toda a entrada de empresas num lugar só. A fila de quem se cadastrou, o funil da negociação e do
+    // onboarding, a Base Ativa e as campanhas.
+    id: "candidatos", rotulo: "Cadastros", icone: UserPlus, descricao: "Quem chegou, em que etapa está a entrada e de qual campanha veio",
     abas: [
       { to: "/app/candidatos", rotulo: "Fila", papeis: GESTAO, exato: true },
+      { to: "/app/candidatos/funil", rotulo: "Funil", papeis: GESTAO },
+      { to: "/app/base-ativa", rotulo: "Base Ativa", papeis: GESTAO },
       { to: "/app/candidatos/campanhas", rotulo: "Campanhas", papeis: GESTAO },
     ],
   },
   {
-    id: "parceiros", rotulo: "Parceiros", icone: Building2, descricao: "Carteira de parceiros e Base Ativa",
-    abas: [
-      { to: "/app/parceiros", rotulo: "Carteira", papeis: GESTAO, prefixos: ["/app/parceiros/"] },
-      { to: "/app/base-ativa", rotulo: "Base Ativa", papeis: GESTAO },
-    ],
-  },
-  {
-    // Time do grupo (28/11/2026): a vitrine para apresentar empresas a um cliente e os links e a formação para o dia a dia
-    id: "catalogo", rotulo: "Comunidade", icone: Store, descricao: "Vitrine, empresas, ofertas, pedidos e links",
+    // Comunidade (29/11/2026): a vitrine em cartões, todas as empresas em lista (com a ficha de cada uma) e os links do dia a dia.
+    // Ofertas e pedidos saiu: a empresa publica a oferta na própria página, sem passar pela Wise.
+    id: "catalogo", rotulo: "Comunidade", icone: Store, descricao: "Vitrine, todas as empresas e links",
     abas: [
       { to: "/app/comunidade", rotulo: "Vitrine", papeis: GESTAO_E_TIME, prefixos: ["/app/comunidade/"] },
-      { to: "/app/catalogo/membros", rotulo: "Empresas", papeis: GESTAO, prefixos: ["/app/catalogo/clientes"] },
-      { to: "/app/catalogo", rotulo: "Ofertas e pedidos", papeis: GESTAO, exato: true, prefixos: ["/app/catalogo/pedidos"] },
+      { to: "/app/parceiros", rotulo: "Empresas", papeis: GESTAO, prefixos: ["/app/parceiros/", "/app/catalogo/membros", "/app/catalogo/clientes", "/app/comunicados"] },
       { to: "/app/links", rotulo: "Links importantes", papeis: GESTAO_E_TIME },
     ],
   },

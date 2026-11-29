@@ -197,7 +197,7 @@ export default function MembrosComunidade() {
   })[filtro] && (!termo || `${m.empresa} ${m.nome} ${m.email} ${m.segmento ?? ""} ${m.cnpj}`.toLowerCase().includes(termo)));
   const abrir = (id: string | null) => setParams(id ? { id } : {}, { replace: true });
 
-  const cab = <><Visoes rotulo="Empresas" itens={[{ to: "/app/catalogo/membros", rotulo: "Todas as empresas" }, { to: "/app/catalogo/clientes", rotulo: "Clientes do grupo" }]} /><Cabecalho titulo="Empresas da comunidade" descricao="Quem entrou na Comunidade Wise Partners, e o que cada empresa espera da Wise agora?" /></>;
+  const cab = <><Visoes rotulo="Empresas" itens={[{ to: "/app/parceiros", rotulo: "Todas as empresas" }, { to: "/app/catalogo/membros", rotulo: "Membros da comunidade" }, { to: "/app/catalogo/clientes", rotulo: "Clientes do grupo" }]} /><Cabecalho titulo="Empresas da comunidade" descricao="Quem entrou na Comunidade Wise Partners, e o que cada empresa espera da Wise agora?" /></>;
   if (!pode) return <div>{cab}<Vazio titulo="Sem permissão">Esta tela é do time da Wise: gestão, consultores e comercial.</Vazio></div>;
 
   const atalhos: { id: Filtro; rotulo: string; n?: number }[] = [

@@ -34,7 +34,8 @@ function abasDoParceiro(p: { tipo_parceria: string; data_assinatura: string | nu
   return [
     { valor: "visao", rotulo: "Resumo", fixa: true },
     { valor: "conversas", rotulo: "Conversas", papeis: LEITURA },
-    { valor: "contrato", rotulo: "Contrato e onboarding", papeis: LEITURA },
+    // Contrato só para parceiro (comercial ou entidade); cliente do grupo e empresa da comunidade não assinam (29/11/2026)
+    { valor: "contrato", rotulo: "Contrato e onboarding", papeis: LEITURA, mostrar: ["comercial", "institucional"].includes(p.tipo_parceria) },
     { valor: "parceria", rotulo: "Parceria", papeis: PAPEIS_V2.nossaParceria },
     { valor: "desligamento", rotulo: "Desligamento", papeis: PAPEIS_V2.desligamento, mostrar: temFluxo || encerrando },
   ];
@@ -116,14 +117,14 @@ export default function FichaParceiro() {
         )}
         {aba === "contrato" && (
           <div className="space-y-8">
-            <Bloco titulo="Negociação e contrato"><AbaContrato parceiroId={p.id} /></Bloco>
+            <Bloco titulo="Contrato"><AbaContrato parceiroId={p.id} /></Bloco>
             <Bloco titulo="Documentos"><AbaDocumentos parceiro={p} /></Bloco>
             {comercial && PAPEIS_V2.onboarding.includes(papel) && <Bloco titulo="Onboarding"><AbaOnboarding parceiro={p} /></Bloco>}
           </div>
         )}
         {aba === "parceria" && (
           <div className="space-y-8">
-            <Bloco titulo="O que combinamos"><AbaNossaParceria parceiro={p} /></Bloco>
+            <Bloco titulo="Proposta de valor e origem"><AbaNossaParceria parceiro={p} /></Bloco>
             {comercial && !!p.data_assinatura && PAPEIS_V2.nivel.includes(papel) && <Bloco titulo="Nível"><AbaNivel parceiro={p} /></Bloco>}
             <Bloco titulo="Página na comunidade"><AbaFichaApresentacao parceiro={p} /></Bloco>
           </div>
