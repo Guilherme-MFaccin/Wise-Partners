@@ -167,3 +167,11 @@ Variáveis: `SUPABASE_ACCESS_TOKEN`, `NETLIFY_AUTH_TOKEN` e o Reference ID (`REF
 * Função `convidar-usuario` publicada sem o convite feito por parceiro: só a Wise cria contas.
 * Site publicado: Comunidade com filtros por tipo e nível, Minha página, Resultados simples, Indicar com um botão, Minha parceria só com Capacitação e Regras, Time do grupo com Comunidade e Links importantes, Financeiro só com Comissões.
 * Conferido em produção, com uma sessão simulada de uma pessoa real da Gestão (somente leitura, desfeita no fim): 33 empresas na Comunidade, nenhuma de demonstração, todas com chamada; seis aulas; Resultados respondendo. Rotas públicas abrem sem erro em 375 e 1440 px; rotas logadas levam para o login; endereços antigos redirecionam.
+
+## Publicação de 29/11/2026 (IA no registro de contato, Cadastros e Comunidade reorganizados)
+
+* Migração `20261129000045` (oferta publicada pela própria empresa, aviso de contato da comunidade apontando para a ficha, fim da aprovação do Diretor no funil, tabela `leituras_ia` e função `registrar_contato_lido`) aplicada e registrada.
+* Função `ler-contato` publicada (com verificação de JWT). Ela usa o Claude e precisa do segredo `ANTHROPIC_API_KEY` nas Edge Functions do Supabase (Project Settings, Edge Functions, Secrets). Sem o segredo, a tela avisa que a leitura ainda não foi ligada. Modelo opcional em `CLAUDE_MODEL` (padrão `claude-opus-5-5`).
+* Site publicado: Cadastros com Fila, Funil, Base Ativa e Campanhas; Comunidade com Vitrine, Empresas e Links importantes; fila com todos os dados do formulário; Registrar contato com Importar a conversa; ficha sem aprovação do Diretor, contrato só para parceiro e entidade.
+* Conferido em produção: migração registrada; nenhuma oferta em validação; aprovação do Diretor sempre liberada; a função responde "Não autenticado" sem login; rotas novas levam ao login em 375 px sem erro. A sincronização de tarefas rodou e fechou as duas tarefas "Aprovar a assinatura" que tinham ficado abertas.
+* Fica com o patrocinador: criar a chave da API da Anthropic e salvar como `ANTHROPIC_API_KEY` no Supabase.
