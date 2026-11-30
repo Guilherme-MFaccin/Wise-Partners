@@ -66,8 +66,14 @@ async function copiar(texto: string) {
 
 // Fila de cadastros da página do portal (entrada única, 26/11/2026): qualquer empresa se cadastra e o gerente da comunidade
 // confere quem é. Cliente do grupo e empresa da comunidade: confere e adiciona. Parceiro: WhatsApp, agenda e conversa de entrada.
-export function FilaParceiros({ agendaUrl }: { agendaUrl: string | null }) {
+// `coluna` (30/11/2026): a fila vira a primeira coluna do funil de parceiros, com os mesmos dados e ações.
+export function FilaParceiros({ agendaUrl: agendaProp, modo: exibicao = "tabela" }: { agendaUrl?: string | null; modo?: "tabela" | "coluna" }) {
   const { perfil } = useAuth();
+  const agendaQ = useQuery({
+    queryKey: ["config-landing", "agenda"], enabled: agendaProp === undefined,
+    queryFn: async () => ok<any>(await supabase.from("config_landing").select("agenda_url").eq("id", 1).maybeSingle()) as { agenda_url: string | null } | null,
+  });
+  const agendaUrl = agendaProp === undefined ? agendaQ.data?.agenda_url ?? null : agendaProp;
   const qc = useQueryClient();
   const [aprovar, setAprovar] = useState<Cadastro | null>(null);
   const [aprovando, setAprovando] = useState(false);
@@ -155,8 +161,57 @@ export function FilaParceiros({ agendaUrl }: { agendaUrl: string | null }) {
       : tipoAcesso === "cliente" ? "A primeira tela é a Comunidade Wise Partners: as empresas do ecossistema com condições especiais para você, e o espaço para publicar as ofertas da sua empresa."
       : "Lá você conhece as empresas da Comunidade Wise Partners e o que cada uma oferece.");
 
+  const tabelaHistorico = (
+    <Table className="text-[13px]">
+                <TableHeader><TableRow><TableHead>Data</TableHead><TableHead>Empresa</TableHead><TableHead>Contato</TableHead><TableHead>Origem</TableHead><TableHead>Situação</TableHead></TableRow></TableHeader>
+                <TableBody>
+                  {historico.map((c) => (
+                    <TableRow key={c.id}>
+                      <TableCell className="whitespace-nowrap tabular-nums">{data(c.created_at)}</TableCell>
+                      <TableCell>{c.parceiro_id ? <Link className="text-menta-300 hover:underline" to={`/app/parceiros/${c.parceiro_id}`}>{c.empresa}</Link> : <button type="button" className="text-left hover:underline" onClick={() => setDetalhe(c)}>{c.empresa}</button>}</TableCell>
+                      <TableCell>{c.nome}<span className="block text-xs tabular-nums text-neutro-300">{c.whatsapp}</span><span className="block text-xs text-neutro-300">{c.email}</span></TableCell>
+                      <TableCell className="text-xs text-neutro-300">{c.utm_campaign ?? "Sem campanha"}<span className="block">{c.utm_content ?? "Sem anúncio"}</span></TableCell>
+                      <TableCell className={c.status === "falhou" ? "text-destructive" : ""}>{SITUACAO[c.status] ?? c.status}</TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+  );
+  const seloPerfil = (c: Cadastro) => perfilDe(c) === "cliente_grupo" ? <Pilula tom="alerta">Cliente do grupo{nomeGrupo(c.empresas_grupo) ? `: ${nomeGrupo(c.empresas_grupo)}` : ""}</Pilula>
+    : perfilDe(c) === "parceiro" ? <Pilula tom="info">Quer ser parceiro</Pilula> : <Pilula>Comunidade</Pilula>;
+
   return (
-    <div className="space-y-4">
+    <div className={exibicao === "coluna" ? "contents" : "space-y-4"}>
+      {exibicao === "coluna" ? (
+        <section aria-label="Cadastros pela página" className="flex w-[272px] shrink-0 snap-start flex-col rounded-[14px] border border-menta-500/30 bg-card/60 p-3 md:max-h-full">
+          <header className="mb-3 flex items-center justify-between gap-2 px-1">
+            <h3 className="text-sm font-semibold">Cadastro pela página</h3>
+            <Pilula tom={fila.length ? "menta" : "neutro"}>{fila.length}</Pilula>
+          </header>
+          <div className="min-h-[48px] space-y-2 md:-mr-1 md:min-h-0 md:overflow-y-auto md:pr-1">
+            {fila.length ? fila.map((c) => (
+              <article key={c.id} className="rounded-[12px] border border-white/10 bg-card p-3 text-sm">
+                <button type="button" className="text-left font-semibold hover:underline" onClick={() => setDetalhe(c)}>{c.empresa}</button>
+                <div className="mt-1">{seloPerfil(c)}</div>
+                <p className="mt-1.5 text-xs text-muted-foreground">{c.nome} · {data(c.created_at)} · {SITUACAO[c.status] ?? c.status}</p>
+                <div className="mt-2 flex flex-wrap gap-1.5">
+                  <Button asChild size="sm" variant="outline" className="h-8 text-xs">
+                    <a href={linkWhats(c.whatsapp, msgContato(c))} target="_blank" rel="noreferrer" onClick={() => c.status === "fila" && mudar(c.id, { status: "contatado" })}><MessageCircle className="h-3.5 w-3.5" /> WhatsApp</a>
+                  </Button>
+                  <Button size="sm" className="h-8 text-xs" onClick={() => abrirAprovacao(c)}><UserCheck className="h-3.5 w-3.5" /> {perfilDe(c) === "parceiro" ? "Aprovar" : "Adicionar"}</Button>
+                </div>
+              </article>
+            )) : <p className="px-1 pb-1 text-xs text-muted-foreground">Nenhum cadastro novo. Quem se cadastra pela página aparece aqui.</p>}
+          </div>
+          {historico.length > 0 && <Button variant="ghost" size="sm" className="mt-2 self-start text-xs" onClick={() => setVerHistorico(true)}>Ver os {historico.length} já resolvidos</Button>}
+          <Dialog open={verHistorico} onOpenChange={setVerHistorico}>
+            <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-3xl">
+              <DialogHeader><DialogTitle>Cadastros já resolvidos</DialogTitle><DialogDescription>Quem já foi aprovado, adicionado ou descartado.</DialogDescription></DialogHeader>
+              <div className="overflow-x-auto">{tabelaHistorico}</div>
+            </DialogContent>
+          </Dialog>
+        </section>
+      ) : (<>
       {!fila.length ? (
         <p className="text-sm text-neutro-300">Ninguém na fila agora. Cada cadastro feito na página do portal aparece aqui, com o perfil que a empresa declarou, e o gerente recebe um aviso no portal.</p>
       ) : (
@@ -228,26 +283,10 @@ export function FilaParceiros({ agendaUrl }: { agendaUrl: string | null }) {
       {historico.length > 0 && (
         <div>
           <Button variant="ghost" size="sm" onClick={() => setVerHistorico((v) => !v)}>{verHistorico ? "Esconder" : "Ver"} os {historico.length} já resolvidos</Button>
-          {verHistorico && (
-            <div className="mt-2 overflow-x-auto">
-              <Table className="text-[13px]">
-                <TableHeader><TableRow><TableHead>Data</TableHead><TableHead>Empresa</TableHead><TableHead>Contato</TableHead><TableHead>Origem</TableHead><TableHead>Situação</TableHead></TableRow></TableHeader>
-                <TableBody>
-                  {historico.map((c) => (
-                    <TableRow key={c.id}>
-                      <TableCell className="whitespace-nowrap tabular-nums">{data(c.created_at)}</TableCell>
-                      <TableCell>{c.parceiro_id ? <Link className="text-menta-300 hover:underline" to={`/app/parceiros/${c.parceiro_id}`}>{c.empresa}</Link> : <button type="button" className="text-left hover:underline" onClick={() => setDetalhe(c)}>{c.empresa}</button>}</TableCell>
-                      <TableCell>{c.nome}<span className="block text-xs tabular-nums text-neutro-300">{c.whatsapp}</span><span className="block text-xs text-neutro-300">{c.email}</span></TableCell>
-                      <TableCell className="text-xs text-neutro-300">{c.utm_campaign ?? "Sem campanha"}<span className="block">{c.utm_content ?? "Sem anúncio"}</span></TableCell>
-                      <TableCell className={c.status === "falhou" ? "text-destructive" : ""}>{SITUACAO[c.status] ?? c.status}</TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            </div>
-          )}
+          {verHistorico && <div className="mt-2 overflow-x-auto">{tabelaHistorico}</div>}
         </div>
       )}
+      </>)}
 
       <Dialog open={!!aprovar} onOpenChange={(v) => !v && !aprovando && setAprovar(null)}>
         <DialogContent>
@@ -318,7 +357,31 @@ export function FilaParceiros({ agendaUrl }: { agendaUrl: string | null }) {
           </DialogFooter>
         </DialogContent>
       </Dialog>
-      <DetalheCadastro c={detalhe} grupo={nomeGrupo} fechar={() => setDetalhe(null)} />
+      <DetalheCadastro c={detalhe} grupo={nomeGrupo} fechar={() => setDetalhe(null)}
+        acoes={detalhe && NA_FILA.includes(detalhe.status) ? (
+          <>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <div className="space-y-1.5">
+                <Label htmlFor="det-situacao" className="text-xs">Situação</Label>
+                <Select value={detalhe.status} onValueChange={(v) => { mudar(detalhe.id, { status: v }); setDetalhe({ ...detalhe, status: v }); }}>
+                  <SelectTrigger id="det-situacao" className="h-9"><SelectValue /></SelectTrigger>
+                  <SelectContent>{["fila", "contatado", "reuniao_marcada", "descartado"].map((k) => <SelectItem key={k} value={k}>{SITUACAO[k]}</SelectItem>)}</SelectContent>
+                </Select>
+              </div>
+              <div className="flex flex-wrap items-end gap-2">
+                {agendaUrl && perfilDe(detalhe) === "parceiro" && (
+                  <Button asChild size="sm" variant="outline"><a href={linkWhats(detalhe.whatsapp, msgAgenda(detalhe))} target="_blank" rel="noreferrer"><CalendarDays /> Mandar a agenda</a></Button>
+                )}
+                <Button size="sm" onClick={() => { abrirAprovacao(detalhe); setDetalhe(null); }}><UserCheck /> {perfilDe(detalhe) === "parceiro" ? "Aprovar e criar acesso" : "Adicionar e criar acesso"}</Button>
+              </div>
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="det-obs" className="text-xs">Observação</Label>
+              <Textarea id="det-obs" key={detalhe.id} defaultValue={detalhe.observacao ?? ""} rows={2} className="text-sm"
+                onBlur={(e) => e.target.value !== (detalhe.observacao ?? "") && mudar(detalhe.id, { observacao: e.target.value.trim() || null })} />
+            </div>
+          </>
+        ) : undefined} />
     </div>
   );
 }

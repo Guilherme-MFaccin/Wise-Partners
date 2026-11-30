@@ -1212,10 +1212,10 @@
     "semantic_hash": "d39b0c9871e0ad7b8e726cc73d1abfd4"
   },
   "supabase/functions/ai-gateway/index.ts": {
-    "mtime": 1795718430.5052278,
-    "seen": 1795881291.8812513,
-    "ast_hash": "ed0cd8baa220d84b90645a34d76a4cd7",
-    "semantic_hash": "ed0cd8baa220d84b90645a34d76a4cd7"
+    "mtime": 1796050013.745551,
+    "seen": 1796050067.1053693,
+    "ast_hash": "89e9c9de75957fa730beefc8c60f71c7",
+    "semantic_hash": ""
   },
   "supabase/functions/backup/index.ts": {
     "mtime": 1795718430.5095215,
@@ -1800,9 +1800,9 @@
     "semantic_hash": "a511c6a74dc2d2da16940b98d123faf6"
   },
   "docs/DEPLOY_PROVISORIO.md": {
-    "mtime": 1795899402.8742673,
-    "seen": 1795975404.3049698,
-    "ast_hash": "5514af0b4f4eb96c3be2f78f8788e4e4",
+    "mtime": 1796050060.1510084,
+    "seen": 1796050067.1055057,
+    "ast_hash": "84d5fac8c6de6b0c57f3f322321dd70e",
     "semantic_hash": ""
   },
   "docs/LANDING_CLIENTES.md": {
@@ -2154,9 +2154,9 @@
     "semantic_hash": ""
   },
   "supabase/functions/ler-contato/index.ts": {
-    "mtime": 1795974898.0228064,
-    "seen": 1795975404.3048828,
-    "ast_hash": "82aba00d29b6190b8378588a299952fd",
+    "mtime": 1796050013.732002,
+    "seen": 1796050067.105381,
+    "ast_hash": "a0d8a1e482b77ab5ad31c39ea71077c7",
     "semantic_hash": ""
   },
   "supabase/migrations/20261129000045_ofertas_livres_ia_contato.sql": {

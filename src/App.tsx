@@ -30,12 +30,11 @@ const PrimeiroAcesso = lazy(() => import("@/pages/PrimeiroAcesso"));
 const ModeloProcessos = lazy(() => import("@/pages/app/ModeloProcessos"));
 const Tarefas = lazy(() => import("@/pages/app/Tarefas"));
 const Diagnosticos = lazy(() => import("@/pages/app/Diagnosticos"));
-const FilaCandidatos = lazy(() => import("@/pages/app/candidatos/Fila"));
 const Campanhas = lazy(() => import("@/pages/app/candidatos/Campanhas"));
 const FunilEntrada = lazy(() => import("@/pages/app/candidatos/Funil"));
 const Resultados = lazy(() => import("@/pages/app/Resultados"));
 const VitrineInterna = lazy(() => import("@/pages/app/comunidade/Vitrine"));
-const LinksImportantes = lazy(() => import("@/pages/app/comunidade/Links"));
+const Formacao = lazy(() => import("@/pages/app/Formacao"));
 const ClientesGrupo = lazy(() => import("@/pages/app/catalogo/Clientes"));
 const MembrosComunidade = lazy(() => import("@/pages/app/catalogo/Membros"));
 const VerComoAdmin = lazy(() => import("@/pages/app/programa/VerComo"));
@@ -124,8 +123,9 @@ export default function App() {
                   <Route path="resultados" element={<Resultados />} />
                   <Route path="comunidade" element={<VitrineInterna />} />
                   <Route path="comunidade/:id" element={<PParceiroComunidade interno />} />
-                  <Route path="links" element={<LinksImportantes />} />
-                  <Route path="candidatos" element={<FilaCandidatos />} />
+                  <Route path="links" element={<Navigate to="/app/formacao" replace />} />
+                  <Route path="formacao" element={<Formacao />} />
+                  <Route path="candidatos" element={<Navigate to="/app/candidatos/funil" replace />} />
                   <Route path="candidatos/campanhas" element={<Campanhas />} />
                   <Route path="candidatos/funil" element={<FunilEntrada />} />
                   <Route path="candidatos/origens" element={<Navigate to="/app/candidatos/campanhas" replace />} />

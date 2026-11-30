@@ -53,7 +53,10 @@ function vazio(parceiroId: string | null): Form {
 }
 
 // Registro de indicação: a única porta é a função registrar_indicacao, que aplica a regra do primeiro registro e o consentimento.
-export function NovaIndicacaoDialog({ aberto, onOpenChange, parceiroInicial, onCriada }: {
+export function NovaIndicacaoDialog({ aberto, onOpenChange, parceiroInicial, onCriada, sentidoFixo, empresaInicial }: {
+  /** 30/11/2026: a tela de Indicações da Wise registra só as do grupo para um parceiro */
+  sentidoFixo?: "grupo_para_parceiro" | "parceiro_para_grupo";
+  empresaInicial?: string | null;
   aberto: boolean;
   onOpenChange: (v: boolean) => void;
   parceiroInicial?: string | null;
@@ -69,10 +72,11 @@ export function NovaIndicacaoDialog({ aberto, onOpenChange, parceiroInicial, onC
 
   useEffect(() => {
     if (aberto) {
-      setF(vazio(parceiroInicial ?? null));
+      const v = vazio(parceiroInicial ?? null);
+      setF({ ...v, sentido: sentidoFixo ?? v.sentido, empresa_grupo_id: empresaInicial ?? v.empresa_grupo_id });
       setDuplicado(null);
     }
-  }, [aberto, parceiroInicial]);
+  }, [aberto, parceiroInicial, sentidoFixo, empresaInicial]);
 
   const set = <K extends keyof Form>(k: K, v: Form[K]) => setF((x) => ({ ...x, [k]: v }));
   const empresa = empresas.find((e) => e.id === f.empresa_grupo_id);
@@ -142,15 +146,17 @@ export function NovaIndicacaoDialog({ aberto, onOpenChange, parceiroInicial, onC
           }}
         >
           <div className="grid gap-4 sm:grid-cols-2">
-            <Campo rotulo="Sentido">
-              <Select value={f.sentido} onValueChange={(v) => set("sentido", v)}>
-                <SelectTrigger><SelectValue /></SelectTrigger>
-                <SelectContent>
-                  {Object.entries(SENTIDOS).map(([k, v]) => <SelectItem key={k} value={k}>{v}</SelectItem>)}
-                </SelectContent>
-              </Select>
-            </Campo>
-            <Campo rotulo="Parceiro">
+            {!sentidoFixo && (
+              <Campo rotulo="Sentido">
+                <Select value={f.sentido} onValueChange={(v) => set("sentido", v)}>
+                  <SelectTrigger><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    {Object.entries(SENTIDOS).map(([k, v]) => <SelectItem key={k} value={k}>{v}</SelectItem>)}
+                  </SelectContent>
+                </Select>
+              </Campo>
+            )}
+            <Campo rotulo={sentidoFixo === "grupo_para_parceiro" ? "Parceiro indicado" : "Parceiro"}>
               <ParceiroBusca valor={f.parceiro_id} onChange={(v) => set("parceiro_id", v)} />
             </Campo>
             <Campo rotulo={f.sentido === "parceiro_para_grupo" ? "Empresa do grupo que recebe" : "Empresa do grupo que indica"}>

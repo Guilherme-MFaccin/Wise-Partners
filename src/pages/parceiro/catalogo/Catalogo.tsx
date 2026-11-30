@@ -1,6 +1,6 @@
 import { useMemo, useState, type ReactNode } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { ArrowRight, Clock, Info, Lock, Search, ShieldAlert, ShieldCheck, SlidersHorizontal } from "lucide-react";
+import { ArrowRight, Clock, Info, Lock, Search, ShieldAlert, ShieldCheck, SlidersHorizontal, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Pilula } from "@/components/comum/Selos";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
@@ -140,17 +140,24 @@ function CartaoParceiro({ p, base }: { p: ParceiroComunidade; base: string }) {
   );
 }
 
-function Filtros({ parceiros, tipo, setTipo, nivel, setNivel, categoria, setCategoria, selo, setSelo }: {
-  parceiros: ParceiroComunidade[]; tipo: string; setTipo: (v: string) => void; nivel: string; setNivel: (v: string) => void;
+// Contagens facetadas (30/11/2026): cada número conta as empresas que aparecem se você clicar ali, respeitando os outros filtros já
+// ligados. Antes cada número contava a base inteira e o resultado parecia não bater ("Parceiros 29" e só 2 na tela).
+type Faceta = "tipo" | "nivel" | "categoria" | "selo";
+function Filtros({ contar, tipo, setTipo, nivel, setNivel, categoria, setCategoria, selo, setSelo }: {
+  contar: (ignorar: Faceta) => ParceiroComunidade[]; tipo: string; setTipo: (v: string) => void; nivel: string; setNivel: (v: string) => void;
   categoria: string; setCategoria: (v: string) => void; selo: string; setSelo: (v: string) => void;
 }) {
+  const semCategoria = contar("categoria");
   const contagem = useMemo(() => {
     const m = new Map<string, number>();
-    for (const p of parceiros) for (const c of new Set(p.categorias)) m.set(c, (m.get(c) ?? 0) + 1);
+    for (const p of semCategoria) for (const c of new Set(p.categorias)) m.set(c, (m.get(c) ?? 0) + 1);
     return [...m.entries()].sort((a, b) => a[0].localeCompare(b[0], "pt-BR"));
-  }, [parceiros]);
-  const porNivel = (id: string) => parceiros.filter((p) => p.nivel === id).length;
-  const porTipo = (id: string) => parceiros.filter((p) => p.tipo === id).length;
+  }, [semCategoria]);
+  const semTipo = contar("tipo");
+  const semNivel = contar("nivel");
+  const semSelo = contar("selo");
+  const porNivel = (id: string) => semNivel.filter((p) => p.nivel === id).length;
+  const porTipo = (id: string) => semTipo.filter((p) => p.tipo === id).length;
   const opcao = (ativo: boolean, rotulo: string, n: number | null, aoClicar: () => void) => (
     <button type="button" onClick={aoClicar} aria-pressed={ativo}
       className={cn("pressionavel flex min-h-9 w-full items-center justify-between gap-2 rounded-[10px] px-3 text-left text-sm hover:bg-white/5",
@@ -159,26 +166,31 @@ function Filtros({ parceiros, tipo, setTipo, nivel, setNivel, categoria, setCate
       {n !== null && <span className="shrink-0 tabular-nums text-xs">{n}</span>}
     </button>
   );
+  const tipos = TIPOS_COMUNIDADE.filter((t) => porTipo(t.id) > 0 || tipo === t.id);
+  const niveis = NIVEIS_COMUNIDADE.filter((n) => porNivel(n.id) > 0 || nivel === n.id);
+  const ofertas = semSelo.filter((p) => p.ofertas > 0).length;
+  const clientes = semSelo.filter((p) => p.cliente_grupo).length;
   return (
     <div className="space-y-5">
       <section aria-labelledby="f-tipo" className="rounded-[14px] border border-white/10 bg-card p-3">
         <h2 id="f-tipo" className="px-1 pb-2 text-sm font-semibold">Tipo de empresa</h2>
-        {TIPOS_COMUNIDADE.filter((t) => porTipo(t.id) > 0).map((t) => <div key={t.id}>{opcao(tipo === t.id, t.rotulo, porTipo(t.id), () => setTipo(tipo === t.id ? "" : t.id))}</div>)}
+        {opcao(!tipo, "Todos os tipos", semTipo.length, () => setTipo(""))}
+        {tipos.map((t) => <div key={t.id}>{opcao(tipo === t.id, t.rotulo, porTipo(t.id), () => setTipo(tipo === t.id ? "" : t.id))}</div>)}
       </section>
-      {NIVEIS_COMUNIDADE.some((n) => porNivel(n.id) > 0) && <section aria-labelledby="f-nivel" className="rounded-[14px] border border-white/10 bg-card p-3">
-        <h2 id="f-nivel" className="px-1 pb-2 text-sm font-semibold">Nível do parceiro</h2>
-        {NIVEIS_COMUNIDADE.filter((n) => porNivel(n.id) > 0).map((n) => <div key={n.id}>{opcao(nivel === n.id, n.rotulo, porNivel(n.id), () => setNivel(nivel === n.id ? "" : n.id))}</div>)}
+      {niveis.length > 0 && <section aria-labelledby="f-nivel" className="rounded-[14px] border border-white/10 bg-card p-3">
+        <h2 id="f-nivel" className="px-1 pb-2 text-sm font-semibold">Nível do parceiro com contrato</h2>
+        {niveis.map((n) => <div key={n.id}>{opcao(nivel === n.id, n.rotulo, porNivel(n.id), () => setNivel(nivel === n.id ? "" : n.id))}</div>)}
       </section>}
       <section aria-labelledby="f-cat" className="rounded-[14px] border border-white/10 bg-card p-3">
-        <h2 id="f-cat" className="px-1 pb-2 text-sm font-semibold">Categorias</h2>
-        {opcao(!categoria, "Todas", parceiros.length, () => setCategoria(""))}
+        <h2 id="f-cat" className="px-1 pb-2 text-sm font-semibold">Categoria</h2>
+        {opcao(!categoria, "Todas as categorias", semCategoria.length, () => setCategoria(""))}
         {contagem.map(([c, n]) => <div key={c}>{opcao(categoria === c, c, n, () => setCategoria(categoria === c ? "" : c))}</div>)}
       </section>
-      <section aria-labelledby="f-selo" className="rounded-[14px] border border-white/10 bg-card p-3">
+      {(ofertas > 0 || clientes > 0 || selo) && <section aria-labelledby="f-selo" className="rounded-[14px] border border-white/10 bg-card p-3">
         <h2 id="f-selo" className="px-1 pb-2 text-sm font-semibold">Selos</h2>
-        {opcao(selo === "condicoes", "Ofertas especiais", parceiros.filter((p) => p.ofertas > 0).length, () => setSelo(selo === "condicoes" ? "" : "condicoes"))}
-        {opcao(selo === "cliente", "Cliente do Grupo Tríade", parceiros.filter((p) => p.cliente_grupo).length, () => setSelo(selo === "cliente" ? "" : "cliente"))}
-      </section>
+        {(ofertas > 0 || selo === "condicoes") && opcao(selo === "condicoes", "Ofertas especiais", ofertas, () => setSelo(selo === "condicoes" ? "" : "condicoes"))}
+        {(clientes > 0 || selo === "cliente") && opcao(selo === "cliente", "Cliente do Grupo Tríade", clientes, () => setSelo(selo === "cliente" ? "" : "cliente"))}
+      </section>}
     </div>
   );
 }
@@ -208,14 +220,24 @@ export default function Catalogo({ interno = false, acoes }: { interno?: boolean
   const parceiros = useMemo(() => lista.data ?? [], [lista.data]);
   const termo = busca.trim().toLowerCase();
   const categoriasDor = DORES.find((d) => d.id === dor)?.categorias ?? null;
-  const visiveis = parceiros.filter((p) =>
-    (!categoria || p.categorias.includes(categoria))
+  const combina = (p: ParceiroComunidade, ignorar?: Faceta) =>
+    (ignorar === "categoria" || !categoria || p.categorias.includes(categoria))
     && (!categoriasDor || p.categorias.some((c) => categoriasDor.includes(c)))
-    && (!tipo || p.tipo === tipo)
-    && (!nivel || p.nivel === nivel)
-    && (!selo || (selo === "condicoes" ? p.ofertas > 0 : p.cliente_grupo))
-    && (!termo || `${p.nome} ${p.o_que_faz ?? ""} ${p.para_quem ?? ""} ${p.categorias.join(" ")}`.toLowerCase().includes(termo)));
-  const filtrando = !!(busca || categoria || dor || nivel || selo || tipo);
+    && (ignorar === "tipo" || !tipo || p.tipo === tipo)
+    && (ignorar === "nivel" || !nivel || p.nivel === nivel)
+    && (ignorar === "selo" || !selo || (selo === "condicoes" ? p.ofertas > 0 : p.cliente_grupo))
+    && (!termo || `${p.nome} ${p.chamada ?? ""} ${p.o_que_faz ?? ""} ${p.para_quem ?? ""} ${p.categorias.join(" ")}`.toLowerCase().includes(termo));
+  const visiveis = parceiros.filter((p) => combina(p));
+  const contar = (ignorar: Faceta) => parceiros.filter((p) => combina(p, ignorar));
+  // Filtros ligados, em linguagem simples, cada um com o seu botão de tirar
+  const ativos: { k: string; rotulo: string }[] = [
+    busca && { k: "busca", rotulo: `Busca: ${busca}` },
+    dor && { k: "dor", rotulo: DORES.find((d) => d.id === dor)?.rotulo ?? dor },
+    tipo && { k: "tipo", rotulo: TIPOS_COMUNIDADE.find((t) => t.id === tipo)?.rotulo ?? tipo },
+    nivel && { k: "nivel", rotulo: NIVEIS_COMUNIDADE.find((n) => n.id === nivel)?.rotulo ?? nivel },
+    categoria && { k: "categoria", rotulo: categoria },
+    selo && { k: "selo", rotulo: selo === "condicoes" ? "Ofertas especiais" : "Cliente do Grupo Tríade" },
+  ].filter(Boolean) as { k: string; rotulo: string }[];
   const podeOfertar = !!acesso.data?.ofertar;
 
   const cab = <Cabecalho titulo="Comunidade" descricao={interno ? "Que empresas da comunidade você pode apresentar a um cliente, e o que cada uma faz?" : PERGUNTA} acoes={acoes} />;
@@ -225,7 +247,7 @@ export default function Catalogo({ interno = false, acoes }: { interno?: boolean
     return <div>{cab}<Vazio titulo="Sem empresa vinculada">O seu usuário não está ligado a uma empresa da comunidade. Fale com a Wise para revisar o acesso.</Vazio></div>;
   }
 
-  const filtros = <Filtros parceiros={parceiros} tipo={tipo} setTipo={(v) => mudar("tipo", v)} nivel={nivel} setNivel={(v) => mudar("nivel", v)} categoria={categoria}
+  const filtros = <Filtros contar={contar} tipo={tipo} setTipo={(v) => mudar("tipo", v)} nivel={nivel} setNivel={(v) => mudar("nivel", v)} categoria={categoria}
     setCategoria={(v) => { mudar("categoria", v); setFiltrosAbertos(false); }} selo={selo} setSelo={(v) => mudar("selo", v)} />;
 
   return (
@@ -259,7 +281,13 @@ export default function Catalogo({ interno = false, acoes }: { interno?: boolean
                 <span className="tabular-nums">{visiveis.length}</span> de <span className="tabular-nums">{parceiros.length}</span> {parceiros.length === 1 ? "empresa" : "empresas"}
               </p>
             )}
-            {filtrando && <Button variant="ghost" size="sm" onClick={() => setParams({}, { replace: true })}>Limpar filtros</Button>}
+            {ativos.map((f) => (
+              <button key={f.k} type="button" onClick={() => mudar(f.k, "")} aria-label={`Tirar o filtro ${f.rotulo}`}
+                className="pressionavel inline-flex min-h-8 items-center gap-1.5 rounded-full border border-menta-500/40 bg-menta-500/10 px-3 text-sm">
+                {f.rotulo}<X className="h-3.5 w-3.5" aria-hidden />
+              </button>
+            ))}
+            {ativos.length > 1 && <Button variant="ghost" size="sm" onClick={() => setParams({}, { replace: true })}>Limpar tudo</Button>}
             <Sheet open={filtrosAbertos} onOpenChange={setFiltrosAbertos}>
               <SheetTrigger asChild><Button variant="outline" size="sm" className="ml-auto lg:hidden"><SlidersHorizontal className="h-4 w-4" aria-hidden />Filtros</Button></SheetTrigger>
               <SheetContent side="left" className="w-[88vw] max-w-sm overflow-y-auto p-4">

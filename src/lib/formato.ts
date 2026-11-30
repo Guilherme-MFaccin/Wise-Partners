@@ -8,6 +8,17 @@ export function moeda(v: number | string | null | undefined) {
   return brl.format(Number(v));
 }
 
+// Números curtos para painéis (30/11/2026): "12 mil", "1,2 mi"; o valor completo vai no title ou no tooltip
+const curto = new Intl.NumberFormat("pt-BR", { notation: "compact", maximumFractionDigits: 1 });
+export function numeroCurto(v: number | null | undefined) {
+  if (v === null || v === undefined) return "";
+  return Math.abs(v) < 10000 ? v.toLocaleString("pt-BR") : curto.format(v);
+}
+export function moedaCurta(v: number | null | undefined) {
+  if (v === null || v === undefined) return "";
+  return Math.abs(v) < 10000 ? brl.format(v) : `R$ ${curto.format(v)}`;
+}
+
 function paraData(d: string | Date) {
   if (d instanceof Date) return d;
   // Datas puras (AAAA-MM-DD) são locais, não UTC

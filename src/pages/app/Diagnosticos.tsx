@@ -16,6 +16,7 @@ import { FAIXAS_FATURAMENTO } from "@/lib/diagnostico";
 import { toastErro } from "@/lib/erros";
 import { dataHora, haQuanto, somenteDigitos } from "@/lib/formato";
 import { cn } from "@/lib/utils";
+import { CalendarioReunioes } from "@/components/diagnosticos/CalendarioReunioes";
 
 // P-95 Conduzir o diagnóstico do cliente do parceiro: cadastro pela página, reunião de cerca de 2 horas (no ICP),
 // plano de ação em até 2 dias úteis. Abaixo do ICP, o cliente faz o autodiagnóstico online e entra no Wise Hub.
@@ -41,7 +42,7 @@ export default function Diagnosticos() {
   const { isParcerias, perfil } = useAuth();
   const pode = isParcerias || perfil?.papel === "consultor";
   const [params, setParams] = useSearchParams();
-  const [caminho, setCaminho] = useState<"agenda" | "autodiagnostico">("agenda");
+  const [caminho, setCaminho] = useState<"agenda" | "calendario" | "autodiagnostico">("agenda");
   const [etapa, setEtapa] = useState<string>("abertos");
 
   const lista = useQuery({
@@ -64,7 +65,9 @@ export default function Diagnosticos() {
     },
   });
 
-  const doCaminho = useMemo(() => (lista.data ?? []).filter((c) => (caminho === "agenda" ? c.icp : !c.icp)), [lista.data, caminho]);
+  const doCaminho = useMemo(() => (lista.data ?? []).filter((c) => (caminho === "autodiagnostico" ? !c.icp : c.icp)), [lista.data, caminho]);
+  const reunioes = useMemo(() => (lista.data ?? []).filter((c) => c.icp && c.reuniao_em && c.status !== "descartado")
+    .map((c) => ({ id: c.id, quando: c.reuniao_em!, empresa: c.empresa, parceiro: c.parceiros?.nome_fantasia ?? null, feita: ["reuniao_feita", "diagnostico_feito"].includes(c.status) })), [lista.data]);
   const aberto = (c: Cadastro) => !["diagnostico_feito", "descartado"].includes(c.status);
   const visiveis = doCaminho.filter((c) => (etapa === "abertos" ? aberto(c) : etapa === "todos" ? true : c.status === etapa));
   const destaque = params.get("id");
@@ -74,14 +77,14 @@ export default function Diagnosticos() {
   return (
     <div>
       <Cabecalho titulo="Diagnósticos"
-        descricao="Quais clientes dos parceiros esperam a reunião de diagnóstico ou o plano de ação? A reunião dura cerca de 2 horas e o plano sai em até 2 dias úteis." />
+        descricao="Quais clientes dos parceiros pediram o diagnóstico, quando é cada reunião e quem espera o plano de ação? A reunião dura cerca de 2 horas e o plano sai em até 2 dias úteis." />
 
       <div className="mb-5 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
         <div role="radiogroup" aria-label="Caminho" className="flex w-fit gap-1 rounded-[10px] border border-white/10 bg-card p-1">
-          {([["agenda", "Reunião"], ["autodiagnostico", "Autodiagnóstico"]] as const).map(([v, r]) => (
+          {([["agenda", "Reuniões"], ["calendario", "Calendário"], ["autodiagnostico", "Autodiagnósticos"]] as const).map(([v, r]) => (
             <button key={v} type="button" role="radio" aria-checked={caminho === v} onClick={() => { setCaminho(v); setEtapa("abertos"); }}
-              className={cn("min-h-9 rounded-[8px] px-3 text-sm font-medium text-neutro-300 hover:text-white", caminho === v && "bg-white/10 text-white")}>
-              {r} <span className="tabular-nums text-xs text-neutro-300">{lista.isSuccess ? (lista.data ?? []).filter((c) => (v === "agenda" ? c.icp : !c.icp)).length : ""}</span>
+              className={cn("min-h-9 rounded-[8px] px-3 text-sm font-medium text-muted-foreground hover:text-foreground", caminho === v && "bg-white/10 text-foreground")}>
+              {r} {v !== "calendario" && <span className="tabular-nums text-xs text-muted-foreground">{lista.isSuccess ? (lista.data ?? []).filter((c) => (v === "agenda" ? c.icp : !c.icp)).length : ""}</span>}
             </button>
           ))}
         </div>
@@ -103,13 +106,16 @@ export default function Diagnosticos() {
 
       {lista.isLoading && <Carregando />}
       {lista.error && <ErroCarga erro={lista.error} />}
-      {lista.isSuccess && visiveis.length === 0 && (
+      {lista.isSuccess && caminho === "calendario" && (
+        <CalendarioReunioes reunioes={reunioes} aoAbrir={(id) => { setCaminho("agenda"); setEtapa("todos"); setParams({ id }, { replace: true }); }} />
+      )}
+      {lista.isSuccess && caminho !== "calendario" && visiveis.length === 0 && (
         <Vazio titulo={caminho === "agenda" ? "Nenhum diagnóstico nesta etapa" : "Nenhum autodiagnóstico ainda"}>
           {caminho === "agenda" ? "Quando um cliente no perfil se cadastrar pelo link de um parceiro, ele aparece aqui." : "Clientes fora do perfil da reunião fazem o autodiagnóstico online e aparecem aqui."}
         </Vazio>
       )}
       <ul className="space-y-3">
-        {(caminho === "agenda" ? visiveis : doCaminho).map((c) => (
+        {(caminho === "calendario" ? [] : caminho === "agenda" ? visiveis : doCaminho).map((c) => (
           <Cartao key={c.id} c={c} pessoas={pessoas.data ?? []} destaque={destaque === c.id} aoFechar={() => destaque === c.id && setParams({}, { replace: true })} />
         ))}
       </ul>

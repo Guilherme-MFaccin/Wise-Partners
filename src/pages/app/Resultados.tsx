@@ -1,112 +1,266 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
+import { Link, useSearchParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
-import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from "recharts";
+import { z } from "zod";
+import { ArrowDownRight, ArrowRight, ArrowUpRight, Minus } from "lucide-react";
+import { Bar, BarChart, CartesianGrid, Cell, XAxis, YAxis } from "recharts";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { Cabecalho } from "@/components/comum/Cabecalho";
 import { Carregando, ErroCarga, Vazio } from "@/components/comum/Estados";
-import { ChartContainer, ChartLegend, ChartLegendContent, ChartTooltip, ChartTooltipContent, type ChartConfig } from "@/components/ui/chart";
-import { moeda } from "@/lib/formato";
+import { ChartContainer, ChartTooltip, ChartTooltipContent, type ChartConfig } from "@/components/ui/chart";
+import { moeda, moedaCurta, numeroCurto } from "@/lib/formato";
 import { cn } from "@/lib/utils";
 
-// Resultados (28/11/2026): uma tela só, simples. O período é sempre o atual (mês, trimestre ou ano), calculado pela data de hoje,
-// então nada fica preso num trimestre. O banco entrega os números e a série dos últimos seis meses prontos (resultados_periodo).
-type Dados = {
-  numeros: { cadastros: number; novos_parceiros: number; indicacoes: number; clientes_fechados: number; comissoes_pagas: number; comissoes_a_pagar: number; parceiros_ativos: number };
-  serie: { mes: string; cadastros: number; indicacoes: number; fechados: number }[];
-};
-type Periodo = "mes" | "trimestre" | "ano";
-const PERIODOS: { id: Periodo; rotulo: string }[] = [{ id: "mes", rotulo: "Este mês" }, { id: "trimestre", rotulo: "Este trimestre" }, { id: "ano", rotulo: "Este ano" }];
+// Resultados (30/11/2026): um BI por jornada. Pergunta: o programa está trazendo clientes, parceiros e receita para a Wise?
+// Camadas (skill wise-dashboards): número principal, indicadores de apoio com comparação, explicação (tendência e funis),
+// o que pede atenção. O banco entrega tudo pronto (resultados_painel); a tela só desenha. Período e indicador ficam na URL.
 
+const Indicador = z.object({ atual: z.coerce.number(), anterior: z.coerce.number(), serie: z.array(z.object({ mes: z.string(), valor: z.coerce.number() })) });
+const Etapa = z.object({ etapa: z.string(), valor: z.coerce.number() });
+const Painel = z.object({
+  periodo: z.object({ inicio: z.string(), fim: z.string(), anterior_inicio: z.string(), anterior_fim: z.string() }),
+  indicadores: z.record(Indicador),
+  funil_indicacao: z.array(Etapa),
+  funil_parceiros: z.array(Etapa),
+  atencao: z.object({ cadastros_na_fila: z.coerce.number(), reunioes_7_dias: z.coerce.number(), planos_atrasados: z.coerce.number(), comissoes_a_pagar: z.coerce.number() }),
+});
+// Tipo explícito: com o strict desligado no projeto, o z.infer deixa os campos opcionais
+type Serie = { mes: string; valor: number }[];
+type Painel = {
+  periodo: { inicio: string; fim: string; anterior_inicio: string; anterior_fim: string };
+  indicadores: Record<string, { atual: number; anterior: number; serie: Serie }>;
+  funil_indicacao: { etapa: string; valor: number }[];
+  funil_parceiros: { etapa: string; valor: number }[];
+  atencao: { cadastros_na_fila: number; reunioes_7_dias: number; planos_atrasados: number; comissoes_a_pagar: number };
+};
+
+type Periodo = "mes" | "trimestre" | "semestre" | "ano";
+const PERIODOS: { id: Periodo; rotulo: string }[] = [
+  { id: "mes", rotulo: "Este mês" }, { id: "trimestre", rotulo: "Este trimestre" }, { id: "semestre", rotulo: "Últimos 6 meses" }, { id: "ano", rotulo: "Este ano" },
+];
 const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 function intervalo(p: Periodo) {
-  const hoje = new Date();
-  const ini = p === "mes" ? new Date(hoje.getFullYear(), hoje.getMonth(), 1)
-    : p === "trimestre" ? new Date(hoje.getFullYear(), Math.floor(hoje.getMonth() / 3) * 3, 1)
-    : new Date(hoje.getFullYear(), 0, 1);
-  return { inicio: iso(ini), fim: iso(hoje) };
+  const h = new Date();
+  const ini = p === "mes" ? new Date(h.getFullYear(), h.getMonth(), 1)
+    : p === "trimestre" ? new Date(h.getFullYear(), Math.floor(h.getMonth() / 3) * 3, 1)
+    : p === "semestre" ? new Date(h.getFullYear(), h.getMonth() - 5, 1)
+    : new Date(h.getFullYear(), 0, 1);
+  return { inicio: iso(ini), fim: iso(h) };
 }
+
+// Indicadores de apoio, na ordem da jornada. `link` leva à lista que explica o número.
+const KPIS: { chave: string; rotulo: string; dica: string; dinheiro?: boolean; link: string }[] = [
+  { chave: "diagnosticos", rotulo: "Diagnósticos pedidos", dica: "Clientes de parceiros que pediram a reunião ou fizeram o autodiagnóstico", link: "/app/diagnosticos" },
+  { chave: "candidatos", rotulo: "Candidatos a parceiro", dica: "Empresas que se cadastraram pela página querendo ser parceiras", link: "/app/candidatos/funil" },
+  { chave: "novos_parceiros", rotulo: "Novos parceiros com contrato", dica: "Parceiros comerciais que assinaram no período", link: "/app/parceiros" },
+  { chave: "empresas", rotulo: "Empresas na comunidade", dica: "Clientes do grupo e empresas que se cadastraram para entrar na comunidade", link: "/app/parceiros" },
+  { chave: "indicacoes_grupo", rotulo: "Indicações do grupo", dica: "Parceiros que o grupo indicou para os seus clientes", link: "/app/indicacoes" },
+  { chave: "comissoes_pagas", rotulo: "Comissões pagas", dica: "Valor pago aos parceiros no período", dinheiro: true, link: "/app/comissoes" },
+];
+const HEROI = { chave: "clientes_fechados", rotulo: "Clientes fechados por indicação de parceiros", link: "/app/diagnosticos" };
+const NOMES: Record<string, string> = Object.fromEntries([...KPIS, HEROI].map((k) => [k.chave, k.rotulo]));
 const MESES = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
+const rotuloMes = (m: string) => `${MESES[Number(m.slice(5, 7)) - 1]}${m.slice(5, 7) === "01" ? ` ${m.slice(2, 4)}` : ""}`;
 
-const config = {
-  cadastros: { label: "Cadastros", color: "hsl(var(--chart-2))" },
-  indicacoes: { label: "Indicações", color: "hsl(var(--chart-1))" },
-  fechados: { label: "Clientes fechados", color: "hsl(var(--chart-3))" },
-} satisfies ChartConfig;
-
-function Numero({ rotulo, valor, destaque, largo }: { rotulo: string; valor: string; destaque?: boolean; largo?: boolean }) {
+function Variacao({ atual, anterior, dinheiro }: { atual: number; anterior: number; dinheiro?: boolean }) {
+  const dif = atual - anterior;
+  const Icone = dif > 0 ? ArrowUpRight : dif < 0 ? ArrowDownRight : Minus;
+  const valor = dinheiro ? moedaCurta(Math.abs(dif)) : numeroCurto(Math.abs(dif));
+  const texto = dif === 0 ? "igual ao período anterior" : dif > 0 ? `+${valor} sobre o período anterior` : `${valor} a menos que o período anterior`;
   return (
-    <div className={cn("min-w-0 rounded-[14px] border bg-card p-4", destaque ? "border-menta-500/30" : "border-white/10", largo && "col-span-2 lg:col-span-1")}>
-      <dt className="text-sm text-muted-foreground">{rotulo}</dt>
-      <dd className="mt-1 break-words text-[1.5rem] font-bold leading-tight tabular-nums sm:text-[1.75rem]">{valor}</dd>
+    <p className={cn("mt-1 inline-flex items-center gap-1 text-xs", dif > 0 ? "text-menta-400" : "text-muted-foreground")}>
+      <Icone className="h-3.5 w-3.5 shrink-0" aria-hidden />{texto}
+    </p>
+  );
+}
+
+// Minigráfico de 12 meses em barras CSS; os meses do período escolhido em menta
+function Mini({ serie, inicio, alto }: { serie: { mes: string; valor: number }[]; inicio: string; alto?: boolean }) {
+  const max = Math.max(1, ...serie.map((s) => s.valor));
+  return (
+    <div className={cn("mt-3 flex items-end gap-[3px]", alto ? "mt-auto h-24 pt-4" : "h-8")} aria-hidden>
+      {serie.map((s) => (
+        <span key={s.mes} className={cn("flex-1 rounded-[2px]", s.mes >= inicio.slice(0, 7) ? "bg-menta-500" : "bg-[hsl(var(--chart-muted))]")}
+          style={{ height: `${Math.max(6, (s.valor / max) * 100)}%`, opacity: s.valor ? 1 : 0.45 }} />
+      ))}
     </div>
+  );
+}
+
+function Funil({ titulo, leitura, etapas, link, coorte }: { titulo: string; leitura: string; etapas: { etapa: string; valor: number }[]; link: string; coorte?: boolean }) {
+  const max = Math.max(1, ...etapas.map((e) => e.valor));
+  return (
+    <section className="min-w-0 rounded-[18px] border border-white/10 bg-card p-4 sm:p-6" aria-label={titulo}>
+      <h2 className="text-[1.25rem] font-semibold tracking-[-0.017em]">{titulo}</h2>
+      <p className="mb-4 mt-1 text-sm text-muted-foreground">{leitura}</p>
+      <ol className="space-y-3">
+        {etapas.map((e, i) => {
+          const taxa = coorte && i > 0 && etapas[i - 1].valor > 0 ? Math.round((e.valor / etapas[i - 1].valor) * 100) : null;
+          return (
+            <li key={e.etapa}>
+              <div className="mb-1 flex items-baseline justify-between gap-2 text-sm">
+                <span className="min-w-0">{e.etapa}</span>
+                <span className="shrink-0 tabular-nums"><strong>{e.valor.toLocaleString("pt-BR")}</strong>{taxa !== null && <span className="ml-2 text-xs text-muted-foreground">{taxa}% da etapa anterior</span>}</span>
+              </div>
+              <div className="h-2.5 rounded-full bg-white/5">
+                <div className={cn("h-full rounded-full", i === 0 ? "bg-menta-500" : "bg-menta-500/60")} style={{ width: `${(e.valor / max) * 100}%`, minWidth: e.valor ? 6 : 0 }} />
+              </div>
+            </li>
+          );
+        })}
+      </ol>
+      <Link to={link} className="mt-4 inline-flex items-center gap-1 text-sm text-menta-400 hover:underline">Ver a lista <ArrowRight className="h-3.5 w-3.5" aria-hidden /></Link>
+    </section>
   );
 }
 
 export default function Resultados() {
   const { isParcerias } = useAuth();
-  const [periodo, setPeriodo] = useState<Periodo>("trimestre");
+  const [params, setParams] = useSearchParams();
+  const periodo = (PERIODOS.some((p) => p.id === params.get("periodo")) ? params.get("periodo") : "trimestre") as Periodo;
+  const foco = params.get("indicador") && NOMES[params.get("indicador")!] ? params.get("indicador")! : HEROI.chave;
+  const mudar = (k: string, v: string) => setParams((a) => { const n = new URLSearchParams(a); n.set(k, v); return n; }, { replace: true });
+  const [verDados, setVerDados] = useState(false);
   const { inicio, fim } = intervalo(periodo);
   const q = useQuery({
-    queryKey: ["resultados", inicio, fim], enabled: isParcerias,
+    queryKey: ["resultados-painel", inicio, fim], enabled: isParcerias,
     queryFn: async () => {
-      const { data, error } = await supabase.rpc("resultados_periodo" as any, { p_inicio: inicio, p_fim: fim });
+      const { data, error } = await supabase.rpc("resultados_painel" as any, { p_inicio: inicio, p_fim: fim });
       if (error) throw error;
-      return data as Dados;
+      return Painel.parse(data) as unknown as Painel;
     },
   });
-  if (!isParcerias) return <div><Cabecalho titulo="Resultados" /><Vazio titulo="Sem permissão">Só a Gestão vê os resultados.</Vazio></div>;
-  const n = q.data?.numeros;
-  const serie = (q.data?.serie ?? []).map((s) => ({ ...s, rotulo: MESES[Number(s.mes.slice(5, 7)) - 1] }));
-  const vazio = !!q.data && serie.every((s) => !s.cadastros && !s.indicacoes && !s.fechados);
+  const d = q.data;
+  const serieFoco = useMemo(() => (d?.indicadores[foco]?.serie ?? []).map((s) => ({ ...s, rotulo: rotuloMes(s.mes), noPeriodo: s.mes >= inicio.slice(0, 7) })), [d, foco, inicio]);
+  const dinheiroFoco = KPIS.find((k) => k.chave === foco)?.dinheiro;
+  const config = { valor: { label: NOMES[foco], color: "hsl(var(--chart-1))" } } satisfies ChartConfig;
+
+  const seletor = (
+    <div role="radiogroup" aria-label="Período" className="flex flex-wrap gap-1 rounded-[10px] border border-white/10 bg-card p-1">
+      {PERIODOS.map((p) => (
+        <button key={p.id} type="button" role="radio" aria-checked={periodo === p.id} onClick={() => mudar("periodo", p.id)}
+          className={cn("min-h-9 rounded-[8px] px-3 text-sm font-medium text-muted-foreground hover:text-foreground", periodo === p.id && "bg-white/10 text-foreground")}>{p.rotulo}</button>
+      ))}
+    </div>
+  );
+  const cab = <Cabecalho titulo="Resultados" descricao="O programa está trazendo clientes, parceiros e receita para a Wise?" acoes={isParcerias ? seletor : undefined} />;
+  if (!isParcerias) return <div>{cab}<Vazio titulo="Sem permissão">Só a Gestão vê os resultados.</Vazio></div>;
+  if (q.isLoading) return <div>{cab}<Carregando /></div>;
+  if (q.error || !d) return <div>{cab}<ErroCarga erro={q.error} aoTentar={() => q.refetch()} /></div>;
+
+  const heroi = d.indicadores[HEROI.chave];
+  const comparacao = `${d.periodo.anterior_inicio.split("-").reverse().join("/")} a ${d.periodo.anterior_fim.split("-").reverse().join("/")}`;
+  const atencao = [
+    { n: d.atencao.cadastros_na_fila, texto: "cadastros novos esperando contato", link: "/app/candidatos/funil" },
+    { n: d.atencao.reunioes_7_dias, texto: "reuniões de diagnóstico nos próximos 7 dias", link: "/app/diagnosticos" },
+    { n: d.atencao.planos_atrasados, texto: "planos de ação atrasados", link: "/app/diagnosticos" },
+  ];
 
   return (
-    <div>
-      <Cabecalho titulo="Resultados" descricao="O programa está trazendo empresas, indicações e clientes?"
-        acoes={
-          <div role="radiogroup" aria-label="Período" className="flex gap-1 rounded-[10px] border border-white/10 bg-card p-1">
-            {PERIODOS.map((p) => (
-              <button key={p.id} type="button" role="radio" aria-checked={periodo === p.id} onClick={() => setPeriodo(p.id)}
-                className={cn("min-h-9 rounded-[8px] px-3 text-sm font-medium text-muted-foreground hover:text-foreground", periodo === p.id && "bg-white/10 text-foreground")}>{p.rotulo}</button>
-            ))}
-          </div>
-        } />
-      {q.isLoading && <Carregando />}
-      {q.error && <ErroCarga erro={q.error} aoTentar={() => q.refetch()} />}
-      {n && (
-        <>
-          <dl className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-            <Numero rotulo="Cadastros pelas páginas" valor={n.cadastros.toLocaleString("pt-BR")} />
-            <Numero rotulo="Novos parceiros com contrato" valor={n.novos_parceiros.toLocaleString("pt-BR")} />
-            <Numero rotulo="Indicações recebidas" valor={n.indicacoes.toLocaleString("pt-BR")} />
-            <Numero rotulo="Clientes fechados" valor={n.clientes_fechados.toLocaleString("pt-BR")} destaque />
-            <Numero rotulo="Parceiros ativos hoje" valor={n.parceiros_ativos.toLocaleString("pt-BR")} />
-            <Numero rotulo="Comissões pagas" valor={moeda(n.comissoes_pagas)} largo />
-            <Numero rotulo="Comissões a pagar hoje" valor={moeda(n.comissoes_a_pagar)} largo />
-          </dl>
+    <div className="space-y-6">
+      {cab}
 
-          <section aria-labelledby="t-meses" className="mt-8 rounded-[18px] border border-white/10 bg-card p-4 sm:p-6">
-            <h2 id="t-meses" className="text-[1.375rem] font-semibold tracking-[-0.019em]">Últimos seis meses</h2>
-            <p className="mb-4 mt-1 text-sm text-muted-foreground">Cadastros, indicações e clientes fechados por mês.</p>
-            {vazio ? (
-              <p className="py-10 text-center text-sm text-muted-foreground">Ainda não há cadastros nem indicações nestes meses.</p>
-            ) : (
-              <ChartContainer config={config} className="h-[280px] w-full" aria-label="Cadastros, indicações e clientes fechados por mês">
-                <BarChart data={serie} margin={{ left: -16, right: 8 }}>
-                  <CartesianGrid vertical={false} />
-                  <XAxis dataKey="rotulo" tickLine={false} axisLine={false} />
-                  <YAxis allowDecimals={false} tickLine={false} axisLine={false} width={40} />
-                  <ChartTooltip content={<ChartTooltipContent />} />
-                  <ChartLegend content={<ChartLegendContent />} />
-                  <Bar dataKey="cadastros" fill="var(--color-cadastros)" radius={4} />
-                  <Bar dataKey="indicacoes" fill="var(--color-indicacoes)" radius={4} />
-                  <Bar dataKey="fechados" fill="var(--color-fechados)" radius={4} />
-                </BarChart>
-              </ChartContainer>
-            )}
-          </section>
-        </>
-      )}
+      <div className="grid gap-4 lg:grid-cols-12">
+        {/* 1. Número principal */}
+        <Link to={HEROI.link} onClick={(e) => { e.preventDefault(); mudar("indicador", HEROI.chave); }}
+          className={cn("pressionavel flex min-w-0 flex-col rounded-[18px] border bg-card p-5 sm:p-6 lg:col-span-5", foco === HEROI.chave ? "border-menta-500/50" : "border-white/10")}>
+          <p className="text-sm font-semibold text-muted-foreground">{HEROI.rotulo}</p>
+          <p className="mt-2 text-[3rem] font-bold leading-none tracking-[-0.03em] tabular-nums">{heroi.atual.toLocaleString("pt-BR")}</p>
+          <Variacao atual={heroi.atual} anterior={heroi.anterior} />
+          <p className="mt-1 text-xs text-muted-foreground">Comparado com {comparacao}</p>
+          <Mini serie={heroi.serie} inicio={d.periodo.inicio} alto />
+          <p className="mt-2 text-xs text-muted-foreground">Últimos 12 meses</p>
+        </Link>
+
+        {/* 2. Indicadores de apoio: clicar troca o gráfico de tendência */}
+        <ul className="grid min-w-0 grid-cols-2 gap-3 sm:grid-cols-3 lg:col-span-7">
+          {KPIS.map((k) => {
+            const v = d.indicadores[k.chave];
+            return (
+              <li key={k.chave}>
+                <button type="button" onClick={() => mudar("indicador", k.chave)} aria-pressed={foco === k.chave} title={k.dica}
+                  className={cn("pressionavel flex h-full w-full flex-col rounded-[14px] border bg-card p-4 text-left hover:border-menta-500/40",
+                    foco === k.chave ? "border-menta-500/50" : "border-white/10")}>
+                  <span className="text-sm text-muted-foreground">{k.rotulo}</span>
+                  <span className="mt-1 text-[1.5rem] font-bold leading-tight tabular-nums" title={k.dinheiro ? moeda(v.atual) : undefined}>
+                    {k.dinheiro ? moedaCurta(v.atual) : v.atual.toLocaleString("pt-BR")}
+                  </span>
+                  <Variacao atual={v.atual} anterior={v.anterior} dinheiro={k.dinheiro} />
+                  <Mini serie={v.serie} inicio={d.periodo.inicio} />
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+
+      <div className="grid gap-4 lg:grid-cols-12">
+        {/* 3. Tendência do indicador escolhido */}
+        <section aria-labelledby="t-tendencia" className="min-w-0 rounded-[18px] border border-white/10 bg-card p-4 sm:p-6 lg:col-span-8">
+          <div className="flex flex-wrap items-start justify-between gap-2">
+            <div>
+              <h2 id="t-tendencia" className="text-[1.25rem] font-semibold tracking-[-0.017em]">{NOMES[foco]} mês a mês</h2>
+              <p className="mt-1 text-sm text-muted-foreground">Últimos 12 meses. Em menta, os meses do período escolhido. Toque num indicador acima para trocar.</p>
+            </div>
+            <button type="button" className="text-sm text-menta-400 hover:underline" onClick={() => setVerDados((v) => !v)} aria-expanded={verDados}>
+              {verDados ? "Ver gráfico" : "Ver dados"}
+            </button>
+          </div>
+          {verDados ? (
+            <table className="mt-4 w-full text-sm">
+              <thead><tr className="text-left text-muted-foreground"><th className="py-1 font-medium">Mês</th><th className="py-1 text-right font-medium">{NOMES[foco]}</th></tr></thead>
+              <tbody>{serieFoco.map((s) => <tr key={s.mes} className="border-t border-white/5"><td className="py-1.5">{s.mes.split("-").reverse().join("/")}</td><td className="py-1.5 text-right tabular-nums">{dinheiroFoco ? moeda(s.valor) : s.valor.toLocaleString("pt-BR")}</td></tr>)}</tbody>
+            </table>
+          ) : (
+            <ChartContainer config={config} className="mt-4 h-[220px] w-full sm:h-[280px]" role="img"
+              aria-label={`${NOMES[foco]} por mês nos últimos 12 meses: ${serieFoco.map((s) => `${s.rotulo} ${s.valor}`).join(", ")}`}>
+              <BarChart data={serieFoco} margin={{ left: -12, right: 4, top: 8 }}>
+                <CartesianGrid vertical={false} stroke="hsl(var(--chart-grid))" />
+                <XAxis dataKey="rotulo" tickLine={false} axisLine={false} tick={{ fill: "hsl(var(--chart-axis))", fontSize: 12 }} interval="preserveStartEnd" />
+                <YAxis allowDecimals={false} tickLine={false} axisLine={false} width={dinheiroFoco ? 64 : 36}
+                  tick={{ fill: "hsl(var(--chart-axis))", fontSize: 12 }} tickFormatter={(v: number) => (dinheiroFoco ? moedaCurta(v) : numeroCurto(v))} />
+                <ChartTooltip cursor={{ fill: "hsl(var(--chart-grid))" }}
+                  content={<ChartTooltipContent formatter={(v) => <span className="tabular-nums">{dinheiroFoco ? moeda(Number(v)) : Number(v).toLocaleString("pt-BR")}</span>} />} />
+                <Bar dataKey="valor" radius={4}>
+                  {serieFoco.map((s) => <Cell key={s.mes} fill={s.noPeriodo ? "hsl(var(--chart-1))" : "hsl(var(--chart-muted))"} />)}
+                </Bar>
+              </BarChart>
+            </ChartContainer>
+          )}
+        </section>
+
+        {/* 4. O que pede atenção agora */}
+        <section aria-labelledby="t-atencao" className="min-w-0 rounded-[18px] border border-white/10 bg-card p-4 sm:p-6 lg:col-span-4">
+          <h2 id="t-atencao" className="text-[1.25rem] font-semibold tracking-[-0.017em]">Pede atenção agora</h2>
+          <ul className="mt-3 divide-y divide-white/5">
+            {atencao.map((a) => (
+              <li key={a.texto}>
+                <Link to={a.link} className="flex min-h-12 items-center gap-3 py-2 hover:text-menta-400">
+                  <span className={cn("w-10 shrink-0 text-right text-xl font-bold tabular-nums", a.n ? "text-foreground" : "text-muted-foreground")}>{a.n}</span>
+                  <span className="min-w-0 flex-1 text-sm">{a.texto}</span>
+                  <ArrowRight className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
+                </Link>
+              </li>
+            ))}
+            <li>
+              <Link to="/app/comissoes" className="flex min-h-12 items-center gap-3 py-2 hover:text-menta-400">
+                <span className="w-10 shrink-0" aria-hidden />
+                <span className="min-w-0 flex-1 text-sm"><strong className="tabular-nums" title={moeda(d.atencao.comissoes_a_pagar)}>{moedaCurta(d.atencao.comissoes_a_pagar)}</strong> em comissões a pagar</span>
+                <ArrowRight className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
+              </Link>
+            </li>
+          </ul>
+        </section>
+      </div>
+
+      {/* Explicação: as duas jornadas */}
+      <div className="grid gap-4 lg:grid-cols-2">
+        <Funil titulo="Jornada do diagnóstico" coorte link="/app/diagnosticos" etapas={d.funil_indicacao}
+          leitura="Dos clientes que pediram o diagnóstico no período, quantos chegaram a cada etapa." />
+        <Funil titulo="Entrada de parceiros hoje" link="/app/candidatos/funil" etapas={d.funil_parceiros}
+          leitura="Quantas empresas estão em cada fase do funil de parceiros agora, de quem se cadastrou até quem já está ativo." />
+      </div>
     </div>
   );
 }

@@ -1,5 +1,5 @@
 import {
-  Award, BarChart3, Store, Handshake, Home, ListChecks, Send, Settings2, UserPlus, type LucideIcon,
+  Award, BarChart3, GraduationCap, Store, Handshake, Home, ListChecks, Send, Settings2, UserPlus, type LucideIcon,
 } from "lucide-react";
 
 // Arquitetura do portal (v4, 28/11/2026, formulário de simplificação): menos seções, poucas abas, só o que se usa toda semana.
@@ -22,30 +22,34 @@ export const SECOES_INTERNAS: SecaoNav[] = [
     abas: [{ to: "/app", rotulo: "Tarefas", exato: true, papeis: GESTAO }],
   },
   {
-    // Cadastros (29/11/2026): toda a entrada de empresas num lugar só. A fila de quem se cadastrou, o funil da negociação e do
-    // onboarding, a Base Ativa e as campanhas.
+    // Cadastros (30/11/2026): toda a entrada de empresas num lugar só. O funil (com a fila de quem se cadastrou pela página como
+    // primeira coluna), a Base Ativa e as campanhas.
     id: "candidatos", rotulo: "Cadastros", icone: UserPlus, descricao: "Quem chegou, em que etapa está a entrada e de qual campanha veio",
     abas: [
-      { to: "/app/candidatos", rotulo: "Fila", papeis: GESTAO, exato: true },
-      { to: "/app/candidatos/funil", rotulo: "Funil", papeis: GESTAO },
+      { to: "/app/candidatos/funil", rotulo: "Funil", papeis: GESTAO, prefixos: ["/app/candidatos"] },
       { to: "/app/base-ativa", rotulo: "Base Ativa", papeis: GESTAO },
       { to: "/app/candidatos/campanhas", rotulo: "Campanhas", papeis: GESTAO },
     ],
   },
   {
-    // Comunidade (29/11/2026): a vitrine em cartões, todas as empresas em lista (com a ficha de cada uma) e os links do dia a dia.
-    // Ofertas e pedidos saiu: a empresa publica a oferta na própria página, sem passar pela Wise.
-    id: "catalogo", rotulo: "Comunidade", icone: Store, descricao: "Vitrine, todas as empresas e links",
+    // Comunidade (30/11/2026): a vitrine em cartões e todas as empresas em lista (com a ficha de cada uma). Ofertas e pedidos e
+    // Links importantes saíram: a empresa publica a oferta na própria página; os links ficam em Cadastros, Campanhas.
+    id: "catalogo", rotulo: "Comunidade", icone: Store, descricao: "Vitrine e todas as empresas",
     abas: [
       { to: "/app/comunidade", rotulo: "Vitrine", papeis: GESTAO_E_TIME, prefixos: ["/app/comunidade/"] },
       { to: "/app/parceiros", rotulo: "Empresas", papeis: GESTAO, prefixos: ["/app/parceiros/", "/app/catalogo/membros", "/app/catalogo/clientes", "/app/comunicados"] },
-      { to: "/app/links", rotulo: "Links importantes", papeis: GESTAO_E_TIME },
     ],
+  },
+  {
+    // Time do grupo (30/11/2026): as aulas Como vender a Wise Makers. A Gestão edita as aulas em Ajustes, Capacitação.
+    id: "formacao", rotulo: "Formação", icone: GraduationCap, descricao: "Como apresentar e indicar a Wise Makers",
+    abas: [{ to: "/app/formacao", rotulo: "Formação", papeis: TIME }],
   },
   {
     id: "oportunidades", rotulo: "Oportunidades", icone: Handshake, descricao: "Indicações, diagnósticos e comissões",
     abas: [
-      { to: "/app/indicacoes", rotulo: "Indicações", papeis: GESTAO },
+      // 30/11/2026: só as indicações do grupo para parceiros, registradas também por consultores e gestores de projeto
+      { to: "/app/indicacoes", rotulo: "Indicações", papeis: GESTAO_E_TIME },
       { to: "/app/diagnosticos", rotulo: "Diagnósticos", papeis: GESTAO_E_TIME },
       { to: "/app/comissoes", rotulo: "Comissões", papeis: [...GESTAO, ...FINANCEIRO] },
     ],
@@ -83,6 +87,11 @@ export const SECOES_PARCEIRO: SecaoParceiro[] = [
   {
     id: "inicio", rotulo: "Início", icone: Home, descricao: "O que fazer agora",
     abas: [{ to: "/parceiro", rotulo: "Início", exato: true }],
+  },
+  {
+    // Time do grupo (30/11/2026): as aulas Como vender a Wise Makers. A Gestão edita as aulas em Ajustes, Capacitação.
+    id: "formacao", rotulo: "Formação", icone: GraduationCap, descricao: "Como apresentar e indicar a Wise Makers",
+    abas: [{ to: "/app/formacao", rotulo: "Formação", papeis: TIME }],
   },
   {
     id: "oportunidades", rotulo: "Indicar", icone: Send, descricao: "Indicar a Wise Makers e acompanhar quem você indicou",

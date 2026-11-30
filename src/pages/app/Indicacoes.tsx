@@ -30,7 +30,10 @@ type Filtros = {
   de: string; ate: string; aguardando: boolean; paradas: boolean; sla: boolean; qualificadas: boolean;
 };
 
-// Indicações (História 6). Esta tela não mostra comissões; o detalhe só as consulta para quem pode vê-las.
+// Indicações (30/11/2026): só as do grupo (Wise Makers, Tríade, Swallow) para um parceiro da comunidade, registradas por consultores e
+// gestores de projeto. A indicação do parceiro para a Wise chega sozinha em Diagnósticos. Vários parceiros para o mesmo cliente
+// (um RFP) aparecem juntos pelo contador "em avaliação". Esta tela não mostra comissões.
+const SENTIDO = "grupo_para_parceiro";
 export default function Indicacoes() {
   const { perfil } = useAuth();
   const [params, setParams] = useSearchParams();
@@ -80,7 +83,7 @@ export default function Indicacoes() {
   const lista = useMemo(() => {
     const f = filtros;
     return (consulta.data ?? []).filter((i) =>
-      (f.sentido === TODOS || i.sentido === f.sentido)
+      i.sentido === SENTIDO
       && (f.empresa === TODOS || i.empresa_grupo_id === f.empresa)
       && (!f.parceiro || i.parceiro_id === f.parceiro)
       && (f.etapa === TODOS || i.etapa === f.etapa)
@@ -94,7 +97,7 @@ export default function Indicacoes() {
       && (!f.qualificadas || i.qualificada));
   }, [consulta.data, filtros]);
 
-  const temFiltro = filtros.sentido !== TODOS || filtros.empresa !== TODOS || !!filtros.parceiro || filtros.etapa !== TODOS
+  const temFiltro = filtros.empresa !== TODOS || !!filtros.parceiro || filtros.etapa !== TODOS
     || filtros.origem !== TODOS || filtros.icp !== TODOS || !!filtros.de || !!filtros.ate || filtros.aguardando || filtros.paradas
     || filtros.sla || filtros.qualificadas;
 
@@ -104,28 +107,23 @@ export default function Indicacoes() {
   }
 
   const podeRegistrar = !!perfil && PODEM_REGISTRAR.includes(perfil.papel);
+  // O mesmo cliente avaliando vários parceiros (um RFP): conta as indicações por CNPJ ou razão social
+  const chaveCliente = (i: Indicacao) => (i.cliente?.cnpj || i.cliente?.razao_social || i.id).toLowerCase();
+  const porCliente = new Map<string, number>();
+  for (const i of consulta.data ?? []) if (i.sentido === SENTIDO) porCliente.set(chaveCliente(i), (porCliente.get(chaveCliente(i)) ?? 0) + 1);
 
   return (
     <div>
       <Cabecalho
         titulo="Indicações"
-        descricao="Indicações nos dois sentidos entre os parceiros e a Wise Makers, a Tríade e a Swallow."
+        descricao="Que parceiros o grupo indicou para cada cliente, e em que pé está cada avaliação?"
         acoes={podeRegistrar && <Button onClick={() => setNovaAberta(true)}><Plus /> Nova indicação</Button>}
       />
 
       {/* Filtros */}
       <section className={cn(CLASSE_CARD, "mb-4 space-y-3 p-4")}>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          <Filtro rotulo="Sentido">
-            <Select value={filtros.sentido} onValueChange={(v) => set("sentido", v)}>
-              <SelectTrigger><SelectValue /></SelectTrigger>
-              <SelectContent>
-                <SelectItem value={TODOS}>Todos</SelectItem>
-                {Object.entries(SENTIDOS).map(([k, v]) => <SelectItem key={k} value={k}>{v}</SelectItem>)}
-              </SelectContent>
-            </Select>
-          </Filtro>
-          <Filtro rotulo="Empresa do grupo">
+          <Filtro rotulo="Empresa do grupo que indicou">
             <Select value={filtros.empresa} onValueChange={(v) => set("empresa", v)}>
               <SelectTrigger><SelectValue /></SelectTrigger>
               <SelectContent>
@@ -217,9 +215,10 @@ export default function Indicacoes() {
                     <span className="min-w-0 font-semibold">{i.cliente?.razao_social}</span>
                     <SeloEstado estado={i.etapa} mapa={ETAPAS_INDICACAO} />
                   </div>
-                  <p className="mt-1 text-sm text-muted-foreground">{i.parceiro?.nome_fantasia} · {i.empresa?.nome}</p>
+                  <p className="mt-1 text-sm text-muted-foreground">Parceiro: {i.parceiro?.nome_fantasia} · por {i.empresa?.nome}</p>
+                  {i.necessidade && <p className="mt-1 line-clamp-2 text-sm">{i.necessidade}</p>}
                   <p className="mt-1 text-xs text-muted-foreground">
-                    {data(i.data)} · {rotulo(SENTIDOS, i.sentido)} · {rotulo(ORIGENS_INDICACAO, i.origem)}
+                    {data(i.data)}{(porCliente.get(chaveCliente(i)) ?? 1) > 1 ? ` · ${porCliente.get(chaveCliente(i))} parceiros em avaliação` : ""}
                   </p>
                   <div className="mt-2 flex flex-wrap items-center gap-2 text-xs">
                     {i.nota_qualidade != null && <span className="font-medium">Nota {i.nota_qualidade}</span>}
@@ -239,10 +238,9 @@ export default function Indicacoes() {
                 <TableRow>
                   <TableHead>Data</TableHead>
                   <TableHead>Cliente</TableHead>
-                  <TableHead>Parceiro</TableHead>
-                  <TableHead>Empresa</TableHead>
-                  <TableHead>Sentido</TableHead>
-                  <TableHead>Origem</TableHead>
+                  <TableHead>Parceiro indicado</TableHead>
+                  <TableHead>Quem indicou</TableHead>
+                  <TableHead>O que foi indicado</TableHead>
                   <TableHead>Etapa</TableHead>
                   <TableHead className="text-right">Nota</TableHead>
                   <TableHead className="text-right">Valor base</TableHead>
@@ -259,8 +257,10 @@ export default function Indicacoes() {
                     </TableCell>
                     <TableCell className="max-w-[180px] truncate">{i.parceiro?.nome_fantasia}</TableCell>
                     <TableCell className="whitespace-nowrap">{i.empresa?.nome}</TableCell>
-                    <TableCell className="whitespace-nowrap text-xs">{i.sentido === "parceiro_para_grupo" ? "Recebida" : "Enviada"}</TableCell>
-                    <TableCell className="whitespace-nowrap text-xs">{rotulo(ORIGENS_INDICACAO, i.origem)}</TableCell>
+                    <TableCell className="max-w-[260px] text-xs">
+                      <span className="line-clamp-2">{i.necessidade ?? ""}</span>
+                      {(porCliente.get(chaveCliente(i)) ?? 1) > 1 && <span className="text-muted-foreground">{porCliente.get(chaveCliente(i))} parceiros em avaliação</span>}
+                    </TableCell>
                     <TableCell><SeloEstado estado={i.etapa} mapa={ETAPAS_INDICACAO} /></TableCell>
                     <TableCell className="whitespace-nowrap text-right font-medium">{i.nota_qualidade ?? ""}</TableCell>
                     <TableCell className="whitespace-nowrap text-right">{i.valor_base != null ? moeda(i.valor_base) : ""}</TableCell>
@@ -270,14 +270,12 @@ export default function Indicacoes() {
               </TableBody>
             </Table>
           </div>
-          <p className="mt-2 hidden text-xs text-muted-foreground md:block">
-            Recebida: do parceiro para o grupo. Enviada: do grupo para o parceiro.
-          </p>
         </>
       )}
 
       {podeRegistrar && (
         <NovaIndicacaoDialog aberto={novaAberta} onOpenChange={setNovaAberta} parceiroInicial={filtros.parceiro}
+          sentidoFixo={SENTIDO} empresaInicial={perfil?.empresa_grupo_id ?? null}
           onCriada={(id) => abrirDetalhe(id)} />
       )}
       <DetalheIndicacao id={detalheId} onOpenChange={(a) => !a && abrirDetalhe(null)} />

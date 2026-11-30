@@ -21,8 +21,10 @@ const ZONA_PERDAS = "perdas";
 const PERDA_PADRAO = "sem_interesse";
 
 export function QuadroFunil({
-  parceiros, etapas, vinculos, categorias, passos, podeEditar,
+  parceiros, etapas, vinculos, categorias, passos, podeEditar, antes,
 }: {
+  /** Coluna que vem antes das etapas (30/11/2026: os cadastros feitos pela página) */
+  antes?: ReactNode;
   parceiros: ParceiroLista[];
   etapas: Etapa[];
   vinculos: ParceiroCategoria[];
@@ -110,6 +112,7 @@ export function QuadroFunil({
           role="region"
           aria-label="Quadro do funil de parceiros, role para o lado para ver todas as etapas"
         >
+          {antes}
           {funil.map((e) => {
             const daEtapa = lista.filter((p) => p.etapa === e.codigo);
             return (

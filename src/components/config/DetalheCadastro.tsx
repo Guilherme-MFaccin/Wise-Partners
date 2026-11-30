@@ -40,7 +40,7 @@ function Grupo({ titulo, children }: { titulo: string; children: ReactNode }) {
   );
 }
 
-export function DetalheCadastro({ c, grupo, fechar }: { c: CadastroCompleto | null; grupo: (ids?: string[]) => string; fechar: () => void }) {
+export function DetalheCadastro({ c, grupo, fechar, acoes }: { c: CadastroCompleto | null; grupo: (ids?: string[]) => string; fechar: () => void; acoes?: ReactNode }) {
   return (
     <Sheet open={!!c} onOpenChange={(v) => !v && fechar()}>
       <SheetContent className="w-full overflow-y-auto sm:max-w-lg">
@@ -56,6 +56,7 @@ export function DetalheCadastro({ c, grupo, fechar }: { c: CadastroCompleto | nu
               <a href={`tel:+${foneWhats(c.whatsapp)}`} className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-white/15 px-3 text-sm hover:bg-white/5"><Phone className="h-4 w-4" aria-hidden /> Ligar</a>
               <a href={`mailto:${c.email}`} className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-white/15 px-3 text-sm hover:bg-white/5"><Mail className="h-4 w-4" aria-hidden /> E-mail</a>
             </div>
+            {acoes && <div className="mt-4 space-y-3 rounded-[14px] border border-white/10 p-3">{acoes}</div>}
             <div className="mt-5 space-y-4">
               <Grupo titulo="Contato">
                 <Linha rotulo="Nome">{c.nome}</Linha>
