@@ -1,6 +1,8 @@
-// Gateway único de IA (briefing técnico, seção 5). Recebe { tarefa, entrada }, chama o provedor
-// configurado (AI_PROVIDER, AI_API_KEY, AI_MODEL) e devolve JSON validado por zod.
+// Gateway único de IA (briefing técnico, seção 5). Recebe { tarefa, entrada }, chama o provedor e devolve JSON validado por zod.
 // A IA nunca grava nada: o resultado volta para revisão do usuário.
+// Padrão desde 30/11/2026: Claude Haiku 5.5 com a mesma chave da leitura de contatos (ANTHROPIC_API_KEY; modelo em CLAUDE_MODEL).
+// Outros provedores continuam possíveis por AI_PROVIDER, AI_API_KEY e AI_MODEL.
+import Anthropic from "npm:@anthropic-ai/sdk@1.8.0";
 import { z } from "npm:zod@3";
 import { extractText, getDocumentProxy } from "npm:unpdf@1.9.1";
 import { cors, erro, json } from "../_shared/cors.ts";
@@ -146,28 +148,34 @@ async function textoDoPdf(base64: string) {
 }
 
 async function chamarProvedor(sistema: string, usuario: string, anexo?: Anexo): Promise<string> {
-  const provedor = (Deno.env.get("AI_PROVIDER") ?? "lovable").toLowerCase();
-  const chave = Deno.env.get("AI_API_KEY") ?? (provedor === "lovable" ? Deno.env.get("LOVABLE_API_KEY") : undefined);
-  if (!chave) throw new Error("IA não configurada: defina AI_PROVIDER e AI_API_KEY nas variáveis das Edge Functions.");
+  const chaveAnthropic = Deno.env.get("ANTHROPIC_API_KEY");
+  const provedor = (Deno.env.get("AI_PROVIDER") ?? (chaveAnthropic ? "anthropic" : "lovable")).toLowerCase();
+  const chave = provedor === "anthropic" ? (chaveAnthropic ?? Deno.env.get("AI_API_KEY"))
+    : Deno.env.get("AI_API_KEY") ?? (provedor === "lovable" ? Deno.env.get("LOVABLE_API_KEY") : undefined);
+  if (!chave) throw new Error("A IA ainda não foi ligada: falta a chave ANTHROPIC_API_KEY nos segredos das Edge Functions do Supabase.");
 
   if (provedor === "anthropic") {
-    const conteudo: any[] = [];
-    if (anexo?.tipo === "imagem") conteudo.push({ type: "image", source: { type: "base64", media_type: anexo.mime, data: anexo.base64 } });
+    const conteudo: Anthropic.ContentBlockParam[] = [];
+    if (anexo?.tipo === "imagem") conteudo.push({ type: "image", source: { type: "base64", media_type: anexo.mime as "image/png", data: anexo.base64 } });
     if (anexo?.tipo === "pdf") conteudo.push({ type: "document", source: { type: "base64", media_type: "application/pdf", data: anexo.base64 } });
     conteudo.push({ type: "text", text: usuario });
-    const r = await fetch("https://api.anthropic.com/v1/messages", {
-      method: "POST",
-      headers: { "x-api-key": chave, "anthropic-version": "2023-06-01", "content-type": "application/json" },
-      body: JSON.stringify({
-        model: Deno.env.get("AI_MODEL") ?? "claude-sonnet-5-5",
-        max_tokens: 8000,
+    const cliente = new Anthropic({ apiKey: chave });
+    try {
+      const r = await cliente.messages.create({
+        model: Deno.env.get("CLAUDE_MODEL") || Deno.env.get("AI_MODEL") || "claude-haiku-5-5",
+        max_tokens: 16000,
         system: sistema,
+        output_config: { effort: "medium" },
         messages: [{ role: "user", content: conteudo }],
-      }),
-    });
-    if (!r.ok) throw new Error(`Provedor de IA respondeu ${r.status}: ${(await r.text()).slice(0, 300)}`);
-    const d = await r.json();
-    return (d.content ?? []).filter((c: any) => c.type === "text").map((c: any) => c.text).join("");
+      });
+      if (r.stop_reason === "refusal") throw new Error("A IA não conseguiu responder a este pedido.");
+      return r.content.filter((c) => c.type === "text").map((c) => (c as Anthropic.TextBlock).text).join("");
+    } catch (e) {
+      if (e instanceof Anthropic.AuthenticationError) throw new Error("A chave da IA foi recusada. Confira ANTHROPIC_API_KEY nos segredos do Supabase.");
+      if (e instanceof Anthropic.RateLimitError) throw new Error("Limite de uso da IA atingido. Tente de novo em alguns minutos.");
+      if (e instanceof Anthropic.APIError) throw new Error(`A IA respondeu com erro ${e.status}. Tente de novo.`);
+      throw e;
+    }
   }
 
   // Provedores compatíveis com a API de chat da OpenAI (Lovable AI, OpenAI, Gemini)

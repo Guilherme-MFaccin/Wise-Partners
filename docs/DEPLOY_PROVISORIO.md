@@ -175,3 +175,9 @@ Variáveis: `SUPABASE_ACCESS_TOKEN`, `NETLIFY_AUTH_TOKEN` e o Reference ID (`REF
 * Site publicado: Cadastros com Fila, Funil, Base Ativa e Campanhas; Comunidade com Vitrine, Empresas e Links importantes; fila com todos os dados do formulário; Registrar contato com Importar a conversa; ficha sem aprovação do Diretor, contrato só para parceiro e entidade.
 * Conferido em produção: migração registrada; nenhuma oferta em validação; aprovação do Diretor sempre liberada; a função responde "Não autenticado" sem login; rotas novas levam ao login em 375 px sem erro. A sincronização de tarefas rodou e fechou as duas tarefas "Aprovar a assinatura" que tinham ficado abertas.
 * Fica com o patrocinador: criar a chave da API da Anthropic e salvar como `ANTHROPIC_API_KEY` no Supabase.
+
+## Ajuste de 30/11/2026 (Claude Haiku 5.5 como padrão da IA)
+
+* Segredo `CLAUDE_MODEL = claude-haiku-5-5` gravado nas Edge Functions. As funções `ler-contato` (leitura de conversas) e `ai-gateway` (dossiê, RFP, leitura de print) usam esse modelo e a mesma chave `ANTHROPIC_API_KEY`. Para trocar de modelo, mude só o segredo (ex.: `claude-sonnet-5-5`), sem publicar nada.
+* O Haiku 5.5 não tem reserva automática quando recusa um pedido; a reserva liga sozinha se o modelo for trocado para Opus 5.5 ou Sonnet 5.5.
+* Funções publicadas de novo. Falta o patrocinador criar a chave da Anthropic e salvar como `ANTHROPIC_API_KEY`.

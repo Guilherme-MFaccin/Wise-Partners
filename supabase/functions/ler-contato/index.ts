@@ -1,7 +1,8 @@
 // Lê um arquivo de contato (transcrição de reunião em PDF, e-mail, print de conversa, documento ou texto colado) com o Claude
 // e propõe o que muda na ficha: resumo, próximo passo, tarefas novas, tarefas abertas que a conversa resolveu e a etapa do funil.
 // Nada é gravado aqui além do registro da leitura: a pessoa confere e confirma no portal (registrar_contato_lido).
-// Chave: ANTHROPIC_API_KEY nos segredos das Edge Functions. Modelo: CLAUDE_MODEL (padrão claude-opus-5-5).
+// Chave: ANTHROPIC_API_KEY nos segredos das Edge Functions. Modelo: CLAUDE_MODEL (padrão claude-haiku-5-5, escolhido pelo
+// patrocinador em 30/11/2026 pelo custo: centavos por reunião).
 import Anthropic from "npm:@anthropic-ai/sdk@1.8.0";
 import { z } from "npm:zod@3";
 import { cors, erro, json } from "../_shared/cors.ts";
@@ -102,13 +103,15 @@ function blocoDoContato(arquivo: Arquivo | null, texto: string | null): Bloco[] 
   return blocos;
 }
 
+const MODELO = Deno.env.get("CLAUDE_MODEL") || "claude-haiku-5-5";
+// Reserva automática quando o modelo recusa: só existe para Opus 5.5, Sonnet 5.5 e Fable. O Haiku 5.5 não tem.
+const TEM_RESERVA = /^claude-(opus-5-5|sonnet-5-5|fable-5)/.test(MODELO);
+
 async function perguntar<T>(cliente: Anthropic, contato: Bloco[], instrucao: string, esquema: object, validar: z.ZodType<T>) {
   const params = {
-    model: Deno.env.get("CLAUDE_MODEL") ?? "claude-opus-5-5",
+    model: MODELO,
     max_tokens: 16000,
-    betas: ["server-side-fallback-2026-07-01"],
-    // Se o modelo principal recusar, a API tenta de novo num modelo de reserva dentro da mesma chamada
-    fallbacks: "default",
+    ...(TEM_RESERVA ? { betas: ["server-side-fallback-2026-07-01"], fallbacks: "default" } : {}),
     system: SISTEMA,
     output_config: { effort: "medium", format: { type: "json_schema", schema: esquema } },
     messages: [{ role: "user", content: [...contato, { type: "text", text: instrucao }] }],
