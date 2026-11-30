@@ -181,3 +181,10 @@ Variáveis: `SUPABASE_ACCESS_TOKEN`, `NETLIFY_AUTH_TOKEN` e o Reference ID (`REF
 * Segredo `CLAUDE_MODEL = claude-haiku-5-5` gravado nas Edge Functions. As funções `ler-contato` (leitura de conversas) e `ai-gateway` (dossiê, RFP, leitura de print) usam esse modelo e a mesma chave `ANTHROPIC_API_KEY`. Para trocar de modelo, mude só o segredo (ex.: `claude-sonnet-5-5`), sem publicar nada.
 * O Haiku 5.5 não tem reserva automática quando recusa um pedido; a reserva liga sozinha se o modelo for trocado para Opus 5.5 ou Sonnet 5.5.
 * Funções publicadas de novo. Falta o patrocinador criar a chave da Anthropic e salvar como `ANTHROPIC_API_KEY`.
+
+## Publicação de 30/11/2026 (funil com a fila, Base Ativa com proposta, Oportunidades e Resultados por jornada)
+
+* Migrações `20261130000046` (Base Ativa com a situação "proposta", reunião de diagnóstico como tarefa na data marcada, `resultados_painel`) e `20261130000047` (jornada do diagnóstico em três etapas, depois de ver em produção uma reunião feita com cliente fora do perfil) aplicadas e registradas.
+* Dado de produção pedido pelo patrocinador: Bioma Equilíbrio no Base Ativa como "Proposta feita" (interessado, sem contrato), sem data da proposta.
+* Site publicado: Cadastros com Funil (a fila da página como primeira coluna), Base Ativa e Campanhas; filtros da vitrine com contagens que respeitam os outros filtros; Links importantes fora da Comunidade e Formação para o Time do grupo; Indicações só do grupo para parceiros, abertas ao Time do grupo; calendário de diagnósticos; Resultados por jornada.
+* Conferido em produção, com sessão simulada de uma pessoa real da Gestão (somente leitura, desfeita no fim): `resultados_painel` responde com os sete indicadores e funis coerentes; uma proposta no Base Ativa. Rotas novas e antigas levam ao login em 375 px sem erro.

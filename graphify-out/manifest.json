@@ -1794,9 +1794,9 @@
     "semantic_hash": "a511c6a74dc2d2da16940b98d123faf6"
   },
   "docs/DEPLOY_PROVISORIO.md": {
-    "mtime": 1796050060.1510084,
-    "seen": 1796050067.1055057,
-    "ast_hash": "84d5fac8c6de6b0c57f3f322321dd70e",
+    "mtime": 1796065291.4659016,
+    "seen": 1796065294.687328,
+    "ast_hash": "d3c4dab39c0d64f6bb512be2de69db50",
     "semantic_hash": ""
   },
   "docs/LANDING_CLIENTES.md": {
@@ -2187,6 +2187,12 @@
     "mtime": 1796064630.3240817,
     "seen": 1796064825.5058737,
     "ast_hash": "3ad56f59e7295c10733e872556f7e924",
+    "semantic_hash": ""
+  },
+  "supabase/migrations/20261130000047_resultados_funil_diagnostico.sql": {
+    "mtime": 1796065255.8235774,
+    "seen": 1796065294.6872659,
+    "ast_hash": "2688dbd92ca238fc50f975748a210b3b",
     "semantic_hash": ""
   },
   "package-lock.json": {
