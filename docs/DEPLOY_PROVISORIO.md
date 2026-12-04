@@ -218,3 +218,10 @@ Variáveis: `SUPABASE_ACCESS_TOKEN`, `NETLIFY_AUTH_TOKEN` e o Reference ID (`REF
 * Robô 1.1.1 instalado pelo patrocinador no Mac da Wise e conectado pelo código QR do portal; 113 grupos vistos. A 1.1.0 não conectava (erro 405 do WhatsApp por versão antiga do WhatsApp Web); a 1.1.1 consulta a versão atual antes de conectar.
 * Migração `20261204000052` aplicada e registrada: grupo com "| Wise Partners" no nome liga sozinho (o que o robô vê pela primeira vez ou o renomeado para o padrão) e a empresa é preenchida quando o nome antes do "|" bate com uma empresa só. Na aplicação, 13 grupos foram ligados, 9 já com a empresa.
 * Site publicado: a lista de grupos se atualiza com o sinal do robô e a tela explica a regra.
+
+## Publicação de 04/12/2026, à noite (Mensagens)
+
+* Migração `20261204000053` aplicada e registrada: fila `whatsapp_envios` (mensagem, criar grupo, convite, foto), limites por minuto e por dia, balde privado `whatsapp` para as fotos dos grupos e para as fotos geradas no portal, modo rápido do robô com Mensagens aberta e a lista `mensageria_grupos`.
+* Função `whatsapp-robo` publicada com as ações `ciclo`, `resultado` e `foto`. Conferido em produção: um ciclo vazio respondeu com os 13 grupos ligados, nenhum pedido na fila e intervalo de 30 segundos. O robô 1.1.1 segue funcionando com a função nova até ser trocado.
+* Site publicado com a aba Tarefas, Mensagens (só Gestão).
+* Robô 1.2.0 entregue ao patrocinador em zip (com o `config.json`, fora do repositório). A reinstalação mantém a sessão do WhatsApp.
