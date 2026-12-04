@@ -14,6 +14,8 @@ import { toastErro } from "@/lib/erros";
 import { TIPOS_CONTATO } from "@/lib/rotulos";
 import { Campo } from "@/components/parceiros/ui";
 import { ImportarArquivo, RevisaoLeitura, lerContatoComIA, type LeituraContato } from "./LeituraIA";
+
+const localDe = (iso: string) => { const d = new Date(iso); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 16); };
 import {
   invalidarParceiro, nomeArquivoSeguro, passoAtivo, perfisInternos, podeRegistrarContato, usePerfis,
   useProximosPassos, useTiposAtividade,
@@ -41,9 +43,15 @@ function agoraLocal() {
 }
 
 // Registro rápido de ponto de contato (história 2, FR-020 a FR-025). Meta: menos de 1 minuto no celular.
+// Conversa que chegou sozinha (Read AI ou WhatsApp) para conferir: abre o diálogo já preenchido com a leitura da IA
+export type ConversaPendente = {
+  id: string; titulo: string | null; texto: string | null; parceiro_id: string | null; ocorrida_em: string | null;
+  resultado: { leitura?: LeituraContato; etapa_atual?: string; erro?: string } | null;
+};
+
 export function RegistroContatoDialog({
-  aberto, onOpenChange, parceiroIdInicial,
-}: { aberto: boolean; onOpenChange: (v: boolean) => void; parceiroIdInicial: string | null }) {
+  aberto, onOpenChange, parceiroIdInicial, conversa,
+}: { aberto: boolean; onOpenChange: (v: boolean) => void; parceiroIdInicial: string | null; conversa?: ConversaPendente | null }) {
   const { perfil } = useAuth();
   const qc = useQueryClient();
   const { data: tipos = [] } = useTiposAtividade();
@@ -84,7 +92,28 @@ export function RegistroContatoDialog({
     setPasso({ descricao: "", data: "", responsavel_id: "" });
     setIa(null);
     setNomeLido(null);
-  }, [aberto, parceiroIdInicial]);
+    if (conversa) {
+      setParceiroId(conversa.parceiro_id);
+      setTexto(conversa.texto ?? "");
+      if (conversa.ocorrida_em) setQuando(localDe(conversa.ocorrida_em));
+      const l = conversa.resultado?.leitura;
+      if (l) aplicarLeitura(l, conversa.id, conversa.resultado?.etapa_atual ?? "");
+    }
+  }, [aberto, parceiroIdInicial, conversa]);
+
+  function aplicarLeitura(l: LeituraContato, id: string | null, etapaAtual: string) {
+    setTipo(l.tipo_contato);
+    if (l.data_contato) setQuando(`${l.data_contato}T09:00`);
+    if (l.participantes) setParticipantes(l.participantes);
+    setPasso(l.proximo_passo
+      ? { descricao: l.proximo_passo.descricao, data: l.proximo_passo.data ?? "", responsavel_id: l.proximo_passo.responsavel_id ?? "" }
+      : { descricao: "", data: "", responsavel_id: "" });
+    setIa({ leitura: l, id, etapaAtual });
+    setResumoIA(l.resumo);
+    setNovas(new Set(l.outras_tarefas.map((_, i) => i)));
+    setConcluir(new Set(l.tarefas_concluidas.map((t) => t.tarefa_id)));
+    setMudarEtapa(true);
+  }
 
   async function ler(arquivo: File | null) {
     setLendo(true);
@@ -95,21 +124,10 @@ export function RegistroContatoDialog({
         toast.message("Não deu para saber de qual empresa é esta conversa. Escolha a empresa e importe de novo.");
         return;
       }
-      const l = resposta.leitura;
       setParceiroId(resposta.parceiro_id);
-      setTipo(l.tipo_contato);
-      if (l.data_contato) setQuando(`${l.data_contato}T09:00`);
-      if (l.participantes) setParticipantes(l.participantes);
       if (textoExtraido && !texto.trim()) setTexto(textoExtraido.slice(0, 200000));
       if (arquivo && !anexos.some((a) => a.name === arquivo.name && a.size === arquivo.size)) setAnexos((a) => [...a, arquivo]);
-      setPasso(l.proximo_passo
-        ? { descricao: l.proximo_passo.descricao, data: l.proximo_passo.data ?? "", responsavel_id: l.proximo_passo.responsavel_id ?? "" }
-        : { descricao: "", data: "", responsavel_id: "" });
-      setIa({ leitura: l, id: resposta.leitura_id, etapaAtual: resposta.etapa_atual });
-      setResumoIA(l.resumo);
-      setNovas(new Set(l.outras_tarefas.map((_, i) => i)));
-      setConcluir(new Set(l.tarefas_concluidas.map((t) => t.tarefa_id)));
-      setMudarEtapa(true);
+      aplicarLeitura(resposta.leitura, resposta.leitura_id, resposta.etapa_atual);
       toast.success(resposta.identificacao ? "Conversa lida. A empresa foi identificada pela IA: confira." : "Conversa lida. Confira antes de salvar.");
     } catch (e) {
       toastErro(e);
@@ -159,13 +177,15 @@ export function RegistroContatoDialog({
           p_tarefas: l.outras_tarefas.filter((_, i) => novas.has(i)),
           p_concluir: [...concluir],
           p_etapa: l.etapa_sugerida && mudarEtapa ? l.etapa_sugerida.codigo : null,
-          p_leitura: ia.id,
+          // Conversa que veio da Read AI ou do WhatsApp: é ela que fica marcada como gravada (e a tarefa de conferir fecha)
+          p_leitura: conversa?.id ?? ia.id,
         });
         if (erroIa) throw erroIa;
         const res = r as { tarefas_criadas: number; tarefas_concluidas: number; aviso: string | null };
         invalidarParceiro(qc, parceiroId);
         qc.invalidateQueries({ queryKey: ["tarefas"] });
         qc.invalidateQueries({ queryKey: ["painel"] });
+        qc.invalidateQueries({ queryKey: ["conversas"] });
         toast.success(["Contato registrado", res.tarefas_criadas ? `${res.tarefas_criadas} tarefa(s) criada(s)` : null, res.tarefas_concluidas ? `${res.tarefas_concluidas} concluída(s)` : null].filter(Boolean).join(". ") + ".");
         if (res.aviso) toast.message(res.aviso);
         onOpenChange(false);
@@ -192,8 +212,10 @@ export function RegistroContatoDialog({
           toast.message("O contato foi registrado, mas o próximo passo não. Registre-o na ficha.");
         }
       }
+      if (conversa) await supabase.from("leituras_ia").update({ aplicada_em: new Date().toISOString(), parceiro_id: parceiroId }).eq("id", conversa.id);
       invalidarParceiro(qc, parceiroId);
       qc.invalidateQueries({ queryKey: ["painel"] });
+      qc.invalidateQueries({ queryKey: ["conversas"] });
       toast.success("Contato registrado");
       onOpenChange(false);
     } catch (e) {
@@ -209,8 +231,10 @@ export function RegistroContatoDialog({
     <Dialog open={aberto} onOpenChange={(v) => !salvando && onOpenChange(v)}>
       <DialogContent className="flex h-[100dvh] max-w-2xl flex-col gap-0 p-0 sm:h-auto sm:max-h-[92vh] sm:rounded-[14px]">
         <DialogHeader className="border-b border-white/10 px-4 py-4 text-left sm:px-6">
-          <DialogTitle>Registrar contato</DialogTitle>
-          <DialogDescription>Importe a conversa e a IA preenche, ou escreva duas linhas: o que aconteceu e o próximo passo.</DialogDescription>
+          <DialogTitle>{conversa ? "Conferir conversa" : "Registrar contato"}</DialogTitle>
+          <DialogDescription>{conversa
+            ? `${conversa.titulo ?? "Conversa"}. Confira o que a IA preencheu, ajuste e salve.${conversa.resultado?.leitura ? "" : " A IA ainda não leu: escolha a empresa e toque em Ler o texto colado."}`
+            : "Importe a conversa e a IA preenche, ou escreva duas linhas: o que aconteceu e o próximo passo."}</DialogDescription>
         </DialogHeader>
 
         {!pode ? (

@@ -668,6 +668,31 @@ select p.id, 'demo' || substr(md5(p.id::text), 1, 6) from public.parceiros p
 on conflict do nothing;
 
 -- -------------------------------------------------------------------------------------
+-- Conversas (04/12/2026): uma reunião da Read AI já lida pela IA, um grupo de WhatsApp sem leitura e os grupos do robô
+-- -------------------------------------------------------------------------------------
+insert into public.whatsapp_grupos (jid, nome, participantes, parceiro_id, ativo, lido_ate, ativado_em) values
+  ('120363000000000001@g.us', 'Litoral CRM e Wise Partners', 6, 'd0000000-0000-4000-a000-000000001004', true, now() - interval '1 day', now() - interval '20 days'),
+  ('120363000000000002@g.us', 'Parceiros ERP Paraná', 14, null, true, now() - interval '1 day', now() - interval '10 days'),
+  ('120363000000000003@g.us', 'Família', 9, null, false, null, null),
+  ('120363000000000004@g.us', 'Condomínio Jardim das Flores', 48, null, false, null, null)
+on conflict (jid) do nothing;
+update public.whatsapp_robo set ultimo_sinal = now() - interval '3 minutes', grupos_vistos = 4, versao = '1.0.0' where id = 1;
+insert into public.leituras_ia (origem, estado, externo_id, titulo, texto, parceiro_id, ocorrida_em, modelo, resultado) values
+  ('readai', 'pendente', 'demo-readai-1', 'Alinhamento trimestral com a Litoral CRM',
+   'Reunião: Alinhamento trimestral com a Litoral CRM', 'd0000000-0000-4000-a000-000000001004', now() - interval '2 hours', 'claude-haiku-5-5',
+   jsonb_build_object('etapa_atual', 'parceria_ativa', 'leitura', jsonb_build_object(
+     'tipo_contato', 'reuniao_online', 'data_contato', to_char(current_date, 'YYYY-MM-DD'), 'participantes', 'Diego Fontana (Litoral CRM), Mariana Lopes (Wise)',
+     'resumo', 'Revisão do trimestre. A Litoral indicou dois clientes e quer levar a mentoria mensal para a carteira. Ficou de mandar a lista de eventos do primeiro semestre.',
+     'decisoes', jsonb_build_array('Divulgar a mentoria mensal para a carteira da Litoral'), 'pendencias_wise', jsonb_build_array('Mandar o material da mentoria'),
+     'pendencias_parceiro', jsonb_build_array('Enviar a lista de eventos'),
+     'proximo_passo', jsonb_build_object('descricao', 'Mandar o material da mentoria para a Litoral', 'data', to_char(current_date + 3, 'YYYY-MM-DD'), 'responsavel_id', null),
+     'outras_tarefas', jsonb_build_array(jsonb_build_object('titulo', 'Agendar a apresentação da mentoria para a carteira', 'prazo', to_char(current_date + 7, 'YYYY-MM-DD'), 'responsavel_id', null)),
+     'tarefas_concluidas', '[]'::jsonb, 'etapa_sugerida', null))),
+  ('whatsapp', 'pendente', 'demo-whats-1', 'WhatsApp: Parceiros ERP Paraná (23 mensagens)',
+   '[03/12 09:12] Rafael: Bom dia, pessoal. Alguém tem indicação de cliente para MES?', null, now() - interval '5 hours', null, null)
+on conflict do nothing;
+
+-- -------------------------------------------------------------------------------------
 -- Rotinas: status de atividade, régua, faixas e alertas como no dia a dia
 -- -------------------------------------------------------------------------------------
 -- Campanhas (28/11/2026): acessos de demonstração às páginas, para a aba Campanhas mostrar números

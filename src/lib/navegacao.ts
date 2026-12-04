@@ -19,7 +19,11 @@ const FINANCEIRO = ["financeiro"];
 export const SECOES_INTERNAS: SecaoNav[] = [
   {
     id: "tarefas", rotulo: "Tarefas", icone: ListChecks, descricao: "O que fugiu da regra e precisa de alguém da Wise",
-    abas: [{ to: "/app", rotulo: "Tarefas", exato: true, papeis: GESTAO }],
+    abas: [
+      { to: "/app", rotulo: "Tarefas", exato: true, papeis: GESTAO },
+      // 04/12/2026: reuniões da Read AI e mensagens dos grupos de WhatsApp, já lidas pela IA, para conferir
+      { to: "/app/conversas", rotulo: "Conversas", papeis: GESTAO },
+    ],
   },
   {
     // Cadastros (30/11/2026): toda a entrada de empresas num lugar só. O funil (com a fila de quem se cadastrou pela página como
