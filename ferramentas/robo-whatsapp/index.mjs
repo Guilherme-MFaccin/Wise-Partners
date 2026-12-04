@@ -8,9 +8,9 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import pino from "pino";
 import qrcode from "qrcode-terminal";
-import makeWASocket, { Browsers, DisconnectReason, useMultiFileAuthState } from "baileys";
+import makeWASocket, { Browsers, DisconnectReason, fetchLatestBaileysVersion, useMultiFileAuthState } from "baileys";
 
-const VERSAO = "1.1.0";
+const VERSAO = "1.1.1";
 const pasta = path.dirname(fileURLToPath(import.meta.url));
 const arquivoConfig = path.join(pasta, "config.json");
 if (!fs.existsSync(arquivoConfig)) {
@@ -85,9 +85,22 @@ function textoDa(m) {
 }
 const segundos = (t) => (typeof t === "number" ? t : typeof t?.toNumber === "function" ? t.toNumber() : Number(t));
 
+// 1.1.1: o WhatsApp recusa (erro 405) quem se apresenta com uma versão antiga do WhatsApp Web; por isso o robô pergunta
+// a versão atual antes de conectar. Se a consulta falhar, segue com a versão que a biblioteca conhece.
+async function versaoWhatsApp() {
+  try {
+    const { version } = await fetchLatestBaileysVersion();
+    return version;
+  } catch {
+    return undefined;
+  }
+}
+
 async function iniciar() {
   const { state, saveCreds } = await useMultiFileAuthState(path.join(pasta, "sessao"));
+  const version = await versaoWhatsApp();
   sock = makeWASocket({
+    ...(version ? { version } : {}),
     auth: state,
     logger: pino({ level: "silent" }),
     browser: Browsers.ubuntu("Wise Partners"),
@@ -115,7 +128,7 @@ async function iniciar() {
         avisarConexao("desconectado");
         fs.rmSync(path.join(pasta, "sessao"), { recursive: true, force: true });
       } else {
-        log("Conexão caiu; tentando de novo em 10 segundos.");
+        log(`Conexão caiu (código ${codigo ?? "sem código"}); tentando de novo em 10 segundos.`);
       }
       setTimeout(iniciar, 10_000);
     }
