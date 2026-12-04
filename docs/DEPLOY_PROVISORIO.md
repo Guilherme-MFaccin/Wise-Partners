@@ -188,3 +188,12 @@ Variáveis: `SUPABASE_ACCESS_TOKEN`, `NETLIFY_AUTH_TOKEN` e o Reference ID (`REF
 * Dado de produção pedido pelo patrocinador: Bioma Equilíbrio no Base Ativa como "Proposta feita" (interessado, sem contrato), sem data da proposta.
 * Site publicado: Cadastros com Funil (a fila da página como primeira coluna), Base Ativa e Campanhas; filtros da vitrine com contagens que respeitam os outros filtros; Links importantes fora da Comunidade e Formação para o Time do grupo; Indicações só do grupo para parceiros, abertas ao Time do grupo; calendário de diagnósticos; Resultados por jornada.
 * Conferido em produção, com sessão simulada de uma pessoa real da Gestão (somente leitura, desfeita no fim): `resultados_painel` responde com os sete indicadores e funis coerentes; uma proposta no Base Ativa. Rotas novas e antigas levam ao login em 375 px sem erro.
+
+## Publicação de 04/12/2026 (conversas da Read AI e do WhatsApp)
+
+* Migração `20261204000048` (origem e estado das leituras da IA, tarefa "Conferir conversa", regra `empresa_da_conversa`, grupos e mensagens do WhatsApp, sinal do robô) aplicada e registrada. Agendamentos novos: `wise-whatsapp-ler` (todo dia às 18h30 de Brasília) e `wise-whatsapp-limpar` (mensagens com mais de 120 dias saem).
+* Segredos novos nas Edge Functions: `READAI_WEBHOOK_CHAVE` (vai na URL do webhook da Read AI) e `WHATSAPP_ROBO_SEGREDO` (vai no `config.json` do robô). Os valores foram entregues ao patrocinador em arquivos, fora do repositório.
+* Funções publicadas: `ler-contato` e `ai-gateway` (com login), `readai-webhook`, `whatsapp-robo` e `whatsapp-ler` (sem verificação de JWT; conferem a chave, o segredo, a rotina ou o perfil por dentro).
+* Site publicado com Tarefas, Conversas.
+* Conferido em produção: chave e segredo errados são recusados; uma reunião de teste fora do programa foi descartada sem gravar nada; `whatsapp-ler` sem login é recusada; os dois agendamentos existem.
+* Fica com o patrocinador: colar o webhook na Read AI e instalar o robô no computador da Wise (`ferramentas/robo-whatsapp/LEIAME.md`).
