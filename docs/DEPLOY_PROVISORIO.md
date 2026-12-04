@@ -205,3 +205,10 @@ Variáveis: `SUPABASE_ACCESS_TOKEN`, `NETLIFY_AUTH_TOKEN` e o Reference ID (`REF
 * Site publicado com a seção Reuniões para decidir em Tarefas, Conversas.
 * Conferido em produção: chave errada no webhook é recusada; os agendamentos `wise-whatsapp-ler` (a cada 10 minutos) e `wise-solicitacoes-limpar` existem; o site no ar é o mesmo pacote do build. Nenhuma reunião de teste foi enviada, para não deixar dado de teste na produção.
 * Próximo passo: depois da primeira reunião real, ver no log da função o formato da assinatura e ligar `READAI_ASSINATURA_MODO=exigir`.
+
+## Publicação de 04/12/2026, à noite (código QR do WhatsApp no portal)
+
+* Migração `20261204000051` (estado da conexão do robô e código QR em `whatsapp_robo`; só a Gestão lê, ninguém do portal escreve) aplicada e registrada.
+* Função `whatsapp-robo` publicada com a ação `conexao`. Site publicado com o código QR e o estado da conexão em Tarefas, Conversas.
+* Conferido em produção: segredo errado é recusado (401), estado inválido é recusado (400), um envio de teste gravou o estado e o código; a linha do robô foi zerada logo depois, como estava antes do teste.
+* Robô 1.1.0 entregue ao patrocinador em zip (com o `config.json`, fora do repositório), com instaladores para Mac e Windows que deixam o robô rodando escondido e abrindo com o computador.
