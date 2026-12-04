@@ -1536,9 +1536,9 @@
     "semantic_hash": "0a37dd7d485b6e895ab951f6577750bf"
   },
   "supabase/seed_demo.sql": {
-    "mtime": 1796423295.8069975,
-    "seen": 1796423423.4906335,
-    "ast_hash": "8665f88795e556ab9e66f53420279a6d",
+    "mtime": 1796425755.0269935,
+    "seen": 1796425857.9217532,
+    "ast_hash": "73746477066f8d0da72bdfc1ee39aac6",
     "semantic_hash": ""
   },
   "tailwind.config.ts": {
@@ -1794,9 +1794,9 @@
     "semantic_hash": "a511c6a74dc2d2da16940b98d123faf6"
   },
   "docs/DEPLOY_PROVISORIO.md": {
-    "mtime": 1796421432.4929361,
-    "seen": 1796423423.4906924,
-    "ast_hash": "938c0642175c34b0157f8b40dcffea40",
+    "mtime": 1796425297.4031005,
+    "seen": 1796425857.921812,
+    "ast_hash": "db8d15c82472c977dd1c9081583a0c1a",
     "semantic_hash": ""
   },
   "docs/LANDING_CLIENTES.md": {
@@ -2202,15 +2202,15 @@
     "semantic_hash": ""
   },
   "ferramentas/robo-whatsapp/index.mjs": {
-    "mtime": 1796422603.6631868,
-    "seen": 1796423423.4902058,
-    "ast_hash": "64ca78464a6c76be5717223f1e0fe3ee",
+    "mtime": 1796425624.8565524,
+    "seen": 1796425857.9212866,
+    "ast_hash": "3afcc4e6cc526f7b9ef30915e124faad",
     "semantic_hash": ""
   },
   "ferramentas/robo-whatsapp/package.json": {
-    "mtime": 1796422750.9412596,
-    "seen": 1796423423.4902081,
-    "ast_hash": "977721ef92baa2c742bbefb494b8a3df",
+    "mtime": 1796425624.8670871,
+    "seen": 1796425857.9212902,
+    "ast_hash": "5bf86ce3b2444ced66d5af90aacfe3c1",
     "semantic_hash": ""
   },
   "src/pages/app/Conversas.tsx": {
@@ -2238,9 +2238,9 @@
     "semantic_hash": ""
   },
   "supabase/functions/whatsapp-robo/index.ts": {
-    "mtime": 1796422564.7332098,
-    "seen": 1796423423.4905663,
-    "ast_hash": "649e8abd26bcf12ce3003cc44c611679",
+    "mtime": 1796425597.683402,
+    "seen": 1796425857.921687,
+    "ast_hash": "34863f4e4c341b0db20c1875a477a067",
     "semantic_hash": ""
   },
   "supabase/migrations/20261204000048_conversas_readai_whatsapp.sql": {
@@ -2256,9 +2256,9 @@
     "semantic_hash": ""
   },
   "ferramentas/robo-whatsapp/LEIAME.md": {
-    "mtime": 1796422797.2168443,
-    "seen": 1796423423.4907136,
-    "ast_hash": "571cf143456489a97562ca889f8c6869",
+    "mtime": 1796425848.4746997,
+    "seen": 1796425857.9218326,
+    "ast_hash": "bf45e7e204c3319c4244d217f1ce215d",
     "semantic_hash": ""
   },
   "supabase/migrations/20261204000049_whatsapp_quase_ao_vivo.sql": {
@@ -2286,15 +2286,15 @@
     "semantic_hash": ""
   },
   "ferramentas/robo-whatsapp/acoes.mjs": {
-    "mtime": 1796422547.7471836,
-    "seen": 1796423423.4901984,
-    "ast_hash": "24b8ec67a40ada34584d2e2581406c4f",
+    "mtime": 1796425635.644788,
+    "seen": 1796425857.921279,
+    "ast_hash": "149e8a03a03a47d7827318f42e77290d",
     "semantic_hash": ""
   },
   "ferramentas/robo-whatsapp/teste-acoes.mjs": {
-    "mtime": 1796422718.8231938,
-    "seen": 1796423423.49021,
-    "ast_hash": "c6208baebc07521284b646da50c2d6c2",
+    "mtime": 1796425635.6453748,
+    "seen": 1796425857.9212935,
+    "ast_hash": "7bd37572d01302dc082fae453508f620",
     "semantic_hash": ""
   },
   "src/components/mensagens/CriarGrupoDialog.tsx": {
@@ -2310,9 +2310,9 @@
     "semantic_hash": ""
   },
   "src/components/mensagens/dados.ts": {
-    "mtime": 1796423295.806196,
-    "seen": 1796423423.4903252,
-    "ast_hash": "04da53d6c0cae12313d3822f7b48a22c",
+    "mtime": 1796425696.7512145,
+    "seen": 1796425857.921418,
+    "ast_hash": "04aec60bb8e8f7f2153b3fa756ad2dc3",
     "semantic_hash": ""
   },
   "src/components/mensagens/fotoPadrao.ts": {
@@ -2322,9 +2322,9 @@
     "semantic_hash": ""
   },
   "src/pages/app/Mensagens.tsx": {
-    "mtime": 1796423295.7917438,
-    "seen": 1796423423.4904628,
-    "ast_hash": "fd2dc00b72886fdbf4a61df1964fd75f",
+    "mtime": 1796425680.4689624,
+    "seen": 1796425857.9216,
+    "ast_hash": "d79dc4de18e2337753456d69e1c585d4",
     "semantic_hash": ""
   },
   "supabase/migrations/20261204000053_mensageria_whatsapp.sql": {
@@ -2334,9 +2334,15 @@
     "semantic_hash": ""
   },
   "tests/db/mensageria.test.ts": {
-    "mtime": 1796422564.748105,
-    "seen": 1796423423.4906573,
-    "ast_hash": "3394ff482bd386c377b7f7378ca1bfe5",
+    "mtime": 1796425723.3391259,
+    "seen": 1796425857.9217775,
+    "ast_hash": "aa7ee6cac0f2ded1b7a383f60bc2b424",
+    "semantic_hash": ""
+  },
+  "supabase/migrations/20261204000054_whatsapp_historico.sql": {
+    "mtime": 1796425583.6671176,
+    "seen": 1796425857.9217513,
+    "ast_hash": "2570c755b85234b6417122d50cbe839d",
     "semantic_hash": ""
   },
   "package-lock.json": {

@@ -1,17 +1,20 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { Link, useSearchParams } from "react-router-dom";
-import { AlertCircle, ArrowUp, Camera, ChevronLeft, Clock, Link2, Loader2, Plus, Search, TriangleAlert } from "lucide-react";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { AlertCircle, ArrowUp, Camera, ChevronLeft, Clock, History, Link2, Loader2, Plus, RefreshCw, Search, TriangleAlert } from "lucide-react";
 import { toast } from "sonner";
 import { useAuth } from "@/hooks/useAuth";
 import { Cabecalho } from "@/components/comum/Cabecalho";
 import { Carregando, ErroCarga, Vazio } from "@/components/comum/Estados";
 import { Button } from "@/components/ui/button";
+import {
+  AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { FotoGrupo } from "@/components/mensagens/FotoGrupo";
 import { ConvidarContatos, Convite, CriarGrupoDialog, useEmpresa, useFotoPadrao } from "@/components/mensagens/CriarGrupoDialog";
 import {
-  situacaoRobo, useEnviarMensagem, useEnviosRecentes, useFotos, useGruposMensagens, useMensagensDoGrupo, useModoRapido, useNomesDoTime,
+  situacaoRobo, usePedirHistorico, useReconectar, versaoAoMenos, VERSAO_HISTORICO, useEnviarMensagem, useEnviosRecentes, useFotos, useGruposMensagens, useMensagensDoGrupo, useModoRapido, useNomesDoTime,
   usePedirConvite, useRoboMensagens, useTrocarFoto, type Envio, type GrupoMensagens, type Mensagem, type SituacaoRobo,
 } from "@/components/mensagens/dados";
 import { cn } from "@/lib/utils";
@@ -277,8 +280,66 @@ function FotoDialog({ grupo, fotoAtual, envios, aberto, onOpenChange, podeEnviar
   );
 }
 
-function Conversa({ grupo, foto, envios, podeEnviar, situacao, aoVoltar }: {
-  grupo: GrupoMensagens; foto: string | null | undefined; envios: Envio[]; podeEnviar: boolean; situacao: SituacaoRobo; aoVoltar: () => void;
+// Mensagens anteriores: pede ao celular as 50 de antes da mais antiga que o portal tem (o celular precisa estar com internet)
+function Anteriores({ jid, envios, podeHistorico }: { jid: string; envios: Envio[]; podeHistorico: boolean }) {
+  const pedir = usePedirHistorico();
+  const ultimo = [...envios].reverse().find((e) => e.tipo === "historico" && e.grupo_jid === jid);
+  const esperando = !!ultimo && (ultimo.estado === "pendente" || ultimo.estado === "enviando");
+  const recemPedido = !!ultimo && ultimo.estado === "feito" && Date.now() - new Date(ultimo.feito_em ?? ultimo.created_at).getTime() < 90_000;
+  if (!podeHistorico) return <p className="mb-3 text-center text-xs text-muted-foreground">Para buscar mensagens anteriores, o robô precisa estar conectado, na versão 1.3.</p>;
+  return (
+    <div className="mb-3 flex flex-col items-center gap-1 text-center">
+      <Button variant="outline" size="sm" className="rounded-full" disabled={pedir.isPending || esperando || recemPedido} onClick={() => pedir.mutate(jid)}>
+        {pedir.isPending || esperando || recemPedido ? <Loader2 className="animate-spin" /> : <History />} Carregar mensagens anteriores
+      </Button>
+      {(esperando || recemPedido) && <span className="text-xs text-muted-foreground" aria-live="polite">Pedindo ao celular. Elas aparecem aqui em alguns segundos.</span>}
+      {ultimo?.estado === "erro" && <span role="alert" className="text-xs text-destructive">Não deu para buscar: {ultimo.erro}</span>}
+    </div>
+  );
+}
+
+// Grupo ainda sem mensagens no portal: o histórico recente só vem ao conectar o aparelho de novo (código QR)
+function ReconectarHistorico({ podeHistorico }: { podeHistorico: boolean }) {
+  const reconectar = useReconectar();
+  const navegar = useNavigate();
+  return (
+    <div className="grid h-full place-items-center p-6 text-center">
+      <div className="max-w-sm space-y-3">
+        <History className="mx-auto size-8 text-muted-foreground" aria-hidden />
+        <p className="font-semibold">Ainda não há mensagens deste grupo no portal</p>
+        <p className="text-sm text-muted-foreground">
+          As novas entram sozinhas. Para trazer as conversas dos últimos meses de todos os grupos ligados, reconecte o WhatsApp: o celular manda o
+          histórico recente na hora em que o aparelho é conectado.
+        </p>
+        {podeHistorico ? (
+          <AlertDialog>
+            <AlertDialogTrigger asChild><Button variant="outline"><RefreshCw /> Reconectar e trazer o histórico</Button></AlertDialogTrigger>
+            <AlertDialogContent>
+              <AlertDialogHeader>
+                <AlertDialogTitle>Reconectar o WhatsApp?</AlertDialogTitle>
+                <AlertDialogDescription>
+                  O robô desconecta o aparelho "Wise Partners" e um código QR novo aparece em Conversas. Leia com o celular, como na primeira vez.
+                  Ao conectar, o celular manda as conversas recentes e o portal guarda as dos grupos ligados, até 120 dias. Enquanto isso, nada é
+                  enviado nem recebido pelo portal.
+                </AlertDialogDescription>
+              </AlertDialogHeader>
+              <AlertDialogFooter>
+                <AlertDialogCancel>Agora não</AlertDialogCancel>
+                <AlertDialogAction disabled={reconectar.isPending}
+                  onClick={() => reconectar.mutate(undefined, { onSuccess: () => { toast.success("Pedido feito. Em alguns segundos o código QR aparece aqui."); navegar("/app/conversas#whatsapp"); } })}>
+                  Reconectar
+                </AlertDialogAction>
+              </AlertDialogFooter>
+            </AlertDialogContent>
+          </AlertDialog>
+        ) : <p className="text-xs text-muted-foreground">Para isso, o robô precisa estar conectado, na versão 1.3.</p>}
+      </div>
+    </div>
+  );
+}
+
+function Conversa({ grupo, foto, envios, podeEnviar, podeHistorico, situacao, aoVoltar }: {
+  grupo: GrupoMensagens; foto: string | null | undefined; envios: Envio[]; podeEnviar: boolean; podeHistorico: boolean; situacao: SituacaoRobo; aoVoltar: () => void;
 }) {
   const mensagens = useMensagensDoGrupo(grupo.jid);
   const nomes = useNomesDoTime();
@@ -301,11 +362,17 @@ function Conversa({ grupo, foto, envios, podeEnviar, situacao, aoVoltar }: {
     return lista.sort((a, b) => quando(a).localeCompare(quando(b)));
   }, [mensagens.data, envios, grupo.jid]);
 
-  // Acompanha o fim da conversa quando chega mensagem nova, a não ser que a pessoa tenha subido para ler
+  // Acompanha o fim da conversa quando chega mensagem nova, a não ser que a pessoa tenha subido para ler. Quando entram
+  // mensagens anteriores no alto, mantém no lugar o que a pessoa estava lendo.
+  const primeira = itens[0] ? (itens[0].tipo === "mensagem" ? itens[0].m.id : itens[0].e.id) : null;
+  const antes = useRef<{ primeira: string | null; altura: number }>({ primeira: null, altura: 0 });
   useLayoutEffect(() => {
     const el = rolagem.current;
-    if (el && noFim.current) el.scrollTop = el.scrollHeight;
-  }, [itens.length]);
+    if (!el) return;
+    if (noFim.current) el.scrollTop = el.scrollHeight;
+    else if (antes.current.primeira && primeira !== antes.current.primeira) el.scrollTop += el.scrollHeight - antes.current.altura;
+    antes.current = { primeira, altura: el.scrollHeight };
+  }, [itens.length, primeira]);
   useEffect(() => { noFim.current = true; setTexto(""); }, [grupo.jid]);
 
   let diaAnterior = "";
@@ -328,11 +395,10 @@ function Conversa({ grupo, foto, envios, podeEnviar, situacao, aoVoltar }: {
         role="log" aria-live="polite" aria-label={`Mensagens de ${grupo.nome}`}>
         {mensagens.isLoading ? <Carregando texto="Carregando a conversa" />
           : mensagens.error ? <ErroCarga erro={mensagens.error} aoTentar={() => mensagens.refetch()} />
-          : !itens.length ? (
-            <div className="grid h-full place-items-center p-6 text-center text-sm text-muted-foreground">
-              <p className="max-w-xs">Ainda não há mensagens deste grupo no portal. Só entram as de depois que o grupo foi ligado.</p>
-            </div>
-          ) : (
+          : !itens.length ? <ReconectarHistorico podeHistorico={podeHistorico} />
+          : (
+            <>
+            <Anteriores jid={grupo.jid} envios={envios} podeHistorico={podeHistorico} />
             <ol className="space-y-2">
               {itens.map((i) => {
                 const quando = i.tipo === "mensagem" ? i.m.enviada_em : i.e.created_at;
@@ -347,6 +413,7 @@ function Conversa({ grupo, foto, envios, podeEnviar, situacao, aoVoltar }: {
                 );
               })}
             </ol>
+            </>
           )}
       </div>
       <Compositor jid={grupo.jid} podeEnviar={podeEnviar} situacao={situacao} texto={texto} setTexto={setTexto} />
@@ -369,6 +436,7 @@ export default function Mensagens() {
   useModoRapido(isParcerias);
   const situacao = situacaoRobo(robo.data);
   const podeEnviar = situacao === "pronto";
+  const podeHistorico = podeEnviar && versaoAoMenos(robo.data?.versao, VERSAO_HISTORICO);
   const grupo = (grupos.data ?? []).find((g) => g.jid === selecionado) ?? null;
 
   // Abrir um grupo marca a última mensagem dele como vista
@@ -406,7 +474,7 @@ export default function Mensagens() {
             </div>
             <div className={cn("min-h-0 min-w-0 flex-col", grupo ? "flex" : "hidden md:flex")}>
               {grupo ? (
-                <Conversa key={grupo.jid} grupo={grupo} foto={fotos.data?.get(grupo.jid)} envios={envios.data ?? []} podeEnviar={podeEnviar} situacao={situacao} aoVoltar={voltar} />
+                <Conversa key={grupo.jid} grupo={grupo} foto={fotos.data?.get(grupo.jid)} envios={envios.data ?? []} podeEnviar={podeEnviar} podeHistorico={podeHistorico} situacao={situacao} aoVoltar={voltar} />
               ) : (
                 <div className="grid flex-1 place-items-center p-8 text-center text-sm text-muted-foreground">
                   <p className="max-w-xs">Escolha um grupo para ver a conversa e responder.</p>

@@ -5,6 +5,9 @@
 //                e devolve o link de convite; as empresas entram pelo link, ninguém é adicionado sem querer
 //   convite:     busca o link de convite de um grupo (o número da Wise precisa ser administrador)
 //   foto_grupo:  troca a foto do grupo pela que o portal gerou
+//   historico:   (1.3) pede ao celular as mensagens anteriores à mais antiga que o portal tem do grupo; elas chegam depois,
+//                pelo evento de histórico do WhatsApp
+//   reconectar:  (1.3) só confirma; o index.mjs desconecta o aparelho depois de contar o resultado ao portal
 
 export const linkConvite = (codigo) => (codigo ? `https://chat.whatsapp.com/${codigo}` : null);
 export const jidDoNumero = (n) => `${String(n).replace(/\D/g, "")}@s.whatsapp.net`;
@@ -31,13 +34,14 @@ export function lerConteudo(m) {
 
 const segundos = (t) => (typeof t === "number" ? t : typeof t?.toNumber === "function" ? t.toNumber() : Number(t));
 
-// Mensagem do WhatsApp no formato que o portal guarda
-export function paraPortal(m) {
+// Mensagem do WhatsApp no formato que o portal guarda. `historico`: veio do histórico que o celular mandou (pode ser anterior
+// a quando o grupo foi ligado no portal)
+export function paraPortal(m, { historico = false } = {}) {
   const jid = m?.key?.remoteJid || "";
   if (!jid.endsWith("@g.us") || !m.message) return null;
   const conteudo = lerConteudo(m);
   if (!conteudo || !conteudo.texto.trim()) return null;
-  const participante = m.key.participant || "";
+  const participante = m.key.participant || m.participant || ""; // no histórico, o autor às vezes vem fora da chave
   const numero = participante.endsWith("@s.whatsapp.net") ? participante.split("@")[0].split(":")[0] : null;
   const ts = segundos(m.messageTimestamp);
   return {
@@ -49,6 +53,7 @@ export function paraPortal(m) {
     tipo: conteudo.tipo,
     texto: conteudo.texto.trim(),
     enviada_em: new Date((Number.isFinite(ts) && ts > 0 ? ts : Date.now() / 1000) * 1000).toISOString(),
+    ...(historico ? { historico: true } : {}),
   };
 }
 
@@ -95,6 +100,14 @@ export async function executar(sock, envio, { fetchFn = fetch } = {}) {
       await sock.updateProfilePicture(envio.grupo, await baixar(envio.foto_url, fetchFn));
       return { ok: true, resultado: {} };
     }
+    if (envio.tipo === "historico") {
+      const a = envio.ancora;
+      if (!envio.grupo || !a?.id || !a?.ts) throw new Error("pedido sem a mensagem de partida");
+      if (typeof sock.fetchMessageHistory !== "function") throw new Error("esta versão do robô não busca histórico");
+      await sock.fetchMessageHistory(Math.min(Math.max(a.quantas || 50, 1), 50), { remoteJid: envio.grupo, id: a.id, fromMe: !!a.de_mim }, a.ts);
+      return { ok: true, resultado: { pedido: true } };
+    }
+    if (envio.tipo === "reconectar") return { ok: true, resultado: {} };
     throw new Error(`pedido desconhecido: ${envio.tipo}`);
   } catch (e) {
     return { ok: false, erro: e?.message || String(e) };

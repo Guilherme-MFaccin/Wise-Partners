@@ -90,3 +90,17 @@ test("troca a foto e recusa pedido desconhecido", async () => {
   assert.equal((await executar(s, { tipo: "foto_grupo", grupo: GRUPO })).ok, false);
   assert.equal((await executar(s, { tipo: "apagar_tudo" })).ok, false);
 });
+
+test("histórico: marca a mensagem e pede as anteriores ao celular", async () => {
+  const p = paraPortal({ key: { remoteJid: GRUPO, id: "H1" }, participant: "5544977776666@s.whatsapp.net", messageTimestamp: 1764000000, message: { conversation: "antiga" } }, { historico: true });
+  assert.equal(p.historico, true);
+  assert.equal(p.autor_numero, "5544977776666");
+  assert.equal(paraPortal({ key: { remoteJid: GRUPO, id: "H2" }, message: { conversation: "nova" } }).historico, undefined);
+  const chamadas = [];
+  const s = { async fetchMessageHistory(n, chave, ts) { chamadas.push([n, chave, ts]); return "pedido"; } };
+  const r = await executar(s, { tipo: "historico", grupo: GRUPO, ancora: { id: "ABC", de_mim: false, ts: 1764000000000, quantas: 50 } });
+  assert.deepEqual(r, { ok: true, resultado: { pedido: true } });
+  assert.deepEqual(chamadas[0], [50, { remoteJid: GRUPO, id: "ABC", fromMe: false }, 1764000000000]);
+  assert.equal((await executar(s, { tipo: "historico", grupo: GRUPO, ancora: null })).ok, false);
+  assert.deepEqual(await executar(s, { tipo: "reconectar" }), { ok: true, resultado: {} });
+});

@@ -114,3 +114,39 @@ describe("Criar grupo, convite e foto", () => {
       expect((await q.sql("select id from public.whatsapp_envios")).length).toBe(0);
     }));
 });
+
+// Migração 54 (04/12/2026): mensagens anteriores
+describe("Mensagens anteriores", () => {
+  it("histórico parte da mensagem mais antiga do grupo; sem mensagem, pede para reconectar; não repete pedido aberto", () =>
+    transacao(async (q) => {
+      await grupoLigado(q);
+      await q.como(U.parcerias);
+      expect(await q.falha("select public.whatsapp_pedir_historico($1)", [GRUPO])).toBeTruthy();
+      await q.sistema();
+      await q.sql(`insert into public.whatsapp_mensagens (id, grupo_jid, autor, de_mim, texto, enviada_em) values
+        ('777@g.us:VELHA', $1, 'Ana', false, 'antiga', '2026-11-20T10:00:00Z'), ('777@g.us:NOVA', $1, 'Eu', true, 'nova', now())`, [GRUPO]);
+      await q.como(U.consultor);
+      expect(await q.falha("select public.whatsapp_pedir_historico($1)", [GRUPO])).toBeTruthy();
+      await q.como(U.parcerias);
+      expect(await q.falha("select public.whatsapp_pedir_historico('778@g.us')")).toBeTruthy();
+      const { id } = await q.um("select public.whatsapp_pedir_historico($1) id", [GRUPO]);
+      const e = await q.um("select tipo, grupo_jid, dados from public.whatsapp_envios where id = $1", [id]);
+      expect(e).toMatchObject({ tipo: "historico", grupo_jid: GRUPO, dados: { id: "VELHA", de_mim: false, quantas: 50 } });
+      expect(Number(e.dados.ts)).toBe(Date.parse("2026-11-20T10:00:00Z"));
+      expect((await q.um("select public.whatsapp_pedir_historico($1) id", [GRUPO])).id).toBe(id);
+    }));
+
+  it("reconectar: só a Gestão, um pedido aberto por vez, no máximo 3 por dia", () =>
+    transacao(async (q) => {
+      await q.como(U.consultor);
+      expect(await q.falha("select public.whatsapp_reconectar()")).toBeTruthy();
+      await q.como(U.parcerias);
+      const { id } = await q.um("select public.whatsapp_reconectar() id");
+      expect((await q.um("select public.whatsapp_reconectar() id")).id).toBe(id);
+      await q.sistema();
+      await q.sql("update public.whatsapp_envios set estado = 'feito' where tipo = 'reconectar'");
+      await q.sql("insert into public.whatsapp_envios (tipo, estado) values ('reconectar', 'feito'), ('reconectar', 'feito')");
+      await q.como(U.parcerias);
+      expect(await q.falha("select public.whatsapp_reconectar()")).toBeTruthy();
+    }));
+});

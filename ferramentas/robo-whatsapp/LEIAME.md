@@ -47,8 +47,13 @@ descompactada.
 * Se o WhatsApp for desconectado no celular, um código novo aparece no portal para conectar de novo.
 * A IA lê o grupo quando a conversa para por 15 minutos (ou juntou 40 mensagens). Para ler na hora: **Tarefas, Conversas,
   Ler mensagens novas agora**.
-* O robô só pega mensagens de **depois** que o grupo foi ligado no portal. Mensagens antigas não entram. As que chegarem com
-  o computador desligado entram quando ele voltar.
+* As mensagens novas dos grupos ligados entram sozinhas, inclusive as que chegarem com o computador desligado (entram quando
+  ele voltar).
+* **Mensagens anteriores** (versão 1.3): na conversa do grupo, **Carregar mensagens anteriores** pede ao celular as 50 de antes
+  da mais antiga que o portal tem; o celular precisa estar com internet. Grupo ainda sem nenhuma mensagem no portal: use
+  **Reconectar e trazer o histórico**. O robô desconecta o aparelho, um código QR novo aparece em Tarefas, Conversas e, ao ler,
+  o celular manda as conversas recentes. O portal guarda até 120 dias e só dos grupos ligados; o resto é descartado no
+  próprio computador. A IA não lê mensagens anteriores a quando o grupo foi ligado.
 * Enquanto alguém está com **Mensagens** aberta, o robô fala com o portal a cada 3 segundos, para a conversa andar quase ao
   vivo. Fora disso, a cada 30 segundos.
 * O que o robô faz fica anotado em `robo.log`, na pasta `RoboWhatsAppWise`. Se algo der errado, é esse arquivo que ajuda.

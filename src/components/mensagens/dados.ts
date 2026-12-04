@@ -16,7 +16,7 @@ export type Mensagem = {
   enviada_em: string; enviada_por: string | null;
 };
 export type Envio = {
-  id: string; tipo: "mensagem" | "criar_grupo" | "convite" | "foto_grupo"; grupo_jid: string | null; texto: string | null;
+  id: string; tipo: "mensagem" | "criar_grupo" | "convite" | "foto_grupo" | "historico" | "reconectar"; grupo_jid: string | null; texto: string | null;
   dados: Record<string, any>; estado: "pendente" | "enviando" | "feito" | "erro"; erro: string | null;
   resultado: Record<string, any> | null; mensagem_id: string | null; criado_por: string | null; created_at: string; feito_em: string | null;
 };
@@ -233,3 +233,30 @@ export function useContatosDaEmpresa(parceiroId: string | null) {
 export const textoConvite = (nome: string, empresa: string | null, link: string) =>
   `Olá, ${nome.split(" ")[0]}! Criamos o grupo ${empresa ? `da ${empresa} ` : ""}no Wise Partners para falarmos por lá. Para entrar, é só tocar no link: ${link}`;
 export const linkWhatsApp = (numero: string, texto: string) => `https://wa.me/${numero}?text=${encodeURIComponent(texto)}`;
+
+// Mensagens anteriores (robô 1.3): buscar no celular as 50 anteriores de um grupo, ou reconectar para trazer o histórico recente
+export const VERSAO_HISTORICO = "1.3.0";
+export function usePedirHistorico() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (jid: string) => {
+      const { data, error } = await supabase.rpc("whatsapp_pedir_historico" as any, { p_jid: jid });
+      if (error) throw error;
+      return data as string;
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["mensagens", "envios"] }),
+    onError: toastErro,
+  });
+}
+export function useReconectar() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async () => {
+      const { data, error } = await supabase.rpc("whatsapp_reconectar" as any);
+      if (error) throw error;
+      return data as string;
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["mensagens"] }),
+    onError: toastErro,
+  });
+}

@@ -6,6 +6,7 @@
 //   conexao:   estado da conexão com o WhatsApp e, enquanto espera, o código QR que a Gestão lê no portal
 //   ciclo:     (Mensagens, 04/12/2026) manda as mensagens novas e recebe a fila do que fazer: enviar mensagem, criar grupo,
 //              buscar convite, trocar foto. Também diz de quanto em quanto tempo voltar (3 s com Mensagens aberta, 30 s fora)
+//              (04/12/2026, robô 1.3) também buscar mensagens anteriores de um grupo e reconectar para trazer o histórico
 //   resultado: conta como foi cada pedido da fila
 //   foto:      foto atual de um grupo ligado, para a Gestão ver no portal
 // Função pública (verify_jwt = false).
@@ -15,6 +16,7 @@ import { admin } from "../_shared/supabase.ts";
 type Grupo = { jid: string; nome: string; participantes?: number };
 type Mensagem = {
   id: string; grupo: string; autor?: string | null; autor_numero?: string | null; de_mim?: boolean; tipo?: string; texto: string; enviada_em: string;
+  historico?: boolean;
 };
 type Corpo = {
   acao?: string; grupos?: Grupo[]; mensagens?: Mensagem[]; versao?: string; estado?: string; qr?: string; numero?: string;
@@ -23,6 +25,7 @@ type Corpo = {
 };
 const TIPOS = new Set(["texto", "imagem", "video", "audio", "documento", "figurinha", "outro"]);
 const RAPIDO = 3_000;
+const GUARDA = 120 * 86_400_000; // o portal guarda até 120 dias (a limpeza diária apaga o resto)
 const DEVAGAR = 30_000;
 const arquivoDaFoto = (jid: string) => `grupos/${jid.replace(/[^0-9a-z@.-]/gi, "_")}.jpg`;
 
@@ -40,11 +43,13 @@ Deno.serve(async (req) => {
       return new Map((data ?? []).map((g) => [g.jid as string, g as { jid: string; ativado_em: string | null; foto_ref: string | null }]));
     };
 
-    // Grava as mensagens dos grupos ligados, só as de depois que o grupo foi ligado
+    // Grava as mensagens dos grupos ligados: as de depois que o grupo foi ligado e, quando vêm do histórico que o celular
+    // mandou (ao conectar ou a pedido da Gestão), também as anteriores, até 120 dias. A IA só lê o que vem depois de lido_ate.
     const gravarMensagens = async (lista: Mensagem[], ligados: Awaited<ReturnType<typeof ligadosMapa>>) => {
       const linhas = (lista ?? []).filter((m) => {
         const g = ligados.get(m?.grupo);
         if (!g || !m.id || !m.texto?.trim() || Number.isNaN(Date.parse(m.enviada_em))) return false;
+        if (m.historico === true) return Date.parse(m.enviada_em) >= Date.now() - GUARDA;
         return !g.ativado_em || Date.parse(m.enviada_em) >= Date.parse(g.ativado_em) - 5 * 60_000;
       }).slice(0, 1000).map((m) => ({
         id: String(m.id).slice(0, 200), grupo_jid: m.grupo, autor: m.autor ? String(m.autor).slice(0, 120) : null,
@@ -92,7 +97,9 @@ Deno.serve(async (req) => {
           let foto_url: string | null = null;
           if (caminho) foto_url = (await sb.storage.from("whatsapp").createSignedUrl(caminho, 600)).data?.signedUrl ?? null;
           return { id: e.id, tipo: e.tipo, grupo: e.grupo_jid, texto: e.texto, nome: e.dados?.nome ?? null, descricao: e.dados?.descricao ?? null,
-            participantes: Array.isArray(e.dados?.participantes) ? e.dados.participantes : [], foto_url };
+            participantes: Array.isArray(e.dados?.participantes) ? e.dados.participantes : [], foto_url,
+            // historico: a mensagem mais antiga que o portal tem do grupo, ponto de partida para buscar as anteriores
+            ancora: e.tipo === "historico" ? { id: e.dados?.id ?? null, de_mim: e.dados?.de_mim === true, ts: Number(e.dados?.ts) || null, quantas: Number(e.dados?.quantas) || 50 } : null };
         }));
       }
       const rapido = !!robo?.rapido_ate && Date.parse(robo.rapido_ate) > Date.now();

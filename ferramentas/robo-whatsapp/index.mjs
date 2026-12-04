@@ -8,6 +8,8 @@
 //        grupo (com link de convite, sem adicionar empresas), buscar convite e trocar a foto do grupo. Manda a foto dos grupos
 //        ligados, guarda também as mensagens que chegaram com o computador desligado e as enviadas por ele, e fala com o
 //        portal a cada 3 segundos enquanto alguém está com Mensagens aberta (30 segundos fora disso).
+// 1.3.0: mensagens anteriores. Aceita o histórico que o celular manda (ao conectar, as conversas recentes; a pedido da Gestão,
+//        as 50 anteriores de um grupo) e manda ao portal só o dos grupos ligados. Reconecta a pedido, para trazer o histórico.
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -16,7 +18,7 @@ import qrcode from "qrcode-terminal";
 import makeWASocket, { Browsers, DisconnectReason, fetchLatestBaileysVersion, useMultiFileAuthState } from "baileys";
 import { executar, paraPortal } from "./acoes.mjs";
 
-const VERSAO = "1.2.0";
+const VERSAO = "1.3.0";
 const pasta = path.dirname(fileURLToPath(import.meta.url));
 const arquivoConfig = path.join(pasta, "config.json");
 if (!fs.existsSync(arquivoConfig)) {
@@ -34,6 +36,8 @@ const log = (...a) => console.log(`[${hora()}]`, ...a);
 const esperar = (ms) => new Promise((r) => setTimeout(r, ms));
 let ativos = new Set();
 let fila = [];
+let antigas = []; // mensagens do histórico, filtradas pelos grupos ligados na hora de mandar
+let ativosCarregados = false;
 let sock = null;
 let aberto = false;
 let intervalo = 30_000;
@@ -46,7 +50,7 @@ async function chamar(corpo) {
   });
   const dados = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error(dados.erro || `o portal respondeu ${r.status}`);
-  if (Array.isArray(dados.ativos)) ativos = new Set(dados.ativos);
+  if (Array.isArray(dados.ativos)) { ativos = new Set(dados.ativos); ativosCarregados = true; }
   return dados;
 }
 
@@ -98,8 +102,12 @@ async function sinal() {
 // Um ciclo: manda as mensagens guardadas e faz o que a Gestão pediu no portal
 async function ciclo() {
   const lote = fila.slice(0, 500);
-  const r = await chamar({ acao: "ciclo", mensagens: lote, versao: VERSAO });
+  // Histórico: só o dos grupos ligados sai do computador; o dos outros grupos é descartado aqui
+  if (ativosCarregados && antigas.length) antigas = antigas.filter((m) => ativos.has(m.grupo));
+  const doHistorico = lote.length < 500 && ativosCarregados ? antigas.slice(0, 500 - lote.length) : [];
+  const r = await chamar({ acao: "ciclo", mensagens: [...lote, ...doHistorico], versao: VERSAO });
   fila = fila.slice(lote.length);
+  antigas = antigas.slice(doHistorico.length);
   if (r.gravadas) log(`${r.gravadas} mensagens novas guardadas no portal.`);
   if (Number.isFinite(r.intervalo)) intervalo = Math.min(Math.max(r.intervalo, 2_000), 60_000);
   for (const envio of r.envios || []) {
@@ -108,6 +116,12 @@ async function ciclo() {
     if (res.ok && envio.tipo === "criar_grupo" && res.resultado?.jid) ativos.add(res.resultado.jid);
     log(res.ok ? `Feito: ${envio.tipo}.` : `Não deu certo (${envio.tipo}): ${res.erro}`);
     await chamar({ acao: "resultado", id: envio.id, ...res }).catch((e) => log("Não consegui contar o resultado ao portal:", e.message));
+    if (res.ok && envio.tipo === "reconectar") {
+      // Desconecta o aparelho: a sessão é apagada e um código QR novo aparece no portal. Ao ler, o celular manda o histórico recente.
+      log("Reconectando a pedido do portal, para trazer o histórico. Leia o código QR novo no portal.");
+      await sock.logout().catch((e) => log("Não consegui desconectar:", e.message));
+      return;
+    }
     // Ritmo de pessoa: um pedido por vez, com uma pausa curta entre eles
     await esperar(envio.tipo === "mensagem" ? 1_200 : 3_000);
   }
@@ -149,6 +163,8 @@ async function iniciar() {
     browser: Browsers.ubuntu("Wise Partners"),
     markOnlineOnConnect: false,
     syncFullHistory: false,
+    // 1.3.0: aceita o histórico que o celular manda (ao conectar e a pedido); sem isso, a biblioteca descarta
+    shouldSyncHistoryMessage: () => true,
   });
   sock.ev.on("creds.update", saveCreds);
 
@@ -177,6 +193,18 @@ async function iniciar() {
       }
       setTimeout(iniciar, 10_000);
     }
+  });
+
+  // Histórico: ao conectar, o celular manda as conversas recentes; a pedido, as anteriores de um grupo. Conversa particular
+  // não passa (paraPortal só aceita grupo) e grupo não ligado é descartado antes de mandar.
+  sock.ev.on("messaging-history.set", ({ messages }) => {
+    let n = 0;
+    for (const m of messages || []) {
+      const p = paraPortal(m, { historico: true });
+      if (p && (!ativosCarregados || ativos.has(p.grupo))) { antigas.push(p); n++; }
+    }
+    if (antigas.length > 30000) antigas = antigas.slice(-30000);
+    if (n) log(`Histórico recebido do celular: ${n} mensagens de grupos.`);
   });
 
   // "notify" é mensagem nova; "append" é a que chegou com o computador desligado ou a que o próprio robô enviou

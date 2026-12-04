@@ -694,7 +694,7 @@ insert into public.whatsapp_envios (tipo, grupo_jid, texto, estado, criado_por, 
   ('mensagem', '120363000000000002@g.us', 'Quem mais tem interesse em MES?', 'erro', 'd0000000-0000-4000-a000-000000000001', 'o robô parou antes de enviar', now() - interval '4 hours');
 update public.whatsapp_grupos set convite = 'https://chat.whatsapp.com/DemonstracaoLitoral01', convite_em = now() - interval '20 days'
  where jid = '120363000000000001@g.us';
-update public.whatsapp_robo set ultimo_sinal = now() - interval '20 seconds', grupos_vistos = 4, versao = '1.2.0', conexao = 'conectado', conexao_em = now() - interval '2 days', numero = '5544999990000' where id = 1;
+update public.whatsapp_robo set ultimo_sinal = now() - interval '20 seconds', grupos_vistos = 4, versao = '1.3.0', conexao = 'conectado', conexao_em = now() - interval '2 days', numero = '5544999990000' where id = 1;
 insert into public.leituras_ia (origem, estado, externo_id, titulo, texto, parceiro_id, ocorrida_em, modelo, resultado) values
   ('readai', 'pendente', 'demo-readai-1', 'Alinhamento trimestral com a Litoral CRM',
    'Reunião: Alinhamento trimestral com a Litoral CRM', 'd0000000-0000-4000-a000-000000001004', now() - interval '2 hours', 'claude-haiku-5-5',
