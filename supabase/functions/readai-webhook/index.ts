@@ -2,6 +2,9 @@
 // título, participantes, resumo e transcrição. Só a conversa do Wise Partners é guardada (empresa_da_conversa); as outras são
 // descartadas na hora, sem gravar nada. A IA lê a conversa e a leitura fica em Tarefas, Conversas, para a Gestão conferir.
 // Acesso: a URL leva a chave READAI_WEBHOOK_CHAVE (?chave=...). Função pública (verify_jwt = false).
+// Assinatura (04/12/2026): a Read AI assina cada envio com a chave READAI_ASSINATURA. O formato exato não está publicado, então a
+// função confere os formatos comuns de HMAC SHA-256 e, por enquanto, só registra no log qual bateu (READAI_ASSINATURA_MODO=exigir
+// passa a recusar o envio sem assinatura válida). O valor da assinatura nunca vai para o log.
 import { cors, erro, json } from "../_shared/cors.ts";
 import { admin } from "../_shared/supabase.ts";
 import { lerConversa } from "../_shared/leitura.ts";
@@ -30,6 +33,40 @@ function normalizar(c: any): Reuniao {
   ].filter(Boolean);
   const id = String(c?.session_id ?? c?.id ?? c?.meeting_id ?? `${titulo}|${inicio ?? ""}`);
   return { id, titulo, inicio: typeof inicio === "string" ? inicio : null, emails, participantes: nomes, texto: partes.join("\n\n").slice(0, 400_000) };
+}
+
+const hex = (b: ArrayBuffer) => [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, "0")).join("");
+const b64 = (b: ArrayBuffer) => btoa(String.fromCharCode(...new Uint8Array(b)));
+async function hmac(chave: Uint8Array, texto: string) {
+  const k = await crypto.subtle.importKey("raw", new Uint8Array(chave), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  return crypto.subtle.sign("HMAC", k, new TextEncoder().encode(texto));
+}
+
+// Confere a assinatura nos formatos mais comuns: chave como texto ou em base64; corpo puro, "timestamp.corpo" ou "id.timestamp.corpo";
+// resultado em hex ou base64, com ou sem prefixo (sha256=, v1=)
+async function conferirAssinatura(req: Request, bruto: string) {
+  const segredo = Deno.env.get("READAI_ASSINATURA");
+  const cabecalhos = [...req.headers.keys()].filter((n) => /signature|signing|hmac|webhook-id|timestamp/i.test(n));
+  const comAssinatura = cabecalhos.filter((n) => /signature|signing|hmac/i.test(n));
+  if (!segredo || !comAssinatura.length) return { valida: false, cabecalhos, formato: null as string | null };
+  const chaves: [string, Uint8Array][] = [["texto", new TextEncoder().encode(segredo)]];
+  try { chaves.push(["base64", Uint8Array.from(atob(segredo.replace(/^whsec_/, "")), (c) => c.charCodeAt(0))]); } catch { /* não é base64 */ }
+  const ts = req.headers.get("webhook-timestamp") ?? req.headers.get("x-timestamp") ?? req.headers.get("x-read-timestamp");
+  const id = req.headers.get("webhook-id");
+  const textos: [string, string][] = [["corpo", bruto]];
+  if (ts) textos.push(["timestamp.corpo", `${ts}.${bruto}`]);
+  if (ts && id) textos.push(["id.timestamp.corpo", `${id}.${ts}.${bruto}`]);
+  for (const nome of comAssinatura) {
+    const valor = req.headers.get(nome) ?? "";
+    const tStripe = /(?:^|,)t=(\d+)/.exec(valor)?.[1];
+    if (tStripe) textos.push(["stripe", `${tStripe}.${bruto}`]);
+    const candidatos = valor.split(/[\s,]+/).map((v) => v.replace(/^(sha256=|v1=|v1,|t=\d+)/, "")).filter(Boolean);
+    for (const [nk, k] of chaves) for (const [nt, t] of textos) {
+      const d = await hmac(k, t);
+      if (candidatos.includes(hex(d)) || candidatos.includes(b64(d))) return { valida: true, cabecalhos, formato: `${nome} | chave ${nk} | ${nt}` };
+    }
+  }
+  return { valida: false, cabecalhos, formato: null };
 }
 
 async function processar(r: Reuniao, parceiroId: string | null) {
@@ -61,7 +98,12 @@ Deno.serve(async (req) => {
   const esperada = Deno.env.get("READAI_WEBHOOK_CHAVE");
   if (!esperada || new URL(req.url).searchParams.get("chave") !== esperada) return erro("Chave inválida.", 401);
   try {
-    const corpo = await req.json().catch(() => null);
+    const bruto = await req.text();
+    const assinatura = await conferirAssinatura(req, bruto);
+    console.log(JSON.stringify({ readai_assinatura: { valida: assinatura.valida, formato: assinatura.formato, cabecalhos: assinatura.cabecalhos } }));
+    if (Deno.env.get("READAI_ASSINATURA_MODO") === "exigir" && !assinatura.valida) return erro("Assinatura inválida.", 401);
+    let corpo: unknown = null;
+    try { corpo = JSON.parse(bruto); } catch { /* corpo inválido */ }
     if (!corpo || typeof corpo !== "object") return erro("Corpo inválido.");
     const r = normalizar(corpo);
     const sb = admin();
