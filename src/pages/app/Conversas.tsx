@@ -243,6 +243,9 @@ function WhatsApp() {
   });
   const online = recente(robo.data?.ultimo_sinal ?? null, 20 * 60_000);
   const conectado = online && robo.data?.conexao === "conectado";
+  // Quando o robô manda a lista de grupos (logo depois de conectar e a cada 10 minutos), a lista da tela se atualiza
+  const gruposVistos = robo.data?.grupos_vistos ?? null;
+  useEffect(() => { if (gruposVistos != null) qc.invalidateQueries({ queryKey: ["conversas", "grupos"] }); }, [gruposVistos, robo.data?.ultimo_sinal, qc]);
   // O instalador do robô abre /app/conversas#whatsapp: rola até o código QR
   useEffect(() => {
     if (window.location.hash === "#whatsapp" && robo.isSuccess) document.getElementById("whatsapp")?.scrollIntoView({ block: "start" });
