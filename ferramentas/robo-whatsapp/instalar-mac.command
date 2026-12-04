@@ -18,7 +18,7 @@ export PATH="$(dirname "$NODE"):$PATH"
 # Se já estava instalado, para antes de atualizar (a sessão do WhatsApp é mantida)
 launchctl bootout "gui/$(id -u)/$ROTULO" 2>/dev/null
 mkdir -p "$DESTINO"
-for f in index.mjs package.json config.json LEIAME.md remover-mac.command; do cp "$ORIGEM/$f" "$DESTINO/"; done
+for f in index.mjs acoes.mjs package.json config.json LEIAME.md remover-mac.command; do cp "$ORIGEM/$f" "$DESTINO/"; done
 chmod +x "$DESTINO/remover-mac.command"
 cd "$DESTINO"
 echo "Instalando o que o robô precisa. Leva um ou dois minutos..."

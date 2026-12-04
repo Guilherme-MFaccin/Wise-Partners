@@ -676,7 +676,25 @@ insert into public.whatsapp_grupos (jid, nome, participantes, parceiro_id, ativo
   ('120363000000000003@g.us', 'Família', 9, null, false, null, null),
   ('120363000000000004@g.us', 'Condomínio Jardim das Flores', 48, null, false, null, null)
 on conflict (jid) do nothing;
-update public.whatsapp_robo set ultimo_sinal = now() - interval '3 minutes', grupos_vistos = 4, versao = '1.1.0', conexao = 'conectado', conexao_em = now() - interval '2 days', numero = '5544999990000' where id = 1;
+-- Mensagens (04/12/2026): conversa de demonstração no grupo da Litoral CRM e um envio pelo portal ainda na fila
+insert into public.whatsapp_mensagens (id, grupo_jid, autor, autor_numero, de_mim, tipo, texto, enviada_em) values
+  ('demo-msg-1', '120363000000000001@g.us', 'Diego Fontana', '5547999110001', false, 'texto', 'Bom dia! Conseguimos fechar a agenda do evento de março com a carteira.', now() - interval '3 hours'),
+  ('demo-msg-2', '120363000000000001@g.us', 'Eu', '5544999990000', true, 'texto', 'Que ótimo, Diego! Me manda a lista de empresas confirmadas que eu já preparo o material.', now() - interval '2 hours 50 minutes'),
+  ('demo-msg-3', '120363000000000001@g.us', 'Diego Fontana', '5547999110001', false, 'documento', '[documento] Lista de confirmados.pdf', now() - interval '2 hours 40 minutes'),
+  ('demo-msg-4', '120363000000000001@g.us', 'Camila Prado', '5547999110002', false, 'texto', 'Pessoal, a sala do evento comporta 40 pessoas. Vale abrir para mais 5 empresas?', now() - interval '35 minutes'),
+  ('demo-msg-5', '120363000000000002@g.us', 'Rafael', '5541999220001', false, 'texto', 'Alguém tem indicação de cliente para MES?', now() - interval '5 hours'),
+  ('demo-msg-0', '120363000000000001@g.us', 'Camila Prado', '5547999110002', false, 'imagem', '[imagem] Foto da sala do evento', now() - interval '1 day 2 hours')
+on conflict (id) do nothing;
+-- Uma mensagem que saiu pelo portal (com quem enviou) e um envio que não deu certo
+insert into public.whatsapp_mensagens (id, grupo_jid, autor, de_mim, tipo, texto, enviada_em, enviada_por) values
+  ('demo-msg-6', '120363000000000002@g.us', 'Eu', true, 'texto', 'Rafael, a Litoral CRM atende MES. Te apresento por aqui.', now() - interval '4 hours 30 minutes', 'd0000000-0000-4000-a000-000000000001')
+on conflict (id) do nothing;
+insert into public.whatsapp_envios (tipo, grupo_jid, texto, estado, criado_por, erro, created_at) values
+  ('mensagem', '120363000000000001@g.us', 'Vale sim, Camila. Já separo os convites.', 'pendente', 'd0000000-0000-4000-a000-000000000001', null, now() - interval '10 seconds'),
+  ('mensagem', '120363000000000002@g.us', 'Quem mais tem interesse em MES?', 'erro', 'd0000000-0000-4000-a000-000000000001', 'o robô parou antes de enviar', now() - interval '4 hours');
+update public.whatsapp_grupos set convite = 'https://chat.whatsapp.com/DemonstracaoLitoral01', convite_em = now() - interval '20 days'
+ where jid = '120363000000000001@g.us';
+update public.whatsapp_robo set ultimo_sinal = now() - interval '20 seconds', grupos_vistos = 4, versao = '1.2.0', conexao = 'conectado', conexao_em = now() - interval '2 days', numero = '5544999990000' where id = 1;
 insert into public.leituras_ia (origem, estado, externo_id, titulo, texto, parceiro_id, ocorrida_em, modelo, resultado) values
   ('readai', 'pendente', 'demo-readai-1', 'Alinhamento trimestral com a Litoral CRM',
    'Reunião: Alinhamento trimestral com a Litoral CRM', 'd0000000-0000-4000-a000-000000001004', now() - interval '2 hours', 'claude-haiku-5-5',

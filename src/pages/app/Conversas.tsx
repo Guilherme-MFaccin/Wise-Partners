@@ -264,7 +264,7 @@ function WhatsApp() {
           : <Pilula tom="alerta">Esperando conectar</Pilula>}
       </div>
       <p className="mt-2 text-sm text-muted-foreground">
-        O robô roda no computador da Wise e só lê. Ligue abaixo os grupos do programa: as mensagens dos outros grupos e das conversas particulares
+        O robô roda no computador da Wise. Ele só envia o que a Gestão pede em Mensagens; sozinho, não responde ninguém. Ligue abaixo os grupos do programa: as mensagens dos outros grupos e das conversas particulares
         nunca saem do computador. Grupo com "| Wise Partners" no nome é ligado sozinho, com a empresa preenchida quando o nome bate. Quando a conversa de um grupo ligado para por 15 minutos, a IA lê e o grupo aparece em Para conferir; até você conferir, as mensagens novas entram no mesmo cartão.
       </p>
       {!robo.isLoading && !robo.error && <ConexaoWhatsApp robo={robo.data ?? null} online={online} />}

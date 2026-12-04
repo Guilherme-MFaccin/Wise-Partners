@@ -1,12 +1,19 @@
 # Robô do WhatsApp do Portal Wise Partners
 
-O robô lê as mensagens dos grupos de WhatsApp do programa e manda para o portal a cada 30 segundos. Ele roda escondido no
-computador da Wise; a conexão com o WhatsApp (o código QR) é feita pelo portal. Quando a conversa de um
-grupo para por 15 minutos, a IA lê o que foi conversado e deixa o registro em **Tarefas, Conversas** para a Gestão conferir.
+O robô liga os grupos de WhatsApp do programa ao portal. Ele roda escondido no computador da Wise; a conexão com o WhatsApp
+(o código QR) é feita pelo portal. Ele guarda no portal as mensagens dos grupos ligados, que a Gestão lê e responde em
+**Tarefas, Mensagens**. Quando a conversa de um grupo para por 15 minutos, a IA lê o que foi conversado e deixa o registro em
+**Tarefas, Conversas** para a Gestão conferir.
 
 **O que ele faz e o que não faz**
 
-* Só lê. Não envia mensagem, não marca como lida e não aparece como "online".
+* Só envia o que alguém da Gestão pede no portal, em **Tarefas, Mensagens**: uma mensagem num grupo ligado, criar um grupo,
+  buscar o link de convite ou trocar a foto do grupo. Sozinho, ele não responde ninguém, não marca como lida e não aparece
+  como "online".
+* Para diminuir o risco de bloqueio do número, o grupo é criado só com o número da Wise (e, se pedido, pessoas do time da
+  Wise). As empresas entram pelo **link de convite**, que a Gestão manda a elas. O portal também limita o ritmo: no máximo 20
+  mensagens por minuto e 300 por dia, 5 grupos novos e 20 trocas de foto por dia.
+* Ele manda ao portal a foto de cada grupo ligado, para a Gestão ver.
 * Conversas particulares são ignoradas no próprio computador. Nunca saem dele.
 * De grupo, só passam os que a Gestão **ligou no portal** (Tarefas, Conversas, WhatsApp). Os outros grupos também ficam no computador.
 * Ele fala só com o portal, com o segredo do `config.json`. Não guarda a chave do banco.
@@ -40,9 +47,16 @@ descompactada.
 * Se o WhatsApp for desconectado no celular, um código novo aparece no portal para conectar de novo.
 * A IA lê o grupo quando a conversa para por 15 minutos (ou juntou 40 mensagens). Para ler na hora: **Tarefas, Conversas,
   Ler mensagens novas agora**.
-* O robô só pega mensagens que chegarem **depois** que ele estiver conectado e o grupo estiver ligado no portal. Mensagens
-  antigas não entram.
+* O robô só pega mensagens de **depois** que o grupo foi ligado no portal. Mensagens antigas não entram. As que chegarem com
+  o computador desligado entram quando ele voltar.
+* Enquanto alguém está com **Mensagens** aberta, o robô fala com o portal a cada 3 segundos, para a conversa andar quase ao
+  vivo. Fora disso, a cada 30 segundos.
 * O que o robô faz fica anotado em `robo.log`, na pasta `RoboWhatsAppWise`. Se algo der errado, é esse arquivo que ajuda.
+
+## Atualizar o robô
+
+Descompacte o zip novo e rode o instalador de novo, como na primeira vez. Ele para o robô, troca os arquivos e liga de novo.
+A conexão com o WhatsApp é mantida: não precisa ler o código QR outra vez.
 
 ## Desligar ou trocar de número
 

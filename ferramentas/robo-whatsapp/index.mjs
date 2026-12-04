@@ -1,16 +1,22 @@
 // Robô do WhatsApp do Portal Wise Partners (04/12/2026).
-// Roda no computador da Wise, conectado ao WhatsApp como "aparelho conectado". Só LÊ: nunca envia mensagem, nunca marca como lida.
-// Conversas particulares são ignoradas aqui mesmo. De grupo, só passam os que a Gestão ligou no portal (Tarefas, Conversas).
-// O robô fala apenas com a função whatsapp-robo do portal, usando o segredo do config.json.
-// Versão 1.1.0: o código QR para conectar aparece no portal (Tarefas, Conversas), e o portal mostra se o WhatsApp está conectado.
+// Roda no computador da Wise, conectado ao WhatsApp como "aparelho conectado". Fala apenas com a função whatsapp-robo do
+// portal, usando o segredo do config.json. Conversas particulares são ignoradas aqui mesmo; de grupo, só passam os que a
+// Gestão ligou no portal.
+// 1.1.0: o código QR para conectar aparece no portal (Tarefas, Conversas).
+// 1.1.1: pergunta a versão atual do WhatsApp Web antes de conectar (sem isso, o WhatsApp recusava com erro 405).
+// 1.2.0: Mensagens no portal. O robô passa a ENVIAR, mas só o que a Gestão pede no portal: mensagem num grupo ligado, criar
+//        grupo (com link de convite, sem adicionar empresas), buscar convite e trocar a foto do grupo. Manda a foto dos grupos
+//        ligados, guarda também as mensagens que chegaram com o computador desligado e as enviadas por ele, e fala com o
+//        portal a cada 3 segundos enquanto alguém está com Mensagens aberta (30 segundos fora disso).
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import pino from "pino";
 import qrcode from "qrcode-terminal";
 import makeWASocket, { Browsers, DisconnectReason, fetchLatestBaileysVersion, useMultiFileAuthState } from "baileys";
+import { executar, paraPortal } from "./acoes.mjs";
 
-const VERSAO = "1.1.1";
+const VERSAO = "1.2.0";
 const pasta = path.dirname(fileURLToPath(import.meta.url));
 const arquivoConfig = path.join(pasta, "config.json");
 if (!fs.existsSync(arquivoConfig)) {
@@ -25,9 +31,12 @@ if (!config.portal || !config.segredo || /COLE AQUI/.test(config.segredo)) {
 
 const hora = () => new Date().toLocaleTimeString("pt-BR");
 const log = (...a) => console.log(`[${hora()}]`, ...a);
+const esperar = (ms) => new Promise((r) => setTimeout(r, ms));
 let ativos = new Set();
 let fila = [];
 let sock = null;
+let aberto = false;
+let intervalo = 30_000;
 
 async function chamar(corpo) {
   const r = await fetch(`${config.portal}/whatsapp-robo`, {
@@ -41,19 +50,6 @@ async function chamar(corpo) {
   return dados;
 }
 
-// Avisa o portal quais grupos existem (nome e quantidade de pessoas, sem mensagens) e recebe a lista dos ligados
-async function sinal() {
-  if (!sock) return;
-  try {
-    const todos = await sock.groupFetchAllParticipating();
-    const grupos = Object.values(todos).map((g) => ({ jid: g.id, nome: g.subject || "Grupo sem nome", participantes: g.participants?.length ?? null }));
-    await chamar({ acao: "sinal", grupos, versao: VERSAO });
-    log(`Portal avisado: ${grupos.length} grupos vistos, ${ativos.size} ligados para leitura.`);
-  } catch (e) {
-    log("Não consegui falar com o portal agora:", e.message);
-  }
-}
-
 // Conta ao portal como está a conexão; enquanto espera, manda o código QR para a Gestão ler com o celular no portal
 async function avisarConexao(estado, extra = {}) {
   try {
@@ -63,27 +59,74 @@ async function avisarConexao(estado, extra = {}) {
   }
 }
 
-// Manda as mensagens guardadas; se falhar, tenta de novo no próximo minuto
-async function enviarFila() {
-  if (!fila.length) return;
-  const lote = fila.slice(0, 500);
-  try {
-    const r = await chamar({ acao: "mensagens", mensagens: lote });
-    fila = fila.slice(lote.length);
-    if (r.gravadas) log(`${r.gravadas} mensagens novas guardadas no portal.`);
-  } catch (e) {
-    log("Mensagens guardadas para mandar depois:", e.message);
-    if (fila.length > 5000) fila = fila.slice(-5000);
+// Foto atual de cada grupo ligado: só manda quando mudou (o portal diz qual ele já tem)
+async function conferirFotos(conhecidas) {
+  for (const jid of ativos) {
+    if (!aberto) return;
+    try {
+      const url = await sock.profilePictureUrl(jid, "image").catch(() => undefined);
+      const ref = url ? new URL(url).pathname : null;
+      if (ref === (conhecidas?.[jid] ?? null)) continue;
+      let imagem = null;
+      if (url) {
+        const r = await fetch(url);
+        if (!r.ok) continue;
+        imagem = Buffer.from(await r.arrayBuffer()).toString("base64");
+      }
+      await chamar({ acao: "foto", jid, ref, imagem });
+      await esperar(500);
+    } catch (e) {
+      log("Não consegui mandar a foto de um grupo:", e.message);
+    }
   }
 }
 
-function textoDa(m) {
-  const c = m.message || {};
-  const msg = c.ephemeralMessage?.message || c.viewOnceMessage?.message || c;
-  return msg.conversation || msg.extendedTextMessage?.text || msg.imageMessage?.caption || msg.videoMessage?.caption
-    || msg.documentMessage?.caption || (msg.audioMessage ? "[áudio]" : "") || "";
+// Avisa o portal quais grupos existem (nome e quantidade de pessoas, sem mensagens) e recebe a lista dos ligados
+async function sinal() {
+  if (!sock || !aberto) return;
+  try {
+    const todos = await sock.groupFetchAllParticipating();
+    const grupos = Object.values(todos).map((g) => ({ jid: g.id, nome: g.subject || "Grupo sem nome", participantes: g.participants?.length ?? null }));
+    const r = await chamar({ acao: "sinal", grupos, versao: VERSAO });
+    log(`Portal avisado: ${grupos.length} grupos vistos, ${ativos.size} ligados para leitura.`);
+    await conferirFotos(r.fotos);
+  } catch (e) {
+    log("Não consegui falar com o portal agora:", e.message);
+  }
 }
-const segundos = (t) => (typeof t === "number" ? t : typeof t?.toNumber === "function" ? t.toNumber() : Number(t));
+
+// Um ciclo: manda as mensagens guardadas e faz o que a Gestão pediu no portal
+async function ciclo() {
+  const lote = fila.slice(0, 500);
+  const r = await chamar({ acao: "ciclo", mensagens: lote, versao: VERSAO });
+  fila = fila.slice(lote.length);
+  if (r.gravadas) log(`${r.gravadas} mensagens novas guardadas no portal.`);
+  if (Number.isFinite(r.intervalo)) intervalo = Math.min(Math.max(r.intervalo, 2_000), 60_000);
+  for (const envio of r.envios || []) {
+    if (!aberto) break;
+    const res = await executar(sock, envio);
+    if (res.ok && envio.tipo === "criar_grupo" && res.resultado?.jid) ativos.add(res.resultado.jid);
+    log(res.ok ? `Feito: ${envio.tipo}.` : `Não deu certo (${envio.tipo}): ${res.erro}`);
+    await chamar({ acao: "resultado", id: envio.id, ...res }).catch((e) => log("Não consegui contar o resultado ao portal:", e.message));
+    // Ritmo de pessoa: um pedido por vez, com uma pausa curta entre eles
+    await esperar(envio.tipo === "mensagem" ? 1_200 : 3_000);
+  }
+}
+
+async function laco() {
+  for (;;) {
+    if (aberto) {
+      try {
+        await ciclo();
+      } catch (e) {
+        log("O portal não respondeu agora; tento de novo em seguida:", e.message);
+        if (fila.length > 5000) fila = fila.slice(-5000);
+        intervalo = 30_000;
+      }
+    }
+    await esperar(aberto ? intervalo : 5_000);
+  }
+}
 
 // 1.1.1: o WhatsApp recusa (erro 405) quem se apresenta com uma versão antiga do WhatsApp Web; por isso o robô pergunta
 // a versão atual antes de conectar. Se a consulta falhar, segue com a versão que a biblioteca conhece.
@@ -117,11 +160,13 @@ async function iniciar() {
       qrcode.generate(qr, { small: true });
     }
     if (connection === "open") {
-      log("Conectado ao WhatsApp. O robô só lê; ele não envia nada.");
+      aberto = true;
+      log("Conectado ao WhatsApp. O robô só envia o que a Gestão pede no portal.");
       avisarConexao("conectado", { numero: (sock.user?.id || "").split(/[:@]/)[0] });
       sinal();
     }
     if (connection === "close") {
+      aberto = false;
       const codigo = lastDisconnect?.error?.output?.statusCode;
       if (codigo === DisconnectReason.loggedOut) {
         log("O aparelho foi desconectado no celular. Apagando a sessão; um novo código vai aparecer no portal.");
@@ -134,28 +179,22 @@ async function iniciar() {
     }
   });
 
-  sock.ev.on("messages.upsert", ({ messages, type }) => {
-    if (type !== "notify") return; // só mensagens novas, nada do histórico
+  // "notify" é mensagem nova; "append" é a que chegou com o computador desligado ou a que o próprio robô enviou
+  sock.ev.on("messages.upsert", ({ messages }) => {
     for (const m of messages) {
-      const jid = m.key?.remoteJid || "";
-      if (!jid.endsWith("@g.us")) continue; // conversa particular: ignorada
-      if (!ativos.has(jid)) continue; // grupo não ligado no portal: ignorado
-      const texto = textoDa(m).trim();
-      if (!texto) continue;
-      fila.push({
-        id: `${jid}:${m.key.id}`,
-        grupo: jid,
-        autor: m.key.fromMe ? "Eu" : m.pushName || (m.key.participant || "").split("@")[0] || null,
-        texto,
-        enviada_em: new Date(segundos(m.messageTimestamp) * 1000).toISOString(),
-      });
+      if (!ativos.has(m.key?.remoteJid || "")) continue; // conversa particular ou grupo não ligado: ignorada
+      const p = paraPortal(m);
+      if (p) fila.push(p);
     }
-    if (fila.length >= 20) enviarFila();
   });
 }
 
-setInterval(enviarFila, 30_000);
 setInterval(sinal, 10 * 60_000);
-process.on("SIGINT", async () => { log("Desligando; mandando o que falta."); await enviarFila(); process.exit(0); });
+process.on("SIGINT", async () => {
+  log("Desligando; mandando o que falta.");
+  try { if (aberto && fila.length) await chamar({ acao: "mensagens", mensagens: fila.slice(0, 500) }); } catch { /* sem rede */ }
+  process.exit(0);
+});
 log(`Robô do WhatsApp do Wise Partners, versão ${VERSAO}.`);
 iniciar();
+laco();

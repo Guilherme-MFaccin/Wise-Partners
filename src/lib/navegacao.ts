@@ -23,6 +23,8 @@ export const SECOES_INTERNAS: SecaoNav[] = [
       { to: "/app", rotulo: "Tarefas", exato: true, papeis: GESTAO },
       // 04/12/2026: reuniões da Read AI e mensagens dos grupos de WhatsApp, já lidas pela IA, para conferir
       { to: "/app/conversas", rotulo: "Conversas", papeis: GESTAO },
+      // 04/12/2026: a conversa dos grupos de WhatsApp do programa, com envio, criação de grupo por convite e foto padrão
+      { to: "/app/mensagens", rotulo: "Mensagens", papeis: GESTAO },
     ],
   },
   {

@@ -36,6 +36,7 @@ const Resultados = lazy(() => import("@/pages/app/Resultados"));
 const VitrineInterna = lazy(() => import("@/pages/app/comunidade/Vitrine"));
 const Formacao = lazy(() => import("@/pages/app/Formacao"));
 const Conversas = lazy(() => import("@/pages/app/Conversas"));
+const Mensagens = lazy(() => import("@/pages/app/Mensagens"));
 const ClientesGrupo = lazy(() => import("@/pages/app/catalogo/Clientes"));
 const MembrosComunidade = lazy(() => import("@/pages/app/catalogo/Membros"));
 const VerComoAdmin = lazy(() => import("@/pages/app/programa/VerComo"));
@@ -127,6 +128,7 @@ export default function App() {
                   <Route path="links" element={<Navigate to="/app/formacao" replace />} />
                   <Route path="formacao" element={<Formacao />} />
                   <Route path="conversas" element={<Conversas />} />
+                  <Route path="mensagens" element={<Mensagens />} />
                   <Route path="candidatos" element={<Navigate to="/app/candidatos/funil" replace />} />
                   <Route path="candidatos/campanhas" element={<Campanhas />} />
                   <Route path="candidatos/funil" element={<FunilEntrada />} />

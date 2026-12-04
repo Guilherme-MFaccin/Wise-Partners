@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, Outlet, useNavigate } from "react-router-dom";
+import { Link, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { Menu, LogOut, Plus, UserCircle, UserPlus } from "lucide-react";
 import { CadastrarEmpresa } from "@/components/comum/CadastrarEmpresa";
 import { PainelAvisos } from "@/components/comum/PainelAvisos";
@@ -82,6 +82,8 @@ function Estrutura() {
   const { abrir } = useRegistroRapido();
   const { perfil } = useAuth();
   const podeRegistrar = !!perfil && ["admin", "parcerias"].includes(perfil.papel);
+  // Em Mensagens o botão flutuante cobriria o botão de enviar
+  const emMensagens = useLocation().pathname.startsWith("/app/mensagens");
   return (
     <div className="min-h-screen lg:grid lg:grid-cols-[240px_1fr]">
       <aside className="material-lateral borda-material sticky top-0 hidden h-screen flex-col justify-between border-r p-4 lg:flex">
@@ -123,7 +125,7 @@ function Estrutura() {
         </main>
       </div>
 
-      {podeRegistrar && (
+      {podeRegistrar && !emMensagens && (
         <Button
           onClick={() => abrir()}
           className="fixed bottom-5 right-5 z-40 h-14 w-14 rounded-full p-0 shadow-[0_0_24px_rgba(0,225,147,0.35)] lg:hidden"
