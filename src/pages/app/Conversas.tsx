@@ -265,7 +265,7 @@ function WhatsApp() {
       </div>
       <p className="mt-2 text-sm text-muted-foreground">
         O robô roda no computador da Wise e só lê. Ligue abaixo os grupos do programa: as mensagens dos outros grupos e das conversas particulares
-        nunca saem do computador. Quando a conversa de um grupo ligado para por 15 minutos, a IA lê e o grupo aparece em Para conferir; até você conferir, as mensagens novas entram no mesmo cartão.
+        nunca saem do computador. Grupo com "| Wise Partners" no nome é ligado sozinho, com a empresa preenchida quando o nome bate. Quando a conversa de um grupo ligado para por 15 minutos, a IA lê e o grupo aparece em Para conferir; até você conferir, as mensagens novas entram no mesmo cartão.
       </p>
       {!robo.isLoading && !robo.error && <ConexaoWhatsApp robo={robo.data ?? null} online={online} />}
       <div className="mt-4 flex flex-col gap-2 sm:flex-row sm:items-center">

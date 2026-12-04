@@ -1794,9 +1794,9 @@
     "semantic_hash": "a511c6a74dc2d2da16940b98d123faf6"
   },
   "docs/DEPLOY_PROVISORIO.md": {
-    "mtime": 1796409216.4929261,
-    "seen": 1796411213.3922765,
-    "ast_hash": "37943f02f976d86a81bed197812db4d9",
+    "mtime": 1796411436.7804105,
+    "seen": 1796412732.3689172,
+    "ast_hash": "2a2a5513fdf31fd1eb0628634f03607f",
     "semantic_hash": ""
   },
   "docs/LANDING_CLIENTES.md": {
@@ -2202,21 +2202,21 @@
     "semantic_hash": ""
   },
   "ferramentas/robo-whatsapp/index.mjs": {
-    "mtime": 1796410772.3100176,
-    "seen": 1796411213.3918974,
-    "ast_hash": "2872f217935d5a6a30821f25a5f3e184",
+    "mtime": 1796412316.1558561,
+    "seen": 1796412732.3685164,
+    "ast_hash": "a914337bbe057efc5a23bcc668610fd5",
     "semantic_hash": ""
   },
   "ferramentas/robo-whatsapp/package.json": {
-    "mtime": 1796410827.3362508,
-    "seen": 1796411213.3919003,
-    "ast_hash": "47cbdcb5d42292b9f59ac21879d7129d",
+    "mtime": 1796412316.1596217,
+    "seen": 1796412732.3685205,
+    "ast_hash": "a5b594a43246ff08ebdef6ccf9b6add5",
     "semantic_hash": ""
   },
   "src/pages/app/Conversas.tsx": {
-    "mtime": 1796411054.8962467,
-    "seen": 1796411213.3921146,
-    "ast_hash": "f80f65aac0d2c708b473b0fb109f55c0",
+    "mtime": 1796412702.758796,
+    "seen": 1796412732.3687522,
+    "ast_hash": "3e38ff75111d45c7cf4186dfcbe2d650",
     "semantic_hash": ""
   },
   "supabase/functions/_shared/leitura.ts": {
@@ -2250,9 +2250,9 @@
     "semantic_hash": ""
   },
   "tests/db/conversas.test.ts": {
-    "mtime": 1796410926.8618398,
-    "seen": 1796411213.3922389,
-    "ast_hash": "8bef18607042a089e80ff6ce4720914b",
+    "mtime": 1796412680.903521,
+    "seen": 1796412732.3688803,
+    "ast_hash": "1ebc2464b360a4222c999e4877b9c47b",
     "semantic_hash": ""
   },
   "ferramentas/robo-whatsapp/LEIAME.md": {
@@ -2277,6 +2277,12 @@
     "mtime": 1796410755.2683861,
     "seen": 1796411213.392227,
     "ast_hash": "53d49c7090c6907889539f70f0ac9167",
+    "semantic_hash": ""
+  },
+  "supabase/migrations/20261204000052_whatsapp_grupos_wise_partners.sql": {
+    "mtime": 1796412680.893238,
+    "seen": 1796412732.368868,
+    "ast_hash": "737c06409eef6049b31d4abe3497eb77",
     "semantic_hash": ""
   },
   "package-lock.json": {

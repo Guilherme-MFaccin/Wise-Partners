@@ -99,6 +99,26 @@ describe("Grupos de WhatsApp", () => {
       expect(await q.falha("update public.whatsapp_grupos set nome = 'Outro' where jid = '123@g.us'")).toBeTruthy();
     }));
 
+  it("grupo com | Wise Partners no nome liga sozinho e acha a empresa pelo nome (migração 52)", () =>
+    transacao(async (q) => {
+      await q.sistema();
+      const nome = (await q.um("select nome_fantasia n from public.parceiros where id = $1", [P.A])).n;
+      await q.sql("insert into public.whatsapp_grupos (jid, nome) values ('901@g.us', $1), ('902@g.us', 'Família'), ('903@g.us', 'Empresa Que Não Existe | wise partners')", [`${nome} | Wise Partners`]);
+      const g = async (jid: string) => q.um("select ativo, parceiro_id, lido_ate is not null lido from public.whatsapp_grupos where jid = $1", [jid]);
+      expect(await g("901@g.us")).toMatchObject({ ativo: true, parceiro_id: P.A, lido: true });
+      expect(await g("902@g.us")).toMatchObject({ ativo: false, parceiro_id: null });
+      expect(await g("903@g.us")).toMatchObject({ ativo: true, parceiro_id: null });
+      // Desligado pela Gestão, continua desligado quando o robô manda o mesmo nome de novo
+      await q.como(U.parcerias);
+      await q.sql("update public.whatsapp_grupos set ativo = false where jid = '901@g.us'");
+      await q.sistema();
+      await q.sql("update public.whatsapp_grupos set nome = nome, visto_em = now() where jid = '901@g.us'");
+      expect((await g("901@g.us")).ativo).toBe(false);
+      // Renomeado para o padrão: liga
+      await q.sql("update public.whatsapp_grupos set nome = 'Família | Wise Partners' where jid = '902@g.us'");
+      expect((await g("902@g.us")).ativo).toBe(true);
+    }));
+
   it("o código QR do robô só aparece para a Gestão, e ninguém do portal muda o estado da conexão (migração 51)", () =>
     transacao(async (q) => {
       await q.sistema();
