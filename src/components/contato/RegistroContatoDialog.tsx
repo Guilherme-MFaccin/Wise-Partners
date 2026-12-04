@@ -45,7 +45,7 @@ function agoraLocal() {
 // Registro rápido de ponto de contato (história 2, FR-020 a FR-025). Meta: menos de 1 minuto no celular.
 // Conversa que chegou sozinha (Read AI ou WhatsApp) para conferir: abre o diálogo já preenchido com a leitura da IA
 export type ConversaPendente = {
-  id: string; titulo: string | null; texto: string | null; parceiro_id: string | null; ocorrida_em: string | null;
+  id: string; origem?: string; titulo: string | null; texto: string | null; parceiro_id: string | null; ocorrida_em: string | null;
   resultado: { leitura?: LeituraContato; etapa_atual?: string; erro?: string } | null;
 };
 
@@ -96,6 +96,7 @@ export function RegistroContatoDialog({
       setParceiroId(conversa.parceiro_id);
       setTexto(conversa.texto ?? "");
       if (conversa.ocorrida_em) setQuando(localDe(conversa.ocorrida_em));
+      if (conversa.origem === "readai") setTipo("reuniao_online");
       const l = conversa.resultado?.leitura;
       if (l) aplicarLeitura(l, conversa.id, conversa.resultado?.etapa_atual ?? "");
     }

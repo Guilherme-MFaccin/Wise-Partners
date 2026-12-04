@@ -51,6 +51,39 @@ describe("Leitura pendente", () => {
     }));
 });
 
+describe("Reunião não reconhecida (migração 50)", () => {
+  it("entra como solicitação sem tarefa; recusar apaga a transcrição; 30 dias sem decisão também", () =>
+    transacao(async (q) => {
+      await q.sistema();
+      const s = await q.um(`insert into public.leituras_ia (origem, estado, titulo, texto, externo_id)
+        values ('readai', 'solicitacao', 'Mentoria', 'Participantes: Ana\n\nTranscrição: tudo', 'm1') returning id`);
+      expect((await q.sql("select 1 from public.tarefas where link = $1", [`/app/conversas?id=${s.id}`])).length).toBe(0);
+      await q.como(U.parcerias);
+      const lista = await q.sql("select id, estado, texto from public.conversas_pendentes()");
+      expect(lista.find((r: any) => r.id === s.id)).toMatchObject({ estado: "solicitacao", texto: "Participantes: Ana\n\nTranscrição: tudo" });
+      await q.sql("update public.leituras_ia set estado = 'descartada' where id = $1", [s.id]);
+      expect(await q.um("select texto, resultado, descartada_em is not null d, titulo from public.leituras_ia where id = $1", [s.id]))
+        .toMatchObject({ texto: null, resultado: null, d: true, titulo: "Mentoria" });
+      expect((await q.sql("select id from public.conversas_pendentes()")).map((r: any) => r.id)).not.toContain(s.id);
+
+      // Aceita: gravar na ficha marca como aplicada
+      await q.sistema();
+      const a = await q.um("insert into public.leituras_ia (origem, estado, titulo, texto) values ('readai', 'solicitacao', 'Reunião', 'x') returning id");
+      await q.como(U.parcerias);
+      await q.sql("update public.leituras_ia set aplicada_em = now(), parceiro_id = $2 where id = $1", [a.id, P.A]);
+      expect(await q.um("select estado from public.leituras_ia where id = $1", [a.id])).toMatchObject({ estado: "aplicada" });
+
+      // Esquecida há mais de 30 dias: sai com a transcrição
+      await q.sistema();
+      const v = await q.um(`insert into public.leituras_ia (origem, estado, titulo, texto, created_at)
+        values ('readai', 'solicitacao', 'Antiga', 'y', now() - interval '31 days') returning id`);
+      expect((await q.um("select public.limpar_solicitacoes_antigas() n")).n).toBeGreaterThanOrEqual(1);
+      expect(await q.um("select estado, texto from public.leituras_ia where id = $1", [v.id])).toMatchObject({ estado: "descartada", texto: null });
+      await q.como(U.parcerias);
+      expect(await q.falha("select public.limpar_solicitacoes_antigas()")).toBeTruthy();
+    }));
+});
+
 describe("Grupos de WhatsApp", () => {
   it("só a Gestão vê e liga; ao ligar, a leitura começa a partir de agora", () =>
     transacao(async (q) => {

@@ -19,7 +19,9 @@ import { cn } from "@/lib/utils";
 
 // Conversas (04/12/2026): o que chegou sozinho para a IA ler e a Gestão conferir. Reuniões da Read AI (Meet e gravações pelo
 // app de celular) e mensagens novas dos grupos de WhatsApp ligados. Só entra conversa do programa; o resto é descartado na chegada.
-type Pendente = ConversaPendente & { origem: "readai" | "whatsapp" | "manual"; empresa: string | null; created_at: string };
+type Pendente = ConversaPendente & { origem: "readai" | "whatsapp" | "manual"; estado: "pendente" | "solicitacao"; empresa: string | null; created_at: string };
+// Linha "Participantes: ..." que a função da Read AI escreve no começo do texto
+const participantesDe = (texto: string | null) => /^Participantes: (.+)$/m.exec(texto ?? "")?.[1] ?? null;
 type Grupo = { jid: string; nome: string; participantes: number | null; parceiro_id: string | null; ativo: boolean; visto_em: string; lido_ate: string | null };
 
 function usePendentes() {
@@ -33,23 +35,60 @@ function usePendentes() {
   });
 }
 
-function Pendentes({ aoAbrir }: { aoAbrir: (c: Pendente) => void }) {
-  const q = usePendentes();
+function useDescartar(mensagem: string) {
   const qc = useQueryClient();
-  const descartar = useMutation({
+  return useMutation({
     mutationFn: async (id: string) => {
       const { error } = await supabase.from("leituras_ia").update({ estado: "descartada" }).eq("id", id);
       if (error) throw error;
     },
-    onSuccess: () => { toast.success("Conversa descartada."); qc.invalidateQueries({ queryKey: ["conversas"] }); },
+    onSuccess: () => { toast.success(mensagem); qc.invalidateQueries({ queryKey: ["conversas"] }); },
     onError: toastErro,
   });
+}
+
+// Reuniões da Read AI que o portal não reconheceu como do programa: a Gestão decide. Recusar apaga a transcrição.
+function Solicitacoes({ aoAceitar }: { aoAceitar: (c: Pendente) => void }) {
+  const q = usePendentes();
+  const recusar = useDescartar("Reunião recusada. A transcrição foi apagada.");
+  const lista = (q.data ?? []).filter((c) => c.estado === "solicitacao");
+  if (q.isLoading || q.error || !lista.length) return null;
+  return (
+    <section aria-labelledby="t-decidir">
+      <h2 id="t-decidir" className="text-[1.375rem] font-semibold tracking-[-0.019em]">Reuniões para decidir</h2>
+      <p className="mb-3 mt-1 text-sm text-muted-foreground">
+        Reuniões da Read AI que o portal não reconheceu como do programa. Aceite a que for, para conferir e salvar na ficha; recuse a que não for,
+        e a transcrição é apagada. Sem decisão, elas saem sozinhas em 30 dias.
+      </p>
+      <ul className="space-y-2">
+        {lista.map((c) => (
+          <li key={c.id} className="flex flex-col gap-3 rounded-[14px] border border-white/10 bg-card p-4 sm:flex-row sm:items-center">
+            <div className="min-w-0 flex-1">
+              <p className="break-words font-semibold">{c.titulo ?? "Reunião"}</p>
+              <p className="mt-0.5 text-sm text-muted-foreground">{c.ocorrida_em ? dataHora(c.ocorrida_em) : haQuanto(c.created_at)}</p>
+              {participantesDe(c.texto) && <p className="mt-0.5 break-words text-sm text-muted-foreground">Com {participantesDe(c.texto)}</p>}
+            </div>
+            <div className="flex gap-2">
+              <Button size="sm" variant="outline" onClick={() => aoAceitar(c)}>É do programa</Button>
+              <Button size="sm" variant="ghost" disabled={recusar.isPending} onClick={() => recusar.mutate(c.id)}><X /> Não é</Button>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+function Pendentes({ aoAbrir }: { aoAbrir: (c: Pendente) => void }) {
+  const q = usePendentes();
+  const descartar = useDescartar("Conversa descartada.");
+  const lista = (q.data ?? []).filter((c) => c.estado === "pendente");
   if (q.isLoading) return <Carregando />;
   if (q.error) return <ErroCarga erro={q.error} aoTentar={() => q.refetch()} />;
-  if (!q.data?.length) return <Vazio titulo="Nada para conferir">Quando uma reunião da Read AI ou um grupo de WhatsApp ligado tiver conversa nova do programa, ela aparece aqui já lida pela IA.</Vazio>;
+  if (!lista.length) return <Vazio titulo="Nada para conferir">Quando uma reunião da Read AI ou um grupo de WhatsApp ligado tiver conversa nova do programa, ela aparece aqui já lida pela IA.</Vazio>;
   return (
     <ul className="space-y-3">
-      {q.data.map((c) => (
+      {lista.map((c) => (
         <li key={c.id} className="flex flex-col gap-3 rounded-[14px] border border-white/10 bg-card p-4 sm:flex-row sm:items-center">
           <span className={cn("flex h-10 w-10 shrink-0 items-center justify-center rounded-full", c.origem === "whatsapp" ? "bg-menta-500/15 text-menta-400" : "bg-white/10 text-foreground")} aria-hidden>
             {c.origem === "whatsapp" ? <MessageCircle className="h-5 w-5" /> : <Video className="h-5 w-5" />}
@@ -88,8 +127,9 @@ function ReadAi() {
         {q.data ? <Pilula tom="menta">Última reunião: {haQuanto(q.data)}</Pilula> : <Pilula>Nenhuma reunião recebida ainda</Pilula>}
       </div>
       <p className="mt-2 text-sm text-muted-foreground">
-        Reuniões do Meet e gravações presenciais pelo app da Read AI chegam aqui sozinhas. Só entra a reunião em que algum participante é contato de uma
-        empresa do portal, tem e-mail do domínio dela, ou tem "Wise Partners" ou "[WP]" no título. As outras são descartadas na chegada, sem guardar nada.
+        Toda reunião do Meet e gravação presencial pelo app da Read AI chega aqui. A que o portal reconhece como do programa (algum participante é
+        contato de uma empresa do portal, tem e-mail do domínio dela, ou tem "Wise Partners" ou "[WP]" no título) já vem lida pela IA em Para conferir.
+        As outras ficam em Reuniões para decidir, sem a IA ler, até você aceitar ou recusar.
       </p>
     </section>
   );
@@ -207,6 +247,7 @@ export default function Conversas() {
   return (
     <div className="space-y-8">
       <Cabecalho titulo="Conversas" descricao="Que reuniões e mensagens do programa chegaram, e o que a IA tirou de cada uma para a ficha?" />
+      <Solicitacoes aoAceitar={setAberta} />
       <section aria-labelledby="t-conferir">
         <h2 id="t-conferir" className="mb-3 text-[1.375rem] font-semibold tracking-[-0.019em]">Para conferir</h2>
         <Pendentes aoAbrir={setAberta} />

@@ -1,6 +1,7 @@
 // Webhook da Read AI (04/12/2026): ao fim de cada reunião (Meet ou gravação presencial pelo app de celular) a Read AI manda
-// título, participantes, resumo e transcrição. Só a conversa do Wise Partners é guardada (empresa_da_conversa); as outras são
-// descartadas na hora, sem gravar nada. A IA lê a conversa e a leitura fica em Tarefas, Conversas, para a Gestão conferir.
+// título, participantes, resumo e transcrição. Toda reunião aparece em Tarefas, Conversas:
+//   reconhecida como do programa (empresa_da_conversa): a IA lê na hora e ela vai para "Para conferir";
+//   não reconhecida: entra como solicitação, sem leitura da IA, para a Gestão aceitar ou recusar (recusar apaga a transcrição).
 // Acesso: a URL leva a chave READAI_WEBHOOK_CHAVE (?chave=...). Função pública (verify_jwt = false).
 // Assinatura (04/12/2026): a Read AI assina cada envio com a chave READAI_ASSINATURA. O formato exato não está publicado, então a
 // função confere os formatos comuns de HMAC SHA-256 e, por enquanto, só registra no log qual bateu (READAI_ASSINATURA_MODO=exigir
@@ -109,10 +110,17 @@ Deno.serve(async (req) => {
     const sb = admin();
     const { data: alvo, error } = await sb.rpc("empresa_da_conversa", { p_emails: r.emails, p_titulo: r.titulo });
     if (error) throw error;
-    // Não é do programa: nada é guardado
-    if (!alvo) return json({ ok: true, guardada: false });
     const { data: ja } = await sb.from("leituras_ia").select("id").eq("origem", "readai").eq("externo_id", r.id).limit(1).maybeSingle();
     if (ja) return json({ ok: true, guardada: true, repetida: true });
+    // Não reconhecida: vira solicitação, sem a IA ler, para a Gestão decidir
+    if (!alvo) {
+      const { error: e2 } = await sb.from("leituras_ia").insert({
+        origem: "readai", estado: "solicitacao", externo_id: r.id, titulo: r.titulo, texto: r.texto,
+        ocorrida_em: r.inicio && !Number.isNaN(Date.parse(r.inicio)) ? new Date(r.inicio).toISOString() : new Date().toISOString(),
+      });
+      if (e2) throw e2;
+      return json({ ok: true, guardada: true, solicitacao: true });
+    }
     // Responde logo e lê em segundo plano (a leitura leva alguns segundos)
     const tarefa = processar(r, (alvo as { parceiro_id: string | null }).parceiro_id);
     const rt = (globalThis as { EdgeRuntime?: { waitUntil(p: Promise<unknown>): void } }).EdgeRuntime;

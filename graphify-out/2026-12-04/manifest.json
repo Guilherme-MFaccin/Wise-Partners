@@ -2226,9 +2226,9 @@
     "semantic_hash": ""
   },
   "supabase/functions/readai-webhook/index.ts": {
-    "mtime": 1796394127.5799356,
-    "seen": 1796394180.9405408,
-    "ast_hash": "a7dc804920b482a9fd4feda4562f60d9",
+    "mtime": 1796408639.6911795,
+    "seen": 1796408664.2304823,
+    "ast_hash": "f947b220caa21d77f7b3632e33b1e6a2",
     "semantic_hash": ""
   },
   "supabase/functions/whatsapp-ler/index.ts": {

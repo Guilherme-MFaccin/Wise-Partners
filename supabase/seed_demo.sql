@@ -689,7 +689,13 @@ insert into public.leituras_ia (origem, estado, externo_id, titulo, texto, parce
      'outras_tarefas', jsonb_build_array(jsonb_build_object('titulo', 'Agendar a apresentação da mentoria para a carteira', 'prazo', to_char(current_date + 7, 'YYYY-MM-DD'), 'responsavel_id', null)),
      'tarefas_concluidas', '[]'::jsonb, 'etapa_sugerida', null))),
   ('whatsapp', 'pendente', 'demo-whats-1', 'WhatsApp: Parceiros ERP Paraná (23 mensagens)',
-   '[03/12 09:12] Rafael: Bom dia, pessoal. Alguém tem indicação de cliente para MES?', null, now() - interval '5 hours', null, null)
+   '[03/12 09:12] Rafael: Bom dia, pessoal. Alguém tem indicação de cliente para MES?', null, now() - interval '5 hours', null, null),
+  ('readai', 'solicitacao', 'demo-readai-2', 'Conversa com a Vértice Contabilidade',
+   E'Reunião: Conversa com a Vértice Contabilidade\n\nParticipantes: Paula Ramos, Guilherme Souza\n\nTranscrição:\nPaula Ramos: Queria entender como funciona o programa de parceiros.',
+   null, now() - interval '1 day', null, null),
+  ('readai', 'solicitacao', 'demo-readai-3', 'Mentoria quinzenal da consultoria',
+   E'Reunião: Mentoria quinzenal da consultoria\n\nParticipantes: Carla Nunes, Guilherme Souza',
+   null, now() - interval '2 days', null, null)
 on conflict do nothing;
 
 -- -------------------------------------------------------------------------------------
