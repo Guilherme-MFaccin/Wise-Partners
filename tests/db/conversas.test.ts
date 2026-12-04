@@ -36,6 +36,10 @@ describe("Leitura pendente", () => {
       await q.sql("update public.leituras_ia set aplicada_em = now() where id = $1", [l.id]);
       expect(await q.um("select estado from public.leituras_ia where id = $1", [l.id])).toMatchObject({ estado: "aplicada" });
       expect((await tarefa()).status).toBe("feito");
+      // Depois de gravada, a próxima conversa do mesmo grupo (mesmo id externo) pode entrar como pendente de novo
+      await q.sistema();
+      await q.sql("insert into public.leituras_ia (origem, estado, externo_id) values ('readai', 'pendente', 's1')");
+      await q.como(U.parcerias);
 
       await q.sistema();
       const d = await q.um("insert into public.leituras_ia (origem, estado, titulo) values ('whatsapp', 'pendente', 'Grupo') returning id");

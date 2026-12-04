@@ -123,11 +123,11 @@ async function iniciar() {
         enviada_em: new Date(segundos(m.messageTimestamp) * 1000).toISOString(),
       });
     }
-    if (fila.length >= 50) enviarFila();
+    if (fila.length >= 20) enviarFila();
   });
 }
 
-setInterval(enviarFila, 60_000);
+setInterval(enviarFila, 30_000);
 setInterval(sinal, 10 * 60_000);
 process.on("SIGINT", async () => { log("Desligando; mandando o que falta."); await enviarFila(); process.exit(0); });
 log(`Robô do WhatsApp do Wise Partners, versão ${VERSAO}.`);

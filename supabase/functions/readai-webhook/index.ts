@@ -69,7 +69,7 @@ Deno.serve(async (req) => {
     if (error) throw error;
     // Não é do programa: nada é guardado
     if (!alvo) return json({ ok: true, guardada: false });
-    const { data: ja } = await sb.from("leituras_ia").select("id").eq("origem", "readai").eq("externo_id", r.id).maybeSingle();
+    const { data: ja } = await sb.from("leituras_ia").select("id").eq("origem", "readai").eq("externo_id", r.id).limit(1).maybeSingle();
     if (ja) return json({ ok: true, guardada: true, repetida: true });
     // Responde logo e lê em segundo plano (a leitura leva alguns segundos)
     const tarefa = processar(r, (alvo as { parceiro_id: string | null }).parceiro_id);

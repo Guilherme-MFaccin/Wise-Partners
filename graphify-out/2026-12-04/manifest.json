@@ -78,9 +78,9 @@
     "semantic_hash": "72b660096249b46464e1079002166845"
   },
   "src/App.tsx": {
-    "mtime": 1796064140.2934527,
-    "seen": 1796064825.5054183,
-    "ast_hash": "7fc5aea9c4c83af12956c26082bb596f",
+    "mtime": 1796391690.0534067,
+    "seen": 1796391879.946791,
+    "ast_hash": "527f4e897c6d932dd7c006eeb0be07f0",
     "semantic_hash": ""
   },
   "src/components/base-ativa/CicloCard.tsx": {
@@ -270,9 +270,9 @@
     "semantic_hash": "a09f6e5f32fcc0c9af75136f0d862670"
   },
   "src/components/contato/RegistroContatoDialog.tsx": {
-    "mtime": 1795975018.104097,
-    "seen": 1795975404.3047175,
-    "ast_hash": "bd7a099456c305425b8af1defa7c6ebd",
+    "mtime": 1796391643.4094462,
+    "seen": 1796391879.946842,
+    "ast_hash": "6ff75d30305f84b6a4e3b0da3d83fd4e",
     "semantic_hash": ""
   },
   "src/components/contrato/AbaContrato.tsx": {
@@ -882,9 +882,9 @@
     "semantic_hash": "eb472f0f11ca3bbd56408a2f71b22965"
   },
   "src/lib/navegacao.ts": {
-    "mtime": 1796064345.2756946,
-    "seen": 1796064825.5056937,
-    "ast_hash": "f80cbc9a2133e079b6c364773306ebb3",
+    "mtime": 1796391690.052997,
+    "seen": 1796391879.9469397,
+    "ast_hash": "9535a21359d943c114de6d5c1def674c",
     "semantic_hash": ""
   },
   "src/lib/paginas.ts": {
@@ -1536,9 +1536,9 @@
     "semantic_hash": "0a37dd7d485b6e895ab951f6577750bf"
   },
   "supabase/seed_demo.sql": {
-    "mtime": 1795890908.192779,
-    "seen": 1795891410.31623,
-    "ast_hash": "50ccaca1082a1913efdf08f42ef4c803",
+    "mtime": 1796391788.873628,
+    "seen": 1796391879.947055,
+    "ast_hash": "9280b3214375d3f4194817ec9618b6a0",
     "semantic_hash": ""
   },
   "tailwind.config.ts": {
@@ -2142,9 +2142,9 @@
     "semantic_hash": ""
   },
   "supabase/functions/ler-contato/index.ts": {
-    "mtime": 1796050013.732002,
-    "seen": 1796050067.105381,
-    "ast_hash": "a0d8a1e482b77ab5ad31c39ea71077c7",
+    "mtime": 1796391385.9954078,
+    "seen": 1796391879.9470043,
+    "ast_hash": "025972ce1811108c5d3e7e0740b3f646",
     "semantic_hash": ""
   },
   "supabase/migrations/20261129000045_ofertas_livres_ia_contato.sql": {
@@ -2193,6 +2193,72 @@
     "mtime": 1796065255.8235774,
     "seen": 1796065294.6872659,
     "ast_hash": "2688dbd92ca238fc50f975748a210b3b",
+    "semantic_hash": ""
+  },
+  "ferramentas/robo-whatsapp/config.exemplo.json": {
+    "mtime": 1796391494.3458183,
+    "seen": 1796391879.946767,
+    "ast_hash": "5691b29b62dd7e010b79045935e259b5",
+    "semantic_hash": ""
+  },
+  "ferramentas/robo-whatsapp/index.mjs": {
+    "mtime": 1796391514.555975,
+    "seen": 1796391879.9467697,
+    "ast_hash": "6d4a66d31ce3ac4a3f9514b3dde2dd7a",
+    "semantic_hash": ""
+  },
+  "ferramentas/robo-whatsapp/package.json": {
+    "mtime": 1796391494.3443959,
+    "seen": 1796391879.9467714,
+    "ast_hash": "0a6584ac878f31ee4a52e315558cef45",
+    "semantic_hash": ""
+  },
+  "src/pages/app/Conversas.tsx": {
+    "mtime": 1796391685.791981,
+    "seen": 1796391879.9469566,
+    "ast_hash": "9a345568445577b0cb1e90a260d79913",
+    "semantic_hash": ""
+  },
+  "supabase/functions/_shared/leitura.ts": {
+    "mtime": 1796391385.9950168,
+    "seen": 1796391879.9469922,
+    "ast_hash": "dec4a5b1b1186f4cab7265a6287f084b",
+    "semantic_hash": ""
+  },
+  "supabase/functions/readai-webhook/index.ts": {
+    "mtime": 1796391447.2192905,
+    "seen": 1796391879.9470053,
+    "ast_hash": "70840521b214e15b5f842d43fb8cd748",
+    "semantic_hash": ""
+  },
+  "supabase/functions/whatsapp-ler/index.ts": {
+    "mtime": 1796391469.1802258,
+    "seen": 1796391879.9470112,
+    "ast_hash": "8e27da05a3183b1d1281236c328169d2",
+    "semantic_hash": ""
+  },
+  "supabase/functions/whatsapp-robo/index.ts": {
+    "mtime": 1796391457.5239727,
+    "seen": 1796391879.9470124,
+    "ast_hash": "e29a963379a43cf39b27f34ea948aeaa",
+    "semantic_hash": ""
+  },
+  "supabase/migrations/20261204000048_conversas_readai_whatsapp.sql": {
+    "mtime": 1796391739.2193456,
+    "seen": 1796391879.9470544,
+    "ast_hash": "bff4906398abd06b96c0efdd4944d631",
+    "semantic_hash": ""
+  },
+  "tests/db/conversas.test.ts": {
+    "mtime": 1796391720.8399823,
+    "seen": 1796391879.9470646,
+    "ast_hash": "da1a66affb222f7c92ac2ea51b4a6d39",
+    "semantic_hash": ""
+  },
+  "ferramentas/robo-whatsapp/LEIAME.md": {
+    "mtime": 1796391772.7679842,
+    "seen": 1796391879.9471161,
+    "ast_hash": "0cf684ec91b74a830737d39c7a383147",
     "semantic_hash": ""
   },
   "package-lock.json": {

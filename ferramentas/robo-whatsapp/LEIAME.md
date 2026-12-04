@@ -1,7 +1,7 @@
 # Robô do WhatsApp do Portal Wise Partners
 
-O robô lê as mensagens dos grupos de WhatsApp do programa e manda para o portal. No fim do dia, a IA lê o que foi conversado e
-deixa o registro em **Tarefas, Conversas** para a Gestão conferir.
+O robô lê as mensagens dos grupos de WhatsApp do programa e manda para o portal a cada 30 segundos. Quando a conversa de um
+grupo para por 15 minutos, a IA lê o que foi conversado e deixa o registro em **Tarefas, Conversas** para a Gestão conferir.
 
 **O que ele faz e o que não faz**
 
@@ -33,7 +33,7 @@ principal foi feita sabendo disso.
 * Para o robô abrir sozinho ao ligar o computador:
   * **Windows:** aperte Windows + R, digite `shell:startup`, Enter, e coloque ali um atalho para `iniciar-windows.bat`.
   * **Mac:** Ajustes do Sistema, Geral, Itens de Início, e adicione `iniciar-mac.command`.
-* A IA lê os grupos ligados todo dia às 18h30. Para ler na hora: **Tarefas, Conversas, Ler mensagens novas agora**.
+* A IA lê o grupo quando a conversa para por 15 minutos (ou juntou 40 mensagens). Para ler na hora: **Tarefas, Conversas, Ler mensagens novas agora**.
 * O robô só pega mensagens que chegarem **depois** que ele estiver ligado e o grupo estiver ligado no portal. Mensagens antigas
   não entram.
 
