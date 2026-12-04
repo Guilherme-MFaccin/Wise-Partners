@@ -2,6 +2,7 @@
 // Roda no computador da Wise, conectado ao WhatsApp como "aparelho conectado". Só LÊ: nunca envia mensagem, nunca marca como lida.
 // Conversas particulares são ignoradas aqui mesmo. De grupo, só passam os que a Gestão ligou no portal (Tarefas, Conversas).
 // O robô fala apenas com a função whatsapp-robo do portal, usando o segredo do config.json.
+// Versão 1.1.0: o código QR para conectar aparece no portal (Tarefas, Conversas), e o portal mostra se o WhatsApp está conectado.
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -9,7 +10,7 @@ import pino from "pino";
 import qrcode from "qrcode-terminal";
 import makeWASocket, { Browsers, DisconnectReason, useMultiFileAuthState } from "baileys";
 
-const VERSAO = "1.0.0";
+const VERSAO = "1.1.0";
 const pasta = path.dirname(fileURLToPath(import.meta.url));
 const arquivoConfig = path.join(pasta, "config.json");
 if (!fs.existsSync(arquivoConfig)) {
@@ -53,6 +54,15 @@ async function sinal() {
   }
 }
 
+// Conta ao portal como está a conexão; enquanto espera, manda o código QR para a Gestão ler com o celular no portal
+async function avisarConexao(estado, extra = {}) {
+  try {
+    await chamar({ acao: "conexao", estado, versao: VERSAO, ...extra });
+  } catch (e) {
+    log("Não consegui avisar o portal da conexão:", e.message);
+  }
+}
+
 // Manda as mensagens guardadas; se falhar, tenta de novo no próximo minuto
 async function enviarFila() {
   if (!fila.length) return;
@@ -88,17 +98,21 @@ async function iniciar() {
 
   sock.ev.on("connection.update", ({ connection, lastDisconnect, qr }) => {
     if (qr) {
-      console.log("\nNo celular: WhatsApp, Aparelhos conectados, Conectar um aparelho. Aponte a câmera para o código abaixo.\n");
+      avisarConexao("aguardando_qr", { qr });
+      console.log("\nO código para conectar está no portal: Tarefas, Conversas. Ou leia este aqui.");
+      console.log("No celular: WhatsApp, Aparelhos conectados, Conectar um aparelho. Aponte a câmera para o código.\n");
       qrcode.generate(qr, { small: true });
     }
     if (connection === "open") {
       log("Conectado ao WhatsApp. O robô só lê; ele não envia nada.");
+      avisarConexao("conectado", { numero: (sock.user?.id || "").split(/[:@]/)[0] });
       sinal();
     }
     if (connection === "close") {
       const codigo = lastDisconnect?.error?.output?.statusCode;
       if (codigo === DisconnectReason.loggedOut) {
-        log("O aparelho foi desconectado no celular. Apagando a sessão; um novo código vai aparecer.");
+        log("O aparelho foi desconectado no celular. Apagando a sessão; um novo código vai aparecer no portal.");
+        avisarConexao("desconectado");
         fs.rmSync(path.join(pasta, "sessao"), { recursive: true, force: true });
       } else {
         log("Conexão caiu; tentando de novo em 10 segundos.");

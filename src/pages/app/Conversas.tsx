@@ -135,15 +135,82 @@ function ReadAi() {
   );
 }
 
+type Robo = {
+  ultimo_sinal: string | null; grupos_vistos: number | null; conexao: "aguardando_qr" | "conectado" | "desconectado" | null;
+  conexao_em: string | null; qr: string | null; qr_em: string | null; numero: string | null;
+};
+const recente = (quando: string | null, ms: number) => !!quando && Date.now() - new Date(quando).getTime() < ms;
+// 5544999990000 vira +55 44 99999-0000; outro formato fica como veio
+function telefone(n: string) {
+  const m = /^55(\d{2})(\d{4,5})(\d{4})$/.exec(n);
+  return m ? `+55 ${m[1]} ${m[2]}-${m[3]}` : `+${n}`;
+}
+
+// Código QR desenhado no navegador a partir do texto que o robô mandou (a biblioteca só carrega quando precisa)
+function CodigoQr({ valor }: { valor: string }) {
+  const [src, setSrc] = useState<string | null>(null);
+  useEffect(() => {
+    let vivo = true;
+    import("qrcode").then((m) => m.toDataURL(valor, { margin: 1, width: 480, errorCorrectionLevel: "L" }))
+      .then((u) => { if (vivo) setSrc(u); }).catch(() => { if (vivo) setSrc(null); });
+    return () => { vivo = false; };
+  }, [valor]);
+  return (
+    <div className={cn("grid size-56 shrink-0 place-items-center rounded-[14px] p-2", src ? "bg-puro" : "bg-muted/60")}>
+      {src ? <img src={src} alt="Código QR para conectar o WhatsApp ao robô" className="size-full" /> : <Loader2 className="size-6 animate-spin text-muted-foreground" aria-hidden />}
+    </div>
+  );
+}
+
+// Conexão do robô com o WhatsApp: código QR para ler com o celular, ou o número conectado
+function ConexaoWhatsApp({ robo, online }: { robo: Robo | null; online: boolean }) {
+  if (!robo?.ultimo_sinal) {
+    return <p className="mt-4 rounded-[14px] bg-muted/50 p-4 text-sm">Para começar, rode o instalador do robô no computador da Wise. Logo depois, o código para conectar o WhatsApp aparece aqui.</p>;
+  }
+  if (!online) {
+    return <p className="mt-4 rounded-[14px] bg-muted/50 p-4 text-sm">O robô parou no computador da Wise. Confira se o computador está ligado e com internet: o robô volta sozinho.</p>;
+  }
+  if (robo.conexao === "conectado") {
+    return (
+      <p className="mt-4 text-sm text-muted-foreground">
+        Conectado{robo.numero ? <> ao número <span className="font-medium text-foreground">{telefone(robo.numero)}</span></> : null}
+        {robo.conexao_em ? ` desde ${dataHora(robo.conexao_em)}` : ""}. Para trocar de número, desconecte o aparelho "Wise Partners" no celular e um código novo aparece aqui.
+      </p>
+    );
+  }
+  const valido = !!robo.qr && recente(robo.qr_em, 70_000);
+  return (
+    <div className="mt-4 flex flex-col items-center gap-5 rounded-[14px] border border-white/10 bg-muted/30 p-4 sm:flex-row sm:items-start sm:p-5">
+      {valido ? <CodigoQr valor={robo.qr!} /> : (
+        <div className="grid size-56 shrink-0 place-items-center rounded-[14px] bg-muted/60 p-4 text-center text-sm text-muted-foreground">
+          <span><Loader2 className="mx-auto mb-2 size-5 animate-spin" aria-hidden />Gerando um código novo</span>
+        </div>
+      )}
+      <div className="min-w-0 text-sm">
+        <p className="text-base font-semibold">Conecte o WhatsApp</p>
+        <ol className="mt-2 list-decimal space-y-1.5 pl-5 text-muted-foreground">
+          <li>No celular, abra o WhatsApp.</li>
+          <li>Toque em Configurações (iPhone) ou nos três pontos (Android) e em Aparelhos conectados.</li>
+          <li>Toque em Conectar um aparelho e aponte a câmera para o código.</li>
+        </ol>
+        <p className="mt-3 text-muted-foreground">O código muda a cada poucos segundos e esta tela acompanha sozinha.</p>
+      </div>
+    </div>
+  );
+}
+
 function WhatsApp() {
   const qc = useQueryClient();
   const [busca, setBusca] = useState("");
   const robo = useQuery({
-    queryKey: ["conversas", "robo"], refetchInterval: 60_000,
+    queryKey: ["conversas", "robo"],
+    // Esperando a leitura do código: confere a cada 3 segundos, para o código novo e o "conectado" aparecerem logo
+    refetchInterval: (q) => (q.state.data?.conexao === "conectado" ? 60_000 : 3_000),
     queryFn: async () => {
-      const { data, error } = await supabase.from("whatsapp_robo" as any).select("ultimo_sinal, grupos_vistos").eq("id", 1).maybeSingle();
+      const { data, error } = await supabase.from("whatsapp_robo" as any)
+        .select("ultimo_sinal, grupos_vistos, conexao, conexao_em, qr, qr_em, numero").eq("id", 1).maybeSingle();
       if (error) throw error;
-      return data as { ultimo_sinal: string | null; grupos_vistos: number | null } | null;
+      return data as unknown as Robo | null;
     },
   });
   const grupos = useQuery({
@@ -174,23 +241,30 @@ function WhatsApp() {
     },
     onError: toastErro,
   });
-  const online = !!robo.data?.ultimo_sinal && Date.now() - new Date(robo.data.ultimo_sinal).getTime() < 20 * 60_000;
+  const online = recente(robo.data?.ultimo_sinal ?? null, 20 * 60_000);
+  const conectado = online && robo.data?.conexao === "conectado";
+  // O instalador do robô abre /app/conversas#whatsapp: rola até o código QR
+  useEffect(() => {
+    if (window.location.hash === "#whatsapp" && robo.isSuccess) document.getElementById("whatsapp")?.scrollIntoView({ block: "start" });
+  }, [robo.isSuccess]);
   const termo = busca.trim().toLowerCase();
   const lista = useMemo(() => (grupos.data ?? []).filter((g) => !termo || g.nome.toLowerCase().includes(termo)), [grupos.data, termo]);
   const ligados = (grupos.data ?? []).filter((g) => g.ativo).length;
 
   return (
-    <section aria-labelledby="t-whats" className="rounded-[18px] border border-white/10 bg-card p-4 sm:p-6">
+    <section id="whatsapp" aria-labelledby="t-whats" className="scroll-mt-24 rounded-[18px] border border-white/10 bg-card p-4 sm:p-6">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h3 id="t-whats" className="text-lg font-semibold">WhatsApp</h3>
-        {robo.data?.ultimo_sinal
-          ? <Pilula tom={online ? "menta" : "alerta"}>{online ? "Robô ligado" : `Robô parado desde ${haQuanto(robo.data.ultimo_sinal)}`}</Pilula>
-          : <Pilula>Robô ainda não conectado</Pilula>}
+        {!robo.data?.ultimo_sinal ? <Pilula>Robô ainda não instalado</Pilula>
+          : !online ? <Pilula tom="alerta">{`Robô parado desde ${haQuanto(robo.data.ultimo_sinal)}`}</Pilula>
+          : conectado ? <Pilula tom="menta">Conectado</Pilula>
+          : <Pilula tom="alerta">Esperando conectar</Pilula>}
       </div>
       <p className="mt-2 text-sm text-muted-foreground">
         O robô roda no computador da Wise e só lê. Ligue abaixo os grupos do programa: as mensagens dos outros grupos e das conversas particulares
         nunca saem do computador. Quando a conversa de um grupo ligado para por 15 minutos, a IA lê e o grupo aparece em Para conferir; até você conferir, as mensagens novas entram no mesmo cartão.
       </p>
+      {!robo.isLoading && !robo.error && <ConexaoWhatsApp robo={robo.data ?? null} online={online} />}
       <div className="mt-4 flex flex-col gap-2 sm:flex-row sm:items-center">
         <div className="relative flex-1">
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden />

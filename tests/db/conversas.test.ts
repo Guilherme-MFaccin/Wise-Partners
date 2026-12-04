@@ -98,4 +98,17 @@ describe("Grupos de WhatsApp", () => {
       expect(g).toMatchObject({ ativo: true, lido: true, ativado: true });
       expect(await q.falha("update public.whatsapp_grupos set nome = 'Outro' where jid = '123@g.us'")).toBeTruthy();
     }));
+
+  it("o código QR do robô só aparece para a Gestão, e ninguém do portal muda o estado da conexão (migração 51)", () =>
+    transacao(async (q) => {
+      await q.sistema();
+      await q.sql("update public.whatsapp_robo set conexao = 'aguardando_qr', qr = 'codigo-de-teste', qr_em = now(), ultimo_sinal = now() where id = 1");
+      await q.como(U.parcerias);
+      expect(await q.um("select conexao, qr from public.whatsapp_robo where id = 1")).toMatchObject({ conexao: "aguardando_qr", qr: "codigo-de-teste" });
+      expect(await q.falha("update public.whatsapp_robo set qr = 'outro' where id = 1")).toBeTruthy();
+      await q.como(U.consultor);
+      expect((await q.sql("select qr from public.whatsapp_robo")).length).toBe(0);
+      await q.sistema();
+      expect(await q.falha("update public.whatsapp_robo set conexao = 'qualquer' where id = 1")).toBeTruthy();
+    }));
 });

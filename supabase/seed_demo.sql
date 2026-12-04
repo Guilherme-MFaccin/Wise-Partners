@@ -676,7 +676,7 @@ insert into public.whatsapp_grupos (jid, nome, participantes, parceiro_id, ativo
   ('120363000000000003@g.us', 'Família', 9, null, false, null, null),
   ('120363000000000004@g.us', 'Condomínio Jardim das Flores', 48, null, false, null, null)
 on conflict (jid) do nothing;
-update public.whatsapp_robo set ultimo_sinal = now() - interval '3 minutes', grupos_vistos = 4, versao = '1.0.0' where id = 1;
+update public.whatsapp_robo set ultimo_sinal = now() - interval '3 minutes', grupos_vistos = 4, versao = '1.1.0', conexao = 'conectado', conexao_em = now() - interval '2 days', numero = '5544999990000' where id = 1;
 insert into public.leituras_ia (origem, estado, externo_id, titulo, texto, parceiro_id, ocorrida_em, modelo, resultado) values
   ('readai', 'pendente', 'demo-readai-1', 'Alinhamento trimestral com a Litoral CRM',
    'Reunião: Alinhamento trimestral com a Litoral CRM', 'd0000000-0000-4000-a000-000000001004', now() - interval '2 hours', 'claude-haiku-5-5',

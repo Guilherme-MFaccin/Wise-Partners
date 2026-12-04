@@ -270,9 +270,9 @@
     "semantic_hash": "a09f6e5f32fcc0c9af75136f0d862670"
   },
   "src/components/contato/RegistroContatoDialog.tsx": {
-    "mtime": 1796391643.4094462,
-    "seen": 1796391879.946842,
-    "ast_hash": "6ff75d30305f84b6a4e3b0da3d83fd4e",
+    "mtime": 1796409125.3086493,
+    "seen": 1796409142.1954393,
+    "ast_hash": "856d63121e661426b7c8919c2fa800e2",
     "semantic_hash": ""
   },
   "src/components/contrato/AbaContrato.tsx": {
@@ -1536,9 +1536,9 @@
     "semantic_hash": "0a37dd7d485b6e895ab951f6577750bf"
   },
   "supabase/seed_demo.sql": {
-    "mtime": 1796391788.873628,
-    "seen": 1796391879.947055,
-    "ast_hash": "9280b3214375d3f4194817ec9618b6a0",
+    "mtime": 1796409024.9340193,
+    "seen": 1796409142.1957397,
+    "ast_hash": "1d4ae4d082e9f6a5d9d0ce80bd653954",
     "semantic_hash": ""
   },
   "tailwind.config.ts": {
@@ -2214,9 +2214,9 @@
     "semantic_hash": ""
   },
   "src/pages/app/Conversas.tsx": {
-    "mtime": 1796394127.57535,
-    "seen": 1796394180.94042,
-    "ast_hash": "fc4ec69d470c1bc866dc09beb711d7c0",
+    "mtime": 1796408867.0223978,
+    "seen": 1796409142.1955814,
+    "ast_hash": "370aab2100f265c59cbdaf30140eb8f5",
     "semantic_hash": ""
   },
   "supabase/functions/_shared/leitura.ts": {
@@ -2226,9 +2226,9 @@
     "semantic_hash": ""
   },
   "supabase/functions/readai-webhook/index.ts": {
-    "mtime": 1796408639.6911795,
-    "seen": 1796408664.2304823,
-    "ast_hash": "f947b220caa21d77f7b3632e33b1e6a2",
+    "mtime": 1796408847.9644537,
+    "seen": 1796409142.1956713,
+    "ast_hash": "28fd4546f22fe816f5ed9511660b1be8",
     "semantic_hash": ""
   },
   "supabase/functions/whatsapp-ler/index.ts": {
@@ -2250,9 +2250,9 @@
     "semantic_hash": ""
   },
   "tests/db/conversas.test.ts": {
-    "mtime": 1796394135.8196266,
-    "seen": 1796394180.9406219,
-    "ast_hash": "492229d4d495aa5fcb5496fd4d54ed50",
+    "mtime": 1796409017.0614343,
+    "seen": 1796409142.1957514,
+    "ast_hash": "aa96bc8c08c3486fcc7fd8feb438eb10",
     "semantic_hash": ""
   },
   "ferramentas/robo-whatsapp/LEIAME.md": {
@@ -2265,6 +2265,12 @@
     "mtime": 1796394105.1826081,
     "seen": 1796394180.9406083,
     "ast_hash": "401f868e0b6c72f0ae3ef4bb41045f93",
+    "semantic_hash": ""
+  },
+  "supabase/migrations/20261204000050_readai_solicitacoes.sql": {
+    "mtime": 1796408841.2089126,
+    "seen": 1796409142.195738,
+    "ast_hash": "89f95d83e6e61ad558377ece42922ce6",
     "semantic_hash": ""
   },
   "package-lock.json": {

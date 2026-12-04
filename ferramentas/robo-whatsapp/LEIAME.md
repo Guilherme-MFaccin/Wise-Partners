@@ -1,6 +1,7 @@
 # Robô do WhatsApp do Portal Wise Partners
 
-O robô lê as mensagens dos grupos de WhatsApp do programa e manda para o portal a cada 30 segundos. Quando a conversa de um
+O robô lê as mensagens dos grupos de WhatsApp do programa e manda para o portal a cada 30 segundos. Ele roda escondido no
+computador da Wise; a conexão com o WhatsApp (o código QR) é feita pelo portal. Quando a conversa de um
 grupo para por 15 minutos, a IA lê o que foi conversado e deixa o registro em **Tarefas, Conversas** para a Gestão conferir.
 
 **O que ele faz e o que não faz**
@@ -15,31 +16,38 @@ principal foi feita sabendo disso.
 
 ## Instalar (uma vez)
 
-1. Instale o **Node.js 20 ou mais novo** (versão LTS) em [nodejs.org](https://nodejs.org).
-2. Copie esta pasta (`robo-whatsapp`) para o computador da Wise, por exemplo em `Documentos`.
-3. Na pasta, copie `config.exemplo.json` para `config.json` e cole o **segredo do robô** no lugar de
-   `COLE AQUI O SEGREDO DO ROBÔ QUE O CLAUDE PASSOU`. Não mande esse arquivo para ninguém.
-4. Abra o robô:
-   * **Windows:** dois cliques em `iniciar-windows.bat`.
-   * **Mac:** dois cliques em `iniciar-mac.command` (na primeira vez, clique com o botão direito e escolha Abrir).
-   Na primeira vez ele instala o que precisa; leva um ou dois minutos.
-5. Vai aparecer um **código QR** na janela. No celular: **WhatsApp, Aparelhos conectados, Conectar um aparelho**, e aponte a câmera.
-6. A janela mostra "Conectado ao WhatsApp". Em alguns minutos os grupos aparecem no portal, em **Tarefas, Conversas, WhatsApp**.
-7. No portal, **ligue só os grupos do programa** e, se quiser, escolha a empresa de cada grupo.
+1. Instale o **Node.js** (versão LTS) em [nodejs.org](https://nodejs.org): no Mac, o **macOS Installer (.pkg)**; no Windows, o
+   **Windows Installer (.msi)**. Use o instalador de dois cliques, não o nvm.
+2. Descompacte o `robo-whatsapp.zip` que o Claude passou (ele já vem com o `config.json` e o segredo do robô). Não mande esse
+   arquivo para ninguém.
+3. Dois cliques no instalador:
+   * **Mac:** `instalar-mac.command`. Na primeira vez o Mac pode bloquear; clique com o botão direito, escolha **Abrir** e
+     confirme.
+   * **Windows:** `instalar-windows.bat`.
+   Ele copia o robô para a pasta `RoboWhatsAppWise` da sua pasta de usuário, instala o que precisa (um ou dois minutos),
+   deixa o robô rodando escondido e abre o portal.
+4. No portal, em **Tarefas, Conversas**, aparece o **código QR**. No celular: **WhatsApp, Aparelhos conectados, Conectar um
+   aparelho**, e aponte a câmera para o código na tela.
+5. O portal passa a mostrar **Conectado** e, em alguns minutos, os grupos.
+6. **Ligue só os grupos do programa** e, se quiser, escolha a empresa de cada grupo.
+
+Depois disso, ninguém precisa mexer no computador: o robô abre sozinho sempre que ele liga. Pode apagar o zip e a pasta
+descompactada.
 
 ## No dia a dia
 
-* Deixe a janela aberta e o computador ligado e com internet. Se a janela fechar, o portal mostra "Robô parado".
-* Para o robô abrir sozinho ao ligar o computador:
-  * **Windows:** aperte Windows + R, digite `shell:startup`, Enter, e coloque ali um atalho para `iniciar-windows.bat`.
-  * **Mac:** Ajustes do Sistema, Geral, Itens de Início, e adicione `iniciar-mac.command`.
-* A IA lê o grupo quando a conversa para por 15 minutos (ou juntou 40 mensagens). Para ler na hora: **Tarefas, Conversas, Ler mensagens novas agora**.
-* O robô só pega mensagens que chegarem **depois** que ele estiver ligado e o grupo estiver ligado no portal. Mensagens antigas
-  não entram.
+* O computador precisa ficar ligado e com internet. Se o robô parar, o portal mostra "Robô parado".
+* Se o WhatsApp for desconectado no celular, um código novo aparece no portal para conectar de novo.
+* A IA lê o grupo quando a conversa para por 15 minutos (ou juntou 40 mensagens). Para ler na hora: **Tarefas, Conversas,
+  Ler mensagens novas agora**.
+* O robô só pega mensagens que chegarem **depois** que ele estiver conectado e o grupo estiver ligado no portal. Mensagens
+  antigas não entram.
+* O que o robô faz fica anotado em `robo.log`, na pasta `RoboWhatsAppWise`. Se algo der errado, é esse arquivo que ajuda.
 
 ## Desligar ou trocar de número
 
-* Para parar: feche a janela (ou Ctrl + C).
+* Para parar e tirar do início do computador: dois cliques em `remover-mac.command` ou `remover-windows.bat`, na pasta
+  `RoboWhatsAppWise`. Para voltar, rode o instalador de novo.
 * Para desconectar de vez: no celular, **WhatsApp, Aparelhos conectados**, toque no aparelho "Wise Partners" e em Desconectar.
-  Na próxima vez que abrir, o robô mostra um código QR novo.
+  Um código QR novo aparece no portal.
 * A pasta `sessao` guarda o login do WhatsApp neste computador. Não copie nem envie essa pasta.
