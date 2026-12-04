@@ -212,3 +212,9 @@ Variáveis: `SUPABASE_ACCESS_TOKEN`, `NETLIFY_AUTH_TOKEN` e o Reference ID (`REF
 * Função `whatsapp-robo` publicada com a ação `conexao`. Site publicado com o código QR e o estado da conexão em Tarefas, Conversas.
 * Conferido em produção: segredo errado é recusado (401), estado inválido é recusado (400), um envio de teste gravou o estado e o código; a linha do robô foi zerada logo depois, como estava antes do teste.
 * Robô 1.1.0 entregue ao patrocinador em zip (com o `config.json`, fora do repositório), com instaladores para Mac e Windows que deixam o robô rodando escondido e abrindo com o computador.
+
+## Publicação de 04/12/2026, à noite (grupos "| Wise Partners" ligados sozinhos)
+
+* Robô 1.1.1 instalado pelo patrocinador no Mac da Wise e conectado pelo código QR do portal; 113 grupos vistos. A 1.1.0 não conectava (erro 405 do WhatsApp por versão antiga do WhatsApp Web); a 1.1.1 consulta a versão atual antes de conectar.
+* Migração `20261204000052` aplicada e registrada: grupo com "| Wise Partners" no nome liga sozinho (o que o robô vê pela primeira vez ou o renomeado para o padrão) e a empresa é preenchida quando o nome antes do "|" bate com uma empresa só. Na aplicação, 13 grupos foram ligados, 9 já com a empresa.
+* Site publicado: a lista de grupos se atualiza com o sinal do robô e a tela explica a regra.
