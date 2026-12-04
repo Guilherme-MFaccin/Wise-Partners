@@ -225,3 +225,10 @@ Variáveis: `SUPABASE_ACCESS_TOKEN`, `NETLIFY_AUTH_TOKEN` e o Reference ID (`REF
 * Função `whatsapp-robo` publicada com as ações `ciclo`, `resultado` e `foto`. Conferido em produção: um ciclo vazio respondeu com os 13 grupos ligados, nenhum pedido na fila e intervalo de 30 segundos. O robô 1.1.1 segue funcionando com a função nova até ser trocado.
 * Site publicado com a aba Tarefas, Mensagens (só Gestão).
 * Robô 1.2.0 entregue ao patrocinador em zip (com o `config.json`, fora do repositório). A reinstalação mantém a sessão do WhatsApp.
+
+## Publicação de 04/12/2026, à noite (mensagens anteriores)
+
+* Migração `20261204000054` aplicada e registrada: pedidos `historico` (50 mensagens anteriores à mais antiga do grupo) e `reconectar` (desconecta o aparelho para o celular mandar o histórico recente ao conectar de novo), com limites.
+* Função `whatsapp-robo` publicada: grava mensagens do histórico dos grupos ligados até 120 dias. Conferido com um ciclo vazio em produção.
+* Site publicado com Carregar mensagens anteriores e Reconectar e trazer o histórico em Mensagens.
+* Robô 1.3.0 entregue ao patrocinador em zip (com o `config.json`, fora do repositório).
