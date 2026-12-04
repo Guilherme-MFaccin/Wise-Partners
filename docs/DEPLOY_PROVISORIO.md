@@ -197,3 +197,11 @@ Variáveis: `SUPABASE_ACCESS_TOKEN`, `NETLIFY_AUTH_TOKEN` e o Reference ID (`REF
 * Site publicado com Tarefas, Conversas.
 * Conferido em produção: chave e segredo errados são recusados; uma reunião de teste fora do programa foi descartada sem gravar nada; `whatsapp-ler` sem login é recusada; os dois agendamentos existem.
 * Fica com o patrocinador: colar o webhook na Read AI e instalar o robô no computador da Wise (`ferramentas/robo-whatsapp/LEIAME.md`).
+
+## Publicação de 04/12/2026, à noite (WhatsApp quase ao vivo e toda reunião da Read AI no portal)
+
+* Migrações `20261204000049` (um cartão por grupo de WhatsApp até conferir; leitura a cada 10 minutos quando a conversa para por 15) e `20261204000050` (reunião da Read AI não reconhecida entra como solicitação, sem leitura da IA e sem tarefa; recusar apaga a transcrição; rotina `wise-solicitacoes-limpar` apaga as esquecidas há 30 dias) aplicadas e registradas.
+* Funções publicadas: `whatsapp-ler` e `readai-webhook` (esta com a conferência da assinatura da Read AI em modo de observação: registra no log qual formato bateu, sem recusar).
+* Site publicado com a seção Reuniões para decidir em Tarefas, Conversas.
+* Conferido em produção: chave errada no webhook é recusada; os agendamentos `wise-whatsapp-ler` (a cada 10 minutos) e `wise-solicitacoes-limpar` existem; o site no ar é o mesmo pacote do build. Nenhuma reunião de teste foi enviada, para não deixar dado de teste na produção.
+* Próximo passo: depois da primeira reunião real, ver no log da função o formato da assinatura e ligar `READAI_ASSINATURA_MODO=exigir`.
