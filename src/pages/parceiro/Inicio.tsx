@@ -11,12 +11,16 @@ import { Cabecalho } from "@/components/comum/Cabecalho";
 import { Carregando, ErroCarga } from "@/components/comum/Estados";
 import { SeloNivel } from "@/components/comum/Selos";
 import { useMeuParceiro, useParametro } from "@/components/portal/dados";
+import { useContratoParceiro } from "@/components/contrato/parceiro";
+import { TelaAssinar } from "@/pages/parceiro/Contrato";
 
 export default function Inicio() {
   const { perfil } = useAuth();
   const parceiroQ = useMeuParceiro();
   const p = parceiroQ.data;
   const hubQ = useParametro<string>("wise_hub_url");
+  // Contrato ainda não assinado: a primeira tela é o formulário dos dados e o contrato para assinar (05/12/2026)
+  const contratoQ = useContratoParceiro(!!perfil?.parceiro_id);
 
   const responsavelQ = useQuery({
     enabled: !!p?.responsavel_id,
@@ -40,7 +44,7 @@ export default function Inicio() {
     },
   });
 
-  if (parceiroQ.isLoading) return <Carregando />;
+  if (parceiroQ.isLoading || contratoQ.isLoading) return <Carregando />;
   if (parceiroQ.error || !p) return <ErroCarga erro={parceiroQ.error ?? "Parceria não encontrada."} />;
 
   const assinado = !!p.data_assinatura;
@@ -50,6 +54,7 @@ export default function Inicio() {
 
   // Empresa só cliente do grupo: a área dela é o Catálogo de parceiros (FO-19)
   if (p.tipo_parceria === "cliente") return <Navigate to="/parceiro/catalogo" replace />;
+  if (contratoQ.data?.precisa && !contratoQ.data.aceite) return <TelaAssinar contrato={contratoQ.data} />;
 
   return (
     <div className="space-y-6">

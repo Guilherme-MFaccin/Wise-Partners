@@ -293,8 +293,11 @@ export function extrairTexto(docx: ArrayBuffer | Uint8Array): string {
     .join("\n");
 }
 
-// Desenha o PDF a partir do Word preenchido: mesmo texto, mesma ordem.
-export async function docxParaPdf(docx: Uint8Array, opcoes: OpcoesPdf = {}): Promise<Uint8Array> {
+// Registro do aceite eletrônico no fim do PDF (contrato assinado no portal, 05/12/2026)
+export type RegistroAceite = { nome: string; email: string; empresa: string; quando: string; frase: string };
+
+// Desenha o PDF a partir do Word preenchido: mesmo texto, mesma ordem. Com `aceite`, fecha com o registro de quem aceitou.
+export async function docxParaPdf(docx: Uint8Array, { aceite, ...opcoes }: OpcoesPdf & { aceite?: RegistroAceite } = {}): Promise<Uint8Array> {
   const pdf = await DocumentoPdf.criar({ titulo: "Programa Wise Partners", ...opcoes });
   for (const b of lerDocx(docx)) {
     if (b.tipo === "p") {
@@ -314,6 +317,18 @@ export async function docxParaPdf(docx: Uint8Array, opcoes: OpcoesPdf = {}): Pro
       });
       pdf.espaco(8);
     }
+  }
+  if (aceite) {
+    pdf.espaco(12);
+    pdf.linha();
+    pdf.secao("Aceite eletrônico");
+    pdf.campo("Empresa", aceite.empresa);
+    pdf.campo("Aceito por", aceite.nome);
+    pdf.campo("E-mail", aceite.email);
+    pdf.campo("Data e hora", aceite.quando);
+    pdf.campo("Declaração", `${aceite.frase}.`);
+    pdf.texto("Aceite feito no Portal Wise Partners com login e senha da pessoa acima. O portal guarda este PDF, o código dele (SHA-256), o IP e o navegador do aceite.",
+      { tamanho: 8, espacoDepois: 0 });
   }
   return pdf.salvar();
 }

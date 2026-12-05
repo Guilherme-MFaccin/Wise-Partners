@@ -755,6 +755,15 @@ insert into public.leituras_ia (origem, estado, externo_id, titulo, texto, parce
 on conflict do nothing;
 
 -- -------------------------------------------------------------------------------------
+-- Contrato no portal (05/12/2026): duas empresas ainda sem contrato, para o formulário dos dados e o "Li e concordo"
+-- Trâmite (comercial, em fechamento) e a Federação (institucional, espera a parte da Wise)
+-- -------------------------------------------------------------------------------------
+insert into public.convites (email, nome, papel, parceiro_id, is_responsavel_parceiro) values
+  ('tiago@tramite.demo', 'Tiago Prado', 'parceiro', pg_temp.uid(1014), true),
+  ('helena@federacao.demo', 'Helena Duarte', 'parceiro', pg_temp.uid(1039), true);
+insert into auth.users (id, email) values (pg_temp.uid(20), 'tiago@tramite.demo'), (pg_temp.uid(21), 'helena@federacao.demo');
+
+-- -------------------------------------------------------------------------------------
 -- Rotinas: status de atividade, régua, faixas e alertas como no dia a dia
 -- -------------------------------------------------------------------------------------
 -- Campanhas (28/11/2026): acessos de demonstração às páginas, para a aba Campanhas mostrar números

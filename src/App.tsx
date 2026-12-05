@@ -55,6 +55,7 @@ const PCapacitacao = lazy(() => import("@/pages/parceiro/Capacitacao"));
 const PTrilha = lazy(() => import("@/pages/parceiro/Trilha"));
 const PIndicar = lazy(() => import("@/pages/parceiro/Indicar"));
 const PRegras = lazy(() => import("@/pages/parceiro/Regras"));
+const PContrato = lazy(() => import("@/pages/parceiro/Contrato"));
 const PComunicados = lazy(() => import("@/pages/parceiro/Comunicados"));
 
 const PaginaRfp = lazy(() => import("@/pages/publico/PaginaRfp"));
@@ -173,6 +174,7 @@ export default function App() {
                   <Route path="capacitacao/:trilha" element={<PTrilha />} />
                   <Route path="indicar" element={<PIndicar />} />
                   <Route path="regras" element={<PRegras />} />
+                  <Route path="contrato" element={<PContrato />} />
                   <Route path="comunicados" element={<PComunicados />} />
                   <Route path="indicacoes" element={<PIndicacoes />} />
                   {[["rfps", "/parceiro/catalogo"], ["ranking", "/parceiro"], ["pesquisa", "/parceiro"], ["cruzamento", "/parceiro"], ["ofertas", "/parceiro/ficha"],

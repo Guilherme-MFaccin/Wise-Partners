@@ -78,9 +78,9 @@
     "semantic_hash": "72b660096249b46464e1079002166845"
   },
   "src/App.tsx": {
-    "mtime": 1796440508.6542852,
-    "seen": 1796440891.8821275,
-    "ast_hash": "cbf67e372d22467671299e6231f627cd",
+    "mtime": 1796470553.38093,
+    "seen": 1796471019.280474,
+    "ast_hash": "294d60bf75bb6884d368c77820801b3a",
     "semantic_hash": ""
   },
   "src/components/base-ativa/CicloCard.tsx": {
@@ -276,9 +276,9 @@
     "semantic_hash": ""
   },
   "src/components/contrato/AbaContrato.tsx": {
-    "mtime": 1795974666.2061274,
-    "seen": 1795975404.3047187,
-    "ast_hash": "ebd68a810fe0785c768fe321dbd710ea",
+    "mtime": 1796470479.1504602,
+    "seen": 1796471019.280521,
+    "ast_hash": "38f42538884aa8c090b589d68d5ad114",
     "semantic_hash": ""
   },
   "src/components/gestao/Indicadores.tsx": {
@@ -840,9 +840,9 @@
     "semantic_hash": "3de20398c94723f695ca137b83cba46f"
   },
   "src/lib/contrato.ts": {
-    "mtime": 1795974641.748242,
-    "seen": 1795975404.3048117,
-    "ast_hash": "ebcee1d31c5da435fdd7b160abd901c1",
+    "mtime": 1796470465.2088509,
+    "seen": 1796471019.2806275,
+    "ast_hash": "59a9b265534d4a6e1c7bdc9a0d62fbd4",
     "semantic_hash": ""
   },
   "src/lib/convite.ts": {
@@ -882,9 +882,9 @@
     "semantic_hash": "eb472f0f11ca3bbd56408a2f71b22965"
   },
   "src/lib/navegacao.ts": {
-    "mtime": 1796440213.1507885,
-    "seen": 1796440891.8823,
-    "ast_hash": "f8121ed3d2ab79477d1b6fb13a2f4cb1",
+    "mtime": 1796470553.38189,
+    "seen": 1796471019.2806349,
+    "ast_hash": "a62fb0cbaf8bceadf58ebe959e45ed54",
     "semantic_hash": ""
   },
   "src/lib/paginas.ts": {
@@ -1794,9 +1794,9 @@
     "semantic_hash": "a511c6a74dc2d2da16940b98d123faf6"
   },
   "docs/DEPLOY_PROVISORIO.md": {
-    "mtime": 1796444349.6579103,
-    "seen": 1796445488.721116,
-    "ast_hash": "a128ee8a135c1f8570e84ef19a276fc7",
+    "mtime": 1796446391.9019265,
+    "seen": 1796471019.2808614,
+    "ast_hash": "dba90aceb4054f287c887e16a3de0d8c",
     "semantic_hash": ""
   },
   "docs/LANDING_CLIENTES.md": {
@@ -2451,6 +2451,18 @@
     "mtime": 1796445291.6979907,
     "seen": 1796445488.7210982,
     "ast_hash": "f51562ee2176ff95aafc14a7be647f02",
+    "semantic_hash": ""
+  },
+  "src/components/contrato/modelo.ts": {
+    "mtime": 1796470479.1364236,
+    "seen": 1796471019.2805228,
+    "ast_hash": "7b00b37ccf018cf00378b2df7d5b7008",
+    "semantic_hash": ""
+  },
+  "src/pages/app/ContratoPadrao.tsx": {
+    "mtime": 1796470927.0774703,
+    "seen": 1796471019.2806551,
+    "ast_hash": "be35e53eb6c5cb0b7fdf6a8b6fac5e1c",
     "semantic_hash": ""
   },
   "package-lock.json": {

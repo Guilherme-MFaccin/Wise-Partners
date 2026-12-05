@@ -120,8 +120,9 @@ export const SECOES_PARCEIRO: SecaoParceiro[] = [
     ],
   },
   {
-    id: "parceria", rotulo: "Minha parceria", icone: Award, descricao: "Capacitação e as regras do programa",
+    id: "parceria", rotulo: "Minha parceria", icone: Award, descricao: "Contrato, capacitação e as regras do programa",
     abas: [
+      { to: "/parceiro/contrato", rotulo: "Contrato" },
       { to: "/parceiro/capacitacao", rotulo: "Capacitação", prefixos: ["/parceiro/capacitacao/"] },
       { to: "/parceiro/regras", rotulo: "Regras" },
     ],

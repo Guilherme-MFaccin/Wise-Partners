@@ -112,7 +112,10 @@ describe("Minuta em PDF", () => {
     expect(blocos.some((b) => b.tipo === "p" && b.texto.includes("CONTRATO DE PARCERIA COMERCIAL"))).toBe(true);
     const pdf2 = await docxParaPdf(docx, { fontes });
     expect(pdf2.length).toBeGreaterThan(20000);
-  });
+    // Contrato aceito no portal: o PDF fecha com o registro do aceite
+    const aceito = await docxParaPdf(docx, { fontes, aceite: { nome: "Ana Souza", email: "ana@empresa.com", empresa: "Empresa Ltda", quando: "05/12/2026 10:00", frase: "Li e concordo com os termos do contrato" } });
+    expect(aceito.length).toBeGreaterThan(pdf2.length);
+  }, 20000);
 
   it("recusa gerar com o Quadro incompleto", async () => {
     await expect(gerarMinuta("comercial", { ...comercial, endereco: "" }, buf(modelo("comercial")), "2026-10-23", { fontes })).rejects.toThrow(/Endereço/);

@@ -78,9 +78,9 @@
     "semantic_hash": "72b660096249b46464e1079002166845"
   },
   "src/App.tsx": {
-    "mtime": 1796470553.38093,
-    "seen": 1796471019.280474,
-    "ast_hash": "294d60bf75bb6884d368c77820801b3a",
+    "mtime": 1796484834.2261863,
+    "seen": 1796485340.4693544,
+    "ast_hash": "764ddcf4052d41f466f762bef7af64d0",
     "semantic_hash": ""
   },
   "src/components/base-ativa/CicloCard.tsx": {
@@ -840,9 +840,9 @@
     "semantic_hash": "3de20398c94723f695ca137b83cba46f"
   },
   "src/lib/contrato.ts": {
-    "mtime": 1796470465.2088509,
-    "seen": 1796471019.2806275,
-    "ast_hash": "59a9b265534d4a6e1c7bdc9a0d62fbd4",
+    "mtime": 1796484586.37545,
+    "seen": 1796485340.4696152,
+    "ast_hash": "1dd6aa46057fb1d66838a5df6cfdcc91",
     "semantic_hash": ""
   },
   "src/lib/convite.ts": {
@@ -882,9 +882,9 @@
     "semantic_hash": "eb472f0f11ca3bbd56408a2f71b22965"
   },
   "src/lib/navegacao.ts": {
-    "mtime": 1796470553.38189,
-    "seen": 1796471019.2806349,
-    "ast_hash": "a62fb0cbaf8bceadf58ebe959e45ed54",
+    "mtime": 1796484830.5862467,
+    "seen": 1796485340.4696245,
+    "ast_hash": "b8df4d6185405a97a8ca1abc2d91865f",
     "semantic_hash": ""
   },
   "src/lib/paginas.ts": {
@@ -1098,9 +1098,9 @@
     "semantic_hash": ""
   },
   "src/pages/parceiro/Inicio.tsx": {
-    "mtime": 1795898620.305821,
-    "seen": 1795899131.376295,
-    "ast_hash": "45fb5dd0a38dd328e1804df30d0a0269",
+    "mtime": 1796484830.5859818,
+    "seen": 1796485340.4696765,
+    "ast_hash": "94707628688b12ed1b3c23f37e86c2f6",
     "semantic_hash": ""
   },
   "src/pages/parceiro/Regras.tsx": {
@@ -1536,9 +1536,9 @@
     "semantic_hash": "0a37dd7d485b6e895ab951f6577750bf"
   },
   "supabase/seed_demo.sql": {
-    "mtime": 1796445324.0088854,
-    "seen": 1796445488.7210667,
-    "ast_hash": "e6f4d318d6ea7365bc072336fd48c47b",
+    "mtime": 1796484895.1274064,
+    "seen": 1796485340.4698021,
+    "ast_hash": "5f9544171a7bbca34bc901a1b44f7b02",
     "semantic_hash": ""
   },
   "tailwind.config.ts": {
@@ -1686,10 +1686,10 @@
     "semantic_hash": "95d59031d4b7b9f1005d0fca3e9fade6"
   },
   "tests/unit/contrato.test.ts": {
-    "mtime": 1795718744.8488016,
-    "seen": 1795881291.8813307,
-    "ast_hash": "8ebb5dfb6250ad32ceaac0196652aad9",
-    "semantic_hash": "8ebb5dfb6250ad32ceaac0196652aad9"
+    "mtime": 1796485121.9154453,
+    "seen": 1796485340.4698455,
+    "ast_hash": "2a789cee8c53020152c3f8d109c94663",
+    "semantic_hash": ""
   },
   "tests/unit/cruzamento.test.ts": {
     "mtime": 1795372884.7018988,
@@ -2460,9 +2460,45 @@
     "semantic_hash": ""
   },
   "src/pages/app/ContratoPadrao.tsx": {
-    "mtime": 1796470927.0774703,
-    "seen": 1796471019.2806551,
-    "ast_hash": "be35e53eb6c5cb0b7fdf6a8b6fac5e1c",
+    "mtime": 1796484562.6079917,
+    "seen": 1796485340.4696465,
+    "ast_hash": "a758b45ca916c323ccc31109bbfbb3f1",
+    "semantic_hash": ""
+  },
+  "src/components/contrato/AssinarContrato.tsx": {
+    "mtime": 1796485204.4369855,
+    "seen": 1796485340.4694238,
+    "ast_hash": "6be14eac67af1e5ae208336edb8f3317",
+    "semantic_hash": ""
+  },
+  "src/components/contrato/Leitor.tsx": {
+    "mtime": 1796484562.6075504,
+    "seen": 1796485340.4694252,
+    "ast_hash": "9cd0c6fa46ef106c6b702ecc843d268d",
+    "semantic_hash": ""
+  },
+  "src/components/contrato/parceiro.ts": {
+    "mtime": 1796485147.287403,
+    "seen": 1796485340.46943,
+    "ast_hash": "88f0e6c959bfcb44134ba1c0d0541878",
+    "semantic_hash": ""
+  },
+  "src/pages/parceiro/Contrato.tsx": {
+    "mtime": 1796485147.2880702,
+    "seen": 1796485340.4696722,
+    "ast_hash": "8f930de618d5a2da7d7803cb3ea66f55",
+    "semantic_hash": ""
+  },
+  "supabase/migrations/20261205000059_contrato_aceite_portal.sql": {
+    "mtime": 1796485066.9714785,
+    "seen": 1796485340.469801,
+    "ast_hash": "6782c3926407e7b4cb43ceed359ce03b",
+    "semantic_hash": ""
+  },
+  "tests/db/contrato_aceite_portal.test.ts": {
+    "mtime": 1796484681.7193987,
+    "seen": 1796485340.4698143,
+    "ast_hash": "798658463d02afbc5d3a054e0cc0497e",
     "semantic_hash": ""
   },
   "package-lock.json": {
