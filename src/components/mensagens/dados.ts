@@ -23,7 +23,7 @@ export type Mensagem = {
   midia_estado: "baixando" | "ok" | "grande" | "falhou" | null;
 };
 export type Envio = {
-  id: string; tipo: "mensagem" | "criar_grupo" | "convite" | "foto_grupo" | "historico" | "reconectar"; grupo_jid: string | null; texto: string | null;
+  id: string; tipo: "mensagem" | "criar_grupo" | "convite" | "foto_grupo" | "historico" | "reconectar" | "procurar"; grupo_jid: string | null; texto: string | null;
   dados: Record<string, any>; estado: "pendente" | "enviando" | "feito" | "erro"; erro: string | null;
   resultado: Record<string, any> | null; mensagem_id: string | null; criado_por: string | null; created_at: string; feito_em: string | null;
 };
@@ -153,7 +153,7 @@ export function useFotos(grupos: Pick<GrupoMensagens, "jid" | "foto_caminho" | "
       const caminhos = [...new Set(comFoto.map((g) => g.foto_caminho!))];
       const { data, error } = await supabase.storage.from("whatsapp").createSignedUrls(caminhos, 3600);
       if (error) throw error;
-      const porCaminho = new Map((data ?? []).filter((d) => d.signedUrl).map((d) => [d.path, d.signedUrl]));
+      const porCaminho = new Map((data ?? []).filter((d) => d.path).map((d) => [d.path as string, linkAssinado(d.path as string, d.signedUrl)]));
       return new Map(comFoto.map((g) => [g.jid, porCaminho.get(g.foto_caminho!) ?? null]));
     },
   });
@@ -291,9 +291,35 @@ export function useArquivos(mensagens: Pick<Mensagem, "midia_caminho" | "midia_e
     queryFn: async () => {
       const { data, error } = await supabase.storage.from("whatsapp").createSignedUrls(caminhos, 3600);
       if (error) throw error;
-      return new Map((data ?? []).filter((d) => d.signedUrl).map((d) => [d.path as string, d.signedUrl]));
+      const porCaminho = new Map((data ?? []).filter((d) => d.path).map((d) => [d.path as string, d.signedUrl]));
+      // null: sem link assinado; a bolha baixa o arquivo direto com a sessão de quem está vendo
+      return new Map<string, string | null>(caminhos.map((c) => [c, linkAssinado(c, porCaminho.get(c))]));
     },
   });
+}
+
+// Link assinado montado aqui, com cada parte do caminho codificada uma vez só. O caminho tem o código da conversa
+// (5544...@s.whatsapp.net) e a biblioteca codificava de novo o que o servidor já tinha codificado: o "@" virava %2540 e a
+// imagem não abria. Do link que veio, só o código de acesso (token) e o endereço do servidor são aproveitados.
+export function linkAssinado(caminho: string, assinado: string | null | undefined, balde = "whatsapp") {
+  if (!assinado) return null;
+  try {
+    const u = new URL(assinado);
+    const token = u.searchParams.get("token");
+    const i = u.pathname.indexOf("/object/sign/");
+    if (!token || i < 0) return assinado;
+    const partes = caminho.split("/").map(encodeURIComponent).join("/");
+    return `${u.origin}${u.pathname.slice(0, i)}/object/sign/${balde}/${partes}?token=${encodeURIComponent(token)}`;
+  } catch {
+    return assinado;
+  }
+}
+
+// Plano B: baixa o arquivo com a sessão de quem está vendo e devolve um endereço local (blob)
+export async function baixarArquivo(caminho: string) {
+  const { data, error } = await supabase.storage.from("whatsapp").download(caminho);
+  if (error || !data) throw error ?? new Error("Arquivo não encontrado.");
+  return URL.createObjectURL(data);
 }
 
 // Enviar arquivo ou áudio: grava em envios/ e pede o envio (o robô baixa e manda pelo WhatsApp)
@@ -404,4 +430,71 @@ export function telefone(n: string | null | undefined) {
   if (!n) return "";
   const m = /^55(\d{2})(\d{4,5})(\d{4})$/.exec(n);
   return m ? `+55 ${m[1]} ${m[2]}-${m[3]}` : `+${n}`;
+}
+
+// Procurar no celular (robô 1.5): conversa que o portal ainda não tem, pelo nome salvo no celular ou pelo número. O robô
+// devolve nome, número, data da última mensagem e quantas mensagens guarda no computador; ao ligar, ele manda as mensagens.
+export const VERSAO_PROCURAR = "1.5.0";
+export type Encontrada = { jid: string; nome: string | null; numero: string | null; ultima: string | null; mensagens: number };
+export function useProcurarNoCelular() {
+  const qc = useQueryClient();
+  const pedir = useMutation({
+    mutationFn: async (termo: string) => {
+      const { data, error } = await supabase.rpc("whatsapp_procurar" as any, { p_termo: termo });
+      if (error) throw error;
+      return data as unknown as string;
+    },
+    onError: toastErro,
+  });
+  const id = pedir.data ?? null;
+  const pedido = useQuery({
+    queryKey: ["mensagens", "procurar", id],
+    enabled: !!id,
+    refetchInterval: (q) => (q.state.data && (q.state.data.estado === "feito" || q.state.data.estado === "erro") ? false : 1_500),
+    queryFn: async () => {
+      const { data, error } = await supabase.from("whatsapp_envios" as any).select("id, estado, erro, resultado, created_at").eq("id", id!).maybeSingle();
+      if (error) throw error;
+      return data as unknown as { id: string; estado: Envio["estado"]; erro: string | null; resultado: { termo?: string; encontradas?: Encontrada[] } | null; created_at: string } | null;
+    },
+  });
+  const estado = pedido.data?.estado;
+  return {
+    procurar: (termo: string) => { qc.removeQueries({ queryKey: ["mensagens", "procurar"] }); pedir.mutate(termo); },
+    limpar: () => pedir.reset(),
+    esperando: pedir.isPending || (!!id && (!estado || estado === "pendente" || estado === "enviando")),
+    erro: estado === "erro" ? pedido.data?.erro ?? "O robô não conseguiu procurar." : null,
+    encontradas: estado === "feito" ? pedido.data?.resultado?.encontradas ?? [] : null,
+  };
+}
+
+// Ligar a uma empresa uma conversa encontrada no celular (o portal cria a conversa e o robô manda o que guardava)
+export function useLigarEncontrada() {
+  const apos = useAposOrganizar();
+  return useMutation({
+    mutationFn: async (v: { jid: string; nome: string | null; numero: string | null; parceiro: string; contato?: string | null; novoContato?: string | null; cargo?: string | null }) => {
+      const { error } = await supabase.rpc("whatsapp_ligar_encontrada" as any, {
+        p_jid: v.jid, p_nome: v.nome, p_numero: v.numero, p_parceiro: v.parceiro, p_contato: v.contato ?? null,
+        p_novo_contato: v.novoContato ?? null, p_cargo: v.cargo ?? null,
+      });
+      if (error) throw error;
+    },
+    onSuccess: apos,
+    onError: toastErro,
+  });
+}
+
+// Mensagens por empresa: as empresas com os contatos (o número e a conversa particular de cada um, quando há)
+export type ContatoDaEmpresa = { id: string; nome: string; cargo: string | null; principal: boolean; papeis: string[]; numero: string | null; jid: string | null };
+export type EmpresaMensagens = { parceiro_id: string; nome: string; etapa: string; contatos: ContatoDaEmpresa[] };
+export function useEmpresasMensagens(ligado: boolean) {
+  return useQuery({
+    queryKey: ["mensagens", "empresas"],
+    enabled: ligado,
+    staleTime: 60_000,
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc("mensageria_empresas" as any);
+      if (error) throw error;
+      return (data ?? []) as EmpresaMensagens[];
+    },
+  });
 }

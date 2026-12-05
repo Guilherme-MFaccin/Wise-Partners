@@ -540,10 +540,10 @@
     "semantic_hash": "33416fe4a03a969cde0a6a7672dc2d32"
   },
   "src/components/parceiros/ficha/exportar.ts": {
-    "mtime": 1795718354.710186,
-    "seen": 1795881291.8811057,
-    "ast_hash": "a2c91faae10fa991bf5285dc5a244d6b",
-    "semantic_hash": "a2c91faae10fa991bf5285dc5a244d6b"
+    "mtime": 1796443290.1119921,
+    "seen": 1796443848.000768,
+    "ast_hash": "65e70ce9d7265347f50797844c0dc34d",
+    "semantic_hash": ""
   },
   "src/components/parceiros/ficha/timeline.ts": {
     "mtime": 1795718354.7097256,
@@ -1536,9 +1536,9 @@
     "semantic_hash": "0a37dd7d485b6e895ab951f6577750bf"
   },
   "supabase/seed_demo.sql": {
-    "mtime": 1796440672.8319476,
-    "seen": 1796440891.8824782,
-    "ast_hash": "6d27b61d13aa729d31644a3dab74f103",
+    "mtime": 1796443549.7085397,
+    "seen": 1796443848.0009735,
+    "ast_hash": "36561b04a52b777e71fc8ca883c378aa",
     "semantic_hash": ""
   },
   "tailwind.config.ts": {
@@ -1794,9 +1794,9 @@
     "semantic_hash": "a511c6a74dc2d2da16940b98d123faf6"
   },
   "docs/DEPLOY_PROVISORIO.md": {
-    "mtime": 1796426532.5694435,
-    "seen": 1796440891.8825276,
-    "ast_hash": "c9a549935a5a0c7a947a6fe1d3afc468",
+    "mtime": 1796441111.7058394,
+    "seen": 1796443848.001024,
+    "ast_hash": "1ea5fccc9ebe65875e63dcbc553255b8",
     "semantic_hash": ""
   },
   "docs/LANDING_CLIENTES.md": {
@@ -2004,9 +2004,9 @@
     "semantic_hash": ""
   },
   "src/components/comum/Visoes.tsx": {
-    "mtime": 1795889686.4447572,
-    "seen": 1795891410.31586,
-    "ast_hash": "016df3d2b5f290e5962c352f6bfe2708",
+    "mtime": 1796443339.9186857,
+    "seen": 1796443848.0006864,
+    "ast_hash": "0b44856fa53fc21b2982cfa2903cb04f",
     "semantic_hash": ""
   },
   "src/lib/medicao.ts": {
@@ -2202,9 +2202,9 @@
     "semantic_hash": ""
   },
   "ferramentas/robo-whatsapp/index.mjs": {
-    "mtime": 1796439730.322681,
-    "seen": 1796440891.8821044,
-    "ast_hash": "aacb8bed3d9ce34ba46de2343f4c3fb4",
+    "mtime": 1796443196.386573,
+    "seen": 1796443848.0006154,
+    "ast_hash": "2250db453a8bc23bfe41bc8f67aded5e",
     "semantic_hash": ""
   },
   "ferramentas/robo-whatsapp/package.json": {
@@ -2256,9 +2256,9 @@
     "semantic_hash": ""
   },
   "ferramentas/robo-whatsapp/LEIAME.md": {
-    "mtime": 1796440198.6018028,
-    "seen": 1796440891.8825443,
-    "ast_hash": "729164486c66f2ff1ac0800392b816ea",
+    "mtime": 1796443175.2614236,
+    "seen": 1796443848.0010424,
+    "ast_hash": "e92234db53282814832eae078bc23a84",
     "semantic_hash": ""
   },
   "supabase/migrations/20261204000049_whatsapp_quase_ao_vivo.sql": {
@@ -2286,15 +2286,15 @@
     "semantic_hash": ""
   },
   "ferramentas/robo-whatsapp/acoes.mjs": {
-    "mtime": 1796439658.1464927,
-    "seen": 1796440891.882098,
-    "ast_hash": "4c756921b51217fa12f17a95cd86a91c",
+    "mtime": 1796443121.3952804,
+    "seen": 1796443848.0006084,
+    "ast_hash": "bd7d3f7d5d0617a484584513098e30fa",
     "semantic_hash": ""
   },
   "ferramentas/robo-whatsapp/teste-acoes.mjs": {
-    "mtime": 1796439658.1468663,
-    "seen": 1796440891.8821099,
-    "ast_hash": "f958c05e46792f17aa14b10a2dc7fcbf",
+    "mtime": 1796443184.9815295,
+    "seen": 1796443848.000622,
+    "ast_hash": "8caf8c1e67dc88a628d79d2f7a4046d5",
     "semantic_hash": ""
   },
   "src/components/mensagens/CriarGrupoDialog.tsx": {
@@ -2310,9 +2310,9 @@
     "semantic_hash": ""
   },
   "src/components/mensagens/dados.ts": {
-    "mtime": 1796439840.260153,
-    "seen": 1796440891.8822153,
-    "ast_hash": "c11e40623e054d73f0e5322a0f6c07f8",
+    "mtime": 1796443213.0155594,
+    "seen": 1796443848.0007372,
+    "ast_hash": "298c6eb5c6d0e2ff8b43def8c9b2ca92",
     "semantic_hash": ""
   },
   "src/components/mensagens/fotoPadrao.ts": {
@@ -2322,9 +2322,9 @@
     "semantic_hash": ""
   },
   "src/pages/app/Mensagens.tsx": {
-    "mtime": 1796440760.8778214,
-    "seen": 1796440891.8823252,
-    "ast_hash": "b6ff9f8a8c2ccdb1e6d060b3fe7e75ae",
+    "mtime": 1796443400.0885675,
+    "seen": 1796443848.0008597,
+    "ast_hash": "cd1b4fcc411b37433cd2988070d225e4",
     "semantic_hash": ""
   },
   "supabase/migrations/20261204000053_mensageria_whatsapp.sql": {
@@ -2352,9 +2352,9 @@
     "semantic_hash": ""
   },
   "src/components/mensagens/Bolha.tsx": {
-    "mtime": 1796440874.5996752,
-    "seen": 1796440891.8822067,
-    "ast_hash": "2a996b9b18ec607c76369ac49c9cb9b1",
+    "mtime": 1796442939.6581817,
+    "seen": 1796443848.0007231,
+    "ast_hash": "9163d33165970824b572e5fa7b4aa3bd",
     "semantic_hash": ""
   },
   "src/components/mensagens/Compositor.tsx": {
@@ -2370,15 +2370,15 @@
     "semantic_hash": ""
   },
   "src/components/mensagens/Organizar.tsx": {
-    "mtime": 1796440112.046414,
-    "seen": 1796440891.8822138,
-    "ast_hash": "a29c8039a1259415ebdba93acfc8a040",
+    "mtime": 1796443225.2854161,
+    "seen": 1796443848.0007324,
+    "ast_hash": "18dcc5c38cb5339a3b1868506a663026",
     "semantic_hash": ""
   },
   "src/components/parceiros/ficha/WhatsAppEmpresa.tsx": {
-    "mtime": 1796440593.1681104,
-    "seen": 1796440891.882242,
-    "ast_hash": "9b7ded9e593ccc535c49c1f348fbf3f2",
+    "mtime": 1796443266.4531283,
+    "seen": 1796443848.0007663,
+    "ast_hash": "fc161531a441bf6a22b07fbc3da29478",
     "semantic_hash": ""
   },
   "src/lib/oggOpus.ts": {
@@ -2409,6 +2409,30 @@
     "mtime": 1796440448.0848897,
     "seen": 1796440891.8825026,
     "ast_hash": "9e0b310726bc2fa75e11808107abf381",
+    "semantic_hash": ""
+  },
+  "src/components/mensagens/PorEmpresa.tsx": {
+    "mtime": 1796443378.7792895,
+    "seen": 1796443848.000734,
+    "ast_hash": "b25d7e54bef5a1919804130b11f8bbb9",
+    "semantic_hash": ""
+  },
+  "src/components/mensagens/Procurar.tsx": {
+    "mtime": 1796443678.0596426,
+    "seen": 1796443848.0007358,
+    "ast_hash": "56db2ac1b94300cae559002d60f82936",
+    "semantic_hash": ""
+  },
+  "supabase/migrations/20261205000057_whatsapp_procurar_empresas.sql": {
+    "mtime": 1796443472.8912678,
+    "seen": 1796443848.0009725,
+    "ast_hash": "c5526f432d342fd961a0a5d3dd02e2f6",
+    "semantic_hash": ""
+  },
+  "tests/db/whatsapp_procurar_empresas.test.ts": {
+    "mtime": 1796443436.3672917,
+    "seen": 1796443848.0010061,
+    "ast_hash": "0d51a39dea60c55451de8e035c6378e1",
     "semantic_hash": ""
   },
   "package-lock.json": {

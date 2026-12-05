@@ -13,15 +13,18 @@
 // 1.4.0: conversas particulares com os contatos das empresas e com quem conversou com a Wise desde a data da triagem (as
 //        outras nem saem do computador, e as que a Gestão tirou do portal nunca mais saem); imagens, vídeos, áudios,
 //        documentos e figurinhas guardados no portal; envio de arquivos e de áudio; quem está em cada grupo ligado.
+// 1.5.0: conversas que ainda não estão no portal ficam guardadas só neste computador (arquivo estado.json, até 120 dias). Quando a
+//        Gestão liga uma delas a uma empresa, o robô manda as mensagens guardadas e ela vira contexto da empresa. A Gestão também
+//        procura no celular, pelo nome ou pelo número, uma conversa que o portal ainda não tem (sai só o resultado da busca).
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import pino from "pino";
 import qrcode from "qrcode-terminal";
 import makeWASocket, { Browsers, DisconnectReason, downloadMediaMessage, fetchLatestBaileysVersion, useMultiFileAuthState } from "baileys";
-import { ehGrupo, ehParticular, executar, paraPortal, passaPessoa } from "./acoes.mjs";
+import { ehGrupo, ehParticular, executar, paraPortal, passaPessoa, procurarConversas } from "./acoes.mjs";
 
-const VERSAO = "1.4.0";
+const VERSAO = "1.5.0";
 const pasta = path.dirname(fileURLToPath(import.meta.url));
 const arquivoConfig = path.join(pasta, "config.json");
 if (!fs.existsSync(arquivoConfig)) {
@@ -47,6 +50,12 @@ const lids = new Map(); // código @lid do WhatsApp: número da pessoa
 const nomes = new Map(); // nome salvo no celular de cada contato
 const brutas = new Map(); // mensagem original de quem tem arquivo, até o portal guardar a mensagem
 let midias = []; // arquivos para mandar ao portal, um por vez
+// 1.5: mensagens das conversas que não vão ao portal (ainda). Ficam só neste computador; vão quando a conversa é ligada.
+const retidas = new Map(); // jid: { nome, numero, itens: [{ p, m }] } (m, a mensagem original, só em memória e só de quem tem arquivo)
+let totalRetidas = 0;
+const LIMITE_RETIDAS = 50_000;
+const GUARDA_MS = 120 * 86_400_000;
+const arquivoEstado = path.join(pasta, "estado.json");
 let sock = null;
 let aberto = false;
 let intervalo = 30_000;
@@ -63,7 +72,76 @@ async function chamar(corpo) {
   if (dados.pessoas) {
     pessoas = { desde: Date.parse(dados.pessoas.desde), numeros: new Set(dados.pessoas.numeros || []), ignorados: new Set(dados.pessoas.ignorados || []) };
   }
+  if (Array.isArray(dados.ativos) || dados.pessoas) liberar();
   return dados;
+}
+
+// Guarda neste computador a mensagem de uma conversa que (ainda) não vai ao portal
+function reter(p, m) {
+  if (Date.parse(p.enviada_em) < Date.now() - GUARDA_MS) return;
+  if (pessoas?.ignorados.has(p.grupo)) return; // conversa que a Gestão tirou do portal: nem guarda
+  let r = retidas.get(p.grupo);
+  if (!r) { r = { nome: null, numero: null, itens: [] }; retidas.set(p.grupo, r); }
+  if (r.itens.some((i) => i.p.id === p.id)) return;
+  r.nome = p.conversa_nome || r.nome;
+  r.numero = p.numero || r.numero;
+  r.itens.push({ p, m: p.midia ? m : undefined });
+  totalRetidas++;
+  // Passou do limite: sai a mais antiga da conversa guardada há mais tempo
+  while (totalRetidas > LIMITE_RETIDAS) {
+    const [jid, velha] = retidas.entries().next().value;
+    velha.itens.shift();
+    totalRetidas--;
+    if (!velha.itens.length) retidas.delete(jid);
+  }
+}
+
+// Conversa ligada no portal (ou número que virou contato de empresa): manda o que estava guardado, como histórico
+function liberar() {
+  let n = 0;
+  for (const [jid, r] of retidas) {
+    if (pessoas?.ignorados.has(jid)) { totalRetidas -= r.itens.length; retidas.delete(jid); continue; }
+    if (vaiAoPortal({ grupo: jid, numero: r.numero }) !== true) continue;
+    for (const { p, m } of r.itens) {
+      // Sem a mensagem original (o robô foi reiniciado), o arquivo não tem como subir: vai só o texto
+      const item = m || !p.midia ? { ...p, historico: true } : (({ midia, ...resto }) => ({ ...resto, historico: true }))(p);
+      anotar(item, m);
+      antigas.push(item);
+      n++;
+    }
+    totalRetidas -= r.itens.length;
+    retidas.delete(jid);
+  }
+  if (n) log(`Conversa ligada no portal: ${n} mensagens guardadas neste computador vão agora.`);
+}
+
+// O que o robô sabe fica guardado neste computador, para não perder ao reiniciar: nomes do celular, números por trás dos
+// códigos @lid, data da última mensagem de cada conversa e as mensagens das conversas que não estão no portal
+function salvarEstado() {
+  try {
+    const dados = {
+      versao: VERSAO, salvo_em: new Date().toISOString(),
+      nomes: [...nomes], lids: [...lids], ultimas: [...ultimas],
+      retidas: [...retidas].map(([jid, r]) => [jid, { nome: r.nome, numero: r.numero, itens: r.itens.map((i) => i.p) }]),
+    };
+    fs.writeFileSync(`${arquivoEstado}.novo`, JSON.stringify(dados));
+    fs.renameSync(`${arquivoEstado}.novo`, arquivoEstado);
+  } catch (e) {
+    log("Não consegui guardar o estado do robô neste computador:", e.message);
+  }
+}
+function carregarEstado() {
+  if (!fs.existsSync(arquivoEstado)) return;
+  try {
+    const d = JSON.parse(fs.readFileSync(arquivoEstado, "utf8"));
+    for (const [k, v] of d.nomes || []) nomes.set(k, v);
+    for (const [k, v] of d.lids || []) lids.set(k, v);
+    for (const [k, v] of d.ultimas || []) ultimas.set(k, v);
+    for (const [jid, r] of d.retidas || []) for (const p of r.itens || []) reter({ ...p, conversa_nome: p.conversa_nome || r.nome, numero: p.numero || r.numero }, undefined);
+    log(`Estado guardado carregado: ${totalRetidas} mensagens de ${retidas.size} conversas que não estão no portal.`);
+  } catch (e) {
+    log("O arquivo estado.json não pôde ser lido; o robô segue sem ele:", e.message);
+  }
 }
 
 // Conversa particular vista: quando foi a última mensagem (decide a triagem)
@@ -171,13 +249,23 @@ async function sinal() {
 // Um ciclo: manda as mensagens guardadas e faz o que a Gestão pediu no portal
 async function ciclo() {
   // Só sai do computador o que o portal quer; o resto é descartado aqui. O que depende do filtro do portal espera.
+  // 1.5: o que chega enquanto o portal responde (mensagem nova, conversa liberada) entra nas listas novas e não se perde
   const novas = separar(fila);
   const velhas = separar(antigas);
+  fila = [];
+  antigas = [];
   const lote = novas.vai.slice(0, 500);
   const doHistorico = velhas.vai.slice(0, 500 - lote.length);
-  const r = await chamar({ acao: "ciclo", mensagens: [...lote, ...doHistorico], versao: VERSAO });
-  fila = [...novas.vai.slice(lote.length), ...novas.espera];
-  antigas = [...velhas.vai.slice(doHistorico.length), ...velhas.espera];
+  let r;
+  try {
+    r = await chamar({ acao: "ciclo", mensagens: [...lote, ...doHistorico], versao: VERSAO });
+  } catch (e) {
+    fila = [...novas.vai, ...novas.espera, ...fila];
+    antigas = [...velhas.vai, ...velhas.espera, ...antigas];
+    throw e;
+  }
+  fila = [...novas.vai.slice(lote.length), ...novas.espera, ...fila];
+  antigas = [...velhas.vai.slice(doHistorico.length), ...velhas.espera, ...antigas];
   if (r.gravadas) log(`${r.gravadas} mensagens novas guardadas no portal.`);
   // Arquivos: depois que o portal guardou a mensagem
   for (const p of [...lote, ...doHistorico]) {
@@ -189,7 +277,7 @@ async function ciclo() {
   if (Number.isFinite(r.intervalo)) intervalo = Math.min(Math.max(r.intervalo, 2_000), 60_000);
   for (const envio of r.envios || []) {
     if (!aberto) break;
-    const res = await executar(sock, envio);
+    const res = await executar(sock, envio, { procurar: (termo) => procurarConversas(termo, { nomes, retidas, ultimas, lids }) });
     if (res.ok && envio.tipo === "criar_grupo" && res.resultado?.jid) ativos.add(res.resultado.jid);
     log(res.ok ? `Feito: ${envio.tipo}.` : `Não deu certo (${envio.tipo}): ${res.erro}`);
     await chamar({ acao: "resultado", id: envio.id, ...res }).catch((e) => log("Não consegui contar o resultado ao portal:", e.message));
@@ -296,7 +384,7 @@ async function iniciar() {
     for (const [p] of lidas) marcarUltima(p);
     let n = 0;
     for (const [p, m] of lidas) {
-      if (vaiAoPortal(p) === false) continue;
+      if (vaiAoPortal(p) === false) { reter(p, m); continue; }
       anotar(p, m);
       antigas.push(p);
       n++;
@@ -312,7 +400,7 @@ async function iniciar() {
       const p = paraPortal(m, { lids, nomes });
       if (!p) continue;
       marcarUltima(p);
-      if (vaiAoPortal(p) === false) continue; // grupo não ligado ou conversa particular que não interessa: ignorada
+      if (vaiAoPortal(p) === false) { reter(p, m); continue; } // grupo não ligado ou conversa fora do portal: fica só aqui
       anotar(p, m);
       fila.push(p);
     }
@@ -320,12 +408,15 @@ async function iniciar() {
 }
 
 setInterval(sinal, 10 * 60_000);
+setInterval(salvarEstado, 5 * 60_000);
 process.on("SIGINT", async () => {
   log("Desligando; mandando o que falta.");
+  salvarEstado();
   try { if (aberto && fila.length) await chamar({ acao: "mensagens", mensagens: fila.slice(0, 500) }); } catch { /* sem rede */ }
   process.exit(0);
 });
 log(`Robô do WhatsApp do Wise Partners, versão ${VERSAO}.`);
+carregarEstado();
 iniciar();
 laco();
 lacoMidias();

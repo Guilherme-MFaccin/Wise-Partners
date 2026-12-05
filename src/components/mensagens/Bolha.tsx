@@ -1,6 +1,7 @@
+import { useEffect, useRef, useState } from "react";
 import { AlertCircle, Clock, Download, FileText, ImageOff, Loader2, Mic, Paperclip } from "lucide-react";
 import { cn } from "@/lib/utils";
-import type { Envio, Mensagem } from "./dados";
+import { baixarArquivo, type Envio, type Mensagem } from "./dados";
 
 // Uma mensagem da conversa (05/12/2026): texto, emoji, imagem, figurinha, vídeo, áudio e documento. O arquivo fica guardado no
 // portal; enquanto o robô ainda não mandou, aparece "baixando". Arquivo grande demais fica só no celular.
@@ -19,12 +20,30 @@ function legenda(m: Pick<Mensagem, "tipo" | "texto" | "midia_nome">) {
 // Só emoji (até três): aparece grande, sem balão
 const soEmoji = (t: string) => t.length <= 12 && /^(\p{Extended_Pictographic}|\p{Emoji_Component}|\u200d|\ufe0f|\s)+$/u.test(t) && /\p{Extended_Pictographic}/u.test(t);
 
-function Arquivo({ m, url, mim }: { m: Mensagem; url: string | undefined; mim: boolean }) {
+// O endereço do arquivo: o link assinado e, se o navegador não conseguir abrir (ou não houver link), o arquivo baixado
+// direto com a sessão de quem está vendo. undefined: os links ainda estão chegando; null: não há link assinado.
+function useEndereco(caminho: string | null, assinado: string | null | undefined) {
+  const [local, setLocal] = useState<string | null>(null);
+  const [erro, setErro] = useState(false);
+  const tentou = useRef(false);
+  const baixar = () => {
+    if (!caminho || tentou.current) return;
+    tentou.current = true;
+    baixarArquivo(caminho).then(setLocal, () => setErro(true));
+  };
+  useEffect(() => { if (assinado === null) baixar(); }, [assinado]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => () => { if (local) URL.revokeObjectURL(local); }, [local]);
+  return { url: local ?? assinado ?? undefined, erro, aoFalhar: () => (local ? setErro(true) : baixar()) };
+}
+
+function Arquivo({ m, url: assinado, mim }: { m: Mensagem; url: string | null | undefined; mim: boolean }) {
+  const { url, erro, aoFalhar } = useEndereco(m.midia_estado === "ok" ? m.midia_caminho : null, assinado);
   const aviso = (icone: React.ReactNode, texto: string) => (
     <span className={cn("flex items-center gap-2 text-sm", mim ? "text-primary-foreground/80" : "text-muted-foreground")}>{icone}{texto}</span>
   );
   if (m.midia_estado === "grande") return aviso(<Paperclip className="size-4" aria-hidden />, `Arquivo grande (${tamanho(m.midia_tamanho)}), só no celular`);
   if (m.midia_estado === "falhou") return aviso(<ImageOff className="size-4" aria-hidden />, "Não deu para trazer o arquivo. Veja no celular.");
+  if (erro) return aviso(<ImageOff className="size-4" aria-hidden />, "O arquivo não abriu agora. Tente de novo em instantes.");
   if (m.midia_estado !== "ok" || !url) {
     if (!m.midia_estado) return null; // mensagem antiga, de antes de o portal guardar arquivos
     return aviso(<Loader2 className="size-4 animate-spin" aria-hidden />, "Trazendo o arquivo");
@@ -32,17 +51,17 @@ function Arquivo({ m, url, mim }: { m: Mensagem; url: string | undefined; mim: b
   if (m.tipo === "imagem") {
     return (
       <a href={url} target="_blank" rel="noreferrer" className="block overflow-hidden rounded-[12px]">
-        <img src={url} alt={legenda(m) || "Imagem"} loading="lazy" className="max-h-80 w-full min-w-40 bg-muted object-cover" />
+        <img src={url} alt={legenda(m) || "Imagem"} loading="lazy" onError={aoFalhar} className="max-h-80 w-full min-w-40 bg-muted object-cover" />
       </a>
     );
   }
-  if (m.tipo === "figurinha") return <img src={url} alt="Figurinha" loading="lazy" className="size-32 object-contain" />;
-  if (m.tipo === "video") return <video src={url} controls preload="metadata" className="max-h-80 w-full min-w-48 rounded-[12px] bg-black" aria-label="Vídeo" />;
+  if (m.tipo === "figurinha") return <img src={url} alt="Figurinha" loading="lazy" onError={aoFalhar} className="size-32 object-contain" />;
+  if (m.tipo === "video") return <video src={url} controls preload="metadata" onError={aoFalhar} className="max-h-80 w-full min-w-48 rounded-[12px] bg-black" aria-label="Vídeo" />;
   if (m.tipo === "audio") {
     return (
       <span className="flex min-w-56 items-center gap-2">
         <Mic className={cn("size-4 shrink-0", mim ? "text-primary-foreground/80" : "text-muted-foreground")} aria-hidden />
-        <audio src={url} controls preload="metadata" className="h-10 w-full min-w-0" aria-label={`Áudio ${duracao(m.midia_duracao)}`.trim()} />
+        <audio src={url} controls preload="metadata" onError={aoFalhar} className="h-10 w-full min-w-0" aria-label={`Áudio ${duracao(m.midia_duracao)}`.trim()} />
       </span>
     );
   }
@@ -62,7 +81,7 @@ function Arquivo({ m, url, mim }: { m: Mensagem; url: string | undefined; mim: b
 export type Item = { tipo: "mensagem"; m: Mensagem } | { tipo: "envio"; e: Envio };
 
 export function Bolha({ item, nomes, url, grupo, aoReenviar }: {
-  item: Item; nomes: Map<string, string> | undefined; url: string | undefined; grupo: boolean; aoReenviar: (texto: string) => void;
+  item: Item; nomes: Map<string, string> | undefined; url: string | null | undefined; grupo: boolean; aoReenviar: (texto: string) => void;
 }) {
   if (item.tipo === "envio") {
     const e = item.e;

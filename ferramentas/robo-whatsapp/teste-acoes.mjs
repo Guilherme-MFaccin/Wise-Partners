@@ -1,7 +1,7 @@
 // Teste das ações do robô com um WhatsApp falso (node --test teste-acoes.mjs). Não vai no zip do robô.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { executar, lerConteudo, paraPortal, jidDoNumero, linkConvite, numeroChave, passaPessoa } from "./acoes.mjs";
+import { executar, lerConteudo, paraPortal, jidDoNumero, linkConvite, numeroChave, passaPessoa, procurarConversas } from "./acoes.mjs";
 
 const GRUPO = "120363000000000001@g.us";
 
@@ -157,4 +157,28 @@ test("envia imagem, documento e áudio pelo portal", async () => {
   assert.deepEqual({ ptt: s.chamadas[3][2].ptt, mimetype: s.chamadas[3][2].mimetype }, { ptt: false, mimetype: "audio/mp4" });
   const falha = await executar(s, { ...base, midia: { url: null, tipo: "imagem" } }, { fetchFn: fetchFalso });
   assert.equal(falha.ok, false);
+});
+
+test("procurar no celular: pelo nome sem acento, pelo número e pelo código @lid, sem o conteúdo", async () => {
+  const nomes = new Map([
+    ["5519993416908@s.whatsapp.net", "João Uliam GRV"],
+    ["123456789012345@lid", "David de Souza"],
+    ["5511937160880@s.whatsapp.net", "Wellinton Felipe"],
+    ["120363000000000001@g.us", "Grupo David"],
+  ]);
+  const lids = new Map([["123456789012345@lid", "554499887766@s.whatsapp.net"]]);
+  const retidas = new Map([["554499887766@s.whatsapp.net", { nome: "David", numero: "554499887766", itens: [{ p: { id: "a", texto: "segredo" } }, { p: { id: "b", texto: "x" } }] }]]);
+  const ultimas = new Map([["554499887766@s.whatsapp.net", Date.parse("2026-09-01T12:00:00Z")]]);
+  const r = procurarConversas("david", { nomes, retidas, ultimas, lids });
+  assert.equal(r.length, 1); // o grupo fica de fora: o portal já tem todos os grupos
+  assert.deepEqual(r[0], { jid: "554499887766@s.whatsapp.net", nome: "David de Souza", numero: "554499887766", ultima: "2026-09-01T12:00:00.000Z", mensagens: 2 });
+  assert.ok(!JSON.stringify(r).includes("segredo"));
+  assert.equal(procurarConversas("joao uliam", { nomes })[0].jid, "5519993416908@s.whatsapp.net");
+  assert.equal(procurarConversas("+55 11 93716-0880", { nomes })[0].nome, "Wellinton Felipe"); // com o nono dígito
+  assert.equal(procurarConversas("da", { nomes }).length, 0); // termo curto demais
+  const res = await executar({}, { tipo: "procurar", texto: "wellinton" }, { procurar: (t) => procurarConversas(t, { nomes }) });
+  assert.equal(res.ok, true);
+  assert.equal(res.resultado.encontradas[0].numero, "5511937160880");
+  const velho = await executar({}, { tipo: "procurar", texto: "x" });
+  assert.equal(velho.ok, false);
 });

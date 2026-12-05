@@ -16,7 +16,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
-import { telefone, useMarcar, useParticipantes, useVincular, type Conversa } from "./dados";
+import { telefone, useLigarEncontrada, useMarcar, useParticipantes, useVincular, type Conversa } from "./dados";
 
 // Organizar as conversas (05/12/2026). A conversa particular entra ligada quando o número é de um contato cadastrado; a de
 // número desconhecido entra em triagem. Daqui a Gestão liga à empresa (com o contato), marca como possível parceiro ou tira
@@ -34,13 +34,18 @@ function useContatos(parceiroId: string | null) {
   });
 }
 
-export function VincularDialog({ conversa, aberto, onOpenChange }: { conversa: Conversa; aberto: boolean; onOpenChange: (v: boolean) => void }) {
+// `encontrada`: conversa achada no celular que o portal ainda não guardava (o portal cria e liga; o robô manda o que guardava)
+export function VincularDialog({ conversa, aberto, onOpenChange, encontrada = false, aoLigar }: {
+  conversa: Conversa; aberto: boolean; onOpenChange: (v: boolean) => void; encontrada?: boolean; aoLigar?: () => void;
+}) {
   const [parceiro, setParceiro] = useState<string | null>(conversa.parceiro_id);
   const [contato, setContato] = useState<string>("novo");
   const [nome, setNome] = useState("");
   const [cargo, setCargo] = useState("");
   const contatos = useContatos(parceiro);
   const vincular = useVincular();
+  const ligar = useLigarEncontrada();
+  const salvando = vincular.isPending || ligar.isPending;
   const pessoa = conversa.tipo === "pessoa";
   useEffect(() => {
     if (!aberto) return;
@@ -49,17 +54,21 @@ export function VincularDialog({ conversa, aberto, onOpenChange }: { conversa: C
     setNome(conversa.contato_nome ?? (/^\+?\d+$/.test(conversa.nome) ? "" : conversa.nome));
     setCargo("");
   }, [aberto, conversa]);
-  const salvar = () => vincular.mutate(
-    { jid: conversa.jid, parceiro, contato: pessoa && contato !== "novo" ? contato : null, novoContato: pessoa && contato === "novo" ? nome : null, cargo: cargo || null },
-    { onSuccess: () => { toast.success(parceiro ? "Conversa ligada à empresa." : "Empresa tirada da conversa."); onOpenChange(false); } },
-  );
+  const salvar = () => {
+    const dados = { jid: conversa.jid, parceiro, contato: pessoa && contato !== "novo" ? contato : null, novoContato: pessoa && contato === "novo" ? nome : null, cargo: cargo || null };
+    const fim = (texto: string) => { toast.success(texto); onOpenChange(false); aoLigar?.(); };
+    if (encontrada && parceiro) {
+      ligar.mutate({ ...dados, parceiro, nome: conversa.nome, numero: conversa.numero },
+        { onSuccess: () => fim("Conversa ligada. As mensagens que o robô guardava chegam em instantes.") });
+    } else vincular.mutate(dados, { onSuccess: () => fim(parceiro ? "Conversa ligada à empresa." : "Empresa tirada da conversa.") });
+  };
   return (
     <Dialog open={aberto} onOpenChange={onOpenChange}>
       <DialogContent className="max-h-[100dvh] max-w-lg overflow-y-auto sm:max-h-[90vh]">
         <DialogHeader>
           <DialogTitle>{pessoa ? "Ligar a uma empresa" : "Empresa do grupo"}</DialogTitle>
           <DialogDescription>
-            {pessoa ? "A conversa passa a contar como contato com a empresa, entra na ficha dela e a IA lê as conversas novas."
+            {pessoa ? "A conversa passa a contar como contato com a empresa, entra na ficha e no contexto dela, e a IA lê a conversa inteira."
               : "As mensagens do grupo passam a contar como contato com a empresa e aparecem na ficha dela."}
           </DialogDescription>
         </DialogHeader>
@@ -97,8 +106,8 @@ export function VincularDialog({ conversa, aberto, onOpenChange }: { conversa: C
         </div>
         <DialogFooter className="gap-2 sm:gap-0">
           <Button variant="outline" onClick={() => onOpenChange(false)}>Cancelar</Button>
-          <Button disabled={vincular.isPending || (pessoa && !!parceiro && contato === "novo" && nome.trim().length < 2) || (!parceiro && !conversa.parceiro_id)} onClick={salvar}>
-            {vincular.isPending && <Loader2 className="animate-spin" />} Salvar
+          <Button disabled={salvando || (pessoa && !!parceiro && contato === "novo" && nome.trim().length < 2) || (!parceiro && !conversa.parceiro_id)} onClick={salvar}>
+            {salvando && <Loader2 className="animate-spin" />} Salvar
           </Button>
         </DialogFooter>
       </DialogContent>

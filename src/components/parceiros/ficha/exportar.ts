@@ -27,7 +27,24 @@ export type DadosExportacao = {
   tarefasAbertas: { descricao: string; prazo: string }[];
   documentos: { tipo: string; nome: string; versao: number; created_at: string }[];
   perfis: PerfilResumo[];
+  whatsapp: ConversaContexto[];
 };
+
+// Conversas de WhatsApp ligadas à empresa (grupo e particulares), com as mensagens mais recentes de cada uma (05/12/2026)
+type ConversaContexto = { nome: string; tipo: "grupo" | "pessoa"; mensagens: { autor: string | null; texto: string; enviada_em: string }[] };
+const POR_CONVERSA = 120;
+
+async function carregarWhatsApp(parceiroId: string): Promise<ConversaContexto[]> {
+  const { data: conversas, error } = await supabase.from("whatsapp_grupos" as any).select("jid, nome, tipo")
+    .eq("parceiro_id", parceiroId).eq("ativo", true).or("situacao.is.null,situacao.neq.pessoal");
+  if (error || !conversas?.length) return [];
+  const lista = await Promise.all((conversas as unknown as { jid: string; nome: string; tipo: "grupo" | "pessoa" }[]).map(async (c) => {
+    const { data } = await supabase.from("whatsapp_mensagens" as any).select("autor, texto, enviada_em")
+      .eq("grupo_jid", c.jid).order("enviada_em", { ascending: false }).limit(POR_CONVERSA);
+    return { nome: c.nome, tipo: c.tipo, mensagens: ((data ?? []) as unknown as ConversaContexto["mensagens"]).reverse() };
+  }));
+  return lista.filter((c) => c.mensagens.length);
+}
 
 // Lê tudo de que o contexto e o PDF precisam. Consultas sem permissão voltam vazias.
 export async function carregarExportacao(
@@ -45,6 +62,7 @@ export async function carregarExportacao(
     supabase.from("documentos").select("tipo, nome, versao, created_at").eq("parceiro_id", id).order("created_at", { ascending: false }),
     carregarTimeline(id, 15).catch(() => null),
   ]);
+  const whatsapp = await carregarWhatsApp(id).catch(() => []);
   const vinculos = vazio(vinc) as ParceiroCategoria[];
   const mapaValores = new Map((vazio(valores) as any[]).map((v) => [v.campo_id, v.valor]));
   const grupos = gruposDoParceiro(parceiro, campos, vinculos, categorias).map((g) => ({
@@ -70,6 +88,7 @@ export async function carregarExportacao(
     contrapartidasAtrasadas: (vazio(contrap) as any[]).filter((c) => c.estado === "atrasada"),
     tarefasAbertas: vazio(tarefas),
     documentos: vazio(docs),
+    whatsapp,
     perfis,
   };
 }
@@ -162,6 +181,11 @@ export function montarContexto(d: DadosExportacao): string {
   if (d.documentos.length) {
     titulo("Documentos");
     for (const doc of d.documentos) s.push(`- ${rotulo(TIPOS_DOCUMENTO, doc.tipo)}: ${doc.nome} (versão ${doc.versao}, ${fmtData(doc.created_at)})`);
+  }
+
+  for (const c of d.whatsapp) {
+    titulo(`WhatsApp: ${c.tipo === "grupo" ? `grupo ${c.nome}` : `conversa particular com ${c.nome}`} (últimas ${c.mensagens.length} mensagens)`);
+    for (const m of c.mensagens) s.push(`[${dataHora(m.enviada_em)}] ${m.autor ?? "Alguém"}: ${m.texto.length > 600 ? `${m.texto.slice(0, 600)}...` : m.texto}`);
   }
 
   const anteriores = d.passos.filter((x) => x !== ativo).slice(0, 5);

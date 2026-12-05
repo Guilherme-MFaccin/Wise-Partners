@@ -13,8 +13,9 @@ import {
   DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { FotoGrupo } from "@/components/mensagens/FotoGrupo";
+import { ListaEmpresas } from "@/components/mensagens/PorEmpresa";
+import { Segmentado } from "@/components/comum/Visoes";
 import { ConvidarContatos, Convite, CriarGrupoDialog, useEmpresa, useFotoPadrao } from "@/components/mensagens/CriarGrupoDialog";
 import { Bolha, hora, type Item } from "@/components/mensagens/Bolha";
 import { Compositor } from "@/components/mensagens/Compositor";
@@ -89,6 +90,10 @@ const passa: Record<Filtro, (c: Conversa) => boolean> = {
   prospeccao: (c) => c.situacao === "prospeccao",
 };
 const CHAVE_FILTRO = "mensagens.filtro";
+// 05/12/2026: a lista abre por conversa (as mais recentes) ou por empresa (escolhe a empresa, depois o grupo ou a conversa particular)
+type Modo = "conversas" | "empresas";
+const CHAVE_MODO = "mensagens.modo";
+const lerModo = (): Modo => { try { return localStorage.getItem(CHAVE_MODO) === "empresas" ? "empresas" : "conversas"; } catch { return "conversas"; } };
 const lerFiltro = (): Filtro => { try { const f = localStorage.getItem(CHAVE_FILTRO) as Filtro; return f && f in passa ? f : "programa"; } catch { return "programa"; } };
 const ROTULO_TIPO: Record<string, string> = { imagem: "Imagem", video: "Vídeo", audio: "Áudio", documento: "Documento", figurinha: "Figurinha" };
 const nomeConversa = (c: Conversa) => (c.tipo === "pessoa" ? c.contato_nome ?? c.nome : semSufixo(c.nome));
@@ -99,31 +104,37 @@ function ListaConversas({ conversas, fotos, envios, selecionado, aoEscolher, vis
 }) {
   const [busca, setBusca] = useState("");
   const [filtro, setFiltroEstado] = useState<Filtro>(lerFiltro);
-  const [ordem, setOrdem] = useState<"recentes" | "empresa">("recentes");
+  const [modo, setModoEstado] = useState<Modo>(lerModo);
   const setFiltro = (f: Filtro) => { setFiltroEstado(f); try { localStorage.setItem(CHAVE_FILTRO, f); } catch { /* sem armazenamento */ } };
+  const setModo = (m: Modo) => { setModoEstado(m); try { localStorage.setItem(CHAVE_MODO, m); } catch { /* sem armazenamento */ } };
   const termo = busca.trim().toLowerCase();
   const contagem = (f: Filtro) => conversas.filter(passa[f]).length;
   const lista = conversas.filter((c) => passa[filtro](c) && (!termo || [c.nome, c.empresa, c.contato_nome, c.numero, c.nota].some((t) => (t ?? "").toLowerCase().includes(termo))));
-  if (ordem === "empresa") lista.sort((a, b) => (a.empresa ?? "\uffff").localeCompare(b.empresa ?? "\uffff", "pt-BR") || nomeConversa(a).localeCompare(nomeConversa(b), "pt-BR"));
   // Grupos pedidos no portal que ainda não existem (na fila, sendo criados ou que deram errado nas últimas 2 horas)
   const criando = filtro === "programa" || filtro === "grupos"
     ? envios.filter((e) => e.tipo === "criar_grupo" && (e.estado !== "feito") && (e.estado !== "erro" || Date.now() - new Date(e.created_at).getTime() < 2 * 3_600_000)) : [];
-  let empresaAnterior: string | null | undefined;
+  const alternar = (
+    <div className="px-3 pt-3">
+      <Segmentado<Modo> rotulo="Ver a lista por" valor={modo} onChange={setModo}
+        opcoes={[{ id: "conversas", rotulo: "Conversas" }, { id: "empresas", rotulo: "Empresas" }]} />
+    </div>
+  );
+  if (modo === "empresas") {
+    return (
+      <div className="flex min-h-0 flex-1 flex-col">
+        {alternar}
+        <div className="pt-3" />
+        <ListaEmpresas conversas={conversas} fotos={fotos} selecionado={selecionado} aoEscolher={aoEscolher} vistas={vistas} quando={quandoCurto} />
+      </div>
+    );
+  }
   return (
     <div className="flex min-h-0 flex-1 flex-col">
+      {alternar}
       <div className="space-y-2 border-b p-3">
-        <div className="flex gap-2">
-          <div className="relative min-w-0 flex-1">
-            <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
-            <Input value={busca} onChange={(e) => setBusca(e.target.value)} placeholder="Buscar nome, empresa ou número" aria-label="Buscar conversa" className="pl-9" />
-          </div>
-          <Select value={ordem} onValueChange={(v) => setOrdem(v as typeof ordem)}>
-            <SelectTrigger className="w-auto shrink-0 gap-1" aria-label="Organizar a lista"><SelectValue /></SelectTrigger>
-            <SelectContent align="end">
-              <SelectItem value="recentes">Recentes</SelectItem>
-              <SelectItem value="empresa">Por empresa</SelectItem>
-            </SelectContent>
-          </Select>
+        <div className="relative">
+          <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
+          <Input value={busca} onChange={(e) => setBusca(e.target.value)} placeholder="Buscar nome, empresa ou número" aria-label="Buscar conversa" className="pl-9" />
         </div>
         <div role="tablist" aria-label="Filtrar conversas" className="-mx-3 flex gap-1.5 overflow-x-auto px-3 pb-0.5 [scrollbar-width:none]">
           {FILTROS.map((f) => {
@@ -154,14 +165,11 @@ function ListaConversas({ conversas, fotos, envios, selecionado, aoEscolher, vis
         ))}
         {lista.map((c) => {
           const novidade = !!c.ultima_em && !c.ultima_de_mim && (!vistas[c.jid] || vistas[c.jid] < c.ultima_em) && c.jid !== selecionado;
-          const cabecalho = ordem === "empresa" && c.empresa !== empresaAnterior;
-          empresaAnterior = c.empresa;
           const previa = c.ultima_texto
             ? `${c.tipo === "grupo" || c.ultima_de_mim ? `${c.ultima_de_mim ? "Você" : c.ultima_autor ?? "Alguém"}: ` : ""}${c.ultima_tipo && ROTULO_TIPO[c.ultima_tipo] && /^\[/.test(c.ultima_texto) ? c.ultima_texto.replace(/^\[[^\]]+\]\s*/, `${ROTULO_TIPO[c.ultima_tipo]} `) : c.ultima_texto}`
             : c.empresa ?? "Sem mensagens ainda";
           return (
             <li key={c.jid}>
-              {cabecalho && <p className="sticky top-0 z-10 bg-card/95 px-3 pb-1 pt-3 text-[0.6875rem] font-semibold uppercase tracking-[0.06em] text-muted-foreground backdrop-blur">{c.empresa ?? "Sem empresa"}</p>}
               <button type="button" onClick={() => aoEscolher(c.jid)} aria-current={c.jid === selecionado ? "true" : undefined}
                 className={cn("flex w-full items-center gap-3 px-3 py-3 text-left transition-colors duration-150 hover:bg-muted/60 focus-visible:bg-muted/60 focus-visible:outline-none",
                   c.jid === selecionado && "bg-muted")}>
@@ -180,7 +188,7 @@ function ListaConversas({ conversas, fotos, envios, selecionado, aoEscolher, vis
                     </span>
                     {novidade && <span className="size-2.5 shrink-0 rounded-full bg-primary"><span className="sr-only">Mensagem nova</span></span>}
                   </span>
-                  {c.tipo === "pessoa" && ordem !== "empresa" && (c.empresa || c.situacao) && (
+                  {c.tipo === "pessoa" && (c.empresa || c.situacao) && (
                     <span className="mt-0.5 block truncate text-xs text-muted-foreground">
                       {c.empresa ?? (c.situacao === "triagem" ? `${telefone(c.numero)} · fora do portal` : `${telefone(c.numero)} · possível parceiro`)}
                     </span>
@@ -401,7 +409,7 @@ function ConversaAberta({ conversa, foto, envios, podeEnviar, podeHistorico, sit
                   <li key={i.tipo === "mensagem" ? i.m.id : i.e.id}>
                     {separador && <p className="my-3 text-center text-[0.6875rem] font-semibold uppercase tracking-[0.06em] text-muted-foreground">{d}</p>}
                     <Bolha item={i} nomes={nomes.data} grupo={grupo} aoReenviar={setTexto}
-                      url={i.tipo === "mensagem" && i.m.midia_caminho ? arquivos.data?.get(i.m.midia_caminho) : undefined} />
+                      url={i.tipo === "mensagem" && i.m.midia_caminho ? (arquivos.data ? arquivos.data.get(i.m.midia_caminho) ?? null : arquivos.error ? null : undefined) : undefined} />
                   </li>
                 );
               })}

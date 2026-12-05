@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { toast } from "sonner";
-import { ChevronRight, Link2, Loader2, MessageCircle, Plus, User, Users } from "lucide-react";
+import { ChevronRight, Link2, Loader2, MessageCircle, Plus, Smartphone, User, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -9,10 +9,12 @@ import { Carregando, ErroCarga } from "@/components/comum/Estados";
 import { Pilula } from "@/components/comum/Selos";
 import { haQuanto } from "@/lib/formato";
 import { telefone, useConversasDaEmpresa, useTodasConversas, useVincular, type ConversaDaEmpresa } from "@/components/mensagens/dados";
+import { ProcurarNoCelularDialog } from "@/components/mensagens/Procurar";
 
 // WhatsApp na ficha da empresa (05/12/2026): o portal gira em torno da conversa com os contatos. Aqui ficam o grupo e as conversas
 // particulares ligados à empresa, com atalho para a conversa em Mensagens; as sugestões (número de um contato, contato que está num
 // grupo, nome do grupo) se ligam com um toque, e qualquer outra conversa que o robô viu pode ser escolhida pela busca.
+// Conversa que o portal ainda não tem (antiga ou fora do filtro): Procurar no celular (robô 1.5). Ligada, vira contexto da empresa.
 
 function Icone({ tipo }: { tipo: "grupo" | "pessoa" }) {
   const I = tipo === "grupo" ? Users : User;
@@ -40,10 +42,13 @@ function Linha({ c, acao }: { c: ConversaDaEmpresa; acao: React.ReactNode }) {
 
 function EscolherConversa({ parceiroId, ligadas }: { parceiroId: string; ligadas: Set<string> }) {
   const [aberto, setAberto] = useState(false);
+  const [busca, setBusca] = useState("");
+  const [procurar, setProcurar] = useState(false);
   const todas = useTodasConversas(aberto);
   const vincular = useVincular();
   const opcoes = (todas.data ?? []).filter((c) => !ligadas.has(c.jid));
   return (
+    <>
     <Popover open={aberto} onOpenChange={setAberto}>
       <PopoverTrigger asChild>
         <Button variant="outline" size="sm" disabled={vincular.isPending}>
@@ -52,7 +57,7 @@ function EscolherConversa({ parceiroId, ligadas }: { parceiroId: string; ligadas
       </PopoverTrigger>
       <PopoverContent className="w-[min(22rem,calc(100vw-2rem))] p-0" align="end">
         <Command filter={(v, s) => (v.toLowerCase().includes(s.toLowerCase()) ? 1 : 0)}>
-          <CommandInput placeholder="Nome do grupo, pessoa ou número" />
+          <CommandInput placeholder="Nome do grupo, pessoa ou número" value={busca} onValueChange={setBusca} />
           <CommandList>
             {todas.isLoading ? <p className="p-3 text-sm text-muted-foreground">Carregando as conversas</p>
               : todas.error ? <p role="alert" className="p-3 text-sm text-destructive">Não deu para carregar as conversas.</p> : (
@@ -75,9 +80,18 @@ function EscolherConversa({ parceiroId, ligadas }: { parceiroId: string; ligadas
                 </>
               )}
           </CommandList>
+          <div className="border-t p-1">
+            <button type="button" onClick={() => { setAberto(false); setProcurar(true); }}
+              className="flex min-h-11 w-full items-center gap-2 rounded-[10px] px-2 text-left text-sm font-medium transition-colors hover:bg-muted focus-visible:bg-muted focus-visible:outline-none">
+              <Smartphone className="size-4 opacity-60" aria-hidden />
+              <span className="min-w-0 flex-1 truncate">{busca.trim() ? `Procurar "${busca.trim()}" no celular` : "Procurar no celular"}</span>
+            </button>
+          </div>
         </Command>
       </PopoverContent>
     </Popover>
+    <ProcurarNoCelularDialog aberto={procurar} onOpenChange={setProcurar} termoInicial={busca.trim()} parceiroId={parceiroId} />
+    </>
   );
 }
 

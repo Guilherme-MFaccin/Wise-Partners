@@ -73,6 +73,11 @@ A conexão com o WhatsApp é mantida: não precisa ler o código QR outra vez.
 anteriores descartavam as conversas particulares; ao reconectar, o celular manda de novo as conversas recentes e entram as dos
 contatos das empresas e as da triagem, com os arquivos.
 
+**Da 1.4 para a 1.5:** depois de atualizar, use uma vez **Mensagens, Conexão, Reconectar e trazer o histórico**. Com a 1.5,
+as conversas que não estão no portal ficam guardadas neste computador (arquivo `estado.json`, até 120 dias) em vez de
+descartadas. Quando a Gestão liga uma delas a uma empresa (na ficha da empresa ou em Mensagens, inclusive pelo botão
+**Procurar no celular**), o robô manda as mensagens guardadas e a conversa vira contexto da empresa.
+
 ## Desligar ou trocar de número
 
 * Para parar e tirar do início do computador: dois cliques em `remover-mac.command` ou `remover-windows.bat`, na pasta
@@ -80,3 +85,5 @@ contatos das empresas e as da triagem, com os arquivos.
 * Para desconectar de vez: no celular, **WhatsApp, Aparelhos conectados**, toque no aparelho "Wise Partners" e em Desconectar.
   Um código QR novo aparece no portal.
 * A pasta `sessao` guarda o login do WhatsApp neste computador. Não copie nem envie essa pasta.
+* O arquivo `estado.json` (1.5) guarda os nomes do celular e as mensagens das conversas que não estão no portal, para mandar
+  quando uma delas for ligada. Não copie nem envie esse arquivo. Apagar o arquivo só faz o robô esquecer o que guardava.

@@ -16,3 +16,20 @@ export function Visoes({ itens, rotulo }: { itens: { to: string; rotulo: string 
     </nav>
   );
 }
+
+// O mesmo controle segmentado sem endereço (05/12/2026): troca a visão dentro de um painel, como Conversas e Empresas em Mensagens
+export function Segmentado<T extends string>({ opcoes, valor, onChange, rotulo, className }: {
+  opcoes: { id: T; rotulo: string }[]; valor: T; onChange: (v: T) => void; rotulo: string; className?: string;
+}) {
+  return (
+    <div role="tablist" aria-label={rotulo} className={cn("flex gap-1 rounded-[10px] border bg-muted/40 p-1", className)}>
+      {opcoes.map((o) => (
+        <button key={o.id} type="button" role="tab" aria-selected={valor === o.id} onClick={() => onChange(o.id)}
+          className={cn("pressionavel flex min-h-8 flex-1 items-center justify-center rounded-[8px] px-3 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground",
+            valor === o.id && "bg-card text-foreground shadow-sm")}>
+          {o.rotulo}
+        </button>
+      ))}
+    </div>
+  );
+}

@@ -694,7 +694,7 @@ insert into public.whatsapp_envios (tipo, grupo_jid, texto, estado, criado_por, 
   ('mensagem', '120363000000000002@g.us', 'Quem mais tem interesse em MES?', 'erro', 'd0000000-0000-4000-a000-000000000001', 'o robô parou antes de enviar', now() - interval '4 hours');
 update public.whatsapp_grupos set convite = 'https://chat.whatsapp.com/DemonstracaoLitoral01', convite_em = now() - interval '20 days'
  where jid = '120363000000000001@g.us';
-update public.whatsapp_robo set ultimo_sinal = now() - interval '20 seconds', grupos_vistos = 4, versao = '1.4.0', conexao = 'conectado', conexao_em = now() - interval '2 days', numero = '5544999990000' where id = 1;
+update public.whatsapp_robo set ultimo_sinal = now() - interval '20 seconds', grupos_vistos = 4, versao = '1.5.0', conexao = 'conectado', conexao_em = now() - interval '2 days', numero = '5544999990000' where id = 1;
 -- Conversas particulares, triagem, arquivos e participantes (05/12/2026): a conversa com o contato da Litoral CRM, duas conversas
 -- novas para triagem (gente que falou com a Wise depois de 10/11/2026) e uma marcada como possível parceiro
 insert into public.whatsapp_grupos (jid, tipo, nome, numero, parceiro_id, ativo, situacao, situacao_em, nota, visto_em) values
@@ -713,6 +713,11 @@ insert into public.whatsapp_mensagens (id, grupo_jid, autor, autor_numero, de_mi
   ('demo-pv-6', '595981440001@s.whatsapp.net', 'Martín Benítez', '595981440001', false, 'audio', '[áudio]', now() - interval '2 days', 'baixando', null, 'audio/ogg; codecs=opus', 120000, 42),
   ('demo-pv-7', '5545999330002@s.whatsapp.net', 'Paula Strasser', '5545999330002', false, 'texto', 'Boa tarde! Peguei seu cartão no estande do Paraná. Temos uma indústria de embalagens em Cascavel.', now() - interval '18 days', null, null, null, null, null),
   ('demo-pv-8', '5543999550003@s.whatsapp.net', 'Renato Kloss', '5543999550003', false, 'texto', 'Combinado, mando a lista de clientes que usam ERP na semana que vem.', now() - interval '5 days', null, null, null, null, null)
+on conflict (id) do nothing;
+-- 05/12/2026: imagem guardada no portal (a captura serve a imagem pelo link assinado)
+insert into public.whatsapp_mensagens (id, grupo_jid, autor, autor_numero, de_mim, tipo, texto, enviada_em, midia_estado, midia_nome, midia_mime, midia_tamanho, midia_caminho) values
+  ('demo-pv-9', '5547999110001@s.whatsapp.net', 'Diego Fontana', '5547999110001', false, 'imagem', '[imagem] Planta do estande', now() - interval '5 hours 50 minutes', 'ok', null, 'image/png', 52000,
+   'midia/5547999110001@s.whatsapp.net/DEMO9.png')
 on conflict (id) do nothing;
 insert into public.whatsapp_participantes (conversa_jid, participante, numero, admin, visto_em) values
   ('120363000000000001@g.us', '5547999110001@s.whatsapp.net', '5547999110001', false, now()),

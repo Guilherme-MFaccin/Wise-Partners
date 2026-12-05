@@ -8,6 +8,8 @@
 //   historico:   (1.3) pede ao celular as mensagens anteriores à mais antiga que o portal tem do grupo; elas chegam depois,
 //                pelo evento de histórico do WhatsApp
 //   reconectar:  (1.3) só confirma; o index.mjs desconecta o aparelho depois de contar o resultado ao portal
+//   procurar:    (1.5) procura no celular, pelo nome salvo ou pelo número, conversas particulares que o portal ainda não tem;
+//                devolve só nome, número, data da última mensagem e quantas mensagens o robô guarda (nada do conteúdo)
 // 1.4: conversas particulares (só as que o portal quer: contato de empresa, ou com atividade desde a data da triagem, e
 //      nunca as tiradas do portal), dados do arquivo de cada mídia e envio de imagem, vídeo, áudio e documento.
 
@@ -34,6 +36,40 @@ export function passaPessoa(p, { ativos, pessoas, ultimas }) {
   if (ativos.has(p.grupo)) return true;
   if (p.numero && pessoas.numeros.has(numeroChave(p.numero))) return true;
   return (ultimas.get(p.grupo) ?? 0) >= pessoas.desde;
+}
+
+// Sem acento e em minúsculas, para comparar nomes
+const normal = (t) => String(t ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+
+// Procura conversas particulares pelo nome salvo no celular, pelo nome com que a pessoa aparece ou pelo número. `retidas`:
+// conversas que o robô guarda no computador sem mandar ao portal (jid: { nome, numero, itens }). Só sai o que bate com o termo.
+export function procurarConversas(termo, { nomes = new Map(), retidas = new Map(), ultimas = new Map(), lids = new Map(), limite = 30 } = {}) {
+  const t = normal(termo);
+  const digitos = String(termo ?? "").replace(/\D/g, "");
+  if (t.length < 3 && digitos.length < 4) return [];
+  const chave = digitos.length >= 8 ? numeroChave(digitos) : null;
+  const resolver = (jid) => (jid.endsWith("@lid") && lids.get(jid)?.endsWith("@s.whatsapp.net") ? lids.get(jid).replace(/:\d+@/, "@") : jid);
+  const achadas = new Map();
+  const candidatos = new Set([...nomes.keys(), ...retidas.keys(), ...ultimas.keys()]);
+  for (const bruto of candidatos) {
+    if (!ehParticular(bruto)) continue;
+    const jid = resolver(bruto);
+    const r = retidas.get(jid) || retidas.get(bruto);
+    const nome = nomes.get(jid) || nomes.get(bruto) || r?.nome || null;
+    const numero = numeroDoJid(jid) || r?.numero || null;
+    const bateNome = t.length >= 3 && nome && normal(nome).includes(t);
+    const bateNumero = digitos.length >= 4 && numero && (numero.includes(digitos) || (chave && numeroChave(numero) === chave));
+    if (!bateNome && !bateNumero) continue;
+    const atual = achadas.get(jid);
+    const ultima = Math.max(ultimas.get(jid) ?? 0, ultimas.get(bruto) ?? 0) || null;
+    const mensagens = (retidas.get(jid)?.itens.length ?? 0) + (bruto !== jid ? retidas.get(bruto)?.itens.length ?? 0 : 0);
+    if (!atual) achadas.set(jid, { jid, nome, numero, ultima, mensagens });
+    else { atual.nome ??= nome; atual.numero ??= numero; atual.ultima = Math.max(atual.ultima ?? 0, ultima ?? 0) || null; atual.mensagens = Math.max(atual.mensagens, mensagens); }
+  }
+  return [...achadas.values()]
+    .sort((a, b) => (b.ultima ?? 0) - (a.ultima ?? 0) || b.mensagens - a.mensagens)
+    .slice(0, limite)
+    .map((a) => ({ ...a, ultima: a.ultima ? new Date(a.ultima).toISOString() : null }));
 }
 
 const numeroLong = (v) => (v == null ? null : typeof v === "number" ? v : typeof v?.toNumber === "function" ? v.toNumber() : Number(v) || null);
@@ -121,8 +157,12 @@ async function conteudoDaMidia(envio, fetchFn, converterAudio) {
   return { document: arquivo, mimetype: m.mime || "application/octet-stream", fileName: m.nome || "arquivo", caption: legenda };
 }
 
-export async function executar(sock, envio, { fetchFn = fetch, converterAudio = null } = {}) {
+export async function executar(sock, envio, { fetchFn = fetch, converterAudio = null, procurar = null } = {}) {
   try {
+    if (envio.tipo === "procurar") {
+      if (!procurar) throw new Error("esta versão do robô não procura conversas");
+      return { ok: true, resultado: { termo: envio.texto, encontradas: procurar(envio.texto || "") } };
+    }
     if (envio.tipo === "mensagem") {
       if (!envio.grupo || (!envio.texto && !envio.midia)) throw new Error("pedido sem conversa ou sem conteúdo");
       const conteudo = envio.midia ? await conteudoDaMidia(envio, fetchFn, converterAudio) : { text: envio.texto };
