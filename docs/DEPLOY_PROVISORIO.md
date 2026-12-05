@@ -240,3 +240,11 @@ Variáveis: `SUPABASE_ACCESS_TOKEN`, `NETLIFY_AUTH_TOKEN` e o Reference ID (`REF
 * Funções `whatsapp-robo` e `whatsapp-ler` publicadas. Conferido em produção com um ciclo vazio: 13 conversas ligadas, nenhum envio na fila; segredo errado recusado (401).
 * Site publicado: menu com Conversas primeiro, Mensagens com arquivos, áudio, filtros, triagem e conexão do robô, Oportunidades começando por Recebidas, Resultados com interação e a ficha com o bloco WhatsApp.
 * Robô 1.4.0 entregue ao patrocinador em zip (com o `config.json`, fora do repositório).
+
+## Publicação de 05/12/2026, à noite (mensagens por empresa e conversas como contexto)
+
+* Migração `20261205000057` aplicada e registrada: pedido `procurar` (procurar no celular pelo nome ou número), `whatsapp_ligar_encontrada`, conversa particular ligada pela primeira vez a uma empresa lida inteira pela IA e `mensageria_empresas`.
+* Dados: fichas novas de Starmeta IA, In Growth, Agendor, Oferta Nacional, Inteli Desk, Ecoty, Marconim Empresarial, Capitão Shop e Humberto Bauzá, com o contato principal; 12 conversas da triagem e 2 grupos ligados às empresas (Lenon na PluggMe Hub, Juliana na Consistem, com o número corrigido); Michael Green (Tubotec, Paraguai) em possíveis parceiros, como possível cliente da Expo.
+* Função `whatsapp-robo` sem mudança. Conferido com um ciclo vazio em produção: 72 conversas ligadas, nenhum envio na fila.
+* Site publicado: imagens com o link assinado corrigido e baixa direta como plano B, Mensagens por Conversas ou por Empresas, Procurar no celular na ficha e em Mensagens, WhatsApp no Contexto do parceiro.
+* Robô 1.5.0 entregue ao patrocinador em zip (com o `config.json`, fora do repositório).
