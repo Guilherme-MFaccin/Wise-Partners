@@ -150,15 +150,15 @@
     "semantic_hash": "6ea476be1c8fd47089ad41bcc51c0dbf"
   },
   "src/components/catalogo/Componentes.tsx": {
-    "mtime": 1795974581.1596594,
-    "seen": 1795975404.3046818,
-    "ast_hash": "f98064ba075bc34b47925942ef6d8d16",
+    "mtime": 1796492953.5902605,
+    "seen": 1796493037.4347298,
+    "ast_hash": "93da5377dbfe08c8a4c0a07050069e26",
     "semantic_hash": ""
   },
   "src/components/catalogo/dados.ts": {
-    "mtime": 1795974576.1858466,
-    "seen": 1795975404.3046854,
-    "ast_hash": "9fdbc07617ff89e8e7ddfad6a9b747fc",
+    "mtime": 1796492545.382341,
+    "seen": 1796493037.4347336,
+    "ast_hash": "b16546914a3cb76fa2b4ae931e3bfe8d",
     "semantic_hash": ""
   },
   "src/components/comissoes/ComissaoItem.tsx": {
@@ -1092,9 +1092,9 @@
     "semantic_hash": "2a8f8e244fc15b4763e72ccec54ca627"
   },
   "src/pages/parceiro/Indicar.tsx": {
-    "mtime": 1795899068.8488002,
-    "seen": 1795899131.376294,
-    "ast_hash": "32e981cb9ed2e33413bdab2e62d71e40",
+    "mtime": 1796492926.753105,
+    "seen": 1796493037.4349473,
+    "ast_hash": "f98925e48ae03c51cd3b256ca2ba8ec9",
     "semantic_hash": ""
   },
   "src/pages/parceiro/Inicio.tsx": {
@@ -1116,9 +1116,9 @@
     "semantic_hash": "a9b0597014a845c7f481c8cf93af26b9"
   },
   "src/pages/parceiro/catalogo/Catalogo.tsx": {
-    "mtime": 1796063993.2109833,
-    "seen": 1796064825.505759,
-    "ast_hash": "554f84a85e5bc2c2edeed0fcd7447bc7",
+    "mtime": 1796492566.572391,
+    "seen": 1796493037.4349506,
+    "ast_hash": "db164167f59a3a8fea61e1c487592805",
     "semantic_hash": ""
   },
   "src/pages/parceiro/catalogo/Pedidos.tsx": {
@@ -1536,9 +1536,9 @@
     "semantic_hash": "0a37dd7d485b6e895ab951f6577750bf"
   },
   "supabase/seed_demo.sql": {
-    "mtime": 1796484895.1274064,
-    "seen": 1796485340.4698021,
-    "ast_hash": "5f9544171a7bbca34bc901a1b44f7b02",
+    "mtime": 1796492607.1914976,
+    "seen": 1796493037.4351277,
+    "ast_hash": "08792b061ade279bd3da4f07ddf2a420",
     "semantic_hash": ""
   },
   "tailwind.config.ts": {
@@ -1794,9 +1794,9 @@
     "semantic_hash": "a511c6a74dc2d2da16940b98d123faf6"
   },
   "docs/DEPLOY_PROVISORIO.md": {
-    "mtime": 1796446391.9019265,
-    "seen": 1796471019.2808614,
-    "ast_hash": "dba90aceb4054f287c887e16a3de0d8c",
+    "mtime": 1796490455.6842437,
+    "seen": 1796493037.4351838,
+    "ast_hash": "8ae6e39a5ef2820fad2011ec5c0785f2",
     "semantic_hash": ""
   },
   "docs/LANDING_CLIENTES.md": {
@@ -2058,9 +2058,9 @@
     "semantic_hash": ""
   },
   "tests/db/comunidade_vitrine.test.ts": {
-    "mtime": 1795898787.6417186,
-    "seen": 1795899131.3764014,
-    "ast_hash": "76b0ec358f66b068ffaae591cc9018e9",
+    "mtime": 1796492474.8816814,
+    "seen": 1796493037.4351375,
+    "ast_hash": "1c8fa5f3e00a91635e85d9487f65ec8a",
     "semantic_hash": ""
   },
   "scripts/paginas-comunidade/gerar_sql.py": {
@@ -2076,9 +2076,9 @@
     "semantic_hash": ""
   },
   "src/components/catalogo/PaginaEmpresa.tsx": {
-    "mtime": 1795894004.4200935,
-    "seen": 1795899131.3760471,
-    "ast_hash": "4e5a6edf2615ea6bf1dc733a068df3c8",
+    "mtime": 1796492741.797116,
+    "seen": 1796493037.4347322,
+    "ast_hash": "0f736fa216f667a3ea309422363f84ac",
     "semantic_hash": ""
   },
   "src/components/comum/AulasWise.tsx": {
@@ -2316,9 +2316,9 @@
     "semantic_hash": ""
   },
   "src/components/mensagens/fotoPadrao.ts": {
-    "mtime": 1796422938.3032067,
-    "seen": 1796423423.4903266,
-    "ast_hash": "e241eba4af657ec57a8144cef7c1f1da",
+    "mtime": 1796492953.594295,
+    "seen": 1796493037.4348135,
+    "ast_hash": "699cfa78ecf29f3dc4e2a672dd8b7794",
     "semantic_hash": ""
   },
   "src/pages/app/Mensagens.tsx": {
@@ -2499,6 +2499,24 @@
     "mtime": 1796484681.7193987,
     "seen": 1796485340.4698143,
     "ast_hash": "798658463d02afbc5d3a054e0cc0497e",
+    "semantic_hash": ""
+  },
+  "src/lib/imagens.ts": {
+    "mtime": 1796492926.7369874,
+    "seen": 1796493037.4348974,
+    "ast_hash": "123d8bf198e2cfbb0f58ad0fe6c35bd7",
+    "semantic_hash": ""
+  },
+  "supabase/migrations/20261205000060_comunidade_banner.sql": {
+    "mtime": 1796493031.5290802,
+    "seen": 1796493037.4351265,
+    "ast_hash": "78e254411ca849408b31cec36b9ea0d2",
+    "semantic_hash": ""
+  },
+  "tests/unit/imagens.test.ts": {
+    "mtime": 1796492953.8021617,
+    "seen": 1796493037.4351685,
+    "ast_hash": "f42a36f7c29cb03edeb6b3eb4fd19145",
     "semantic_hash": ""
   },
   "package-lock.json": {

@@ -779,3 +779,11 @@ select pg_temp.como(null);
 select public.rotina_diaria();
 
 commit;
+
+-- Comunidade (05/12/2026, migração 60): logo e banner de alguns parceiros, para a vitrine mostrar a capa e a logo sobre ela.
+-- Os arquivos ficam no balde "logos", na pasta de cada empresa; sem o arquivo, o cartão mostra as iniciais e o degradê.
+update public.parceiros set logo_caminho = id || '/logo-demo.png', banner_caminho = id || '/banner-demo.jpg'
+ where id in ('d0000000-0000-4000-a000-000000001001', 'd0000000-0000-4000-a000-000000001002', 'd0000000-0000-4000-a000-000000001004',
+              'd0000000-0000-4000-a000-000000001006', 'd0000000-0000-4000-a000-000000001007', 'd0000000-0000-4000-a000-000000001039');
+update public.parceiros set logo_caminho = id || '/logo-demo.png'
+ where id in ('d0000000-0000-4000-a000-000000001005', 'd0000000-0000-4000-a000-000000001012');

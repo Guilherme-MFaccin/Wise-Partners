@@ -191,7 +191,7 @@ export function useCategoriasLista() {
 export type NivelComunidade = "elite" | "premium" | "select";
 export type TipoEmpresa = "comercial" | "institucional" | "cliente";
 export type ParceiroComunidade = {
-  parceiro_id: string; nome: string; logo_caminho: string | null; tipo: TipoEmpresa; categoria: string | null; categorias: string[];
+  parceiro_id: string; nome: string; logo_caminho: string | null; banner_caminho: string | null; tipo: TipoEmpresa; categoria: string | null; categorias: string[];
   chamada: string | null; o_que_faz: string | null;
   para_quem: string | null; nivel: NivelComunidade | null; cliente_grupo: boolean; ofertas: number; condicoes: number;
   ano_fundacao: number | null; clientes_ativos: number | null; cidade: string | null; uf: string | null; propria: boolean;

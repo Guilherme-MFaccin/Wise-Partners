@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
+import { urlImagemEmpresa } from "@/lib/imagens";
 import { toast } from "sonner";
 import { BadgePercent, CalendarDays, CheckCircle2, ExternalLink, Loader2, Lock } from "lucide-react";
-import { supabase } from "@/integrations/supabase/client";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
@@ -16,15 +16,31 @@ import { CartaoOfertaEspecial } from "@/components/catalogo/PaginaEmpresa";
 import { useCategoriasLista, usePedirCondicao, usePedirParceria, useSalvarOferta, type Oferta, type OfertaCatalogo } from "./dados";
 
 // Logo da empresa (bucket público "logos") ou as iniciais, quando não há logo ou a imagem não carrega
-export function AvatarEmpresa({ nome, caminho, tamanho = "md" }: { nome: string; caminho: string | null; tamanho?: "md" | "lg" }) {
+export function AvatarEmpresa({ nome, caminho, tamanho = "md", className }: { nome: string; caminho: string | null; tamanho?: "md" | "lg"; className?: string }) {
   const [falhou, setFalhou] = useState(false);
-  const url = caminho && !falhou ? supabase.storage.from("logos").getPublicUrl(caminho).data.publicUrl : null;
+  const url = !falhou ? urlImagemEmpresa(caminho) : null;
   const iniciais = nome.split(/\s+/).filter((p) => p.length > 2 || /^[A-Z0-9]/.test(p)).slice(0, 2).map((p) => p[0]).join("").toUpperCase() || nome.slice(0, 2).toUpperCase();
   const lado = tamanho === "lg" ? "h-14 w-14 text-base" : "h-11 w-11 text-sm";
   return url ? (
-    <img src={url} alt="" onError={() => setFalhou(true)} className={cn("shrink-0 rounded-[10px] border border-white/10 bg-white object-contain p-1", lado)} />
+    <img src={url} alt="" loading="lazy" decoding="async" onError={() => setFalhou(true)} className={cn("shrink-0 rounded-[10px] border border-white/10 bg-puro object-contain", lado, className)} />
   ) : (
-    <span aria-hidden className={cn("flex shrink-0 items-center justify-center rounded-[10px] border border-white/10 bg-white/5 font-semibold text-neutro-100", lado)}>{iniciais}</span>
+    <span aria-hidden className={cn("flex shrink-0 items-center justify-center rounded-[10px] border border-white/10 bg-muted font-semibold text-foreground", lado, className)}>{iniciais}</span>
+  );
+}
+
+// Capa da empresa (05/12/2026, migração 60): a imagem do site da empresa atrás da logo, no cartão e na página.
+// Sem imagem (ou se ela falhar), um degradê com os tokens da marca, para os cartões manterem a mesma altura.
+export function CapaEmpresa({ caminho, className }: { caminho: string | null | undefined; className?: string }) {
+  const [falhou, setFalhou] = useState(false);
+  const [carregou, setCarregou] = useState(false);
+  const url = !falhou ? urlImagemEmpresa(caminho) : null;
+  return (
+    <div aria-hidden className={cn("relative overflow-hidden bg-[linear-gradient(135deg,hsl(var(--primary)/0.28),hsl(var(--muted))_70%)]", className)}>
+      {url && (
+        <img src={url} alt="" loading="lazy" decoding="async" onLoad={() => setCarregou(true)} onError={() => setFalhou(true)}
+          className={cn("absolute inset-0 h-full w-full object-cover transition-opacity duration-300 motion-reduce:transition-none", carregou ? "opacity-100" : "opacity-0")} />
+      )}
+    </div>
   );
 }
 

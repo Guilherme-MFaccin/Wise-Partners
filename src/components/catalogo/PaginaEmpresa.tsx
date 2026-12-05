@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { AvatarEmpresa, DialogoPedido } from "@/components/catalogo/Componentes";
+import { AvatarEmpresa, CapaEmpresa, DialogoPedido } from "@/components/catalogo/Componentes";
 import { usePedirContato, type OfertaCatalogo, type OfertaPerfil, type PerfilComunidade } from "@/components/catalogo/dados";
 import { semTravessao } from "@/lib/formato";
 import { cn } from "@/lib/utils";
@@ -133,8 +133,9 @@ export function PaginaEmpresa({ p, modo, lateral }: { p: PerfilComunidade; modo:
 
   return (
     <div>
-      <header className="mb-5 flex flex-col gap-4 sm:flex-row sm:items-start">
-        <AvatarEmpresa nome={p.nome} caminho={p.logo_caminho} tamanho="lg" />
+      <CapaEmpresa caminho={p.banner_caminho} className="h-32 rounded-[22px] sm:h-44 lg:h-52" />
+      <header className="mb-5 flex flex-col gap-3 px-1 sm:px-6">
+        <AvatarEmpresa nome={p.nome} caminho={p.logo_caminho} tamanho="lg" className="relative -mt-9 h-[4.5rem] w-[4.5rem] rounded-[16px] shadow-sm ring-4 ring-background sm:-mt-12 sm:h-24 sm:w-24 sm:rounded-[20px]" />
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
             <SeloNivelComunidade nivel={p.nivel} tipo={p.tipo} />

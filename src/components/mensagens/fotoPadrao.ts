@@ -1,4 +1,4 @@
-import { supabase } from "@/integrations/supabase/client";
+import { urlImagemEmpresa } from "@/lib/imagens";
 
 // Foto padrão dos grupos do programa (04/12/2026, versão provisória até a Gestão aprovar o modelo a partir das fotos atuais).
 // Desenhada no navegador, 640 x 640. O WhatsApp corta a foto do grupo em círculo: tudo que importa fica dentro dele.
@@ -50,7 +50,7 @@ export async function gerarFotoPadrao({ empresa, logoCaminho }: { empresa: strin
   const caixa = 280;
   const cx = (LADO - caixa) / 2;
   const cy = 118;
-  const logo = logoCaminho ? await carregar(supabase.storage.from("logos").getPublicUrl(logoCaminho).data.publicUrl) : null;
+  const logo = logoCaminho ? await carregar(urlImagemEmpresa(logoCaminho)!) : null;
   if (logo) {
     ctx.fillStyle = MARCA.branco;
     retangulo(ctx, cx, cy, caixa, caixa, 44);

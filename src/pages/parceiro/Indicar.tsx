@@ -1,4 +1,5 @@
 import { useRef, useState } from "react";
+import { urlImagemEmpresa } from "@/lib/imagens";
 import { Link } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -32,7 +33,7 @@ export default function Indicar() {
     enabled: !!pid, queryKey: ["portal-logo", pid],
     queryFn: async () => {
       const r = ok<any>(await supabase.from("parceiros").select("logo_caminho").eq("id", pid).single()) as { logo_caminho: string | null };
-      return r.logo_caminho ? supabase.storage.from("logos").getPublicUrl(r.logo_caminho).data.publicUrl : null;
+      return urlImagemEmpresa(r.logo_caminho);
     },
   });
 

@@ -55,4 +55,21 @@ describe("Comunidade: vitrine de parceiros", () => {
       await q.como(U.consultor);
       expect(await q.falha(`select public.salvar_minha_pagina('x', '[]'::jsonb)`)).toMatch(/própria empresa/);
     }));
+
+  it("banner: a empresa grava só na própria pasta e a vitrine e a página devolvem o caminho", () =>
+    transacao(async (q) => {
+      await q.como(U.parceiroA);
+      await q.um("select public.definir_banner_parceiro($1, $2)", [P.A, `${P.A}/banner.jpg`]);
+      expect(await q.falha("select public.definir_banner_parceiro($1, $2)", [P.A, `${P.B}/banner.jpg`])).toMatch(/pasta da empresa/);
+      expect(await q.falha("select public.definir_banner_parceiro($1, $2)", [P.B, `${P.B}/banner.jpg`])).toMatch(/permissão/);
+      await q.como(U.parceiroB);
+      const lista = await q.sql("select parceiro_id, banner_caminho from public.comunidade_parceiros()");
+      expect(lista.find((x: any) => x.parceiro_id === P.A)?.banner_caminho).toBe(`${P.A}/banner.jpg`);
+      expect(lista.find((x: any) => x.parceiro_id === P.B)?.banner_caminho).toBeNull();
+      expect((await q.um(`select public.comunidade_parceiro('${P.A}') p`)).p.banner_caminho).toBe(`${P.A}/banner.jpg`);
+      await q.como(U.parceiroA);
+      await q.um("select public.definir_banner_parceiro($1, null)", [P.A]);
+      await q.sistema();
+      expect((await q.um("select banner_caminho from public.parceiros where id = $1", [P.A])).banner_caminho).toBeNull();
+    }));
 });

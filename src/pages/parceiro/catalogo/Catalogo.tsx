@@ -8,7 +8,7 @@ import { Cabecalho } from "@/components/comum/Cabecalho";
 import { ErroCarga, Vazio } from "@/components/comum/Estados";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { AvatarEmpresa, DialogoParceria } from "@/components/catalogo/Componentes";
+import { AvatarEmpresa, CapaEmpresa, DialogoParceria } from "@/components/catalogo/Componentes";
 import { SeloNivelComunidade } from "@/components/catalogo/PaginaEmpresa";
 import { useAcessoHub, useComunidadeParceiros, type ParceiroComunidade } from "@/components/catalogo/dados";
 
@@ -40,12 +40,14 @@ function EsqueletoCatalogo() {
   return (
     <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3" aria-busy="true" aria-label="Carregando o catálogo">
       {Array.from({ length: 6 }).map((_, i) => (
-        <div key={i} className="space-y-3 rounded-[14px] border border-white/10 bg-card p-5 motion-safe:animate-pulse">
-          <div className="flex items-center gap-3"><div className="h-11 w-11 rounded-[10px] bg-white/10" /><div className="h-4 w-1/2 rounded bg-white/10" /></div>
-          <div className="h-5 w-3/4 rounded bg-white/10" />
-          <div className="h-4 w-full rounded bg-white/5" />
-          <div className="h-4 w-5/6 rounded bg-white/5" />
-          <div className="h-10 w-full rounded-[10px] bg-white/5" />
+        <div key={i} className="overflow-hidden rounded-[18px] border border-white/10 bg-card motion-safe:animate-pulse">
+          <div className="h-24 bg-white/5" />
+          <div className="space-y-3 px-5 pb-5">
+            <div className="-mt-7 h-14 w-14 rounded-[10px] bg-white/10 ring-[3px] ring-card" />
+            <div className="h-5 w-3/4 rounded bg-white/10" />
+            <div className="h-4 w-full rounded bg-white/5" />
+            <div className="h-4 w-5/6 rounded bg-white/5" />
+          </div>
         </div>
       ))}
     </div>
@@ -113,28 +115,31 @@ function CartaoParceiro({ p, base }: { p: ParceiroComunidade; base: string }) {
   return (
     <li className="flex min-w-0">
       <Link to={`${base}/${p.parceiro_id}`}
-        className="pressionavel group flex w-full min-w-0 flex-col rounded-[18px] border border-white/10 bg-card p-5 transition-colors hover:border-menta-500/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-        <div className="flex items-start justify-between gap-3">
-          <AvatarEmpresa nome={p.nome} caminho={p.logo_caminho} />
-          <SeloNivelComunidade nivel={p.nivel} tipo={p.tipo} />
-        </div>
-        {p.categoria && <p className="mt-4 text-[11px] font-semibold uppercase tracking-[0.08em] text-muted-foreground">{p.categoria}</p>}
-        <h3 className="mt-1 break-words text-[1.1875rem] font-semibold leading-snug tracking-[-0.014em]">{p.nome}</h3>
-        {p.chamada && p.chamada !== p.categoria && <p className="mt-0.5 line-clamp-2 text-sm text-muted-foreground">{p.chamada}</p>}
-        {(p.cliente_grupo || p.ofertas > 0 || p.propria) && (
-          <div className="mt-2 flex flex-wrap gap-1.5">
-            {p.propria && <Pilula tom="info">Sua empresa</Pilula>}
-            {p.cliente_grupo && <Pilula tom="alerta">Cliente do Grupo Tríade</Pilula>}
-            {p.ofertas > 0 && <Pilula tom="menta">Ofertas especiais</Pilula>}
+        className="pressionavel group flex w-full min-w-0 flex-col overflow-hidden rounded-[18px] border border-white/10 bg-card transition-colors hover:border-menta-500/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+        <CapaEmpresa caminho={p.banner_caminho} className="h-24 shrink-0" />
+        <div className="flex flex-1 flex-col px-5 pb-5">
+          <div className="-mt-7 flex items-end justify-between gap-3">
+            <AvatarEmpresa nome={p.nome} caminho={p.logo_caminho} tamanho="lg" className="relative shadow-sm ring-[3px] ring-card" />
+            <SeloNivelComunidade nivel={p.nivel} tipo={p.tipo} />
           </div>
-        )}
-        {p.o_que_faz && <p className="mt-3 line-clamp-3 text-sm text-muted-foreground">{p.o_que_faz}</p>}
-        <dl className="mt-auto grid gap-1 pt-4 text-xs">
-          {anos !== null && <div className="flex gap-2"><dt className="font-semibold uppercase tracking-[0.06em] text-muted-foreground">Mercado</dt><dd>{anos === 0 ? "Desde este ano" : `${anos} ${anos === 1 ? "ano" : "anos"}`}</dd></div>}
-          {p.clientes_ativos ? <div className="flex gap-2"><dt className="font-semibold uppercase tracking-[0.06em] text-muted-foreground">Clientes</dt><dd>{p.clientes_ativos.toLocaleString("pt-BR")} ativos</dd></div> : null}
-          {(p.cidade || p.uf) && <div className="flex gap-2"><dt className="font-semibold uppercase tracking-[0.06em] text-muted-foreground">Base</dt><dd>{[p.cidade, p.uf].filter(Boolean).join(", ")}</dd></div>}
-        </dl>
-        <span className="mt-4 inline-flex items-center gap-1 self-end text-sm font-semibold text-menta-400">Ver parceiro<ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none" aria-hidden /></span>
+          {p.categoria && <p className="mt-4 text-[11px] font-semibold uppercase tracking-[0.08em] text-muted-foreground">{p.categoria}</p>}
+          <h3 className="mt-1 break-words text-[1.1875rem] font-semibold leading-snug tracking-[-0.014em]">{p.nome}</h3>
+          {p.chamada && p.chamada !== p.categoria && <p className="mt-0.5 line-clamp-2 text-sm text-muted-foreground">{p.chamada}</p>}
+          {(p.cliente_grupo || p.ofertas > 0 || p.propria) && (
+            <div className="mt-2 flex flex-wrap gap-1.5">
+              {p.propria && <Pilula tom="info">Sua empresa</Pilula>}
+              {p.cliente_grupo && <Pilula tom="alerta">Cliente do Grupo Tríade</Pilula>}
+              {p.ofertas > 0 && <Pilula tom="menta">Ofertas especiais</Pilula>}
+            </div>
+          )}
+          {p.o_que_faz && <p className="mt-3 line-clamp-3 text-sm text-muted-foreground">{p.o_que_faz}</p>}
+          <dl className="mt-auto grid gap-1 pt-4 text-xs">
+            {anos !== null && <div className="flex gap-2"><dt className="font-semibold uppercase tracking-[0.06em] text-muted-foreground">Mercado</dt><dd>{anos === 0 ? "Desde este ano" : `${anos} ${anos === 1 ? "ano" : "anos"}`}</dd></div>}
+            {p.clientes_ativos ? <div className="flex gap-2"><dt className="font-semibold uppercase tracking-[0.06em] text-muted-foreground">Clientes</dt><dd>{p.clientes_ativos.toLocaleString("pt-BR")} ativos</dd></div> : null}
+            {(p.cidade || p.uf) && <div className="flex gap-2"><dt className="font-semibold uppercase tracking-[0.06em] text-muted-foreground">Base</dt><dd>{[p.cidade, p.uf].filter(Boolean).join(", ")}</dd></div>}
+          </dl>
+          <span className="mt-4 inline-flex items-center gap-1 self-end text-sm font-semibold text-menta-400">Ver parceiro<ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none" aria-hidden /></span>
+        </div>
       </Link>
     </li>
   );
