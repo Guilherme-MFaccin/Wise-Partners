@@ -248,3 +248,9 @@ Variáveis: `SUPABASE_ACCESS_TOKEN`, `NETLIFY_AUTH_TOKEN` e o Reference ID (`REF
 * Função `whatsapp-robo` sem mudança. Conferido com um ciclo vazio em produção: 72 conversas ligadas, nenhum envio na fila.
 * Site publicado: imagens com o link assinado corrigido e baixa direta como plano B, Mensagens por Conversas ou por Empresas, Procurar no celular na ficha e em Mensagens, WhatsApp no Contexto do parceiro.
 * Robô 1.5.0 entregue ao patrocinador em zip (com o `config.json`, fora do repositório).
+
+## Publicação de 05/12/2026, madrugada (áudio e arquivos do WhatsApp)
+
+- Migração 58 aplicada na produção (`whatsapp_trazer_arquivo`): o Tentar de novo da bolha do arquivo que falhou pede ao celular, pelo robô, as mensagens daquele trecho, e o robô baixa o arquivo outra vez. Usa o pedido de histórico que já existia; o robô não muda.
+- Site publicado: áudio do WhatsApp convertido no navegador quando ele não toca (Safari), Baixar em áudio, vídeo e documento, aviso com Baixar quando o navegador não abre o arquivo.
+- Conferido: site no ar igual ao build, conversor de áudio servido sob demanda, função do robô respondendo.
