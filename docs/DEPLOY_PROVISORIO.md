@@ -261,3 +261,11 @@ Variáveis: `SUPABASE_ACCESS_TOKEN`, `NETLIFY_AUTH_TOKEN` e o Reference ID (`REF
 - Site publicado: primeira tela do parceiro sem contrato é o formulário dos dados, depois o contrato para ler e o "Li e concordo com os termos do contrato"; contrato salvo em Minha parceria, Contrato; página Contrato padrão na Gestão (Cadastros, Contrato).
 - 13 contas de parceiros criadas por SQL (script fora do repositório), papel parceiro e responsável pela empresa, senha provisória com troca obrigatória no primeiro acesso, sem e-mail enviado. Os 7 e-mails achados no WhatsApp foram gravados nos contatos das fichas.
 - Conferido: site no ar igual ao build, login real com a senha provisória em uma conta comercial e uma institucional, contrato pedido para as duas, modelo do portal servido, função do robô respondendo.
+
+## Publicação de 05/12/2026, fim da tarde (capa e logo das empresas na Comunidade)
+
+- Migração 60 aplicada na produção (`comunidade_banner`): coluna `banner_caminho` em `parceiros`, função `definir_banner_parceiro` e banner devolvido por `comunidade_parceiros` e `comunidade_parceiro`.
+- Dados: logo de 29 empresas e banner de 28, colhidos do site de cada uma (Sicredi Dexis e SMICQP com imagens públicas da Wikimedia), gravados como `/comunidade/<empresa>/logo.png` e `banner.jpg`, só onde estava vazio. Site preenchido para 9 empresas que não tinham (script fora do repositório).
+- Site publicado com as imagens em `public/comunidade/`: cartão da vitrine com capa e logo sobre ela, página da empresa com capa; sem imagem, iniciais e degradê.
+- Conferido: site no ar igual ao build (commit b3ae67f), imagens servidas como imagem, função do robô respondendo.
+- 13 empresas seguem sem imagem por falta de site confiável.
