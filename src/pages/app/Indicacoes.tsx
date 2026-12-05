@@ -30,8 +30,8 @@ type Filtros = {
   de: string; ate: string; aguardando: boolean; paradas: boolean; sla: boolean; qualificadas: boolean;
 };
 
-// Indicações (30/11/2026): só as do grupo (Wise Makers, Tríade, Swallow) para um parceiro da comunidade, registradas por consultores e
-// gestores de projeto. A indicação do parceiro para a Wise chega sozinha em Diagnósticos. Vários parceiros para o mesmo cliente
+// Enviadas (30/11/2026; nome desde 05/12/2026): só as indicações do grupo (Wise Makers, Tríade, Swallow) para um parceiro da comunidade,
+// registradas por consultores e gestores de projeto. O que o parceiro traz para a Wise fica em Recebidas. Vários parceiros para o mesmo cliente
 // (um RFP) aparecem juntos pelo contador "em avaliação". Esta tela não mostra comissões.
 const SENTIDO = "grupo_para_parceiro";
 export default function Indicacoes() {
@@ -115,7 +115,7 @@ export default function Indicacoes() {
   return (
     <div>
       <Cabecalho
-        titulo="Indicações"
+        titulo="Enviadas"
         descricao="Que parceiros o grupo indicou para cada cliente, e em que pé está cada avaliação?"
         acoes={podeRegistrar && <Button onClick={() => setNovaAberta(true)}><Plus /> Nova indicação</Button>}
       />

@@ -89,7 +89,7 @@ describe("Grupos de WhatsApp", () => {
     transacao(async (q) => {
       await q.sistema();
       await q.sql("insert into public.whatsapp_grupos (jid, nome) values ('123@g.us', 'Parceria Alfa')");
-      expect(await q.falha("insert into public.whatsapp_grupos (jid, nome) values ('5544999@s.whatsapp.net', 'Particular')")).toBeTruthy();
+      expect(await q.falha("insert into public.whatsapp_grupos (jid, nome) values ('status@broadcast', 'Status')")).toBeTruthy();
       await q.como(U.consultor);
       expect((await q.sql("select jid from public.whatsapp_grupos")).length).toBe(0);
       await q.como(U.parcerias);

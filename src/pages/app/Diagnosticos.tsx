@@ -131,7 +131,7 @@ function Cartao({ c, pessoas, destaque }: { c: Cadastro; pessoas: { id: string; 
       const { error } = await supabase.from("cadastros_cliente" as any).update({ ...mudanca, atualizado_em: new Date().toISOString() }).eq("id", c.id);
       if (error) throw error;
     },
-    onSuccess: () => { qc.invalidateQueries({ queryKey: ["diagnosticos"] }); qc.invalidateQueries({ queryKey: ["tarefas"] }); },
+    onSuccess: () => { qc.invalidateQueries({ queryKey: ["diagnosticos"] }); qc.invalidateQueries({ queryKey: ["tarefas"] }); qc.invalidateQueries({ queryKey: ["tarefas-lista"] }); },
     onError: toastErro,
   });
   const faixa = FAIXAS_FATURAMENTO.find((f) => f.valor === c.faturamento_faixa)?.rotulo ?? c.faturamento_faixa;

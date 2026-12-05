@@ -19,6 +19,7 @@ import NaoEncontrada from "@/pages/NaoEncontrada";
 const Parceiros = lazy(() => import("@/pages/app/Parceiros"));
 const FichaParceiro = lazy(() => import("@/pages/app/FichaParceiro"));
 const Indicacoes = lazy(() => import("@/pages/app/Indicacoes"));
+const Recebidas = lazy(() => import("@/pages/app/Recebidas"));
 const Comissoes = lazy(() => import("@/pages/app/Comissoes"));
 const BaseAtiva = lazy(() => import("@/pages/app/BaseAtiva"));
 const Usuarios = lazy(() => import("@/pages/app/Usuarios"));
@@ -142,6 +143,7 @@ export default function App() {
                   <Route path="programa/ver-como" element={<VerComoAdmin />} />
                   <Route path="parceiros" element={<Parceiros />} />
                   <Route path="parceiros/:id" element={<FichaParceiro />} />
+                  <Route path="recebidas" element={<Recebidas />} />
                   <Route path="indicacoes" element={<Indicacoes />} />
                   <Route path="comissoes" element={<Comissoes />} />
                   <Route path="base-ativa" element={<BaseAtiva />} />

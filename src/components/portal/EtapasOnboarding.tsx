@@ -48,7 +48,7 @@ export function EtapasOnboarding({ parceiroId, area, podeMarcar }: { parceiroId:
     onSuccess: (_d, v) => {
       toast.success(v.feita ? "Etapa marcada." : "Marca desfeita.");
       qc.invalidateQueries({ queryKey: ["etapas-onboarding", parceiroId] });
-      qc.invalidateQueries({ queryKey: ["tarefas"] });
+      qc.invalidateQueries({ queryKey: ["tarefas"] }); qc.invalidateQueries({ queryKey: ["tarefas-lista"] });
     },
     onError: toastErro,
   });

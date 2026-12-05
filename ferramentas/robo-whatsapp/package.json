@@ -1,8 +1,8 @@
 {
   "name": "robo-whatsapp-wise-partners",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "private": true,
-  "description": "Liga os grupos de WhatsApp do programa ao Portal Wise Partners: guarda as mensagens dos grupos ligados e envia só o que a Gestão pede no portal.",
+  "description": "Liga os grupos de WhatsApp do programa ao Portal Wise Partners: guarda as mensagens e os arquivos dos grupos ligados e das conversas com os contatos das empresas e envia só o que a Gestão pede no portal.",
   "type": "module",
   "main": "index.mjs",
   "engines": {

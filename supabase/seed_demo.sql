@@ -694,7 +694,32 @@ insert into public.whatsapp_envios (tipo, grupo_jid, texto, estado, criado_por, 
   ('mensagem', '120363000000000002@g.us', 'Quem mais tem interesse em MES?', 'erro', 'd0000000-0000-4000-a000-000000000001', 'o robô parou antes de enviar', now() - interval '4 hours');
 update public.whatsapp_grupos set convite = 'https://chat.whatsapp.com/DemonstracaoLitoral01', convite_em = now() - interval '20 days'
  where jid = '120363000000000001@g.us';
-update public.whatsapp_robo set ultimo_sinal = now() - interval '20 seconds', grupos_vistos = 4, versao = '1.3.0', conexao = 'conectado', conexao_em = now() - interval '2 days', numero = '5544999990000' where id = 1;
+update public.whatsapp_robo set ultimo_sinal = now() - interval '20 seconds', grupos_vistos = 4, versao = '1.4.0', conexao = 'conectado', conexao_em = now() - interval '2 days', numero = '5544999990000' where id = 1;
+-- Conversas particulares, triagem, arquivos e participantes (05/12/2026): a conversa com o contato da Litoral CRM, duas conversas
+-- novas para triagem (gente que falou com a Wise depois de 10/11/2026) e uma marcada como possível parceiro
+insert into public.whatsapp_grupos (jid, tipo, nome, numero, parceiro_id, ativo, situacao, situacao_em, nota, visto_em) values
+  ('5547999110001@s.whatsapp.net', 'pessoa', 'Diego Fontana', '5547999110001', 'd0000000-0000-4000-a000-000000001004', true, null, null, null, now()),
+  ('595981440001@s.whatsapp.net', 'pessoa', 'Martín Benítez', '595981440001', null, true, 'triagem', now() - interval '20 days', null, now()),
+  ('5545999330002@s.whatsapp.net', 'pessoa', 'Paula Strasser', '5545999330002', null, true, 'triagem', now() - interval '18 days', null, now()),
+  ('5543999550003@s.whatsapp.net', 'pessoa', 'Renato Kloss', '5543999550003', null, true, 'prospeccao', now() - interval '5 days',
+   'Distribuidora de peças agrícolas, 40 vendedores. Quer indicar clientes de ERP.', now())
+on conflict (jid) do nothing;
+insert into public.whatsapp_mensagens (id, grupo_jid, autor, autor_numero, de_mim, tipo, texto, enviada_em, midia_estado, midia_nome, midia_mime, midia_tamanho, midia_duracao) values
+  ('demo-pv-1', '5547999110001@s.whatsapp.net', 'Diego Fontana', '5547999110001', false, 'texto', 'Oi! Te mando a proposta do evento por aqui mesmo.', now() - interval '6 hours', null, null, null, null, null),
+  ('demo-pv-2', '5547999110001@s.whatsapp.net', 'Diego Fontana', '5547999110001', false, 'video', '[vídeo] Apresentação do evento', now() - interval '5 hours 58 minutes', 'grande', 'apresentacao.mp4', 'video/mp4', 48000000, 190),
+  ('demo-pv-3', '5547999110001@s.whatsapp.net', 'Eu', '5544999990000', true, 'texto', 'Recebi, obrigado! Vejo com calma e te retorno hoje.', now() - interval '5 hours 30 minutes', null, null, null, null, null),
+  ('demo-pv-4', '595981440001@s.whatsapp.net', 'Martín Benítez', '595981440001', false, 'texto', 'Hola! Nos conocimos en la Expo en Hernandarias. Quedé interesado en la consultoría comercial.', now() - interval '20 days', null, null, null, null, null),
+  ('demo-pv-5', '595981440001@s.whatsapp.net', 'Eu', '5544999990000', true, 'texto', 'Hola Martín! Qué bueno. Te envío nuestra presentación.', now() - interval '19 days 22 hours', null, null, null, null, null),
+  ('demo-pv-6', '595981440001@s.whatsapp.net', 'Martín Benítez', '595981440001', false, 'audio', '[áudio]', now() - interval '2 days', 'baixando', null, 'audio/ogg; codecs=opus', 120000, 42),
+  ('demo-pv-7', '5545999330002@s.whatsapp.net', 'Paula Strasser', '5545999330002', false, 'texto', 'Boa tarde! Peguei seu cartão no estande do Paraná. Temos uma indústria de embalagens em Cascavel.', now() - interval '18 days', null, null, null, null, null),
+  ('demo-pv-8', '5543999550003@s.whatsapp.net', 'Renato Kloss', '5543999550003', false, 'texto', 'Combinado, mando a lista de clientes que usam ERP na semana que vem.', now() - interval '5 days', null, null, null, null, null)
+on conflict (id) do nothing;
+insert into public.whatsapp_participantes (conversa_jid, participante, numero, admin, visto_em) values
+  ('120363000000000001@g.us', '5547999110001@s.whatsapp.net', '5547999110001', false, now()),
+  ('120363000000000001@g.us', '5547999110002@s.whatsapp.net', '5547999110002', false, now()),
+  ('120363000000000001@g.us', '5544999990000@s.whatsapp.net', '5544999990000', true, now())
+on conflict do nothing;
+update public.whatsapp_grupos set tipo = 'grupo' where jid like '%@g.us';
 insert into public.leituras_ia (origem, estado, externo_id, titulo, texto, parceiro_id, ocorrida_em, modelo, resultado) values
   ('readai', 'pendente', 'demo-readai-1', 'Alinhamento trimestral com a Litoral CRM',
    'Reunião: Alinhamento trimestral com a Litoral CRM', 'd0000000-0000-4000-a000-000000001004', now() - interval '2 hours', 'claude-haiku-5-5',

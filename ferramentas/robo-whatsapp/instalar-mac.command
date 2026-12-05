@@ -1,6 +1,6 @@
 #!/bin/bash
 # Instala o robô do WhatsApp do Wise Partners neste Mac: copia para ~/RoboWhatsAppWise, instala o que precisa e deixa
-# rodando escondido, abrindo sozinho sempre que o Mac ligar. O código QR para conectar aparece no portal (Tarefas, Conversas).
+# rodando escondido, abrindo sozinho sempre que o Mac ligar. O código QR para conectar aparece no portal (Mensagens, Conexão).
 cd "$(dirname "$0")"
 ORIGEM="$(pwd)"
 DESTINO="$HOME/RoboWhatsAppWise"
@@ -43,6 +43,6 @@ if ! launchctl bootstrap "gui/$(id -u)" "$PLIST"; then echo "Não consegui ligar
 
 echo
 echo "Pronto. O robô está rodando e vai abrir sozinho sempre que o Mac ligar."
-echo "Agora abra o portal em Tarefas, Conversas e leia o código QR com o celular."
-open "https://partners.wisemakers.com.br/app/conversas#whatsapp"
+echo "Agora abra o portal em Mensagens, Conexão e leia o código QR com o celular."
+open "https://partners.wisemakers.com.br/app/mensagens?conexao=1"
 fim 0

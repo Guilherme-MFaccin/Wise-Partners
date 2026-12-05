@@ -24,13 +24,14 @@ Deno.serve(async (req) => {
     if (!chave) return erro("A leitura por IA ainda não foi ligada: falta a chave ANTHROPIC_API_KEY.", 503);
     const corpo = await req.json().catch(() => ({})) as { jid?: string };
     const sb = admin();
-    let q = sb.from("whatsapp_grupos").select("jid, nome, parceiro_id, lido_ate").eq("ativo", true);
+    // Grupos ligados e conversas particulares ligadas a uma empresa (triagem e possível parceiro ficam de fora)
+    let q = sb.rpc("whatsapp_para_ler").select("jid, nome, tipo, parceiro_id, lido_ate");
     if (corpo.jid) q = q.eq("jid", corpo.jid);
     const { data: grupos, error } = await q;
     if (error) throw error;
 
     const feitas: { grupo: string; mensagens: number }[] = [];
-    for (const g of grupos ?? []) {
+    for (const g of (grupos ?? []) as { jid: string; nome: string; tipo: string; parceiro_id: string | null; lido_ate: string | null }[]) {
       // Mensagens ainda não lidas
       const { data: novas } = await sb.from("whatsapp_mensagens").select("enviada_em")
         .eq("grupo_jid", g.jid).gt("enviada_em", g.lido_ate ?? "1970-01-01").order("enviada_em");
@@ -47,7 +48,7 @@ Deno.serve(async (req) => {
         .eq("grupo_jid", g.jid).gte("enviada_em", desde).order("enviada_em").limit(3000);
       if (!msgs?.length) continue;
       const ultima = msgs[msgs.length - 1].enviada_em as string;
-      const texto = `Conversa do grupo de WhatsApp "${g.nome}", mensagens de ${fmt(msgs[0].enviada_em)} a ${fmt(ultima)}:\n\n`
+      const texto = `${g.tipo === "pessoa" ? "Conversa particular de WhatsApp com" : "Conversa do grupo de WhatsApp"} "${g.nome}", mensagens de ${fmt(msgs[0].enviada_em)} a ${fmt(ultima)}:\n\n`
         + msgs.map((m) => `[${fmt(m.enviada_em)}] ${m.autor ?? "Alguém"}: ${m.texto}`).join("\n");
 
       let resultado: Record<string, unknown> | null = null;

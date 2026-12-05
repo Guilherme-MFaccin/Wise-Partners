@@ -28,8 +28,9 @@ const FILTROS_VAZIOS: Filtros = { estado: TODOS, beneficiario: TODOS, empresa: T
 
 // Comissões: admin e parcerias veem tudo; o financeiro vê o que a RLS devolve ("a pagar" em diante) e só marca nota e pagamento.
 export default function Comissoes() {
-  const { perfil, veComissao } = useAuth();
-  const financeiro = perfil?.papel === "financeiro";
+  const { veComissao, isFinanceiro, isParcerias } = useAuth();
+  // A marcação Financeiro (num consultor, por exemplo) conta como o financeiro; a Gestão sempre vê a tela completa
+  const financeiro = isFinanceiro && !isParcerias;
   if (!veComissao && !financeiro) {
     return (
       <div>

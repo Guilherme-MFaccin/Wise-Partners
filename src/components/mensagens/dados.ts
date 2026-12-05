@@ -11,9 +11,16 @@ export type GrupoMensagens = {
   foto_caminho: string | null; foto_em: string | null; convite: string | null; criado_no_portal: boolean;
   ultima_texto: string | null; ultima_autor: string | null; ultima_de_mim: boolean | null; ultima_em: string | null; mensagens_hoje: number;
 };
+// 05/12/2026: a lista mostra grupos e conversas particulares (pessoa). Situação da particular: triagem, possível parceiro ou nenhuma.
+export type Conversa = GrupoMensagens & {
+  tipo: "grupo" | "pessoa"; numero: string | null; situacao: "triagem" | "prospeccao" | null; nota: string | null;
+  contato_id: string | null; contato_nome: string | null; ultima_tipo: string | null; aguardando: boolean;
+};
 export type Mensagem = {
   id: string; grupo_jid: string; autor: string | null; autor_numero: string | null; de_mim: boolean; tipo: string; texto: string;
   enviada_em: string; enviada_por: string | null;
+  midia_caminho: string | null; midia_mime: string | null; midia_nome: string | null; midia_tamanho: number | null; midia_duracao: number | null;
+  midia_estado: "baixando" | "ok" | "grande" | "falhou" | null;
 };
 export type Envio = {
   id: string; tipo: "mensagem" | "criar_grupo" | "convite" | "foto_grupo" | "historico" | "reconectar"; grupo_jid: string | null; texto: string | null;
@@ -36,7 +43,7 @@ export const recente = (quando: string | null | undefined, ms: number) => !!quan
 export type SituacaoRobo = "pronto" | "sem_robo" | "parado" | "desconectado" | "antigo";
 export function situacaoRobo(r: RoboMensagens | null | undefined): SituacaoRobo {
   if (!r?.ultimo_sinal) return "sem_robo";
-  if (!recente(r.ultimo_sinal, 5 * 60_000)) return "parado"; // o robô 1.2 fala com o portal a cada 30 s
+  if (!recente(r.ultimo_sinal, 5 * 60_000)) return "parado"; // o robô fala com o portal a cada 30 s (3 s com Mensagens aberta)
   if (r.conexao !== "conectado") return "desconectado";
   if (!versaoAoMenos(r.versao)) return "antigo";
   return "pronto";
@@ -78,6 +85,18 @@ export function useGruposMensagens() {
   });
 }
 
+export function useConversas() {
+  return useQuery({
+    queryKey: ["mensagens", "grupos"],
+    refetchInterval: 5_000,
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc("mensageria_conversas" as any);
+      if (error) throw error;
+      return (data ?? []) as Conversa[];
+    },
+  });
+}
+
 export function useMensagensDoGrupo(jid: string | null) {
   return useQuery({
     queryKey: ["mensagens", "conversa", jid],
@@ -85,7 +104,7 @@ export function useMensagensDoGrupo(jid: string | null) {
     refetchInterval: 3_000,
     queryFn: async () => {
       const { data, error } = await supabase.from("whatsapp_mensagens" as any)
-        .select("id, grupo_jid, autor, autor_numero, de_mim, tipo, texto, enviada_em, enviada_por")
+        .select("id, grupo_jid, autor, autor_numero, de_mim, tipo, texto, enviada_em, enviada_por, midia_caminho, midia_mime, midia_nome, midia_tamanho, midia_duracao, midia_estado")
         .eq("grupo_jid", jid!).order("enviada_em", { ascending: false }).limit(300);
       if (error) throw error;
       return ((data ?? []) as unknown as Mensagem[]).reverse();
@@ -259,4 +278,130 @@ export function useReconectar() {
     onSuccess: () => qc.invalidateQueries({ queryKey: ["mensagens"] }),
     onError: toastErro,
   });
+}
+
+// Arquivos das mensagens (imagem, vídeo, áudio, documento, figurinha): links assinados por uma hora, pedidos de uma vez
+export function useArquivos(mensagens: Pick<Mensagem, "midia_caminho" | "midia_estado">[] | undefined) {
+  const caminhos = [...new Set((mensagens ?? []).filter((m) => m.midia_caminho && m.midia_estado === "ok").map((m) => m.midia_caminho!))].sort();
+  return useQuery({
+    queryKey: ["mensagens", "arquivos", caminhos.join("|")],
+    enabled: caminhos.length > 0,
+    staleTime: 50 * 60_000,
+    placeholderData: (anterior) => anterior,
+    queryFn: async () => {
+      const { data, error } = await supabase.storage.from("whatsapp").createSignedUrls(caminhos, 3600);
+      if (error) throw error;
+      return new Map((data ?? []).filter((d) => d.signedUrl).map((d) => [d.path as string, d.signedUrl]));
+    },
+  });
+}
+
+// Enviar arquivo ou áudio: grava em envios/ e pede o envio (o robô baixa e manda pelo WhatsApp)
+export type TipoArquivo = "imagem" | "video" | "audio" | "documento";
+export const tipoDoArquivo = (mime: string): TipoArquivo =>
+  mime.startsWith("image/") && mime !== "image/svg+xml" ? "imagem" : mime.startsWith("video/") ? "video" : mime.startsWith("audio/") ? "audio" : "documento";
+export const LIMITE_ARQUIVO = 30 * 1024 * 1024;
+export function useEnviarArquivo() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (v: { jid: string; arquivo: Blob; nome: string; tipo: TipoArquivo; legenda?: string; duracao?: number | null }) => {
+      if (v.arquivo.size > LIMITE_ARQUIVO) throw new Error("O arquivo passa de 30 MB. Mande pelo celular.");
+      const ext = (v.nome.match(/\.([0-9a-z]{1,8})$/i)?.[1] ?? "bin").toLowerCase();
+      const caminho = `envios/${crypto.randomUUID()}.${ext}`;
+      const mime = v.arquivo.type || "application/octet-stream";
+      const up = await supabase.storage.from("whatsapp").upload(caminho, v.arquivo, { contentType: mime });
+      if (up.error) throw up.error;
+      const { data, error } = await supabase.rpc("whatsapp_enviar_midia" as any, {
+        p_jid: v.jid, p_caminho: caminho, p_tipo: v.tipo, p_mime: mime, p_nome: v.nome, p_legenda: v.legenda ?? null, p_duracao: v.duracao ?? null,
+      });
+      if (error) throw error;
+      return data as string;
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["mensagens", "envios"] }),
+    onError: toastErro,
+  });
+}
+
+// Organizar as conversas: ligar a uma empresa (e a um contato), marcar possível parceiro ou tirar do portal
+function useAposOrganizar() {
+  const qc = useQueryClient();
+  return () => { qc.invalidateQueries({ queryKey: ["mensagens"] }); qc.invalidateQueries({ queryKey: ["whatsapp-parceiro"] }); };
+}
+export function useVincular() {
+  const apos = useAposOrganizar();
+  return useMutation({
+    mutationFn: async (v: { jid: string; parceiro: string | null; contato?: string | null; novoContato?: string | null; cargo?: string | null }) => {
+      const { error } = await supabase.rpc("whatsapp_vincular" as any, {
+        p_jid: v.jid, p_parceiro: v.parceiro, p_contato: v.contato ?? null, p_novo_contato: v.novoContato ?? null, p_cargo: v.cargo ?? null,
+      });
+      if (error) throw error;
+    },
+    onSuccess: apos,
+    onError: toastErro,
+  });
+}
+export function useMarcar() {
+  const apos = useAposOrganizar();
+  return useMutation({
+    mutationFn: async (v: { jid: string; situacao: "triagem" | "prospeccao" | "pessoal"; nota?: string | null }) => {
+      const { error } = await supabase.rpc("whatsapp_marcar" as any, { p_jid: v.jid, p_situacao: v.situacao, p_nota: v.nota ?? null });
+      if (error) throw error;
+    },
+    onSuccess: apos,
+    onError: toastErro,
+  });
+}
+
+export type Participante = {
+  participante: string; numero: string | null; nome: string | null; admin: boolean; contato_id: string | null; empresa: string | null;
+  parceiro_id: string | null; do_time: boolean;
+};
+export function useParticipantes(jid: string | null) {
+  return useQuery({
+    queryKey: ["mensagens", "participantes", jid],
+    enabled: !!jid,
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc("whatsapp_participantes_do_grupo" as any, { p_jid: jid });
+      if (error) throw error;
+      return (data ?? []) as Participante[];
+    },
+  });
+}
+
+// Ficha da empresa: conversas ligadas e sugestões
+export type ConversaDaEmpresa = {
+  jid: string; tipo: "grupo" | "pessoa"; nome: string; ligada: boolean; motivo: string | null; ativo: boolean; participantes: number | null;
+  ultima_em: string | null; ultima_texto: string | null;
+};
+export function useConversasDaEmpresa(parceiroId: string | null) {
+  return useQuery({
+    queryKey: ["whatsapp-parceiro", parceiroId],
+    enabled: !!parceiroId,
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc("whatsapp_do_parceiro" as any, { p_parceiro: parceiroId });
+      if (error) throw error;
+      return (data ?? []) as ConversaDaEmpresa[];
+    },
+  });
+}
+
+// Todas as conversas que o robô viu (para escolher na ficha da empresa), sem as tiradas do portal
+export function useTodasConversas(ligado: boolean) {
+  return useQuery({
+    queryKey: ["mensagens", "todas"],
+    enabled: ligado,
+    queryFn: async () => {
+      const { data, error } = await supabase.from("whatsapp_grupos" as any)
+        .select("jid, tipo, nome, numero, parceiro_id, ativo, situacao").or("situacao.is.null,situacao.neq.pessoal").order("nome").limit(2000);
+      if (error) throw error;
+      return (data ?? []) as unknown as { jid: string; tipo: "grupo" | "pessoa"; nome: string; numero: string | null; parceiro_id: string | null; ativo: boolean; situacao: string | null }[];
+    },
+  });
+}
+
+// 5544999990000 vira +55 44 99999-0000; outro formato fica como veio
+export function telefone(n: string | null | undefined) {
+  if (!n) return "";
+  const m = /^55(\d{2})(\d{4,5})(\d{4})$/.exec(n);
+  return m ? `+55 ${m[1]} ${m[2]}-${m[3]}` : `+${n}`;
 }

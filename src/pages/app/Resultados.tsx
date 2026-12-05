@@ -254,6 +254,9 @@ export default function Resultados() {
         </section>
       </div>
 
+      {/* 5. Com quem a Wise mais interage (05/12/2026): o programa gira em torno do contato com os parceiros */}
+      <Interacao />
+
       {/* Explicação: as duas jornadas */}
       <div className="grid gap-4 lg:grid-cols-2">
         <Funil titulo="Jornada do diagnóstico" coorte link="/app/diagnosticos" etapas={d.funil_indicacao}
@@ -262,5 +265,89 @@ export default function Resultados() {
           leitura="Quantas empresas estão em cada fase do funil de parceiros agora, de quem se cadastrou até quem já está ativo." />
       </div>
     </div>
+  );
+}
+
+// Parceiros com mais interação nos últimos 90 dias, e os que esfriaram em relação aos 90 dias anteriores.
+// O banco soma e ordena (resultados_interacao); a tela só lista. Pesos explicados no rodapé do bloco.
+type LinhaInteracao = {
+  grupo: "mais" | "esfriando"; parceiro_id: string; parceiro: string; pontos: number; pontos_antes: number;
+  indicacoes_recebidas: number; cadastros_link: number; reunioes: number; encontros: number; indicacoes_enviadas: number;
+  contatos: number; dias_whatsapp: number; ultima_interacao: string | null;
+};
+const PARTES: { k: keyof LinhaInteracao; um: string; varios: string }[] = [
+  { k: "indicacoes_recebidas", um: "indicação recebida", varios: "indicações recebidas" },
+  { k: "cadastros_link", um: "cadastro pelo link", varios: "cadastros pelo link" },
+  { k: "reunioes", um: "reunião", varios: "reuniões" },
+  { k: "encontros", um: "encontro da Base Ativa", varios: "encontros da Base Ativa" },
+  { k: "indicacoes_enviadas", um: "indicação enviada", varios: "indicações enviadas" },
+  { k: "contatos", um: "contato registrado", varios: "contatos registrados" },
+  { k: "dias_whatsapp", um: "dia de conversa no WhatsApp", varios: "dias de conversa no WhatsApp" },
+];
+const resumoPartes = (l: LinhaInteracao) =>
+  PARTES.filter((p) => Number(l[p.k]) > 0).map((p) => `${l[p.k]} ${Number(l[p.k]) === 1 ? p.um : p.varios}`).join(" · ");
+
+function Interacao() {
+  const q = useQuery({
+    queryKey: ["resultados-interacao"],
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc("resultados_interacao" as any, { p_dias: 90, p_limite: 10 });
+      if (error) throw error;
+      return (data ?? []) as unknown as LinhaInteracao[];
+    },
+  });
+  const mais = (q.data ?? []).filter((l) => l.grupo === "mais");
+  const esfriando = (q.data ?? []).filter((l) => l.grupo === "esfriando");
+  return (
+    <section aria-labelledby="t-interacao" className="min-w-0 rounded-[18px] border border-white/10 bg-card p-4 sm:p-6">
+      <h2 id="t-interacao" className="text-[1.25rem] font-semibold tracking-[-0.017em]">Parceiros com mais interação</h2>
+      <p className="mt-1 text-sm text-muted-foreground">Com quem a Wise mais trocou nos últimos 90 dias: indicações, cadastros, reuniões, encontros e conversas.</p>
+      {q.isLoading ? <Carregando /> : q.error ? <ErroCarga erro={q.error} aoTentar={() => q.refetch()} /> : (
+        <div className="mt-4 grid gap-6 lg:grid-cols-12">
+          <div className="min-w-0 lg:col-span-8">
+            {!mais.length ? <p className="rounded-[14px] bg-muted/50 p-4 text-sm">Nenhuma interação registrada nos últimos 90 dias.</p> : (
+              <ol className="divide-y divide-white/5">
+                {mais.map((l, i) => (
+                  <li key={l.parceiro_id}>
+                    <Link to={`/app/parceiros/${l.parceiro_id}`} className="flex min-h-14 items-center gap-3 py-2.5 hover:text-menta-400">
+                      <span className="w-6 shrink-0 text-right text-sm font-semibold tabular-nums text-muted-foreground">{i + 1}</span>
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate font-medium">{l.parceiro}</span>
+                        <span className="block text-xs text-muted-foreground">{resumoPartes(l)}</span>
+                      </span>
+                      <span className="shrink-0 text-right">
+                        <span className="block text-lg font-bold leading-none tabular-nums">{l.pontos}</span>
+                        <span className="text-[0.6875rem] text-muted-foreground">pontos</span>
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+              </ol>
+            )}
+          </div>
+          <div className="min-w-0 lg:col-span-4">
+            <h3 className="text-sm font-semibold">Esfriando</h3>
+            <p className="mt-0.5 text-xs text-muted-foreground">Tinham bastante contato nos 90 dias anteriores e agora caíram para menos da metade.</p>
+            {!esfriando.length ? <p className="mt-3 text-sm text-muted-foreground">Nenhum parceiro esfriou.</p> : (
+              <ul className="mt-2 divide-y divide-white/5">
+                {esfriando.map((l) => (
+                  <li key={l.parceiro_id}>
+                    <Link to={`/app/parceiros/${l.parceiro_id}`} className="flex min-h-12 items-center gap-3 py-2 hover:text-menta-400">
+                      <span className="min-w-0 flex-1 truncate text-sm font-medium">{l.parceiro}</span>
+                      <span className="shrink-0 text-xs tabular-nums text-muted-foreground">de {l.pontos_antes} para {l.pontos}</span>
+                      <ArrowRight className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        </div>
+      )}
+      <p className="mt-4 text-xs text-muted-foreground">
+        Pontos: indicação recebida 8, cadastro pelo link 6, reunião 5, encontro da Base Ativa 4, indicação enviada 3, contato registrado 2,
+        dia com mensagem do parceiro no WhatsApp 1.
+      </p>
+    </section>
   );
 }

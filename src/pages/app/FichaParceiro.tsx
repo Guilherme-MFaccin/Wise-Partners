@@ -17,6 +17,7 @@ import { AbaFichaApresentacao } from "@/components/parceiros/ficha/AbaFichaApres
 import { AbaContatos } from "@/components/parceiros/ficha/AbaContatos";
 import { AbaLinhaTempo } from "@/components/parceiros/ficha/AbaLinhaTempo";
 import { AbaIndicacoes } from "@/components/parceiros/ficha/AbaIndicacoes";
+import { WhatsAppEmpresa } from "@/components/parceiros/ficha/WhatsAppEmpresa";
 import { AbaDocumentos } from "@/components/parceiros/ficha/AbaDocumentos";
 import { AbaNossaParceria } from "@/components/parceiros/ficha/AbaNossaParceria";
 import { AbaNivel } from "@/components/parceiros/ficha/AbaNivel";
@@ -27,7 +28,7 @@ import { PAPEIS_V2 } from "@/components/parceiros/ficha/v2";
 type Aba = { valor: string; rotulo: string; grupo?: string; fixa?: boolean; papeis?: string[]; mostrar?: boolean };
 
 // Ficha em quatro abas (28/11/2026, resposta G6): cada aba responde uma pergunta de quem abre a ficha.
-// Resumo (quem é e o que trouxe), Conversas (contatos e histórico), Contrato e onboarding, Parceria (o que combinamos).
+// Resumo (quem é e o que trouxe), Conversas (WhatsApp, contatos e histórico), Contrato e onboarding, Parceria (o que combinamos).
 // Scorecard e Maturidade saíram; o desligamento aparece só quando existe um fluxo aberto ou alguém começa a encerrar.
 const LEITURA = ["admin", "parcerias", "consultor", "comercial"];
 function abasDoParceiro(p: { tipo_parceria: string; data_assinatura: string | null; etapa: string }, temFluxo: boolean, encerrando: boolean): Aba[] {
@@ -98,10 +99,11 @@ export default function FichaParceiro() {
                 {leInterno(papel) && <ResumoAtividades parceiroId={p.id} />}
               </div>
             </div>
+            {/* 05/12/2026: o que a empresa trouxe vem logo depois de quem ela é */}
+            <Bloco titulo="Indicações"><AbaIndicacoes parceiroId={p.id} /></Bloco>
             {leInterno(papel) && <DadosInternos parceiroId={p.id} />}
             {veComissao && <InstrumentoParceiro parceiroId={p.id} />}
             {LEITURA.includes(papel) && <Bloco titulo="Perfil e categoria"><AbaPerfil parceiro={p} /></Bloco>}
-            <Bloco titulo="Indicações"><AbaIndicacoes parceiroId={p.id} /></Bloco>
             {isAdmin && assinado && !abas.some((a) => a.valor === "desligamento") && (
               <div className="flex justify-end">
                 <Button variant="outline" size="sm" onClick={() => setParams({ aba: "desligamento" }, { replace: true })}>Encerrar parceria</Button>
@@ -111,6 +113,7 @@ export default function FichaParceiro() {
         )}
         {aba === "conversas" && (
           <div className="space-y-8">
+            {isParcerias && <Bloco titulo="WhatsApp"><WhatsAppEmpresa parceiroId={p.id} /></Bloco>}
             <Bloco titulo="Contatos"><AbaContatos parceiroId={p.id} /></Bloco>
             <Bloco titulo="Linha do tempo"><AbaLinhaTempo parceiro={p} /></Bloco>
           </div>

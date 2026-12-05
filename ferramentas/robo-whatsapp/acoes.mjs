@@ -8,9 +8,36 @@
 //   historico:   (1.3) pede ao celular as mensagens anteriores à mais antiga que o portal tem do grupo; elas chegam depois,
 //                pelo evento de histórico do WhatsApp
 //   reconectar:  (1.3) só confirma; o index.mjs desconecta o aparelho depois de contar o resultado ao portal
+// 1.4: conversas particulares (só as que o portal quer: contato de empresa, ou com atividade desde a data da triagem, e
+//      nunca as tiradas do portal), dados do arquivo de cada mídia e envio de imagem, vídeo, áudio e documento.
 
 export const linkConvite = (codigo) => (codigo ? `https://chat.whatsapp.com/${codigo}` : null);
 export const jidDoNumero = (n) => `${String(n).replace(/\D/g, "")}@s.whatsapp.net`;
+export const ehGrupo = (jid) => typeof jid === "string" && jid.endsWith("@g.us");
+export const ehParticular = (jid) => typeof jid === "string" && /@(s\.whatsapp\.net|lid)$/.test(jid);
+const numeroDoJid = (jid) => (typeof jid === "string" && jid.endsWith("@s.whatsapp.net") ? jid.split("@")[0].split(":")[0] : null);
+
+// O mesmo número comparável do portal: só dígitos, 55 quando falta o país, sem o nono dígito do celular brasileiro
+export function numeroChave(n) {
+  let d = String(n ?? "").replace(/\D/g, "").replace(/^0+/, "");
+  if (d.length === 10 || d.length === 11) d = `55${d}`;
+  if (d.length < 10) return null;
+  if (d.startsWith("55") && d.length === 13 && d[4] === "9") d = d.slice(0, 4) + d.slice(5);
+  return d;
+}
+
+// Conversa particular: passa se já está no portal, se é de um contato de empresa ou se teve conversa desde a data da
+// triagem; nunca se foi tirada do portal. Sem o filtro do portal ainda, espera (null).
+export function passaPessoa(p, { ativos, pessoas, ultimas }) {
+  if (!pessoas) return null;
+  if (pessoas.ignorados.has(p.grupo)) return false;
+  if (ativos.has(p.grupo)) return true;
+  if (p.numero && pessoas.numeros.has(numeroChave(p.numero))) return true;
+  return (ultimas.get(p.grupo) ?? 0) >= pessoas.desde;
+}
+
+const numeroLong = (v) => (v == null ? null : typeof v === "number" ? v : typeof v?.toNumber === "function" ? v.toNumber() : Number(v) || null);
+const dadosArquivo = (x, nome = null) => ({ mime: x.mimetype || "application/octet-stream", nome, tamanho: numeroLong(x.fileLength), duracao: x.seconds ?? null });
 
 // Tipo e texto de uma mensagem do WhatsApp; null para o que não é conversa (reação, aviso do sistema, enquete apagada...)
 export function lerConteudo(m) {
@@ -18,14 +45,15 @@ export function lerConteudo(m) {
   const msg = c.ephemeralMessage?.message || c.viewOnceMessage?.message || c.viewOnceMessageV2?.message || c.documentWithCaptionMessage?.message || c;
   const texto = msg.conversation || msg.extendedTextMessage?.text;
   if (texto) return { tipo: "texto", texto };
-  if (msg.imageMessage) return { tipo: "imagem", texto: msg.imageMessage.caption ? `[imagem] ${msg.imageMessage.caption}` : "[imagem]" };
-  if (msg.videoMessage) return { tipo: "video", texto: msg.videoMessage.caption ? `[vídeo] ${msg.videoMessage.caption}` : "[vídeo]" };
-  if (msg.audioMessage) return { tipo: "audio", texto: "[áudio]" };
+  if (msg.imageMessage) return { tipo: "imagem", texto: msg.imageMessage.caption ? `[imagem] ${msg.imageMessage.caption}` : "[imagem]", midia: dadosArquivo(msg.imageMessage) };
+  if (msg.videoMessage) return { tipo: "video", texto: msg.videoMessage.caption ? `[vídeo] ${msg.videoMessage.caption}` : "[vídeo]", midia: dadosArquivo(msg.videoMessage) };
+  if (msg.audioMessage) return { tipo: "audio", texto: "[áudio]", midia: dadosArquivo(msg.audioMessage) };
   if (msg.documentMessage) {
     const nome = msg.documentMessage.fileName || msg.documentMessage.title || "arquivo";
-    return { tipo: "documento", texto: msg.documentMessage.caption ? `[documento] ${nome}: ${msg.documentMessage.caption}` : `[documento] ${nome}` };
+    return { tipo: "documento", texto: msg.documentMessage.caption ? `[documento] ${nome}: ${msg.documentMessage.caption}` : `[documento] ${nome}`,
+      midia: dadosArquivo(msg.documentMessage, nome) };
   }
-  if (msg.stickerMessage) return { tipo: "figurinha", texto: "[figurinha]" };
+  if (msg.stickerMessage) return { tipo: "figurinha", texto: "[figurinha]", midia: dadosArquivo(msg.stickerMessage) };
   if (msg.contactMessage) return { tipo: "outro", texto: `[contato] ${msg.contactMessage.displayName || ""}`.trim() };
   if (msg.locationMessage) return { tipo: "outro", texto: "[localização]" };
   if (msg.pollCreationMessage || msg.pollCreationMessageV3) return { tipo: "outro", texto: `[enquete] ${(msg.pollCreationMessage || msg.pollCreationMessageV3).name || ""}`.trim() };
@@ -34,41 +62,71 @@ export function lerConteudo(m) {
 
 const segundos = (t) => (typeof t === "number" ? t : typeof t?.toNumber === "function" ? t.toNumber() : Number(t));
 
-// Mensagem do WhatsApp no formato que o portal guarda. `historico`: veio do histórico que o celular mandou (pode ser anterior
-// a quando o grupo foi ligado no portal)
-export function paraPortal(m, { historico = false } = {}) {
+// Conversa da mensagem: o grupo, ou o número da pessoa (o WhatsApp às vezes usa um código @lid no lugar do número; o
+// robô troca pelo número quando sabe qual é)
+export function jidDaConversa(m, lids = new Map()) {
   const jid = m?.key?.remoteJid || "";
-  if (!jid.endsWith("@g.us") || !m.message) return null;
+  if (!jid.endsWith("@lid")) return jid;
+  const pn = m.key.senderPn || lids.get(jid);
+  return pn && pn.endsWith("@s.whatsapp.net") ? pn.replace(/:\d+@/, "@") : jid;
+}
+
+// Mensagem do WhatsApp no formato que o portal guarda. `historico`: veio do histórico que o celular mandou (pode ser anterior
+// a quando a conversa foi ligada no portal). `nomes`: nome salvo no celular de cada contato.
+export function paraPortal(m, { historico = false, lids = new Map(), nomes = new Map() } = {}) {
+  const jid = jidDaConversa(m, lids);
+  if (!(ehGrupo(jid) || ehParticular(jid)) || !m.message) return null;
   const conteudo = lerConteudo(m);
   if (!conteudo || !conteudo.texto.trim()) return null;
-  const participante = m.key.participant || m.participant || ""; // no histórico, o autor às vezes vem fora da chave
-  const numero = participante.endsWith("@s.whatsapp.net") ? participante.split("@")[0].split(":")[0] : null;
+  const grupo = ehGrupo(jid);
+  const participante = grupo ? m.key.participantPn || m.key.participant || m.participant || "" : jid; // no histórico, o autor às vezes vem fora da chave
+  const numero = numeroDoJid(participante.endsWith("@lid") ? lids.get(participante) : participante);
   const ts = segundos(m.messageTimestamp);
   return {
     id: `${jid}:${m.key.id}`,
     grupo: jid,
-    autor: m.key.fromMe ? "Eu" : m.pushName || numero || null,
+    autor: m.key.fromMe ? "Eu" : m.pushName || nomes.get(participante) || numero || null,
     autor_numero: m.key.fromMe ? null : numero,
     de_mim: !!m.key.fromMe,
     tipo: conteudo.tipo,
     texto: conteudo.texto.trim(),
     enviada_em: new Date((Number.isFinite(ts) && ts > 0 ? ts : Date.now() / 1000) * 1000).toISOString(),
+    ...(grupo ? {} : { numero: numeroDoJid(jid), conversa_nome: nomes.get(jid) || (m.key.fromMe ? null : m.pushName) || null }),
+    ...(conteudo.midia ? { midia: conteudo.midia } : {}),
     ...(historico ? { historico: true } : {}),
   };
 }
 
 async function baixar(url, fetchFn) {
   const r = await fetchFn(url);
-  if (!r.ok) throw new Error(`não consegui baixar a foto (${r.status})`);
+  if (!r.ok) throw new Error(`não consegui baixar o arquivo do portal (${r.status})`);
   return Buffer.from(await r.arrayBuffer());
 }
 
 // Executa um pedido e devolve { ok, erro?, resultado?, mensagem_id? }. Nunca lança erro.
-export async function executar(sock, envio, { fetchFn = fetch } = {}) {
+// Arquivo enviado pelo portal no formato do WhatsApp. Áudio vira mensagem de voz (ogg com opus); se a conversão não estiver
+// disponível no computador, vai como arquivo de áudio comum.
+async function conteudoDaMidia(envio, fetchFn, converterAudio) {
+  const m = envio.midia;
+  if (!m.url) throw new Error("o arquivo não está mais no portal");
+  const arquivo = await baixar(m.url, fetchFn);
+  const legenda = envio.texto || undefined;
+  if (m.tipo === "imagem") return { image: arquivo, caption: legenda, mimetype: m.mime };
+  if (m.tipo === "video") return { video: arquivo, caption: legenda, mimetype: m.mime };
+  if (m.tipo === "audio") {
+    if (/ogg/.test(m.mime || "")) return { audio: arquivo, mimetype: "audio/ogg; codecs=opus", ptt: true };
+    const ogg = converterAudio ? await converterAudio(arquivo).catch(() => null) : null;
+    return ogg ? { audio: ogg, mimetype: "audio/ogg; codecs=opus", ptt: true } : { audio: arquivo, mimetype: m.mime || "audio/mp4", ptt: false };
+  }
+  return { document: arquivo, mimetype: m.mime || "application/octet-stream", fileName: m.nome || "arquivo", caption: legenda };
+}
+
+export async function executar(sock, envio, { fetchFn = fetch, converterAudio = null } = {}) {
   try {
     if (envio.tipo === "mensagem") {
-      if (!envio.grupo || !envio.texto) throw new Error("pedido sem grupo ou sem texto");
-      const r = await sock.sendMessage(envio.grupo, { text: envio.texto });
+      if (!envio.grupo || (!envio.texto && !envio.midia)) throw new Error("pedido sem conversa ou sem conteúdo");
+      const conteudo = envio.midia ? await conteudoDaMidia(envio, fetchFn, converterAudio) : { text: envio.texto };
+      const r = await sock.sendMessage(envio.grupo, conteudo);
       return { ok: true, mensagem_id: r?.key?.id ? `${envio.grupo}:${r.key.id}` : null, resultado: {} };
     }
     if (envio.tipo === "criar_grupo") {

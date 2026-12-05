@@ -31,6 +31,6 @@ if errorlevel 1 (
 wscript "%INICIO%\RoboWhatsAppWise.vbs"
 echo.
 echo Pronto. O robo esta rodando e vai abrir sozinho sempre que o Windows ligar.
-echo Agora abra o portal em Tarefas, Conversas e leia o codigo QR com o celular.
-start "" "https://partners.wisemakers.com.br/app/conversas#whatsapp"
+echo Agora abra o portal em Mensagens, Conexao e leia o codigo QR com o celular.
+start "" "https://partners.wisemakers.com.br/app/mensagens?conexao=1"
 pause

@@ -1,5 +1,5 @@
 import {
-  Award, BarChart3, GraduationCap, Store, Handshake, Home, ListChecks, Send, Settings2, UserPlus, type LucideIcon,
+  Award, BarChart3, GraduationCap, Store, Handshake, Home, ListChecks, MessageCircle, Send, Settings2, UserPlus, type LucideIcon,
 } from "lucide-react";
 
 // Arquitetura do portal (v4, 28/11/2026, formulário de simplificação): menos seções, poucas abas, só o que se usa toda semana.
@@ -18,14 +18,17 @@ const FINANCEIRO = ["financeiro"];
 
 export const SECOES_INTERNAS: SecaoNav[] = [
   {
-    id: "tarefas", rotulo: "Tarefas", icone: ListChecks, descricao: "O que fugiu da regra e precisa de alguém da Wise",
+    // Conversas (05/12/2026): o portal gira em torno do contato com as empresas. Primeiro a conversa (grupos e conversas
+    // particulares com os contatos, no WhatsApp), depois o que a IA já leu das conversas e das reuniões para ir à ficha.
+    id: "conversas", rotulo: "Conversas", icone: MessageCircle, descricao: "Com quem das empresas a Wise está falando",
     abas: [
-      { to: "/app", rotulo: "Tarefas", exato: true, papeis: GESTAO },
-      // 04/12/2026: reuniões da Read AI e mensagens dos grupos de WhatsApp, já lidas pela IA, para conferir
-      { to: "/app/conversas", rotulo: "Conversas", papeis: GESTAO },
-      // 04/12/2026: a conversa dos grupos de WhatsApp do programa, com envio, criação de grupo por convite e foto padrão
       { to: "/app/mensagens", rotulo: "Mensagens", papeis: GESTAO },
+      { to: "/app/conversas", rotulo: "Para conferir", papeis: GESTAO },
     ],
+  },
+  {
+    id: "tarefas", rotulo: "Tarefas", icone: ListChecks, descricao: "O que fugiu da regra e precisa de alguém da Wise",
+    abas: [{ to: "/app", rotulo: "Tarefas", exato: true, papeis: GESTAO }],
   },
   {
     // Cadastros (30/11/2026): toda a entrada de empresas num lugar só. O funil (com a fila de quem se cadastrou pela página como
@@ -52,11 +55,14 @@ export const SECOES_INTERNAS: SecaoNav[] = [
     abas: [{ to: "/app/formacao", rotulo: "Formação", papeis: TIME }],
   },
   {
-    id: "oportunidades", rotulo: "Oportunidades", icone: Handshake, descricao: "Indicações, diagnósticos e comissões",
+    // 05/12/2026: a ordem segue a finalidade do programa. Primeiro o que os parceiros trazem para a Wise (cadastros pelo link e
+    // indicações registradas), depois os diagnósticos, o que a Wise devolve aos parceiros e o que se paga.
+    id: "oportunidades", rotulo: "Oportunidades", icone: Handshake, descricao: "O que os parceiros trazem, o que a Wise devolve e o que se paga",
     abas: [
-      // 30/11/2026: só as indicações do grupo para parceiros, registradas também por consultores e gestores de projeto
-      { to: "/app/indicacoes", rotulo: "Indicações", papeis: GESTAO_E_TIME },
+      { to: "/app/recebidas", rotulo: "Recebidas", papeis: GESTAO_E_TIME },
       { to: "/app/diagnosticos", rotulo: "Diagnósticos", papeis: GESTAO_E_TIME },
+      // 30/11/2026: as indicações do grupo para parceiros, registradas também por consultores e gestores de projeto
+      { to: "/app/indicacoes", rotulo: "Enviadas", papeis: GESTAO_E_TIME },
       { to: "/app/comissoes", rotulo: "Comissões", papeis: [...GESTAO, ...FINANCEIRO] },
     ],
   },
@@ -93,11 +99,6 @@ export const SECOES_PARCEIRO: SecaoParceiro[] = [
   {
     id: "inicio", rotulo: "Início", icone: Home, descricao: "O que fazer agora",
     abas: [{ to: "/parceiro", rotulo: "Início", exato: true }],
-  },
-  {
-    // Time do grupo (30/11/2026): as aulas Como vender a Wise Makers. A Gestão edita as aulas em Ajustes, Capacitação.
-    id: "formacao", rotulo: "Formação", icone: GraduationCap, descricao: "Como apresentar e indicar a Wise Makers",
-    abas: [{ to: "/app/formacao", rotulo: "Formação", papeis: TIME }],
   },
   {
     id: "oportunidades", rotulo: "Indicar", icone: Send, descricao: "Indicar a Wise Makers e acompanhar quem você indicou",

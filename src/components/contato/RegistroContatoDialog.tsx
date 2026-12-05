@@ -184,7 +184,7 @@ export function RegistroContatoDialog({
         if (erroIa) throw erroIa;
         const res = r as { tarefas_criadas: number; tarefas_concluidas: number; aviso: string | null };
         invalidarParceiro(qc, parceiroId);
-        qc.invalidateQueries({ queryKey: ["tarefas"] });
+        qc.invalidateQueries({ queryKey: ["tarefas"] }); qc.invalidateQueries({ queryKey: ["tarefas-lista"] });
         qc.invalidateQueries({ queryKey: ["painel"] });
         qc.invalidateQueries({ queryKey: ["conversas"] });
         toast.success(["Contato registrado", res.tarefas_criadas ? `${res.tarefas_criadas} tarefa(s) criada(s)` : null, res.tarefas_concluidas ? `${res.tarefas_concluidas} concluída(s)` : null].filter(Boolean).join(". ") + ".");
