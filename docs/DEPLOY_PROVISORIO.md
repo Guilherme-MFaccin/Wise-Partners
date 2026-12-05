@@ -254,3 +254,10 @@ Variáveis: `SUPABASE_ACCESS_TOKEN`, `NETLIFY_AUTH_TOKEN` e o Reference ID (`REF
 - Migração 58 aplicada na produção (`whatsapp_trazer_arquivo`): o Tentar de novo da bolha do arquivo que falhou pede ao celular, pelo robô, as mensagens daquele trecho, e o robô baixa o arquivo outra vez. Usa o pedido de histórico que já existia; o robô não muda.
 - Site publicado: áudio do WhatsApp convertido no navegador quando ele não toca (Safari), Baixar em áudio, vídeo e documento, aviso com Baixar quando o navegador não abre o arquivo.
 - Conferido: site no ar igual ao build, conversor de áudio servido sob demanda, função do robô respondendo.
+
+## Publicação de 05/12/2026, tarde (contrato assinado pelo parceiro e contas dos parceiros)
+
+- Migração 59 aplicada na produção (`contrato_aceite_portal`): tabela `contratos_aceites`, funções `contrato_do_parceiro`, `contrato_salvar_dados` e `contrato_aceitar`, regras para o parceiro gravar e ler os arquivos do próprio aceite e ler o modelo vigente.
+- Site publicado: primeira tela do parceiro sem contrato é o formulário dos dados, depois o contrato para ler e o "Li e concordo com os termos do contrato"; contrato salvo em Minha parceria, Contrato; página Contrato padrão na Gestão (Cadastros, Contrato).
+- 13 contas de parceiros criadas por SQL (script fora do repositório), papel parceiro e responsável pela empresa, senha provisória com troca obrigatória no primeiro acesso, sem e-mail enviado. Os 7 e-mails achados no WhatsApp foram gravados nos contatos das fichas.
+- Conferido: site no ar igual ao build, login real com a senha provisória em uma conta comercial e uma institucional, contrato pedido para as duas, modelo do portal servido, função do robô respondendo.
