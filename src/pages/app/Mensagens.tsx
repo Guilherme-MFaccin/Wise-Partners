@@ -22,7 +22,7 @@ import { Compositor } from "@/components/mensagens/Compositor";
 import { ConexaoDialog, SeloRobo } from "@/components/mensagens/Conexao";
 import { FaixaTriagem, ParticipantesDialog, ProspeccaoDialog, TirarDoPortal, VincularDialog } from "@/components/mensagens/Organizar";
 import {
-  situacaoRobo, telefone, usePedirHistorico, versaoAoMenos, VERSAO_HISTORICO, useArquivos, useConversas, useEnviosRecentes, useFotos, useMensagensDoGrupo,
+  situacaoRobo, telefone, usePedirHistorico, useTrazerArquivo, versaoAoMenos, VERSAO_HISTORICO, useArquivos, useConversas, useEnviosRecentes, useFotos, useMensagensDoGrupo,
   useModoRapido, useNomesDoTime, usePedirConvite, useRoboMensagens, useTrocarFoto, type Conversa, type Envio, type SituacaoRobo,
 } from "@/components/mensagens/dados";
 import { cn } from "@/lib/utils";
@@ -324,6 +324,7 @@ function ConversaAberta({ conversa, foto, envios, podeEnviar, podeHistorico, sit
 }) {
   const mensagens = useMensagensDoGrupo(conversa.jid);
   const arquivos = useArquivos(mensagens.data);
+  const trazerArquivo = useTrazerArquivo();
   const nomes = useNomesDoTime();
   const [texto, setTexto] = useState("");
   const [dialogo, setDialogo] = useState<Dialogo>(null);
@@ -408,7 +409,7 @@ function ConversaAberta({ conversa, foto, envios, podeEnviar, podeHistorico, sit
                 return (
                   <li key={i.tipo === "mensagem" ? i.m.id : i.e.id}>
                     {separador && <p className="my-3 text-center text-[0.6875rem] font-semibold uppercase tracking-[0.06em] text-muted-foreground">{d}</p>}
-                    <Bolha item={i} nomes={nomes.data} grupo={grupo} aoReenviar={setTexto}
+                    <Bolha item={i} nomes={nomes.data} grupo={grupo} aoReenviar={setTexto} aoTrazerArquivo={podeHistorico ? trazerArquivo.mutateAsync : undefined}
                       url={i.tipo === "mensagem" && i.m.midia_caminho ? (arquivos.data ? arquivos.data.get(i.m.midia_caminho) ?? null : arquivos.error ? null : undefined) : undefined} />
                   </li>
                 );

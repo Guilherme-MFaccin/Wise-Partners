@@ -267,6 +267,19 @@ export function usePedirHistorico() {
     onError: toastErro,
   });
 }
+// Arquivo que o robô não trouxe: pede ao celular as mensagens em volta dele, e o robô baixa o arquivo de novo (migração 58)
+export function useTrazerArquivo() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (id: string) => {
+      const { data, error } = await supabase.rpc("whatsapp_trazer_arquivo" as any, { p_id: id });
+      if (error) throw error;
+      return data as string;
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["mensagens", "envios"] }),
+    onError: toastErro,
+  });
+}
 export function useReconectar() {
   const qc = useQueryClient();
   return useMutation({

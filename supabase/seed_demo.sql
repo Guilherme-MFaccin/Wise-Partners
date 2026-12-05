@@ -719,6 +719,14 @@ insert into public.whatsapp_mensagens (id, grupo_jid, autor, autor_numero, de_mi
   ('demo-pv-9', '5547999110001@s.whatsapp.net', 'Diego Fontana', '5547999110001', false, 'imagem', '[imagem] Planta do estande', now() - interval '5 hours 50 minutes', 'ok', null, 'image/png', 52000,
    'midia/5547999110001@s.whatsapp.net/DEMO9.png')
 on conflict (id) do nothing;
+-- 05/12/2026: áudio guardado (o Safari ouve pela conversão no navegador), áudio que o robô não trouxe e documento
+insert into public.whatsapp_mensagens (id, grupo_jid, autor, autor_numero, de_mim, tipo, texto, enviada_em, midia_estado, midia_nome, midia_mime, midia_tamanho, midia_duracao, midia_caminho) values
+  ('demo-pv-10', '5547999110001@s.whatsapp.net', 'Diego Fontana', '5547999110001', false, 'audio', '[áudio]', now() - interval '5 hours 48 minutes', 'ok', null, 'audio/ogg; codecs=opus', 9000, 3,
+   'midia/5547999110001@s.whatsapp.net/DEMO10.ogg'),
+  ('demo-pv-11', '5547999110001@s.whatsapp.net', 'Diego Fontana', '5547999110001', false, 'audio', '[áudio]', now() - interval '5 hours 47 minutes', 'falhou', null, 'audio/ogg; codecs=opus', 64000, 21, null),
+  ('demo-pv-12', '5547999110001@s.whatsapp.net', 'Diego Fontana', '5547999110001', false, 'documento', '[documento] proposta-evento.pdf', now() - interval '5 hours 46 minutes', 'ok', 'proposta-evento.pdf', 'application/pdf', 230000, null,
+   'midia/5547999110001@s.whatsapp.net/DEMO12.pdf')
+on conflict (id) do nothing;
 insert into public.whatsapp_participantes (conversa_jid, participante, numero, admin, visto_em) values
   ('120363000000000001@g.us', '5547999110001@s.whatsapp.net', '5547999110001', false, now()),
   ('120363000000000001@g.us', '5547999110002@s.whatsapp.net', '5547999110002', false, now()),
