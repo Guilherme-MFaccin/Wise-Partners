@@ -232,3 +232,11 @@ Variáveis: `SUPABASE_ACCESS_TOKEN`, `NETLIFY_AUTH_TOKEN` e o Reference ID (`REF
 * Função `whatsapp-robo` publicada: grava mensagens do histórico dos grupos ligados até 120 dias. Conferido com um ciclo vazio em produção.
 * Site publicado com Carregar mensagens anteriores e Reconectar e trazer o histórico em Mensagens.
 * Robô 1.3.0 entregue ao patrocinador em zip (com o `config.json`, fora do repositório).
+
+## Publicação de 05/12/2026 (conversas no centro do portal)
+
+* Migração `20261205000055` aplicada e registrada: conversas particulares em `whatsapp_grupos` (tipo, número, contato, triagem desde 10/11/2026, possível parceiro, pessoal), arquivos das mensagens no balde `whatsapp`, envio de arquivos pelo portal, participantes dos grupos, último contato da empresa contando o WhatsApp e as funções de ligar, marcar e sugerir conversas na ficha.
+* Migração `20261205000056` aplicada e registrada: visão `oportunidades_recebidas` (cadastros pelo link e indicações do parceiro para o grupo) e função `resultados_interacao` (parceiros com mais interação e os que esfriaram).
+* Funções `whatsapp-robo` e `whatsapp-ler` publicadas. Conferido em produção com um ciclo vazio: 13 conversas ligadas, nenhum envio na fila; segredo errado recusado (401).
+* Site publicado: menu com Conversas primeiro, Mensagens com arquivos, áudio, filtros, triagem e conexão do robô, Oportunidades começando por Recebidas, Resultados com interação e a ficha com o bloco WhatsApp.
+* Robô 1.4.0 entregue ao patrocinador em zip (com o `config.json`, fora do repositório).
