@@ -18,6 +18,8 @@ import { convidarUsuario } from "@/lib/convite";
 import { gerarSenha } from "@/lib/senha";
 import { CredenciaisCriadas } from "@/components/usuarios/SenhaProvisoria";
 import { cn } from "@/lib/utils";
+import { Link } from "react-router-dom";
+import { carregarModelo } from "./modelo";
 
 // Aba "Contrato" da ficha (História 4), só para parceiros: Quadro de Identificação, minuta em Word e PDF e contrato assinado.
 // A etapa e as perdas ficam no seletor do cabeçalho da ficha (29/11/2026); a aprovação do Diretor saiu.
@@ -145,20 +147,6 @@ function dadosIniciais(tipo: TipoContrato, ctx: any, nomeWise: string): DadosQua
   };
 }
 
-async function carregarModelo(tipo: TipoContrato): Promise<{ modelo: ArrayBuffer; modeloId: string | null }> {
-  const { data } = await supabase.from("modelos_contrato").select("*").eq("tipo", tipo).eq("vigente", true).order("versao", { ascending: false }).limit(1);
-  const m = data?.[0];
-  if (m) {
-    const { data: arq, error } = await supabase.storage.from("modelos").download(m.caminho);
-    if (error) throw error;
-    return { modelo: await arq.arrayBuffer(), modeloId: m.id };
-  }
-  // Sem modelo cadastrado: usa o modelo oficial que acompanha o portal
-  const r = await fetch(`/modelos/${tipo}.docx`);
-  if (!r.ok) throw new Error("Modelo de contrato não encontrado.");
-  return { modelo: await r.arrayBuffer(), modeloId: null };
-}
-
 function Quadro({ tipo, ctx, podeEditar, nomeWise, onMudou }: { tipo: TipoContrato; ctx: any; podeEditar: boolean; nomeWise: string; onMudou: () => void }) {
   const ultimo = ctx.quadros[0];
   const inicial = useMemo<DadosQuadro>(
@@ -225,7 +213,12 @@ function Quadro({ tipo, ctx, podeEditar, nomeWise, onMudou }: { tipo: TipoContra
   return (
     <Secao
       titulo={`Quadro de Identificação (${tipo === "comercial" ? "Parceria Comercial" : "Parceria Institucional"})`}
-      acoes={ultimo && <span className="text-xs text-muted-foreground">Versão {ultimo.versao} de {fmtData(ultimo.created_at)}</span>}
+      acoes={
+        <span className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
+          {ultimo && <span>Versão {ultimo.versao} de {fmtData(ultimo.created_at)}</span>}
+          <Link to={`/app/contrato?tipo=${tipo}`} className="inline-flex items-center gap-1 font-medium text-primary hover:underline"><FileText className="size-3.5" aria-hidden />Ver a minuta padrão</Link>
+        </span>
+      }
     >
       <div className="grid gap-4 sm:grid-cols-2">
         {campos.map((c) => {

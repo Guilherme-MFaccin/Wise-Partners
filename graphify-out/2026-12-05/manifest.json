@@ -30,9 +30,9 @@
     "semantic_hash": "8ec850b3d0c072a88a2b4952b8b28870"
   },
   "package.json": {
-    "mtime": 1795894252.5001082,
-    "seen": 1795899131.376004,
-    "ast_hash": "711f03414ca8c09021a1feeb94db8aa9",
+    "mtime": 1796445254.1633322,
+    "seen": 1796445488.72077,
+    "ast_hash": "658abbbabfff723e780184d436192401",
     "semantic_hash": ""
   },
   "postcss.config.js": {
@@ -1536,9 +1536,9 @@
     "semantic_hash": "0a37dd7d485b6e895ab951f6577750bf"
   },
   "supabase/seed_demo.sql": {
-    "mtime": 1796443549.7085397,
-    "seen": 1796443848.0009735,
-    "ast_hash": "36561b04a52b777e71fc8ca883c378aa",
+    "mtime": 1796445324.0088854,
+    "seen": 1796445488.7210667,
+    "ast_hash": "e6f4d318d6ea7365bc072336fd48c47b",
     "semantic_hash": ""
   },
   "tailwind.config.ts": {
@@ -1794,9 +1794,9 @@
     "semantic_hash": "a511c6a74dc2d2da16940b98d123faf6"
   },
   "docs/DEPLOY_PROVISORIO.md": {
-    "mtime": 1796441111.7058394,
-    "seen": 1796443848.001024,
-    "ast_hash": "1ea5fccc9ebe65875e63dcbc553255b8",
+    "mtime": 1796444349.6579103,
+    "seen": 1796445488.721116,
+    "ast_hash": "a128ee8a135c1f8570e84ef19a276fc7",
     "semantic_hash": ""
   },
   "docs/LANDING_CLIENTES.md": {
@@ -2310,9 +2310,9 @@
     "semantic_hash": ""
   },
   "src/components/mensagens/dados.ts": {
-    "mtime": 1796443213.0155594,
-    "seen": 1796443848.0007372,
-    "ast_hash": "298c6eb5c6d0e2ff8b43def8c9b2ca92",
+    "mtime": 1796445254.1645846,
+    "seen": 1796445488.7208588,
+    "ast_hash": "259a7ef02535eb7b36f9c36711687cd4",
     "semantic_hash": ""
   },
   "src/components/mensagens/fotoPadrao.ts": {
@@ -2322,9 +2322,9 @@
     "semantic_hash": ""
   },
   "src/pages/app/Mensagens.tsx": {
-    "mtime": 1796443400.0885675,
-    "seen": 1796443848.0008597,
-    "ast_hash": "cd1b4fcc411b37433cd2988070d225e4",
+    "mtime": 1796445254.1647644,
+    "seen": 1796445488.7209582,
+    "ast_hash": "ba9dafab7737a5dea84eb2573de281af",
     "semantic_hash": ""
   },
   "supabase/migrations/20261204000053_mensageria_whatsapp.sql": {
@@ -2352,9 +2352,9 @@
     "semantic_hash": ""
   },
   "src/components/mensagens/Bolha.tsx": {
-    "mtime": 1796442939.6581817,
-    "seen": 1796443848.0007231,
-    "ast_hash": "9163d33165970824b572e5fa7b4aa3bd",
+    "mtime": 1796445442.9994233,
+    "seen": 1796445488.7208476,
+    "ast_hash": "e51ded448cdae16bcd5eedec46903df0",
     "semantic_hash": ""
   },
   "src/components/mensagens/Compositor.tsx": {
@@ -2435,10 +2435,28 @@
     "ast_hash": "0d51a39dea60c55451de8e035c6378e1",
     "semantic_hash": ""
   },
+  "src/components/mensagens/audio.ts": {
+    "mtime": 1796445039.8101873,
+    "seen": 1796445488.7208574,
+    "ast_hash": "474ae98a3378994a935385f2f017e47e",
+    "semantic_hash": ""
+  },
+  "supabase/migrations/20261205000058_whatsapp_trazer_arquivo.sql": {
+    "mtime": 1796445098.9513876,
+    "seen": 1796445488.7210658,
+    "ast_hash": "aa3cc577f88716916885ebdf39d7807a",
+    "semantic_hash": ""
+  },
+  "tests/db/whatsapp_trazer_arquivo.test.ts": {
+    "mtime": 1796445291.6979907,
+    "seen": 1796445488.7210982,
+    "ast_hash": "f51562ee2176ff95aafc14a7be647f02",
+    "semantic_hash": ""
+  },
   "package-lock.json": {
-    "mtime": 1795894260.3681087,
-    "seen": 1795899131.3764875,
-    "ast_hash": "6077d4d4d1e8c143d7394874e1a9bf52",
+    "mtime": 1796445254.1633322,
+    "seen": 1796445488.7211456,
+    "ast_hash": "c0a4ceb94985db079712080e88499922",
     "semantic_hash": ""
   }
 }

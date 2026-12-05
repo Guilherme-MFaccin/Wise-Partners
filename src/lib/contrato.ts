@@ -326,3 +326,33 @@ export async function gerarMinuta(tipo: TipoContrato, dados: DadosQuadro, modelo
   const pdf = await docxParaPdf(docx, opcoesPdf);
   return { docx, pdf };
 }
+
+// ---------------------------------------------------------------------------
+// Minuta padrão (05/12/2026): o modelo sem empresa nenhuma, para ler, revisar e mandar antes do Quadro estar pronto.
+// As partes que mudam em cada contrato aparecem com o nome do campo do Quadro, entre colchetes.
+// ---------------------------------------------------------------------------
+const ROTULOS_EXTRAS: Record<string, string> = {
+  razao_social_maiusculas: "Razão social",
+  nome_instituicao_maiusculas: "Nome da instituição",
+  natureza_juridica_texto: "Natureza jurídica",
+  carteira_icp: "Clientes da carteira no perfil",
+  data_extenso: "Data da assinatura",
+};
+
+// Nome do campo do Quadro que preenche o marcador; caixas de marcar (cx_) ficam vazias
+export function rotuloMarcador(tipo: TipoContrato, chave: string): string | null {
+  if (chave.startsWith("cx_")) return null;
+  return ROTULOS_EXTRAS[chave] ?? CAMPOS_QUADRO[tipo].find((c) => c.chave === chave)?.rotulo ?? chave.replace(/_/g, " ");
+}
+
+export function marcadoresDoModelo(modelo: ArrayBuffer | Uint8Array): string[] {
+  return [...new Set([...extrairTexto(modelo).matchAll(/\{([a-z0-9_]+)\}/g)].map((m) => m[1]))];
+}
+
+// Word e PDF da minuta padrão: os marcadores viram [Nome do campo] e as caixas ficam desmarcadas
+export async function minutaPadrao(tipo: TipoContrato, modelo: ArrayBuffer, opcoesPdf: OpcoesPdf = {}) {
+  const valores = Object.fromEntries(marcadoresDoModelo(modelo).map((k) => [k, rotuloMarcador(tipo, k) == null ? O : `[${rotuloMarcador(tipo, k)}]`]));
+  const docx = preencherDocx(modelo, valores);
+  const pdf = await docxParaPdf(docx, opcoesPdf);
+  return { docx, pdf };
+}

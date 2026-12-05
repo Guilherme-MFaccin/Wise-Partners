@@ -33,10 +33,12 @@ export const SECOES_INTERNAS: SecaoNav[] = [
   {
     // Cadastros (30/11/2026): toda a entrada de empresas num lugar só. O funil (com a fila de quem se cadastrou pela página como
     // primeira coluna), a Base Ativa e as campanhas.
-    id: "candidatos", rotulo: "Cadastros", icone: UserPlus, descricao: "Quem chegou, em que etapa está a entrada e de qual campanha veio",
+    id: "candidatos", rotulo: "Cadastros", icone: UserPlus, descricao: "Quem chegou, em que etapa está a entrada, o contrato padrão e de qual campanha veio",
     abas: [
       { to: "/app/candidatos/funil", rotulo: "Funil", papeis: GESTAO, prefixos: ["/app/candidatos"] },
       { to: "/app/base-ativa", rotulo: "Base Ativa", papeis: GESTAO },
+      // 05/12/2026: a minuta padrão do contrato, para ler e mandar à empresa antes do Quadro estar pronto
+      { to: "/app/contrato", rotulo: "Contrato", papeis: GESTAO },
       { to: "/app/candidatos/campanhas", rotulo: "Campanhas", papeis: GESTAO },
     ],
   },
