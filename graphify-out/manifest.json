@@ -1794,9 +1794,9 @@
     "semantic_hash": "a511c6a74dc2d2da16940b98d123faf6"
   },
   "docs/DEPLOY_PROVISORIO.md": {
-    "mtime": 1796490455.6842437,
-    "seen": 1796493037.4351838,
-    "ast_hash": "8ae6e39a5ef2820fad2011ec5c0785f2",
+    "mtime": 1796493536.8336897,
+    "seen": 1796571701.5014162,
+    "ast_hash": "71d5d9add7b040320c1b947c2b79ef7e",
     "semantic_hash": ""
   },
   "docs/LANDING_CLIENTES.md": {
@@ -2064,15 +2064,15 @@
     "semantic_hash": ""
   },
   "scripts/paginas-comunidade/gerar_sql.py": {
-    "mtime": 1795893910.0867786,
-    "seen": 1795899131.376017,
-    "ast_hash": "c592a25217fdd39123c40f33995e981c",
+    "mtime": 1796571603.6976538,
+    "seen": 1796571701.5010817,
+    "ast_hash": "d32d40545431b36a5647dc60eb34df6f",
     "semantic_hash": ""
   },
   "scripts/paginas-comunidade/paginas.json": {
-    "mtime": 1795893910.0802453,
-    "seen": 1795899131.376019,
-    "ast_hash": "22d5aa0c3544c384a9fd7f80c887e81c",
+    "mtime": 1796571628.2393942,
+    "seen": 1796571701.501083,
+    "ast_hash": "8471475601cdfc068580e728128720ba",
     "semantic_hash": ""
   },
   "src/components/catalogo/PaginaEmpresa.tsx": {
@@ -2517,6 +2517,12 @@
     "mtime": 1796492953.8021617,
     "seen": 1796493037.4351685,
     "ast_hash": "f42a36f7c29cb03edeb6b3eb4fd19145",
+    "semantic_hash": ""
+  },
+  "scripts/comunidade-ajustes/ajustes_20261206.sql": {
+    "mtime": 1796571657.318112,
+    "seen": 1796571701.5010757,
+    "ast_hash": "1c44240fa18c75be5acfe122f056f8a0",
     "semantic_hash": ""
   },
   "package-lock.json": {

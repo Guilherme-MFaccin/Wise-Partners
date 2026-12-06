@@ -4,11 +4,13 @@ O conteúdo foi escrito a partir do site público de cada empresa (as fontes est
 public.paginas_comunidade. Empresas sem informação pública confiável não aparecem aqui: a página delas é montada pelo
 banco com a categoria e a cidade. O texto que a própria empresa preencher na ficha tem prioridade sobre este.
 
-Uso: python3 scripts/paginas-comunidade/gerar_sql.py > /tmp/paginas.sql (rodar como sistema; pode rodar de novo).
+Uso: python3 scripts/paginas-comunidade/gerar_sql.py [id ...] > /tmp/paginas.sql (rodar como sistema; pode rodar de novo).
+Com ids, gera só as páginas dessas empresas.
 Não sobrescreve a chamada e as soluções de quem já ajustou a própria página (atualizada_por preenchido).
 """
 import json
 import pathlib
+import sys
 
 def lit(v):
     if v is None:
@@ -19,6 +21,8 @@ def js(v):
     return lit(json.dumps(v or [], ensure_ascii=False)) + "::jsonb"
 
 dados = json.loads((pathlib.Path(__file__).parent / "paginas.json").read_text(encoding="utf-8"))
+if sys.argv[1:]:
+    dados = [x for x in dados if x["id"] in sys.argv[1:]]
 print("begin;")
 for x in dados:
     fontes = "array[" + ", ".join(lit(f) for f in x.get("fontes") or []) + "]::text[]" if x.get("fontes") else "'{}'::text[]"

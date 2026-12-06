@@ -719,5 +719,352 @@
   "regioes": "Brasil e Paraguai.",
   "ano_de_fundacao": null,
   "clientes_ativos": null
+ },
+ {
+  "id": "3d53f29a-9417-4b49-953d-8a5cafe4d620",
+  "nome": "BAS Asesores y Asociados",
+  "encontrada": true,
+  "teste": false,
+  "fontes": [
+   "https://basesoria.com.py",
+   "Reunião BAS e Wise Makers de 16/11/2026"
+  ],
+  "chamada": "Assessoria para empresas brasileiras se instalarem e produzirem no Paraguai",
+  "o_que_faz": "A BAS Asesores y Asociados é um grupo de assessoria com escritórios em Ciudad del Este, no Paraguai, e em São Paulo. Apoia empresários estrangeiros, principalmente brasileiros, a se instalar no Paraguai: documentação pessoal e societária, contabilidade, importação, lotes em condomínios industriais e construção de fábricas.",
+  "para_quem": "Indústrias brasileiras que querem produzir no Paraguai pelo regime de maquila, para exportar ou atender o mercado local.",
+  "diferenciais": [
+   "Contato direto com governos estaduais e prefeituras do Paraguai",
+   "Importadora própria",
+   "Projeto desenhado e aprovado no Ministério de Indústria e Comércio antes da obra",
+   "Rede de contatos em finanças, operação e automação industrial no Paraguai"
+  ],
+  "solucoes": [
+   {
+    "titulo": "Instalação no Paraguai",
+    "descricao": "Documentação pessoal e jurídica e contabilidade para abrir e manter a empresa."
+   },
+   {
+    "titulo": "Importação",
+    "descricao": "Importação de máquinas e insumos com importadora própria."
+   },
+   {
+    "titulo": "Lotes industriais",
+    "descricao": "Lotes em condomínios industriais para instalar a fábrica."
+   },
+   {
+    "titulo": "Construção de fábricas",
+    "descricao": "Construção e montagem de fábricas e equipamentos."
+   },
+   {
+    "titulo": "Projetos de maquila",
+    "descricao": "Desenho do projeto e aprovação no Ministério de Indústria e Comércio."
+   }
+  ],
+  "segmentos": [
+   "Farmacêutico",
+   "Cosméticos",
+   "Suplementos",
+   "Veterinário"
+  ],
+  "regioes": "Paraguai e Brasil",
+  "ano_de_fundacao": null,
+  "clientes_ativos": null
+ },
+ {
+  "id": "84e9b27e-3c74-4437-9f3c-43e885d4007f",
+  "nome": "Ambaction",
+  "encontrada": true,
+  "teste": false,
+  "fontes": [
+   "https://www.ambaction.com.br/novo/index.php",
+   "https://www.ambaction.com.br/novo/servicos.php"
+  ],
+  "chamada": "Consultoria e serviços ambientais para a indústria",
+  "o_que_faz": "A Ambaction é uma consultoria ambiental de Maringá, PR, que assessora indústrias no licenciamento e na gestão ambiental. Atua em toda a cadeia produtiva, da compra da matéria-prima à destinação correta dos resíduos, sempre dentro da legislação.",
+  "para_quem": "Indústrias que precisam de licenças, planos e relatórios ambientais.",
+  "diferenciais": [
+   "Sistema próprio de gestão de MTR e CDF integrado ao SINIR",
+   "Consultoria adaptada à realidade de cada cliente",
+   "Atuação integrada em toda a cadeia produtiva"
+  ],
+  "solucoes": [
+   {
+    "titulo": "Licenças ambientais",
+    "descricao": "Autorizações, planos de controle, de resíduos e de riscos, relatórios e outorga de uso da água."
+   },
+   {
+    "titulo": "Gestão de licenças",
+    "descricao": "Inventário de resíduos, automonitoramento atmosférico e declarações de emissão e de carga poluidora."
+   },
+   {
+    "titulo": "SINIR",
+    "descricao": "Implantação, treinamento e gestão de MTR e de logística reversa."
+   },
+   {
+    "titulo": "IBAMA",
+    "descricao": "Cadastro técnico federal, enquadramento e autorização para transporte de produtos perigosos."
+   },
+   {
+    "titulo": "Treinamentos",
+    "descricao": "Capacitação in company, NR25 e NR26, SIPAT e Semana do Meio Ambiente."
+   }
+  ],
+  "segmentos": [
+   "Indústria"
+  ],
+  "regioes": null,
+  "ano_de_fundacao": null,
+  "clientes_ativos": null
+ },
+ {
+  "id": "d58c038f-9912-43eb-b3a1-ce8fa098dcd0",
+  "nome": "Capitão Shop",
+  "encontrada": true,
+  "teste": false,
+  "fontes": [
+   "https://capitao.shop"
+  ],
+  "chamada": "CRM com IA para distribuidoras e atacadistas, com WhatsApp, pedidos e cobrança",
+  "o_que_faz": "O Capitão Shop é uma plataforma B2B que reúne WhatsApp, Instagram e Messenger em um só painel, organiza o funil de vendas e usa agentes de IA em tarefas repetitivas, como qualificação de leads e cobrança. Também tem catálogo digital com pedido online para clientes recorrentes.",
+  "para_quem": "Distribuidoras, atacadistas e times de vendas que atendem pelo WhatsApp.",
+  "diferenciais": [
+   "API oficial do WhatsApp, com backup das conversas",
+   "Implantação ao vivo com especialista incluída",
+   "Todas as funcionalidades em todos os planos",
+   "Suporte humano pelo WhatsApp"
+  ],
+  "solucoes": [
+   {
+    "titulo": "CRM e funil de vendas",
+    "descricao": "Etapas personalizáveis e acompanhamento de cada negociação."
+   },
+   {
+    "titulo": "Atendimento multicanal",
+    "descricao": "WhatsApp, Instagram Direct e Messenger no mesmo painel."
+   },
+   {
+    "titulo": "Agentes de IA",
+    "descricao": "Qualificação de leads, cobrança e reengajamento automáticos."
+   },
+   {
+    "titulo": "Catálogo e e-commerce B2B",
+    "descricao": "Catálogo digital com checkout para pedidos a qualquer hora."
+   },
+   {
+    "titulo": "Cobrança automática",
+    "descricao": "Aviso de vencimento, cobrança em atraso e recibo pelo WhatsApp."
+   }
+  ],
+  "segmentos": [
+   "Distribuidoras",
+   "Atacadistas"
+  ],
+  "regioes": "Brasil",
+  "ano_de_fundacao": null,
+  "clientes_ativos": null
+ },
+ {
+  "id": "efae9330-0a34-43df-af0c-c3291f8fbf2f",
+  "nome": "Ecoty",
+  "encontrada": true,
+  "teste": false,
+  "fontes": [
+   "https://ecoty.com.py"
+  ],
+  "chamada": "Expansão para o Paraguai: estudo de viabilidade, abertura de empresa, migração e incentivos",
+  "o_que_faz": "A Ecoty conecta empresários brasileiros às oportunidades do Paraguai. Faz o estudo de viabilidade, abre a empresa, cuida da migração e estrutura projetos de incentivo, como maquila e zona franca, com um Project Leader dedicado do começo ao fim.",
+  "para_quem": "Empresas brasileiras que avaliam produzir, vender ou investir no Paraguai.",
+  "diferenciais": [
+   "Project Leader dedicado, com relatório semanal",
+   "Hub com mais de 600 prestadores de serviço na Zona Franca Internacional",
+   "Imersão de 4 dias no Paraguai para conhecer empresas instaladas"
+  ],
+  "solucoes": [
+   {
+    "titulo": "Apresentação do Paraguai",
+    "descricao": "Reunião de 1 hora sobre economia, benefícios fiscais e oportunidades."
+   },
+   {
+    "titulo": "Estudo de viabilidade",
+    "descricao": "Análise do negócio entre Brasil e Paraguai: tributação, estrutura jurídica e potencial."
+   },
+   {
+    "titulo": "Abertura de empresa",
+    "descricao": "EAS, S.A., S.R.L. ou holding, com licenças e contas bancárias."
+   },
+   {
+    "titulo": "Migração",
+    "descricao": "Investor Pass ou fluxo normal, com acompanhamento nos órgãos."
+   },
+   {
+    "titulo": "Projetos de incentivo",
+    "descricao": "Zonas francas e regime de maquila até a aprovação final."
+   }
+  ],
+  "segmentos": [
+   "Indústria",
+   "Comércio exterior",
+   "Serviços e tecnologia",
+   "Startups",
+   "Investimentos"
+  ],
+  "regioes": "Paraguai e Brasil",
+  "ano_de_fundacao": null,
+  "clientes_ativos": null
+ },
+ {
+  "id": "fc669fee-7cbf-4f5b-ae53-e74a2f00f16c",
+  "nome": "InteliDesk",
+  "encontrada": true,
+  "teste": false,
+  "fontes": [
+   "https://www.intelidesk.com.br"
+  ],
+  "chamada": "Atendimento omnichannel com WhatsApp, Instagram e chatbots com IA",
+  "o_que_faz": "O InteliDesk é uma plataforma de atendimento que reúne WhatsApp, Instagram, Telegram, Messenger e o chat do site em uma só tela. Permite vários atendentes no mesmo número, chatbots com IA para triagem, disparos em massa e integração com ERP e CRM.",
+  "para_quem": "Empresas B2B, clínicas, agências e imobiliárias com equipe de atendimento.",
+  "diferenciais": [
+   "Vários atendentes no mesmo número de WhatsApp",
+   "Integração com ERPs e CRMs como Bling, RD e ActiveCampaign",
+   "API REST e webhooks para sistemas próprios",
+   "Teste grátis de 7 dias"
+  ],
+  "solucoes": [
+   {
+    "titulo": "Painel omnichannel",
+    "descricao": "WhatsApp, Instagram, Telegram, Messenger e chat do site em uma tela."
+   },
+   {
+    "titulo": "Chatbots com IA",
+    "descricao": "Fluxos automáticos de triagem e autoatendimento."
+   },
+   {
+    "titulo": "Fila de atendimento",
+    "descricao": "Distribuição por ordem de chegada ou por setor."
+   },
+   {
+    "titulo": "Disparos e campanhas",
+    "descricao": "Comunicados para a base de clientes, com agendamento."
+   },
+   {
+    "titulo": "Integração com ERP e CRM",
+    "descricao": "Mensagens e avisos enviados a partir do sistema da empresa."
+   }
+  ],
+  "segmentos": [
+   "Empresas B2B",
+   "Clínicas",
+   "Agências",
+   "Imobiliárias"
+  ],
+  "regioes": "Brasil",
+  "ano_de_fundacao": null,
+  "clientes_ativos": 520
+ },
+ {
+  "id": "21cc54ff-f2da-4dd1-8cb1-4f3c2027f4e6",
+  "nome": "Marcomim Advocacia Empresarial",
+  "encontrada": true,
+  "teste": false,
+  "fontes": [
+   "https://empresarial.marcomim.adv.br",
+   "https://empresarial.marcomim.adv.br/nossa-historia/"
+  ],
+  "chamada": "Advocacia empresarial para prevenir riscos trabalhistas e tributários",
+  "o_que_faz": "A Marcomim Advocacia Empresarial é a área de assessoria a empresas de um escritório com 30 anos de história. Atua com contratos, registro de marca, compliance e estratégias tributárias, com foco em prevenção e em resolver sem ir ao Judiciário.",
+  "para_quem": "Empresas de educação, tecnologia e novos mercados, como energia limpa, inteligência artificial e marketing digital.",
+  "diferenciais": [
+   "Escritório com 30 anos e duas gerações de advogados",
+   "Uso de inteligência artificial no trabalho jurídico",
+   "Foco em prevenção e orientação"
+  ],
+  "solucoes": [
+   {
+    "titulo": "Assessoria empresarial",
+    "descricao": "Orientação jurídica contínua para a empresa."
+   },
+   {
+    "titulo": "Contratos e marcas",
+    "descricao": "Todos os tipos de contrato e registro de marca."
+   },
+   {
+    "titulo": "Compliance",
+    "descricao": "Boas práticas para reduzir riscos legais."
+   },
+   {
+    "titulo": "Tributário",
+    "descricao": "Estratégias para uma carga tributária mais justa."
+   },
+   {
+    "titulo": "Trabalhista",
+    "descricao": "Prevenção de riscos nas relações de trabalho."
+   }
+  ],
+  "segmentos": [
+   "Educação",
+   "Tecnologia",
+   "Energia limpa",
+   "Marketing digital"
+  ],
+  "regioes": "Brasil",
+  "ano_de_fundacao": null,
+  "clientes_ativos": null
+ },
+ {
+  "id": "271de8f6-0f34-45f9-b9c7-451e1721e836",
+  "nome": "Oferta Nacional",
+  "encontrada": true,
+  "teste": false,
+  "fontes": [
+   "Reunião Oferta Nacional e Wise Makers (gravação enviada em 06/12/2026)"
+  ],
+  "chamada": "Plataforma B2B para indústrias brasileiras venderem no exterior",
+  "o_que_faz": "A Oferta Nacional está construindo uma plataforma de negócios internacionais para marcas brasileiras. A indústria vende pela plataforma, em português, inglês e espanhol, e a Oferta Nacional organiza a logística com parceiros locais e operadores internacionais. Com marca registrada fora do Brasil, pode atuar como importadora e distribuidora oficial das marcas parceiras.",
+  "para_quem": "Indústrias brasileiras com marca própria que querem vender para outros países, começando pelo Mercosul e pelos Estados Unidos.",
+  "diferenciais": [
+   "Plataforma em português, inglês e espanhol",
+   "Marca registrada no exterior, para atuar como distribuidora oficial",
+   "Time com experiência em logística no Mercosul"
+  ],
+  "solucoes": [
+   {
+    "titulo": "Vendas internacionais",
+    "descricao": "Catálogo e venda B2B para outros países pela plataforma."
+   },
+   {
+    "titulo": "Logística internacional",
+    "descricao": "Parceiros logísticos locais e operadores internacionais de entrega."
+   },
+   {
+    "titulo": "Distribuição oficial",
+    "descricao": "Importação e distribuição das marcas parceiras no país de destino."
+   },
+   {
+    "titulo": "Oferta Nacional Pay",
+    "descricao": "Conta PJ para vender e receber pela plataforma, em desenvolvimento."
+   }
+  ],
+  "segmentos": [],
+  "regioes": "Brasil, Mercosul e Estados Unidos",
+  "ano_de_fundacao": null,
+  "clientes_ativos": null
+ },
+ {
+  "id": "feb14d29-b983-46f9-8f88-a7aa97e35823",
+  "nome": "Alexandre Alves",
+  "encontrada": false,
+  "teste": false,
+  "fontes": [
+   "Informação do gerente de parcerias em 06/12/2026"
+  ],
+  "chamada": null,
+  "o_que_faz": "Alexandre Alves atua por conta própria, sem empresa, e indica empresas para a rede do Wise Partners.",
+  "para_quem": null,
+  "diferenciais": [],
+  "solucoes": [],
+  "segmentos": [],
+  "regioes": null,
+  "ano_de_fundacao": null,
+  "clientes_ativos": null
  }
 ]
