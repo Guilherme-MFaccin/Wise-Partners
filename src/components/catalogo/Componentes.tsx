@@ -30,14 +30,18 @@ export function AvatarEmpresa({ nome, caminho, tamanho = "md", className }: { no
 
 // Capa da empresa (05/12/2026, migração 60): a imagem do site da empresa atrás da logo, no cartão e na página.
 // Sem imagem (ou se ela falhar), um degradê com os tokens da marca, para os cartões manterem a mesma altura.
-export function CapaEmpresa({ caminho, className }: { caminho: string | null | undefined; className?: string }) {
-  const [falhou, setFalhou] = useState(false);
+// Nenhuma empresa fica sem capa (06/12/2026): sem banner próprio, ou se ele não abrir, entra a imagem da área da categoria
+// principal (public/comunidade/_areas/<area>.jpg). O degradê fica só para o caso de nenhuma imagem abrir.
+export function CapaEmpresa({ caminho, area, className }: { caminho: string | null | undefined; area?: string | null; className?: string }) {
+  const propria = urlImagemEmpresa(caminho);
+  const fontes = [propria, `/comunidade/_areas/${area || "outros"}.jpg`].filter(Boolean) as string[];
+  const [tentativa, setTentativa] = useState(0);
   const [carregou, setCarregou] = useState(false);
-  const url = !falhou ? urlImagemEmpresa(caminho) : null;
+  const url = fontes[tentativa] ?? null;
   return (
     <div aria-hidden className={cn("relative overflow-hidden bg-[linear-gradient(135deg,hsl(var(--primary)/0.28),hsl(var(--muted))_70%)]", className)}>
       {url && (
-        <img src={url} alt="" loading="lazy" decoding="async" onLoad={() => setCarregou(true)} onError={() => setFalhou(true)}
+        <img key={url} src={url} alt="" loading="lazy" decoding="async" onLoad={() => setCarregou(true)} onError={() => { setCarregou(false); setTentativa((t) => t + 1); }}
           className={cn("absolute inset-0 h-full w-full object-cover transition-opacity duration-300 motion-reduce:transition-none", carregou ? "opacity-100" : "opacity-0")} />
       )}
     </div>

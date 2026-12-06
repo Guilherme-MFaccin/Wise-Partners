@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { toastErro } from "@/lib/erros";
+import { type InfoCategoria } from "@/lib/areasCategoria";
 
 // Catálogo de parceiros (FO-19). Quem oferece: Elite e clientes do grupo. Quem vê e usa: Premium, Elite e clientes do grupo.
 export type OfertaCatalogo = {
@@ -183,6 +184,23 @@ export function useCategoriasLista() {
       const { data, error } = await supabase.from("categorias").select("id, nome, tipo").eq("ativa", true).order("nome");
       if (error) throw error;
       return (data ?? []) as { id: string; nome: string; tipo: string }[];
+    },
+  });
+}
+
+// Nome curto e área de cada categoria (migração 61), para o filtro e o cartão da Comunidade
+export function useMapaCategorias() {
+  return useQuery({
+    queryKey: ["categorias", "areas"],
+    staleTime: 30 * 60_000,
+    queryFn: async () => {
+      const { data, error } = await supabase.from("categorias").select("nome, nome_curto, area");
+      if (error) throw error;
+      const mapa = new Map<string, InfoCategoria>();
+      for (const c of (data ?? []) as { nome: string; nome_curto: string | null; area: string | null }[]) {
+        mapa.set(c.nome, { curto: c.nome_curto?.trim() || c.nome, area: c.area || "outros" });
+      }
+      return mapa;
     },
   });
 }

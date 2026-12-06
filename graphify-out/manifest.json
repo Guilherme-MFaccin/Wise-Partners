@@ -150,15 +150,15 @@
     "semantic_hash": "6ea476be1c8fd47089ad41bcc51c0dbf"
   },
   "src/components/catalogo/Componentes.tsx": {
-    "mtime": 1796492953.5902605,
-    "seen": 1796493037.4347298,
-    "ast_hash": "93da5377dbfe08c8a4c0a07050069e26",
+    "mtime": 1796584418.6608973,
+    "seen": 1796585413.4340098,
+    "ast_hash": "897127a8cba3bc8006b975a920c9eec3",
     "semantic_hash": ""
   },
   "src/components/catalogo/dados.ts": {
-    "mtime": 1796492545.382341,
-    "seen": 1796493037.4347336,
-    "ast_hash": "b16546914a3cb76fa2b4ae931e3bfe8d",
+    "mtime": 1796584353.6133971,
+    "seen": 1796585413.434013,
+    "ast_hash": "ecd2a5e718eccab94f0137c175bffeb2",
     "semantic_hash": ""
   },
   "src/components/comissoes/ComissaoItem.tsx": {
@@ -1116,9 +1116,9 @@
     "semantic_hash": "a9b0597014a845c7f481c8cf93af26b9"
   },
   "src/pages/parceiro/catalogo/Catalogo.tsx": {
-    "mtime": 1796492566.572391,
-    "seen": 1796493037.4349506,
-    "ast_hash": "db164167f59a3a8fea61e1c487592805",
+    "mtime": 1796584418.663175,
+    "seen": 1796585413.4342198,
+    "ast_hash": "010f3a4f654179d896d1ecf490b853f4",
     "semantic_hash": ""
   },
   "src/pages/parceiro/catalogo/Pedidos.tsx": {
@@ -1794,9 +1794,9 @@
     "semantic_hash": "a511c6a74dc2d2da16940b98d123faf6"
   },
   "docs/DEPLOY_PROVISORIO.md": {
-    "mtime": 1796493536.8336897,
-    "seen": 1796571701.5014162,
-    "ast_hash": "71d5d9add7b040320c1b947c2b79ef7e",
+    "mtime": 1796583582.469083,
+    "seen": 1796585413.4343657,
+    "ast_hash": "1125bdcf6bb2154cfcd1bc98840e55a7",
     "semantic_hash": ""
   },
   "docs/LANDING_CLIENTES.md": {
@@ -2070,15 +2070,15 @@
     "semantic_hash": ""
   },
   "scripts/paginas-comunidade/paginas.json": {
-    "mtime": 1796571628.2393942,
-    "seen": 1796571701.501083,
-    "ast_hash": "8471475601cdfc068580e728128720ba",
+    "mtime": 1796585344.134626,
+    "seen": 1796585413.4339879,
+    "ast_hash": "1ff9aa64b8871021e4c3e9b9e90775d2",
     "semantic_hash": ""
   },
   "src/components/catalogo/PaginaEmpresa.tsx": {
-    "mtime": 1796492741.797116,
-    "seen": 1796493037.4347322,
-    "ast_hash": "0f736fa216f667a3ea309422363f84ac",
+    "mtime": 1796584418.6612642,
+    "seen": 1796585413.434012,
+    "ast_hash": "f494c06d2b8eb843f7b1b9953fdb607e",
     "semantic_hash": ""
   },
   "src/components/comum/AulasWise.tsx": {
@@ -2154,9 +2154,9 @@
     "semantic_hash": ""
   },
   "tests/db/ofertas_ia_contato.test.ts": {
-    "mtime": 1795975068.8693712,
-    "seen": 1795975404.3049448,
-    "ast_hash": "b8de7b8a9d8decf67ac3df9955401851",
+    "mtime": 1796584972.354466,
+    "seen": 1796585413.4343348,
+    "ast_hash": "c170976defa1073db1891dbace32ef4b",
     "semantic_hash": ""
   },
   "src/components/base-ativa/Propostas.tsx": {
@@ -2523,6 +2523,36 @@
     "mtime": 1796571657.318112,
     "seen": 1796571701.5010757,
     "ast_hash": "1c44240fa18c75be5acfe122f056f8a0",
+    "semantic_hash": ""
+  },
+  "scripts/comunidade-ajustes/ajustes_20261206b.sql": {
+    "mtime": 1796585388.2651477,
+    "seen": 1796585413.4339762,
+    "ast_hash": "4a4cfeeda510df93a1daf5385107c8a6",
+    "semantic_hash": ""
+  },
+  "scripts/paginas-comunidade/capas_creditos.json": {
+    "mtime": 1796584697.8166833,
+    "seen": 1796585413.433983,
+    "ast_hash": "d7542b2df3487a7ad51a04173a8fa1a8",
+    "semantic_hash": ""
+  },
+  "src/lib/areasCategoria.ts": {
+    "mtime": 1796584344.2571104,
+    "seen": 1796585413.4341598,
+    "ast_hash": "b6a006e6b38c1e90c8b84533fe7ac650",
+    "semantic_hash": ""
+  },
+  "supabase/migrations/20261206000061_categorias_areas.sql": {
+    "mtime": 1796584332.28911,
+    "seen": 1796585413.4343104,
+    "ast_hash": "2149aad9e5a634d8724ca8ee36e24b18",
+    "semantic_hash": ""
+  },
+  "tests/db/categorias_areas.test.ts": {
+    "mtime": 1796584721.028549,
+    "seen": 1796585413.4343193,
+    "ast_hash": "ca296cb956ba066b89c164b65abc8b22",
     "semantic_hash": ""
   },
   "package-lock.json": {

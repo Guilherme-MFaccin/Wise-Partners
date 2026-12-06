@@ -39,7 +39,7 @@ describe("Contato lido pela IA", () => {
           $2::jsonb, '[]'::jsonb, $3::jsonb, $4::jsonb, array[$5::uuid], 'reuniao_realizada', null) r`, [
         P.D,
         JSON.stringify({ resumo: "Reunião boa.", decisoes: ["Seguir"], pendencias_wise: [], pendencias_parceiro: [], proximo_passo: null, lido_pela_ia: true }),
-        JSON.stringify({ descricao: "Enviar a proposta", data: "2026-12-05", responsavel_id: U.parcerias }),
+        JSON.stringify({ descricao: "Enviar a proposta", data: new Date(Date.now() + 30 * 864e5).toISOString().slice(0, 10), responsavel_id: U.parcerias }),
         JSON.stringify([{ titulo: "Agendar a conversa " + String.fromCharCode(8212) + " com o sócio", prazo: "2026-12-03", responsavel_id: U.parcerias }, { titulo: " ", prazo: null, responsavel_id: null }]),
         aberta.id,
       ])).r;

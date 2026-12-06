@@ -10,7 +10,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { AvatarEmpresa, CapaEmpresa, DialogoParceria } from "@/components/catalogo/Componentes";
 import { SeloNivelComunidade } from "@/components/catalogo/PaginaEmpresa";
-import { useAcessoHub, useComunidadeParceiros, type ParceiroComunidade } from "@/components/catalogo/dados";
+import { useAcessoHub, useComunidadeParceiros, useMapaCategorias, type ParceiroComunidade } from "@/components/catalogo/dados";
+import { AREAS_CATEGORIA, infoCategoria, rotuloArea, type InfoCategoria } from "@/lib/areasCategoria";
 
 // Comunidade Wise Partners (28/11/2026, respostas T1 e X2): vitrine de parceiros no modelo de hub de soluções.
 // A empresa busca pelo que precisa, começa pela dor ou filtra por categoria, nível e selo, abre a página do parceiro e fala
@@ -110,19 +111,19 @@ function AvisoAcesso({ aoPedirParceria }: { aoPedirParceria: () => void }) {
   );
 }
 
-function CartaoParceiro({ p, base }: { p: ParceiroComunidade; base: string }) {
+function CartaoParceiro({ p, base, mapa }: { p: ParceiroComunidade; base: string; mapa?: Map<string, InfoCategoria> }) {
   const anos = p.ano_fundacao ? Math.max(0, new Date().getFullYear() - p.ano_fundacao) : null;
   return (
     <li className="flex min-w-0">
       <Link to={`${base}/${p.parceiro_id}`}
         className="pressionavel group flex w-full min-w-0 flex-col overflow-hidden rounded-[18px] border border-white/10 bg-card transition-colors hover:border-menta-500/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-        <CapaEmpresa caminho={p.banner_caminho} className="h-24 shrink-0" />
+        <CapaEmpresa caminho={p.banner_caminho} area={p.categoria ? infoCategoria(mapa, p.categoria).area : null} className="h-24 shrink-0" />
         <div className="flex flex-1 flex-col px-5 pb-5">
           <div className="-mt-7 flex items-end justify-between gap-3">
             <AvatarEmpresa nome={p.nome} caminho={p.logo_caminho} tamanho="lg" className="relative shadow-sm ring-[3px] ring-card" />
             <SeloNivelComunidade nivel={p.nivel} tipo={p.tipo} />
           </div>
-          {p.categoria && <p className="mt-4 text-[11px] font-semibold uppercase tracking-[0.08em] text-muted-foreground">{p.categoria}</p>}
+          {p.categoria && <p className="mt-4 text-[11px] font-semibold uppercase tracking-[0.08em] text-muted-foreground">{infoCategoria(mapa, p.categoria).curto}</p>}
           <h3 className="mt-1 break-words text-[1.1875rem] font-semibold leading-snug tracking-[-0.014em]">{p.nome}</h3>
           {p.chamada && p.chamada !== p.categoria && <p className="mt-0.5 line-clamp-2 text-sm text-muted-foreground">{p.chamada}</p>}
           {(p.cliente_grupo || p.ofertas > 0 || p.propria) && (
@@ -148,16 +149,26 @@ function CartaoParceiro({ p, base }: { p: ParceiroComunidade; base: string }) {
 // Contagens facetadas (30/11/2026): cada número conta as empresas que aparecem se você clicar ali, respeitando os outros filtros já
 // ligados. Antes cada número contava a base inteira e o resultado parecia não bater ("Parceiros 29" e só 2 na tela).
 type Faceta = "tipo" | "nivel" | "categoria" | "selo";
-function Filtros({ contar, tipo, setTipo, nivel, setNivel, categoria, setCategoria, selo, setSelo }: {
+// Categorias em dois níveis (06/12/2026): primeiro as áreas, curtas e poucas; ao escolher uma área, as categorias dela aparecem
+// logo abaixo, com o nome curto. Os números seguem a mesma regra das outras facetas.
+function Filtros({ contar, tipo, setTipo, nivel, setNivel, area, categoria, setArea, setCategoria, selo, setSelo, mapa }: {
   contar: (ignorar: Faceta) => ParceiroComunidade[]; tipo: string; setTipo: (v: string) => void; nivel: string; setNivel: (v: string) => void;
-  categoria: string; setCategoria: (v: string) => void; selo: string; setSelo: (v: string) => void;
+  area: string; categoria: string; setArea: (v: string) => void; setCategoria: (v: string) => void; selo: string; setSelo: (v: string) => void;
+  mapa?: Map<string, InfoCategoria>;
 }) {
   const semCategoria = contar("categoria");
-  const contagem = useMemo(() => {
-    const m = new Map<string, number>();
-    for (const p of semCategoria) for (const c of new Set(p.categorias)) m.set(c, (m.get(c) ?? 0) + 1);
-    return [...m.entries()].sort((a, b) => a[0].localeCompare(b[0], "pt-BR"));
-  }, [semCategoria]);
+  const areaAberta = area || (categoria ? infoCategoria(mapa, categoria).area : "");
+  const { porArea, subcategorias } = useMemo(() => {
+    const areas = new Map<string, number>();
+    const subs = new Map<string, number>();
+    for (const p of semCategoria) {
+      for (const a of new Set(p.categorias.map((c) => infoCategoria(mapa, c).area))) areas.set(a, (areas.get(a) ?? 0) + 1);
+      for (const c of new Set(p.categorias)) if (infoCategoria(mapa, c).area === areaAberta) subs.set(c, (subs.get(c) ?? 0) + 1);
+    }
+    const lista = [...subs.entries()].sort((a, b) => infoCategoria(mapa, a[0]).curto.localeCompare(infoCategoria(mapa, b[0]).curto, "pt-BR"));
+    return { porArea: areas, subcategorias: lista };
+  }, [semCategoria, mapa, areaAberta]);
+  const areas = AREAS_CATEGORIA.filter((a) => (porArea.get(a.id) ?? 0) > 0 || a.id === areaAberta);
   const semTipo = contar("tipo");
   const semNivel = contar("nivel");
   const semSelo = contar("selo");
@@ -187,9 +198,18 @@ function Filtros({ contar, tipo, setTipo, nivel, setNivel, categoria, setCategor
         {niveis.map((n) => <div key={n.id}>{opcao(nivel === n.id, n.rotulo, porNivel(n.id), () => setNivel(nivel === n.id ? "" : n.id))}</div>)}
       </section>}
       <section aria-labelledby="f-cat" className="rounded-[14px] border border-white/10 bg-card p-3">
-        <h2 id="f-cat" className="px-1 pb-2 text-sm font-semibold">Categoria</h2>
-        {opcao(!categoria, "Todas as categorias", semCategoria.length, () => setCategoria(""))}
-        {contagem.map(([c, n]) => <div key={c}>{opcao(categoria === c, c, n, () => setCategoria(categoria === c ? "" : c))}</div>)}
+        <h2 id="f-cat" className="px-1 pb-2 text-sm font-semibold">Área</h2>
+        {opcao(!areaAberta, "Todas as áreas", semCategoria.length, () => setArea(""))}
+        {areas.map((a) => (
+          <div key={a.id}>
+            {opcao(areaAberta === a.id && !categoria, a.rotulo, porArea.get(a.id) ?? 0, () => setArea(areaAberta === a.id && !categoria ? "" : a.id))}
+            {areaAberta === a.id && subcategorias.length > 1 && (
+              <div role="group" aria-label={`Categorias de ${a.rotulo}`} className="mb-1 ml-3 border-l border-white/10 pl-2">
+                {subcategorias.map(([c, n]) => <div key={c}>{opcao(categoria === c, infoCategoria(mapa, c).curto, n, () => setCategoria(categoria === c ? "" : c))}</div>)}
+              </div>
+            )}
+          </div>
+        ))}
       </section>
       {(ofertas > 0 || clientes > 0 || selo) && <section aria-labelledby="f-selo" className="rounded-[14px] border border-white/10 bg-card p-3">
         <h2 id="f-selo" className="px-1 pb-2 text-sm font-semibold">Selos</h2>
@@ -210,6 +230,8 @@ export default function Catalogo({ interno = false, acoes }: { interno?: boolean
   const [filtrosAbertos, setFiltrosAbertos] = useState(false);
   const busca = params.get("busca") ?? "";
   const categoria = params.get("categoria") ?? "";
+  const area = params.get("area") ?? "";
+  const mapa = useMapaCategorias().data;
   const dor = params.get("dor") ?? "";
   const nivel = params.get("nivel") ?? "";
   const tipo = params.get("tipo") ?? "";
@@ -217,8 +239,9 @@ export default function Catalogo({ interno = false, acoes }: { interno?: boolean
   const mudar = (k: string, v: string) => setParams((atual) => {
     const n = new URLSearchParams(atual);
     if (v) n.set(k, v); else n.delete(k);
-    if (k === "dor" && v) n.delete("categoria");
-    if (k === "categoria" && v) n.delete("dor");
+    if (k === "dor" && v) { n.delete("categoria"); n.delete("area"); }
+    if ((k === "categoria" || k === "area") && v) n.delete("dor");
+    if (k === "area") n.delete("categoria");
     return n;
   }, { replace: true });
 
@@ -226,12 +249,13 @@ export default function Catalogo({ interno = false, acoes }: { interno?: boolean
   const termo = busca.trim().toLowerCase();
   const categoriasDor = DORES.find((d) => d.id === dor)?.categorias ?? null;
   const combina = (p: ParceiroComunidade, ignorar?: Faceta) =>
-    (ignorar === "categoria" || !categoria || p.categorias.includes(categoria))
+    (ignorar === "categoria" || ((!area || p.categorias.some((c) => infoCategoria(mapa, c).area === area))
+      && (!categoria || p.categorias.includes(categoria))))
     && (!categoriasDor || p.categorias.some((c) => categoriasDor.includes(c)))
     && (ignorar === "tipo" || !tipo || p.tipo === tipo)
     && (ignorar === "nivel" || !nivel || p.nivel === nivel)
     && (ignorar === "selo" || !selo || (selo === "condicoes" ? p.ofertas > 0 : p.cliente_grupo))
-    && (!termo || `${p.nome} ${p.chamada ?? ""} ${p.o_que_faz ?? ""} ${p.para_quem ?? ""} ${p.categorias.join(" ")}`.toLowerCase().includes(termo));
+    && (!termo || `${p.nome} ${p.chamada ?? ""} ${p.o_que_faz ?? ""} ${p.para_quem ?? ""} ${p.categorias.join(" ")} ${p.categorias.map((c) => infoCategoria(mapa, c).curto).join(" ")}`.toLowerCase().includes(termo));
   const visiveis = parceiros.filter((p) => combina(p));
   const contar = (ignorar: Faceta) => parceiros.filter((p) => combina(p, ignorar));
   // Filtros ligados, em linguagem simples, cada um com o seu botão de tirar
@@ -240,7 +264,8 @@ export default function Catalogo({ interno = false, acoes }: { interno?: boolean
     dor && { k: "dor", rotulo: DORES.find((d) => d.id === dor)?.rotulo ?? dor },
     tipo && { k: "tipo", rotulo: TIPOS_COMUNIDADE.find((t) => t.id === tipo)?.rotulo ?? tipo },
     nivel && { k: "nivel", rotulo: NIVEIS_COMUNIDADE.find((n) => n.id === nivel)?.rotulo ?? nivel },
-    categoria && { k: "categoria", rotulo: categoria },
+    area && !categoria && { k: "area", rotulo: rotuloArea(area) },
+    categoria && { k: "categoria", rotulo: infoCategoria(mapa, categoria).curto },
     selo && { k: "selo", rotulo: selo === "condicoes" ? "Ofertas especiais" : "Cliente do Grupo Tríade" },
   ].filter(Boolean) as { k: string; rotulo: string }[];
   const podeOfertar = !!acesso.data?.ofertar;
@@ -252,8 +277,8 @@ export default function Catalogo({ interno = false, acoes }: { interno?: boolean
     return <div>{cab}<Vazio titulo="Sem empresa vinculada">O seu usuário não está ligado a uma empresa da comunidade. Fale com a Wise para revisar o acesso.</Vazio></div>;
   }
 
-  const filtros = <Filtros contar={contar} tipo={tipo} setTipo={(v) => mudar("tipo", v)} nivel={nivel} setNivel={(v) => mudar("nivel", v)} categoria={categoria}
-    setCategoria={(v) => { mudar("categoria", v); setFiltrosAbertos(false); }} selo={selo} setSelo={(v) => mudar("selo", v)} />;
+  const filtros = <Filtros contar={contar} tipo={tipo} setTipo={(v) => mudar("tipo", v)} nivel={nivel} setNivel={(v) => mudar("nivel", v)} area={area} categoria={categoria}
+    setArea={(v) => mudar("area", v)} setCategoria={(v) => { mudar("categoria", v); if (v) setFiltrosAbertos(false); }} selo={selo} setSelo={(v) => mudar("selo", v)} mapa={mapa} />;
 
   return (
     <div>
@@ -314,7 +339,7 @@ export default function Catalogo({ interno = false, acoes }: { interno?: boolean
             </Vazio>
           )}
           {lista.isSuccess && visiveis.length > 0 && (
-            <ul className="grid gap-4 sm:grid-cols-2 2xl:grid-cols-3">{visiveis.map((p) => <CartaoParceiro key={p.parceiro_id} p={p} base={base} />)}</ul>
+            <ul className="grid gap-4 sm:grid-cols-2 2xl:grid-cols-3">{visiveis.map((p) => <CartaoParceiro key={p.parceiro_id} p={p} base={base} mapa={mapa} />)}</ul>
           )}
         </div>
       </div>

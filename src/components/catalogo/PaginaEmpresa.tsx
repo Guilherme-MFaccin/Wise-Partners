@@ -6,7 +6,8 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { AvatarEmpresa, CapaEmpresa, DialogoPedido } from "@/components/catalogo/Componentes";
-import { usePedirContato, type OfertaCatalogo, type OfertaPerfil, type PerfilComunidade } from "@/components/catalogo/dados";
+import { useMapaCategorias, usePedirContato, type OfertaCatalogo, type OfertaPerfil, type PerfilComunidade } from "@/components/catalogo/dados";
+import { infoCategoria } from "@/lib/areasCategoria";
 import { semTravessao } from "@/lib/formato";
 import { cn } from "@/lib/utils";
 
@@ -115,6 +116,7 @@ export function CartaoOfertaEspecial({ o, liberada, aoPedir }: { o: Pick<OfertaP
 // modo: "visitante" (empresa logada vendo outra), "propria" (a empresa vendo a própria página) ou "interno" (time da Wise)
 export function PaginaEmpresa({ p, modo, lateral }: { p: PerfilComunidade; modo: "visitante" | "propria" | "interno"; lateral?: ReactNode }) {
   const [contato, setContato] = useState(false);
+  const mapa = useMapaCategorias().data;
   const [pedindo, setPedindo] = useState<OfertaCatalogo | null>(null);
   const anos = p.ano_fundacao ? Math.max(0, new Date().getFullYear() - p.ano_fundacao) : null;
   const desde = new Date(`${p.desde}T12:00:00`).toLocaleDateString("pt-BR", { month: "long", year: "numeric" });
@@ -133,7 +135,7 @@ export function PaginaEmpresa({ p, modo, lateral }: { p: PerfilComunidade; modo:
 
   return (
     <div>
-      <CapaEmpresa caminho={p.banner_caminho} className="h-32 rounded-[22px] sm:h-44 lg:h-52" />
+      <CapaEmpresa caminho={p.banner_caminho} area={p.categorias[0] ? infoCategoria(mapa, p.categorias[0]).area : null} className="h-32 rounded-[22px] sm:h-44 lg:h-52" />
       <header className="mb-5 flex flex-col gap-3 px-1 sm:px-6">
         <AvatarEmpresa nome={p.nome} caminho={p.logo_caminho} tamanho="lg" className="relative -mt-9 h-[4.5rem] w-[4.5rem] rounded-[16px] shadow-sm ring-4 ring-background sm:-mt-12 sm:h-24 sm:w-24 sm:rounded-[20px]" />
         <div className="min-w-0 flex-1">
@@ -167,7 +169,7 @@ export function PaginaEmpresa({ p, modo, lateral }: { p: PerfilComunidade; modo:
                 </ul>
               </>
             )}
-            {p.categorias.length > 0 && <div className="mt-5 flex flex-wrap gap-1.5">{p.categorias.map((c) => <Pilula key={c}>{c}</Pilula>)}</div>}
+            {p.categorias.length > 0 && <div className="mt-5 flex flex-wrap gap-1.5">{p.categorias.map((c) => <Pilula key={c}>{infoCategoria(mapa, c).curto}</Pilula>)}</div>}
           </Secao>
 
           {fatos.some(([, v]) => v) && (
