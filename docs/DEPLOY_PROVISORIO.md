@@ -277,3 +277,11 @@ Variáveis: `SUPABASE_ACCESS_TOKEN`, `NETLIFY_AUTH_TOKEN` e o Reference ID (`REF
 - Páginas da Comunidade geradas por `scripts/paginas-comunidade/gerar_sql.py` para as 8 empresas ajustadas (BAS e Oferta Nacional a partir das reuniões).
 - Site publicado com logo e capa das 6 empresas com site; imagens de Setto e Wise removidas.
 - Conferido: site no ar igual ao build, imagens servidas como imagem, função do robô respondendo.
+
+## Publicação de 06/12/2026, noite (categorias em áreas, capas e páginas completas da Comunidade)
+
+- Migração 61 (`20261206000061_categorias_areas.sql`) aplicada e registrada: categorias com área e nome curto, novas subcategorias Atendimento e WhatsApp e Instalação no Paraguai.
+- Dados: `scripts/comunidade-ajustes/ajustes_20261206b.sql` aplicado. Alexandre Alves volta a aparecer como In Growth; Missão Consultoria, Sicredi Dexis, Oferta Nacional e In Growth ganharam capa; categorias das 36 empresas revistas.
+- Páginas das 36 empresas regravadas por `scripts/paginas-comunidade/gerar_sql.py` com os textos novos.
+- Site publicado com o filtro em dois níveis (área e subcategoria), nome curto no cartão e capa padrão por área para quem não tem banner.
+- Conferido: site no ar igual ao build, capas servidas como imagem, função do robô respondendo.
