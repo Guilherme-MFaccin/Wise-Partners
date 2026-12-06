@@ -269,3 +269,11 @@ Variáveis: `SUPABASE_ACCESS_TOKEN`, `NETLIFY_AUTH_TOKEN` e o Reference ID (`REF
 - Site publicado com as imagens em `public/comunidade/`: cartão da vitrine com capa e logo sobre ela, página da empresa com capa; sem imagem, iniciais e degradê.
 - Conferido: site no ar igual ao build (commit b3ae67f), imagens servidas como imagem, função do robô respondendo.
 - 13 empresas seguem sem imagem por falta de site confiável.
+
+## Publicação de 06/12/2026, tarde (ajustes da lista da Comunidade)
+
+- Sem migração nova (a produção segue na 60).
+- Dados: `scripts/comunidade-ajustes/ajustes_20261206.sql` aplicado. Saíram Elias, Arai Koshiba, a empresa de comércio exterior do Lenon Marcato, Registro Já, Wise e Setto Tecnologia, com os contatos exclusivos e o acesso de parceiro criado para a "Wise". O Edilson ficou só na Bioma Equilíbrio. Nomes, sites, cidades e categorias corrigidos (BAS Asesores y Asociados, Ambaction, InteliDesk, Marcomim Advocacia Empresarial, Alexandre Alves, Capitão Shop, Ecoty).
+- Páginas da Comunidade geradas por `scripts/paginas-comunidade/gerar_sql.py` para as 8 empresas ajustadas (BAS e Oferta Nacional a partir das reuniões).
+- Site publicado com logo e capa das 6 empresas com site; imagens de Setto e Wise removidas.
+- Conferido: site no ar igual ao build, imagens servidas como imagem, função do robô respondendo.
