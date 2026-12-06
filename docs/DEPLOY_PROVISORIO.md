@@ -285,3 +285,10 @@ Variáveis: `SUPABASE_ACCESS_TOKEN`, `NETLIFY_AUTH_TOKEN` e o Reference ID (`REF
 - Páginas das 36 empresas regravadas por `scripts/paginas-comunidade/gerar_sql.py` com os textos novos.
 - Site publicado com o filtro em dois níveis (área e subcategoria), nome curto no cartão e capa padrão por área para quem não tem banner.
 - Conferido: site no ar igual ao build, capas servidas como imagem, função do robô respondendo.
+
+## Dados de 06/12/2026, noite (níveis e etapas das empresas)
+
+- `scripts/comunidade-ajustes/niveis_etapas_20261206.sql` aplicado. Todas as empresas reais em Select (as 4 institucionais em Institucional C), PluggMe Hub em Premium, com motivo registrado para o scorecard não sobrescrever.
+- Etapas avançadas pelas conversas de novembro e dezembro (PluggMe Hub em Fechamento; Bioma e Marcomim em Proposta com o decisor; Agendor em Qualificação; BAS, Oferta Nacional e In Growth em Reunião realizada; Starmeta e Ecoty em Reunião agendada; InteliDesk em Retornou), com a data do fato como início da etapa.
+- Último contato atualizado pelas mensagens das empresas no WhatsApp e pelos contatos registrados; status recalculado (35 ativas, 1 morna).
+- Contas de demonstração não tocadas.
