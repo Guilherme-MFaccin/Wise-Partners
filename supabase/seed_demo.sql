@@ -852,3 +852,29 @@ begin
     ('demo-cli-3', '120363000000000090@g.us', 'Marcos', '5544999330001', false, 'documento', '[documento] Vendas por vendedor.xlsx', now() - interval '2 hours')
   on conflict (id) do nothing;
 end $$;
+
+-- Tarefas (07/12/2026, migração 64): a logo e o banner das empresas das tarefas e a sugestão que a IA interna escreve.
+-- A Doce Casa (1012) fica só com a logo, para o cartão mostrar a capa padrão quando a empresa não tem banner.
+update public.parceiros set logo_caminho = id || '/logo-demo.png', banner_caminho = id || '/banner-demo.jpg'
+ where id in ('d0000000-0000-4000-a000-000000001008', 'd0000000-0000-4000-a000-000000001009');
+update public.tarefas set sugestao_em = now() - interval '2 days', sugestao_tentativas = 1, sugestao = jsonb_build_object(
+    'passos', jsonb_build_array(
+      'Abrir Resultados e copiar os números do trimestre da Graf Print: indicações, reuniões e clientes fechados.',
+      'Separar na ficha da empresa, aba Conversas, os casos parados há mais de 30 dias.',
+      'Montar a pauta em três blocos: o que andou, o que travou e a jogada do próximo trimestre.'),
+    'mensagem', 'Oi, Lívia! Estou preparando a nossa revisão trimestral. Amanhã te mando a pauta com os números do trimestre e os casos que vale destravar juntos. Algum ponto que você quer incluir?')
+ where titulo = 'Preparar a pauta da revisão trimestral';
+update public.tarefas set sugestao_em = now() - interval '1 day', sugestao_tentativas = 1, sugestao = jsonb_build_object(
+    'passos', jsonb_build_array(
+      'Abrir a página da Doce Casa na Comunidade e conferir descrição, logo e condição para membros.',
+      'Ligar para o Caio e revisar com ele o que mudou na oferta.',
+      'Registrar o combinado na ficha da empresa, aba Conversas.'),
+    'mensagem', 'Oi, Caio! Quero revisar com você a página da Doce Casa na Comunidade Wise Partners. Tem 15 minutos hoje ou amanhã?')
+ where titulo = 'Revisar a ficha da Prateleira com o parceiro';
+update public.tarefas set sugestao_em = now() - interval '1 day', sugestao_tentativas = 1, sugestao = jsonb_build_object(
+    'passos', jsonb_build_array(
+      'Juntar os números do mês em Resultados: empresas novas, indicações e clientes fechados.',
+      'Listar os eventos do próximo mês com data e link de inscrição.',
+      'Escrever o comunicado em até cinco parágrafos curtos e publicar em Comunidade.'),
+    'mensagem', null)
+ where titulo = 'Montar o comunicado do mês';

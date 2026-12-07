@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
+import { toast } from "sonner";
 import { CalendarDays, Columns3, Filter, List, Plus, Search, X } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { Cabecalho } from "@/components/comum/Cabecalho";
@@ -126,6 +127,12 @@ export default function Tarefas() {
     const t = todas.find((x) => x.id === id);
     if (t && (t as any)[campo] !== valor) atualizar.mutate({ id, mudanca: { [campo]: valor } as Partial<Tarefa> });
   }
+  // Concluir pelo próprio cartão ou pela lista, com desfazer no aviso
+  function concluir(t: Tarefa, feito: boolean) {
+    const antes = t.status;
+    atualizar.mutate({ id: t.id, mudanca: { status: feito ? "feito" : "a_fazer" } });
+    if (feito) toast.success("Tarefa concluída", { description: t.titulo, action: { label: "Desfazer", onClick: () => atualizar.mutate({ id: t.id, mudanca: { status: antes } }) } });
+  }
   function novaNoGrupo(grupoId: string) {
     const campo = prefs.agrupar === "status" ? "status" : prefs.agrupar === "prioridade" ? "prioridade" : "responsavel_id";
     setNova({ [campo]: campo === "responsavel_id" && grupoId === SEM_RESP ? null : grupoId });
@@ -228,11 +235,11 @@ export default function Tarefas() {
       )}
       {q.isSuccess && (
         prefs.visao === "quadro" ? (
-          <Quadro grupos={grupos} hoje={hoje} pessoas={porPessoa} abrir={abrir}
+          <Quadro grupos={grupos} hoje={hoje} pessoas={porPessoa} abrir={abrir} concluir={concluir}
             mover={["status", "prioridade", "responsavel"].includes(prefs.agrupar) ? mover : undefined}
             novo={["status", "prioridade", "responsavel"].includes(prefs.agrupar) ? novaNoGrupo : undefined} />
         ) : prefs.visao === "lista" ? (
-          <Lista grupos={grupos} hoje={hoje} pessoas={porPessoa} abrir={abrir} concluir={(t, feito) => atualizar.mutate({ id: t.id, mudanca: { status: feito ? "feito" : "a_fazer" } })} />
+          <Lista grupos={grupos} hoje={hoje} pessoas={porPessoa} abrir={abrir} concluir={concluir} />
         ) : (
           <Calendario tarefas={filtradas} hoje={hoje} abrir={abrir} />
         )

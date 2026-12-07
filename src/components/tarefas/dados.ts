@@ -13,8 +13,12 @@ export type Tarefa = {
   grupo: "decidir" | "responder" | "acompanhar" | null; chave_regra: string | null; link: string | null; etiquetas: string[]; checklist: ItemChecklist[];
   inicio: string | null; prazo: string | null; ordem: number; concluida_em: string | null; resolvida_pela_regra: boolean;
   indicacao_id?: string | null;
-  created_at: string; updated_at: string; parceiro: { nome_fantasia: string } | null;
+  created_at: string; updated_at: string;
+  parceiro: { nome_fantasia: string; logo_caminho: string | null; banner_caminho: string | null } | null;
+  // Sugestão da IA interna (migração 64): de 2 a 4 passos e, quando a tarefa envolve falar com alguém, uma mensagem pronta
+  sugestao?: SugestaoTarefa | null; sugestao_em?: string | null; sugestao_tentativas?: number;
 };
+export type SugestaoTarefa = { passos: string[]; mensagem: string | null };
 export type Pessoa = { id: string; nome: string; papel: string };
 
 export const STATUS: { id: Status; rotulo: string; cor: string }[] = [
@@ -34,7 +38,7 @@ export const GRUPOS_REGRA: Record<string, string> = { decidir: "Decidir", respon
 export const rotuloStatus = (s: Status) => STATUS.find((x) => x.id === s)?.rotulo ?? s;
 export const rotuloPrioridade = (p: Prioridade) => PRIORIDADES.find((x) => x.id === p)?.rotulo ?? p;
 
-const SELECT = "*, parceiro:parceiros(nome_fantasia)";
+const SELECT = "*, parceiro:parceiros(nome_fantasia, logo_caminho, banner_caminho)";
 
 export function useTarefas() {
   const qc = useQueryClient();
@@ -49,6 +53,9 @@ export function useTarefas() {
   useEffect(() => { sync.mutate(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   return useQuery({
     queryKey: ["tarefas-lista"],
+    // Tarefa recém-criada ainda sem a sugestão da IA: confere de novo a cada 8 segundos, por até 15 minutos
+    refetchInterval: (query) => ((query.state.data as Tarefa[] | undefined) ?? []).some((t) => aberta(t) && !t.sugestao
+      && (t.sugestao_tentativas ?? 0) < 3 && Date.now() - Date.parse(t.created_at) < 15 * 60_000) ? 8000 : false,
     queryFn: async () => {
       const { data, error } = await supabase.from("tarefas" as any).select(SELECT)
         .or(`status.not.in.(feito,cancelada),updated_at.gte.${new Date(Date.now() - 30 * 86_400_000).toISOString().slice(0, 10)}`)
@@ -89,7 +96,7 @@ export function useAtualizarTarefa() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: async ({ id, mudanca }: { id: string; mudanca: Partial<Tarefa> }) => {
-      const { parceiro: _p, ...limpa } = mudanca as any;
+      const { parceiro: _p, sugestao: _s, sugestao_em: _e, sugestao_tentativas: _n, ...limpa } = mudanca as any;
       const { error } = await supabase.from("tarefas" as any).update(limpa).eq("id", id);
       if (error) throw error;
     },
@@ -125,6 +132,29 @@ export function useApagarTarefa() {
       if (error) throw error;
     },
     onSuccess: () => qc.invalidateQueries({ queryKey: ["tarefas-lista"] }),
+    onError: toastErro,
+  });
+}
+
+// Pede outra sugestão à IA interna para uma tarefa (a função confere se quem pediu enxerga a tarefa)
+export function useNovaSugestao() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (tarefaId: string) => {
+      const { data, error } = await supabase.functions.invoke("sugerir-tarefas", { body: { tarefa_id: tarefaId } });
+      if (error) {
+        let msg = error.message;
+        try {
+          const corpo = await (error as { context?: { json?: () => Promise<{ erro?: string }> } }).context?.json?.();
+          if (corpo?.erro) msg = corpo.erro;
+        } catch { /* mantém a mensagem original */ }
+        throw new Error(msg || "A IA não conseguiu sugerir agora.");
+      }
+      return (data as { sugestao: SugestaoTarefa | null }).sugestao;
+    },
+    onSuccess: (sugestao, tarefaId) => {
+      qc.setQueryData<Tarefa[]>(["tarefas-lista"], (l) => (l ?? []).map((t) => (t.id === tarefaId ? { ...t, sugestao, sugestao_em: new Date().toISOString() } : t)));
+    },
     onError: toastErro,
   });
 }

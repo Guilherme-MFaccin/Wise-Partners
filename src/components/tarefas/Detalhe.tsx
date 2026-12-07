@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { ArrowRight, Check, Loader2, Plus, Trash2, Workflow, X } from "lucide-react";
+import { ArrowRight, Check, Copy, Loader2, Plus, RefreshCw, Sparkles, Trash2, Workflow, X } from "lucide-react";
+import { AvatarEmpresa, CapaEmpresa } from "@/components/catalogo/Componentes";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
@@ -16,7 +17,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { toastErro } from "@/lib/erros";
 import { dataHora, semTravessao } from "@/lib/formato";
 import {
-  GRUPOS_REGRA, PRIORIDADES, STATUS, useApagarTarefa, useAtualizarTarefa, useComentar, useComentarios, useCriarTarefa, useParceirosLista,
+  GRUPOS_REGRA, PRIORIDADES, STATUS, aberta, useApagarTarefa, useAtualizarTarefa, useComentar, useComentarios, useCriarTarefa, useNovaSugestao, useParceirosLista,
   type Pessoa, type Prioridade, type Status, type Tarefa,
 } from "./dados";
 import { Avatar } from "./Visoes";
@@ -56,7 +57,8 @@ export function DetalheTarefa({ tarefa, pessoas, fechar }: { tarefa: Tarefa | nu
   return (
     <Sheet open={!!t} onOpenChange={(v) => !v && fechar()}>
       <SheetContent side="right" className="w-full overflow-y-auto border-white/10 bg-background p-0 sm:max-w-xl">
-        {t && (
+        {t && (<>
+          {t.parceiro && t.parceiro_id && <CabecalhoEmpresa parceiroId={t.parceiro_id} parceiro={t.parceiro} />}
           <div className="space-y-5 p-5">
             <div className="pr-8">
               <SheetTitle className="sr-only">{t.titulo}</SheetTitle>
@@ -75,6 +77,8 @@ export function DetalheTarefa({ tarefa, pessoas, fechar }: { tarefa: Tarefa | nu
                 <Button asChild size="sm" variant="outline"><Link to={t.link}>Abrir a oportunidade <ArrowRight /></Link></Button>
               </div>
             )}
+
+            <SugestaoIA t={t} />
 
             <div className="grid gap-4 sm:grid-cols-2">
               <CampoSelect id="t-status" rotulo="Estado" valor={t.status} opcoes={STATUS.map((s) => ({ v: s.id, r: s.rotulo }))} aoMudar={(v) => salvar({ status: v as Status })} />
@@ -139,9 +143,75 @@ export function DetalheTarefa({ tarefa, pessoas, fechar }: { tarefa: Tarefa | nu
               </Button>
             )}
           </div>
-        )}
+        </>)}
       </SheetContent>
     </Sheet>
+  );
+}
+
+// Topo do painel (07/12/2026): o banner da empresa, a logo e o nome, que leva à ficha
+function CabecalhoEmpresa({ parceiroId, parceiro }: { parceiroId: string; parceiro: NonNullable<Tarefa["parceiro"]> }) {
+  return (
+    <div>
+      <CapaEmpresa caminho={parceiro.banner_caminho} className="h-24" />
+      <div className="-mt-5 flex items-end gap-3 px-5">
+        <AvatarEmpresa nome={parceiro.nome_fantasia} caminho={parceiro.logo_caminho} className="relative shadow-sm ring-[3px] ring-background" />
+        <Link to={`/app/parceiros/${parceiroId}`} className="min-w-0 truncate text-sm font-medium leading-5 text-neutro-300 underline-offset-4 hover:text-foreground hover:underline">
+          {parceiro.nome_fantasia}
+        </Link>
+      </div>
+    </div>
+  );
+}
+
+// Como fazer (migração 64): a sugestão que a IA interna escreve quando a tarefa nasce, com a mensagem pronta para copiar
+function SugestaoIA({ t }: { t: Tarefa }) {
+  const nova = useNovaSugestao();
+  const [copiada, setCopiada] = useState(false);
+  const s = t.sugestao;
+  if (!s && !aberta(t)) return null;
+  const recente = Date.now() - Date.parse(t.created_at) < 15 * 60_000;
+  const esperando = !s && (t.sugestao_tentativas ?? 0) < 3 && recente;
+  async function copiar(texto: string) {
+    try {
+      await navigator.clipboard.writeText(texto);
+      setCopiada(true);
+      setTimeout(() => setCopiada(false), 2000);
+    } catch {
+      toast.error("Não foi possível copiar. Selecione o texto e copie.");
+    }
+  }
+  return (
+    <section aria-labelledby="sugestao-titulo" aria-busy={nova.isPending || esperando} className="space-y-2.5 rounded-[10px] border border-menta-500/25 bg-menta-500/[0.06] p-3 text-sm">
+      <div className="flex items-center gap-2">
+        <Sparkles className="h-4 w-4 shrink-0 text-menta-400" aria-hidden />
+        <h3 id="sugestao-titulo" className="whitespace-nowrap font-semibold">Como fazer</h3>
+        <span className="sr-only text-xs text-neutro-300 sm:not-sr-only">sugestão da IA</span>
+        <Button size="sm" variant="ghost" className="ml-auto h-8 px-2 text-xs" disabled={nova.isPending} onClick={() => nova.mutate(t.id)}>
+          {nova.isPending ? <Loader2 className="animate-spin" /> : <RefreshCw />}{s ? "Outra sugestão" : "Sugerir agora"}
+        </Button>
+      </div>
+      {s ? (
+        <>
+          <ol className="list-decimal space-y-1.5 pl-5 leading-snug marker:text-neutro-300">
+            {s.passos.map((p, i) => <li key={i}>{p}</li>)}
+          </ol>
+          {s.mensagem && (
+            <div className="space-y-2 rounded-[8px] border border-white/10 bg-background/60 p-2.5">
+              <p className="text-xs font-medium text-neutro-300">Mensagem pronta</p>
+              <p className="whitespace-pre-wrap leading-snug">{s.mensagem}</p>
+              <Button size="sm" variant="outline" className="h-8" onClick={() => copiar(s.mensagem!)}>
+                {copiada ? <Check /> : <Copy />}{copiada ? "Copiada" : "Copiar mensagem"}
+              </Button>
+            </div>
+          )}
+        </>
+      ) : nova.isPending || esperando ? (
+        <p className="flex items-center gap-2 text-neutro-300"><Loader2 className="h-4 w-4 animate-spin motion-reduce:animate-none" aria-hidden />A IA está preparando a sugestão. Aparece aqui em instantes.</p>
+      ) : (
+        <p className="text-neutro-300">Ainda sem sugestão para esta tarefa. Toque em Sugerir agora.</p>
+      )}
+    </section>
   );
 }
 

@@ -2,7 +2,8 @@ import { useMemo, useState } from "react";
 import {
   DndContext, DragOverlay, MouseSensor, TouchSensor, KeyboardSensor, useDraggable, useDroppable, useSensor, useSensors, type DragEndEvent,
 } from "@dnd-kit/core";
-import { CalendarDays, CheckSquare, ChevronLeft, ChevronRight, Flag, Plus, Workflow } from "lucide-react";
+import { CalendarDays, Check, CheckSquare, ChevronLeft, ChevronRight, Flag, Plus, Sparkles, Workflow } from "lucide-react";
+import { AvatarEmpresa, CapaEmpresa } from "@/components/catalogo/Componentes";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { cn } from "@/lib/utils";
@@ -46,29 +47,82 @@ function Bandeira({ p }: { p: Prioridade }) {
   return <Flag className={cn("h-3.5 w-3.5 shrink-0", d.cor)} aria-label={`Prioridade ${d.rotulo.toLowerCase()}`} fill={p === "urgente" || p === "alta" ? "currentColor" : "none"} />;
 }
 
-export function Cartao({ t, hoje, pessoas, abrir, arrastando }: { t: Tarefa; hoje: string; pessoas: Map<string, Pessoa>; abrir: (id: string) => void; arrastando?: boolean }) {
+// Botão pequeno de concluir no próprio cartão (07/12/2026). O alvo tem 32 px; o círculo, 20.
+// Não deixa o arrasto do quadro começar por ele (mouse, toque e teclado).
+export function BotaoConcluir({ t, concluir, className }: { t: Tarefa; concluir: (t: Tarefa, feito: boolean) => void; className?: string }) {
+  const feito = t.status === "feito";
+  const parar = (e: React.SyntheticEvent) => e.stopPropagation();
+  return (
+    <button type="button" aria-pressed={feito} aria-label={feito ? `Reabrir ${t.titulo}` : `Concluir ${t.titulo}`} title={feito ? "Reabrir" : "Concluir"}
+      onClick={(e) => { e.stopPropagation(); concluir(t, !feito); }}
+      onMouseDown={parar} onTouchStart={parar} onPointerDown={parar} onKeyDown={parar}
+      className={cn("group/ok -m-1.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ring", className)}>
+      <span className={cn("flex h-5 w-5 items-center justify-center rounded-full border transition-[background-color,border-color,transform] duration-150 group-active/ok:scale-90 motion-reduce:transition-none",
+        feito ? "border-menta-500 bg-menta-500 text-primary-foreground" : "border-white/30 text-transparent group-hover/ok:border-menta-500 group-hover/ok:text-menta-400")}>
+        <Check className="h-3 w-3" strokeWidth={3} aria-hidden />
+      </span>
+    </button>
+  );
+}
+
+// Faixa da empresa no topo do cartão: o banner dela (ou a capa da área) com a logo por cima, na proporção do cartão
+function FaixaEmpresa({ parceiro }: { parceiro: NonNullable<Tarefa["parceiro"]> }) {
+  return (
+    <div className="relative">
+      <CapaEmpresa caminho={parceiro.banner_caminho} className="h-10" />
+      <div aria-hidden className="pointer-events-none absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-[hsl(var(--card)/0.6)]" />
+      <div className="relative -mt-3 flex items-end gap-2 px-3">
+        <AvatarEmpresa nome={parceiro.nome_fantasia} caminho={parceiro.logo_caminho} tamanho="sm" className="shadow-sm ring-2 ring-card" />
+        <p className="min-w-0 flex-1 truncate text-xs font-medium leading-4 text-neutro-300">{parceiro.nome_fantasia}</p>
+      </div>
+    </div>
+  );
+}
+
+// Primeiro passo da sugestão da IA, em uma ou duas linhas
+function DicaIA({ t }: { t: Tarefa }) {
+  const passo = t.sugestao?.passos?.[0];
+  if (!passo || !aberta(t)) return null;
+  return (
+    <p className="mt-1.5 flex gap-1.5 pl-5 text-xs leading-snug text-neutro-300">
+      <Sparkles className="mt-0.5 h-3 w-3 shrink-0 text-menta-400" aria-hidden />
+      <span className="line-clamp-2"><span className="sr-only">Sugestão da IA: </span>{passo}</span>
+    </p>
+  );
+}
+
+export function Cartao({ t, hoje, pessoas, abrir, concluir, arrastando }: {
+  t: Tarefa; hoje: string; pessoas: Map<string, Pessoa>; abrir: (id: string) => void; concluir?: (t: Tarefa, feito: boolean) => void; arrastando?: boolean;
+}) {
   const feitos = t.checklist.filter((c) => c.feito).length;
   return (
-    <button type="button" onClick={() => abrir(t.id)}
-      className={cn("w-full rounded-[10px] border border-white/10 bg-card p-3 text-left transition-colors hover:border-white/25",
-        arrastando && "rotate-1 shadow-xl", !aberta(t) && "opacity-60")}>
-      <div className="flex items-start gap-2">
-        <Bandeira p={t.prioridade} />
-        <p className={cn("min-w-0 flex-1 text-sm font-medium leading-snug [overflow-wrap:anywhere]", t.status === "feito" && "line-through")}>{t.titulo}</p>
+    <div className={cn("relative overflow-hidden rounded-[10px] border border-white/10 bg-card text-left transition-colors hover:border-white/25",
+      arrastando && "rotate-1 shadow-xl", !aberta(t) && "opacity-60")}>
+      {t.parceiro && <FaixaEmpresa parceiro={t.parceiro} />}
+      <div className={cn("p-3", t.parceiro && "pt-2")}>
+        <div className="flex items-start gap-2">
+          <Bandeira p={t.prioridade} />
+          {/* O título abre a tarefa; a área clicável cobre o cartão inteiro */}
+          <button type="button" onClick={() => abrir(t.id)}
+            className={cn("min-w-0 flex-1 text-left text-sm font-medium leading-snug outline-none [overflow-wrap:anywhere] after:absolute after:inset-0 after:rounded-[10px] after:content-[''] focus-visible:after:ring-2 focus-visible:after:ring-ring",
+              t.status === "feito" && "line-through")}>
+            {t.titulo}
+          </button>
+          {concluir && <BotaoConcluir t={t} concluir={concluir} className="relative z-10" />}
+        </div>
+        {t.detalhe && <p className="mt-1 line-clamp-2 pl-5 text-xs text-neutro-300">{t.detalhe}</p>}
+        <DicaIA t={t} />
+        <div className="mt-2 flex flex-wrap items-center gap-1.5 pl-5">
+          <SeloPrazo t={t} hoje={hoje} />
+          {t.checklist.length > 0 && (
+            <span className="inline-flex items-center gap-1 rounded bg-white/5 px-1.5 py-0.5 text-[11px] tabular-nums text-neutro-300"><CheckSquare className="h-3 w-3" aria-hidden />{feitos}/{t.checklist.length}</span>
+          )}
+          {t.origem === "regra" && <span className="inline-flex items-center gap-1 rounded bg-violet-500/15 px-1.5 py-0.5 text-[11px] text-violet-300"><Workflow className="h-3 w-3" aria-hidden />Regra</span>}
+          {t.etiquetas.slice(0, 2).map((e) => <span key={e} className="rounded bg-white/5 px-1.5 py-0.5 text-[11px] text-neutro-300">#{e}</span>)}
+          <span className="ml-auto"><Avatar pessoa={t.responsavel_id ? pessoas.get(t.responsavel_id) : undefined} /></span>
+        </div>
       </div>
-      {(t.parceiro?.nome_fantasia || t.detalhe) && (
-        <p className="mt-1 line-clamp-2 pl-5 text-xs text-neutro-300">{t.parceiro?.nome_fantasia}{t.parceiro && t.detalhe ? " · " : ""}{t.detalhe}</p>
-      )}
-      <div className="mt-2 flex flex-wrap items-center gap-1.5 pl-5">
-        <SeloPrazo t={t} hoje={hoje} />
-        {t.checklist.length > 0 && (
-          <span className="inline-flex items-center gap-1 rounded bg-white/5 px-1.5 py-0.5 text-[11px] tabular-nums text-neutro-300"><CheckSquare className="h-3 w-3" aria-hidden />{feitos}/{t.checklist.length}</span>
-        )}
-        {t.origem === "regra" && <span className="inline-flex items-center gap-1 rounded bg-violet-500/15 px-1.5 py-0.5 text-[11px] text-violet-300"><Workflow className="h-3 w-3" aria-hidden />Regra</span>}
-        {t.etiquetas.slice(0, 2).map((e) => <span key={e} className="rounded bg-white/5 px-1.5 py-0.5 text-[11px] text-neutro-300">#{e}</span>)}
-        <span className="ml-auto"><Avatar pessoa={t.responsavel_id ? pessoas.get(t.responsavel_id) : undefined} /></span>
-      </div>
-    </button>
+    </div>
   );
 }
 
@@ -94,8 +148,8 @@ function Coluna({ g, children, novo }: { g: Grupo; children: React.ReactNode; no
   );
 }
 
-export function Quadro({ grupos, hoje, pessoas, abrir, mover, novo }: {
-  grupos: Grupo[]; hoje: string; pessoas: Map<string, Pessoa>; abrir: (id: string) => void;
+export function Quadro({ grupos, hoje, pessoas, abrir, concluir, mover, novo }: {
+  grupos: Grupo[]; hoje: string; pessoas: Map<string, Pessoa>; abrir: (id: string) => void; concluir?: (t: Tarefa, feito: boolean) => void;
   mover?: (tarefaId: string, grupoId: string) => void; novo?: (grupoId: string) => void;
 }) {
   const [ativa, setAtiva] = useState<Tarefa | null>(null);
@@ -117,7 +171,7 @@ export function Quadro({ grupos, hoje, pessoas, abrir, mover, novo }: {
           <Coluna key={g.id} g={g} novo={novo && g.soltavel ? () => novo(g.id) : undefined}>
             {g.tarefas.length === 0 && <p className="px-2 py-4 text-center text-xs text-neutro-300">Nada aqui</p>}
             {g.tarefas.map((t) => (
-              <Arrastavel key={t.id} t={t} ativo={!!mover}><Cartao t={t} hoje={hoje} pessoas={pessoas} abrir={abrir} /></Arrastavel>
+              <Arrastavel key={t.id} t={t} ativo={!!mover}><Cartao t={t} hoje={hoje} pessoas={pessoas} abrir={abrir} concluir={concluir} /></Arrastavel>
             ))}
           </Coluna>
         ))}
@@ -170,7 +224,12 @@ export function Lista({ grupos, hoje, pessoas, abrir, concluir }: {
                             </td>
                             <td className="px-2 py-2">
                               <span className={cn("font-medium", t.status === "feito" && "line-through text-neutro-300")}>{t.titulo}</span>
-                              {t.parceiro?.nome_fantasia && <span className="ml-2 text-xs text-neutro-300">{t.parceiro.nome_fantasia}</span>}
+                              {t.parceiro?.nome_fantasia && (
+                                <span className="ml-2 inline-flex max-w-[16rem] items-center gap-1.5 align-middle text-xs text-neutro-300">
+                                  <AvatarEmpresa nome={t.parceiro.nome_fantasia} caminho={t.parceiro.logo_caminho} tamanho="xs" />
+                                  <span className="truncate">{t.parceiro.nome_fantasia}</span>
+                                </span>
+                              )}
                               {t.origem === "regra" && <span className="ml-2 rounded bg-violet-500/15 px-1.5 py-0.5 text-[11px] text-violet-300">Regra</span>}
                             </td>
                             <td className="px-2 py-2"><span className="inline-flex items-center gap-1.5"><span className={cn("h-2 w-2 rounded-full", STATUS.find((s) => s.id === t.status)?.cor)} aria-hidden />{rotuloStatus(t.status)}</span></td>

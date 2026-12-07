@@ -16,15 +16,16 @@ import { CartaoOfertaEspecial } from "@/components/catalogo/PaginaEmpresa";
 import { useCategoriasLista, usePedirCondicao, usePedirParceria, useSalvarOferta, type Oferta, type OfertaCatalogo } from "./dados";
 
 // Logo da empresa (bucket público "logos") ou as iniciais, quando não há logo ou a imagem não carrega
-export function AvatarEmpresa({ nome, caminho, tamanho = "md", className }: { nome: string; caminho: string | null; tamanho?: "md" | "lg"; className?: string }) {
+export function AvatarEmpresa({ nome, caminho, tamanho = "md", className }: { nome: string; caminho: string | null; tamanho?: "xs" | "sm" | "md" | "lg"; className?: string }) {
   const [falhou, setFalhou] = useState(false);
   const url = !falhou ? urlImagemEmpresa(caminho) : null;
   const iniciais = nome.split(/\s+/).filter((p) => p.length > 2 || /^[A-Z0-9]/.test(p)).slice(0, 2).map((p) => p[0]).join("").toUpperCase() || nome.slice(0, 2).toUpperCase();
-  const lado = tamanho === "lg" ? "h-14 w-14 text-base" : "h-11 w-11 text-sm";
+  // xs e sm (07/12/2026): logo da empresa na lista e no cartão de tarefas; o canto acompanha o tamanho
+  const lado = { xs: "h-5 w-5 rounded-[5px] text-[8px]", sm: "h-8 w-8 rounded-[8px] text-[10px]", md: "h-11 w-11 rounded-[10px] text-sm", lg: "h-14 w-14 rounded-[10px] text-base" }[tamanho];
   return url ? (
-    <img src={url} alt="" loading="lazy" decoding="async" onError={() => setFalhou(true)} className={cn("shrink-0 rounded-[10px] border border-white/10 bg-puro object-contain", lado, className)} />
+    <img src={url} alt="" loading="lazy" decoding="async" onError={() => setFalhou(true)} className={cn("shrink-0 border border-white/10 bg-puro object-contain", lado, className)} />
   ) : (
-    <span aria-hidden className={cn("flex shrink-0 items-center justify-center rounded-[10px] border border-white/10 bg-muted font-semibold text-foreground", lado, className)}>{iniciais}</span>
+    <span aria-hidden className={cn("flex shrink-0 items-center justify-center border border-white/10 bg-muted font-semibold text-foreground", lado, className)}>{iniciais}</span>
   );
 }
 
