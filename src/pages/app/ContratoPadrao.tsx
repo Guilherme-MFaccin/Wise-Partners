@@ -62,7 +62,7 @@ export default function ContratoPadrao() {
   return (
     <div>
       <Cabecalho titulo={titulo}
-        descricao="O que a empresa assina para entrar no programa? A minuta inteira, como sai do portal. As partes em destaque mudam em cada contrato e vêm do Quadro de Identificação da ficha."
+        descricao="O que diz o contrato sob medida, para os casos que pedem um contrato assinado além dos termos de serviço? As partes em destaque vêm do Quadro de Identificação da ficha."
         acoes={
           <>
             <Button variant="secondary" onClick={() => baixar("word")} disabled={!pronto || baixando !== null}>

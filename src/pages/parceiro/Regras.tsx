@@ -17,7 +17,7 @@ const REGRAS: { titulo: string; itens: string[] }[] = [
   {
     titulo: "Níveis",
     itens: [
-      "Select: a parceria começa aqui, com o contrato assinado.",
+      "Select: a parceria começa aqui, com o aceite dos termos de serviço.",
       "Premium: quando um cliente seu, dentro do perfil, faz o diagnóstico com a Wise.",
       "Elite: quando um cliente trazido por você contrata uma empresa do Grupo Tríade.",
       "O nível sobe sozinho. Descer de nível é uma decisão da Wise, conversada com você.",
@@ -27,9 +27,17 @@ const REGRAS: { titulo: string; itens: string[] }[] = [
     titulo: "Comissão",
     itens: [
       "Wise Makers: 6% do mês 1 e do mês 2 da jornada e 40% da primeira mensalidade do contrato contínuo.",
-      "Outras empresas do grupo: o percentual combinado no seu contrato.",
-      "A comissão sai depois que o pagamento do cliente compensar, para o CNPJ da sua empresa, com nota fiscal.",
-      "O Wise Hub não gera comissão.",
+      "Tríade: 40% da primeira parcela. Swallow: 6% do valor do projeto.",
+      "A comissão sai depois que o pagamento do cliente compensar, na conta da sua empresa: com nota fiscal no Brasil, com fatura fora do Brasil.",
+      "O diagnóstico gratuito e o Wise Hub não geram comissão.",
+    ],
+  },
+  {
+    titulo: "Quando a Wise apresenta um cliente a você",
+    itens: [
+      "A Wise apresenta o cliente num grupo de WhatsApp com você. A venda e a entrega são suas.",
+      "Conte no portal como está a venda em até 5 dias úteis e a cada mudança: contato, reunião, proposta, fechamento ou perda.",
+      "A comissão da Wise segue o programa de parceiros da sua empresa ou o percentual combinado por escrito antes da apresentação.",
     ],
   },
   {
@@ -41,6 +49,7 @@ const REGRAS: { titulo: string; itens: string[] }[] = [
     itens: [
       "Sem exclusividade e sem meta de indicação.",
       "Para sair, basta avisar com 30 dias, sem multa. Comissões já geradas continuam sendo pagas.",
+      "As condições completas estão nos termos de serviço, em Minha parceria.",
     ],
   },
 ];
@@ -55,7 +64,7 @@ export default function Regras() {
         <span className="text-sm text-muted-foreground">Seu nível</span>
         {q.isLoading ? <Carregando /> : p?.tipo_parceria === "comercial" && p.data_assinatura
           ? <SeloNivel tipo="comercial" nivel={p.nivel} className="text-sm" />
-          : <span className="text-sm font-semibold">{p?.tipo_parceria === "comercial" ? "Começa depois da assinatura do contrato" : "Parceria institucional, sem nível"}</span>}
+          : <span className="text-sm font-semibold">{p?.tipo_parceria === "comercial" ? "Começa com o aceite dos termos de serviço" : "Parceria institucional, sem nível"}</span>}
       </section>
       <div className="grid gap-4 lg:grid-cols-2">
         {REGRAS.map((r) => (

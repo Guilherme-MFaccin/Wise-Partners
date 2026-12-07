@@ -5,10 +5,21 @@ import { ArrowLeft } from "lucide-react";
 import { Logo } from "@/components/comum/Logo";
 import { Button } from "@/components/ui/button";
 import { carregarTexto } from "@/lib/landing";
+import { supabase } from "@/integrations/supabase/client";
+import { TextoLegal } from "@/components/comum/TextoLegal";
 
-// Termo de adesão e política de privacidade da landing page, com o texto vigente da configuração do portal.
+// Termos de serviço (07/12/2026): os mesmos que o parceiro aceita no portal, direto do banco
+async function carregar(qual: "termo" | "privacidade" | "uso") {
+  if (qual !== "termo") return carregarTexto(qual);
+  const { data, error } = await supabase.rpc("termos_vigentes" as any);
+  if (error || !data) throw error ?? new Error("Termos não publicados.");
+  const t = data as unknown as { titulo: string; texto: string; vigente_desde: string; versao: number };
+  return { titulo: t.titulo, texto: t.texto, versao: t.vigente_desde, contato: undefined as string | undefined };
+}
+
+// Termos de serviço e política de privacidade da landing page, com o texto vigente.
 export default function TextoLegalParceiros({ qual }: { qual: "termo" | "privacidade" | "uso" }) {
-  const { data, isLoading, isError, refetch } = useQuery({ queryKey: ["texto-legal", qual], queryFn: () => carregarTexto(qual), retry: 1 });
+  const { data, isLoading, isError, refetch } = useQuery({ queryKey: ["texto-legal", qual], queryFn: () => carregar(qual), retry: 1 });
 
   useEffect(() => {
     const meta = document.createElement("meta");
@@ -20,8 +31,6 @@ export default function TextoLegalParceiros({ qual }: { qual: "termo" | "privaci
   useEffect(() => {
     if (data) document.title = `Wise Partners | ${data.titulo}`;
   }, [data]);
-
-  const blocos = (data?.texto ?? "").split(/\n{2,}/).map((b) => b.trim()).filter(Boolean);
 
   return (
     <div className="min-h-screen bg-background text-foreground">
@@ -45,18 +54,10 @@ export default function TextoLegalParceiros({ qual }: { qual: "termo" | "privaci
         )}
         {data && (
           <article className="space-y-4">
-            {!blocos[0]?.startsWith("## ") && <h1 className="text-[28px] font-semibold leading-tight">{data.titulo}</h1>}
-            {blocos.map((b, i) =>
-              b.startsWith("## ") ? (
-                i === 0
-                  ? <h1 key={i} className="text-[28px] font-semibold leading-tight">{b.slice(3)}</h1>
-                  : <h2 key={i} className="pt-4 text-lg font-semibold">{b.slice(3)}</h2>
-              ) : (
-                <p key={i} className="max-w-[68ch] text-neutro-100">{b}</p>
-              ),
-            )}
-            <p className="border-t border-white/10 pt-4 text-sm text-neutro-300">
-              Versão de {data.versao.split("-").reverse().join("/")}.{data.contato ? ` Contato de privacidade: ${data.contato}.` : ""}
+            {!data.texto.trimStart().startsWith("## ") && <h1 className="text-[28px] font-semibold leading-tight">{data.titulo}</h1>}
+            <TextoLegal texto={data.texto} />
+            <p className="border-t border-white/10 pt-4 text-sm text-muted-foreground">
+              Versão de {String(data.versao).split("-").reverse().join("/")}.{data.contato ? ` Contato de privacidade: ${data.contato}.` : ""}
             </p>
           </article>
         )}

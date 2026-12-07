@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { Download, FileText, Loader2, Mail, Upload } from "lucide-react";
+import { ChevronDown, Download, FileText, Loader2, Mail, Upload } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { Button } from "@/components/ui/button";
@@ -49,13 +49,14 @@ export function AbaContrato({ parceiroId }: { parceiroId: string }) {
   const { data: ctx, isLoading } = useQuery({
     queryKey: ["contrato", parceiroId],
     queryFn: async () => {
-      const [p, quadros, contratos, assinados, cats, contatos] = await Promise.all([
+      const [p, quadros, contratos, assinados, cats, contatos, termos] = await Promise.all([
         supabase.from("parceiros").select("*, responsavel:perfis!parceiros_responsavel_id_fkey(nome)").eq("id", parceiroId).single(),
         supabase.from("quadros_identificacao").select("*").eq("parceiro_id", parceiroId).order("versao", { ascending: false }),
         supabase.from("contratos_gerados").select("*").eq("parceiro_id", parceiroId).order("versao", { ascending: false }),
         supabase.from("documentos").select("*").eq("parceiro_id", parceiroId).eq("tipo", "contrato_assinado").order("created_at", { ascending: false }),
         supabase.from("parceiro_categorias").select("principal, categoria:categorias(nome)").eq("parceiro_id", parceiroId),
         supabase.from("parceiro_contatos").select("papeis, principal, contato:contatos(id, nome, email)").eq("parceiro_id", parceiroId),
+        supabase.from("termos_aceites" as any).select("id, nome, email, versao, aceito_em, ip").eq("parceiro_id", parceiroId).order("versao", { ascending: false }),
       ]);
       if (p.error) throw p.error;
       let instrumento: any = null;
@@ -69,6 +70,7 @@ export function AbaContrato({ parceiroId }: { parceiroId: string }) {
         assinados: (assinados.data ?? []) as any[],
         categorias: (cats.data ?? []) as any[],
         contatos: (contatos.data ?? []) as any[],
+        termos: (termos.data ?? []) as any[],
         instrumento,
       };
     },
@@ -86,13 +88,27 @@ export function AbaContrato({ parceiroId }: { parceiroId: string }) {
   const aprovado = true;
   const tipo: TipoContrato = parceiro.tipo_parceria === "institucional" ? "institucional" : "comercial";
 
+  // Termos de serviço (07/12/2026): a parceria começa com o aceite no portal. O contrato com Quadro fica como opção, recolhido,
+  // para os casos que pedem um contrato assinado à parte (um órgão público, por exemplo).
+  const temContrato = ctx.quadros.length > 0 || ctx.assinados.length > 0;
   return (
     <div className="space-y-4">
-      {(isParcerias || ctx.quadros.length > 0) && (
-        <Quadro tipo={tipo} ctx={ctx} podeEditar={isParcerias} nomeWise={perfil?.nome ?? ""} onMudou={invalidar} />
+      <TermosAceitos parceiro={parceiro} aceites={ctx.termos} contatos={ctx.contatos} podeEditar={isParcerias} />
+      {(isParcerias || temContrato) && (
+        <details open={temContrato} className="group rounded-[14px] border border-white/10 bg-card">
+          <summary className="flex cursor-pointer list-none items-center justify-between gap-3 rounded-[14px] p-4 hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:p-5 [&::-webkit-details-marker]:hidden">
+            <span>
+              <span className="block text-base font-semibold">Contrato sob medida</span>
+              <span className="block text-sm text-muted-foreground">Opcional. Só quando a empresa precisa de um contrato assinado à parte, além dos termos.</span>
+            </span>
+            <ChevronDown className="size-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-180" aria-hidden />
+          </summary>
+          <div className="space-y-4 px-4 pb-4 sm:px-5 sm:pb-5">
+            <Quadro tipo={tipo} ctx={ctx} podeEditar={isParcerias} nomeWise={perfil?.nome ?? ""} onMudou={invalidar} />
+            <ContratoAssinado parceiro={parceiro} assinados={ctx.assinados} aprovado={aprovado} podeEditar={isParcerias} onMudou={invalidar} />
+          </div>
+        </details>
       )}
-      <ContratoAssinado parceiro={parceiro} assinados={ctx.assinados} aprovado={aprovado} contatos={ctx.contatos}
-        podeEditar={isParcerias} onMudou={invalidar} />
     </div>
   );
 }
@@ -216,7 +232,7 @@ function Quadro({ tipo, ctx, podeEditar, nomeWise, onMudou }: { tipo: TipoContra
       acoes={
         <span className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
           {ultimo && <span>Versão {ultimo.versao} de {fmtData(ultimo.created_at)}</span>}
-          <Link to={`/app/contrato?tipo=${tipo}`} className="inline-flex items-center gap-1 font-medium text-primary hover:underline"><FileText className="size-3.5" aria-hidden />Ver a minuta padrão</Link>
+          <Link to={`/app/contrato/minuta?tipo=${tipo}`} className="inline-flex items-center gap-1 font-medium text-primary hover:underline"><FileText className="size-3.5" aria-hidden />Ver a minuta padrão</Link>
         </span>
       }
     >
@@ -276,19 +292,12 @@ function Quadro({ tipo, ctx, podeEditar, nomeWise, onMudou }: { tipo: TipoContra
 }
 
 // ---------------------------------------------------------------------------
-function ContratoAssinado({ parceiro, assinados, aprovado, contatos, podeEditar, onMudou }: {
-  parceiro: any; assinados: any[]; aprovado: boolean; contatos: any[]; podeEditar: boolean; onMudou: () => void;
+function ContratoAssinado({ parceiro, assinados, aprovado, podeEditar, onMudou }: {
+  parceiro: any; assinados: any[]; aprovado: boolean; podeEditar: boolean; onMudou: () => void;
 }) {
   const [arquivo, setArquivo] = useState<File | null>(null);
   const [dataAss, setDataAss] = useState<string>(parceiro.data_assinatura ?? hojeISO());
   const [enviando, setEnviando] = useState(false);
-  const comEmail = contatos.filter((c) => c.contato?.email);
-  const [convidado, setConvidado] = useState<string>(
-    comEmail.find((c) => (c.papeis ?? []).includes("responsavel_parceria"))?.contato?.id ?? comEmail[0]?.contato?.id ?? "",
-  );
-  const [convidando, setConvidando] = useState(false);
-  const [acessoCriado, setAcessoCriado] = useState<{ email: string; senha: string } | null>(null);
-
   async function anexar() {
     if (!arquivo) return toast.error("Escolha o PDF assinado no Autentique.");
     setEnviando(true);
@@ -326,26 +335,9 @@ function ContratoAssinado({ parceiro, assinados, aprovado, contatos, podeEditar,
     onError: toastErro,
   });
 
-  async function convidar() {
-    const c = comEmail.find((x) => x.contato.id === convidado)?.contato;
-    if (!c) return toast.error("Cadastre um contato com e-mail na aba Contatos.");
-    setConvidando(true);
-    try {
-      const senha = gerarSenha();
-      const email = c.email.trim().toLowerCase();
-      await convidarUsuario({ email, nome: c.nome, papel: "parceiro", parceiro_id: parceiro.id, is_responsavel_parceiro: true, senha });
-      toast.success(`Acesso criado para ${email}`);
-      setAcessoCriado({ email, senha });
-    } catch (e) {
-      toastErro(e);
-    } finally {
-      setConvidando(false);
-    }
-  }
-
   return (
     <Secao titulo="Contrato assinado e onboarding">
-      <p className="mb-3 text-sm text-muted-foreground">A assinatura acontece no Autentique, fora do portal. Anexe aqui o PDF assinado.</p>
+      <p className="mb-3 text-sm text-muted-foreground">A assinatura acontece no Autentique, fora do portal. Anexe aqui o PDF assinado; a parceria começa na data informada.</p>
       {assinados.length > 0 && (
         <ul className="mb-4 space-y-2">
           {assinados.map((d) => (
@@ -381,7 +373,55 @@ function ContratoAssinado({ parceiro, assinados, aprovado, contatos, podeEditar,
         </div>
       )}
 
-      {podeEditar && parceiro.etapa === "onboarding" && (
+    </Secao>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Termos de serviço: quem aceitou, quando e qual versão. O acesso ao portal sai daqui, antes do aceite.
+function TermosAceitos({ parceiro, aceites, contatos, podeEditar }: { parceiro: any; aceites: any[]; contatos: any[]; podeEditar: boolean }) {
+  const comEmail = contatos.filter((c) => c.contato?.email);
+  const [convidado, setConvidado] = useState<string>(
+    comEmail.find((c) => (c.papeis ?? []).includes("responsavel_parceria"))?.contato?.id ?? comEmail[0]?.contato?.id ?? "",
+  );
+  const [convidando, setConvidando] = useState(false);
+  const [acessoCriado, setAcessoCriado] = useState<{ email: string; senha: string } | null>(null);
+
+  async function convidar() {
+    const c = comEmail.find((x) => x.contato.id === convidado)?.contato;
+    if (!c) return toast.error("Cadastre um contato com e-mail na aba Contatos.");
+    setConvidando(true);
+    try {
+      const senha = gerarSenha();
+      const email = c.email.trim().toLowerCase();
+      await convidarUsuario({ email, nome: c.nome, papel: "parceiro", parceiro_id: parceiro.id, is_responsavel_parceiro: true, senha });
+      toast.success(`Acesso criado para ${email}`);
+      setAcessoCriado({ email, senha });
+    } catch (e) {
+      toastErro(e);
+    } finally {
+      setConvidando(false);
+    }
+  }
+
+  const perdida = ETAPAS_PERDA.includes(parceiro.etapa);
+  const a = aceites[0];
+  return (
+    <Secao titulo="Termos de serviço" acoes={<Button asChild variant="ghost" size="sm"><Link to="/app/contrato">Ler os termos</Link></Button>}>
+      {a ? (
+        <p className="text-sm">
+          Aceitos por <strong>{a.nome}</strong> ({a.email}) em {dataHora(a.aceito_em)}, versão {a.versao}{a.ip ? `, do IP ${a.ip}` : ""}.
+          {aceites.length > 1 && <span className="text-muted-foreground"> Versões anteriores aceitas: {aceites.slice(1).map((x) => x.versao).join(", ")}.</span>}
+        </p>
+      ) : parceiro.data_assinatura ? (
+        <p className="text-sm text-muted-foreground">A parceria começou em {fmtData(parceiro.data_assinatura)} com contrato assinado fora do portal. Os termos não são pedidos.</p>
+      ) : (
+        <p className="text-sm text-muted-foreground">
+          Ainda não aceitou. No primeiro acesso ao portal, a empresa lê os termos e toca em Aceito os termos de serviço; nesse momento a
+          parceria começa, no nível Select, e o onboarding também. Não pede CNPJ.
+        </p>
+      )}
+      {podeEditar && !perdida && (
         <div className="mt-4 space-y-2 border-t border-white/10 pt-4">
           <p className="text-sm font-semibold">Acesso ao portal do parceiro</p>
           {comEmail.length === 0 ? (

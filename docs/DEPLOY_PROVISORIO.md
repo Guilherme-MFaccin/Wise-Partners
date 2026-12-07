@@ -301,3 +301,9 @@ Variáveis: `SUPABASE_ACCESS_TOKEN`, `NETLIFY_AUTH_TOKEN` e o Reference ID (`REF
 - Dados: `scripts/oportunidades/odonto_excellence.sql` aplicado depois de ensaio com rollback. Odonto Excellence em Proposta, indicada pela PluggMe Hub, com cartão, 5 registros no histórico (a reunião com o PDF anexado), 2 tarefas abertas e o grupo em Possíveis clientes.
 - O grupo ainda não tem mensagem no portal: o pedido de mensagens anteriores precisa de uma mensagem nova como ponto de partida (ou Reconectar).
 - Conferido: site no ar igual ao build, função do robô respondendo.
+
+## A publicar (07/12/2026): termos de serviço no lugar do contrato
+
+- Migração 63 (`20261207000063_termos_servico.sql`): versões dos termos (`termos_servico`, texto público, código SHA-256 calculado pelo banco, versão aceita não muda) e aceites (`termos_aceites`, com nome, e-mail, data, IP, navegador e versão). Funções `termos_vigentes`, `termos_do_parceiro` e `termos_aceitar`. No primeiro aceite, a parceria começa: data de início, nível Select (ou o já combinado) e onboarding.
+- Texto da versão 1 em `docs/textos-legais/termos-servico-2026-12-07.md`, pelo modelo de negócio atual. Também vira o texto da página pública `/parceiros/termo`.
+- Site: o Início do parceiro sem aceite mostra os termos com o botão Aceito os termos de serviço; Minha parceria, Termos de serviço; Cadastros, Termos de serviço (quem aceitou e o link público); na ficha, Termos e onboarding, com o acesso ao portal antes do aceite e o contrato sob medida recolhido como opção.

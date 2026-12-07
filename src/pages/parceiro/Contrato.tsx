@@ -1,53 +1,74 @@
-import { useMeuParceiro } from "@/components/portal/dados";
+import { Link } from "react-router-dom";
 import { Cabecalho } from "@/components/comum/Cabecalho";
 import { Carregando, ErroCarga, Vazio } from "@/components/comum/Estados";
-import { AssinarContrato, ContratoSalvo } from "@/components/contrato/AssinarContrato";
-import { useContratoParceiro, type ContratoDoParceiro } from "@/components/contrato/parceiro";
+import { TextoLegal } from "@/components/comum/TextoLegal";
+import { AceitarTermos, ContratoAnterior, RegistroAceite } from "@/components/contrato/AceitarTermos";
+import { useTermosParceiro, type TermosDoParceiro } from "@/components/contrato/termos";
+import { data as fmtData } from "@/lib/formato";
 
-// Minha parceria, Contrato (05/12/2026): o contrato assinado no portal fica aqui. Sem assinatura, o mesmo fluxo do Início.
+// Minha parceria, Termos de serviço (07/12/2026): no lugar do contrato, o parceiro lê os termos e toca em
+// "Aceito os termos de serviço". Sem aceite, a mesma tela abre no Início.
 
-export function TelaAssinar({ contrato }: { contrato: ContratoDoParceiro }) {
+export function TelaAceitarTermos({ t }: { t: TermosDoParceiro }) {
   return (
-    <div>
-      <Cabecalho titulo="Contrato da parceria"
-        descricao={`O que falta para a parceria de ${contrato.empresa} começar? Deixe os dados da ${contrato.tipo === "institucional" ? "instituição" : "empresa"}, leia o contrato e assine aqui mesmo.`} />
-      <AssinarContrato contrato={contrato} />
+    <div className="space-y-6">
+      <Cabecalho titulo="Termos de serviço"
+        descricao={`O que falta para a parceria de ${t.empresa} começar? Leia os termos do programa e toque em Aceito os termos de serviço.`} />
+      {t.termos && <AceitarTermos termos={t.termos} />}
+      <p className="text-sm text-muted-foreground">
+        Dúvidas sobre os termos? Fale com o seu responsável na Wise antes de aceitar. As regras do dia a dia ficam em <Link to="/parceiro/regras" className="font-medium text-foreground underline underline-offset-4">Regras</Link>.
+      </p>
     </div>
   );
 }
 
 export default function Contrato() {
-  const q = useContratoParceiro();
-  const parceiroQ = useMeuParceiro();
-  if (q.isLoading) return <Carregando texto="Abrindo o contrato" />;
+  const q = useTermosParceiro();
+  if (q.isLoading) return <Carregando texto="Abrindo os termos" />;
   if (q.error || !q.data) {
     const semPermissao = /42501|empresa parceira/.test(String((q.error as any)?.code ?? "") + String((q.error as any)?.message ?? ""));
     return (
       <div>
-        <Cabecalho titulo="Contrato" />
-        {semPermissao ? <Vazio titulo="Sem permissão">Só as pessoas da empresa parceira veem o contrato.</Vazio>
-          : <ErroCarga erro={q.error ?? "Contrato não encontrado."} aoTentar={() => q.refetch()} />}
+        <Cabecalho titulo="Termos de serviço" />
+        {semPermissao ? <Vazio titulo="Sem permissão">Só as pessoas da empresa parceira veem os termos aceitos.</Vazio>
+          : <ErroCarga erro={q.error ?? "Termos não encontrados."} aoTentar={() => q.refetch()} />}
       </div>
     );
   }
-  const c = q.data;
-  if (c.aceite) {
+  const t = q.data;
+  if (t.precisa) return <TelaAceitarTermos t={t} />;
+  if (!t.termos) {
     return (
       <div>
-        <Cabecalho titulo="Contrato" descricao={`O que ${c.empresa} assinou com a Wise Makers? O contrato como foi aceito, com o registro do aceite.`} />
-        <ContratoSalvo aceite={c.aceite} tipo={c.aceite.tipo} />
+        <Cabecalho titulo="Termos de serviço" descricao={`Que termos ${t.empresa} aceitou com a Wise Makers?`} />
+        <Vazio titulo="Termos ainda não publicados">A Wise está preparando os termos do programa. Volte em breve.</Vazio>
       </div>
     );
   }
-  if (c.precisa) return <TelaAssinar contrato={c} />;
-  const assinadoFora = !!parceiroQ.data?.data_assinatura;
   return (
-    <div>
-      <Cabecalho titulo="Contrato" descricao={`O que ${c.empresa} assinou com a Wise Makers?`} />
-      <Vazio titulo={assinadoFora ? "Contrato assinado fora do portal" : "Sem contrato de parceria"}>
-        {assinadoFora ? "O contrato da sua empresa foi assinado direto com a Wise. Peça a cópia ao seu responsável na Wise."
-          : "A sua empresa participa da Comunidade sem contrato de parceria."}
-      </Vazio>
+    <div className="space-y-6">
+      <Cabecalho titulo="Termos de serviço" descricao={`Que termos ${t.empresa} aceitou com a Wise Makers, e quando?`} />
+      {t.nova_versao && (
+        <div className="space-y-3">
+          <p className="rounded-[14px] border border-primary/30 bg-primary/5 p-4 text-sm">
+            Há uma versão nova dos termos, em vigor desde {fmtData(t.termos.vigente_desde)}. Leia e aceite para continuar com as condições atualizadas.
+          </p>
+          <AceitarTermos termos={t.termos} nova />
+        </div>
+      )}
+      {t.aceite && <RegistroAceite aceite={t.aceite} />}
+      {t.contrato_antigo && <ContratoAnterior contrato={t.contrato_antigo} />}
+      {!t.aceite && !t.contrato_antigo && (
+        <p className="rounded-[14px] border bg-card p-4 text-sm text-muted-foreground">
+          {t.data_assinatura ? `A parceria de ${t.empresa} começou em ${fmtData(t.data_assinatura)}, com o contrato assinado direto com a Wise. Os termos abaixo são a versão atual do programa.`
+            : `${t.empresa} participa da Comunidade sem parceria. Os termos abaixo valem para as empresas parceiras.`}
+        </p>
+      )}
+      {!t.nova_versao && (
+        <section aria-label="Texto dos termos" className="rounded-[18px] border bg-card p-5 sm:p-6">
+          <TextoLegal texto={t.aceite?.texto ?? t.termos.texto} />
+        </section>
+      )}
     </div>
   );
 }

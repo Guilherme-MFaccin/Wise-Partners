@@ -373,7 +373,7 @@ export default function LandingParceiros({ campanha }: { campanha?: CampanhaParc
           <p>Wise Partners · Wise Makers, empresa do Grupo Tríade · Maringá, Paraná</p>
           <nav className="flex flex-wrap gap-x-4 gap-y-2" aria-label="Documentos">
             <Link to="/comunidade/termo" className="hover:text-foreground">Termo de uso</Link>
-            <Link to="/parceiros/termo" className="hover:text-foreground">Termo de adesão</Link>
+            <Link to="/parceiros/termo" className="hover:text-foreground">Termos de serviço</Link>
             <Link to="/parceiros/privacidade" className="hover:text-foreground">Política de privacidade</Link>
             <Link to="/entrar" className="hover:text-foreground">Entrar no portal</Link>
           </nav>

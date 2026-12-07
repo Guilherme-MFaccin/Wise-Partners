@@ -36,6 +36,7 @@ const Campanhas = lazy(() => import("@/pages/app/candidatos/Campanhas"));
 const FunilEntrada = lazy(() => import("@/pages/app/candidatos/Funil"));
 const Resultados = lazy(() => import("@/pages/app/Resultados"));
 const ContratoPadrao = lazy(() => import("@/pages/app/ContratoPadrao"));
+const TermosServico = lazy(() => import("@/pages/app/TermosServico"));
 const VitrineInterna = lazy(() => import("@/pages/app/comunidade/Vitrine"));
 const Formacao = lazy(() => import("@/pages/app/Formacao"));
 const Conversas = lazy(() => import("@/pages/app/Conversas"));
@@ -155,7 +156,8 @@ export default function App() {
                   <Route path="indicacoes" element={<RedirecionarOportunidade funil="parceiros" />} />
                   <Route path="comissoes" element={<Comissoes />} />
                   <Route path="base-ativa" element={<BaseAtiva />} />
-                  <Route path="contrato" element={<ContratoPadrao />} />
+                  <Route path="contrato" element={<TermosServico />} />
+                  <Route path="contrato/minuta" element={<ContratoPadrao />} />
                   <Route path="pendencias" element={<Navigate to="/app" replace />} />
                   {/* Telas que saíram na simplificação de 28/11/2026: os endereços antigos levam à tela que ficou com a função */}
                   {[["meu-painel", "/app/parceiros"], ["atividades", "/app/parceiros"], ["rfp", "/app/catalogo/membros"], ["rfp/:id", "/app/catalogo/membros"],

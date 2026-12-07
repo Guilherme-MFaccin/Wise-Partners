@@ -11,16 +11,16 @@ import { Cabecalho } from "@/components/comum/Cabecalho";
 import { Carregando, ErroCarga } from "@/components/comum/Estados";
 import { SeloNivel } from "@/components/comum/Selos";
 import { useMeuParceiro, useParametro } from "@/components/portal/dados";
-import { useContratoParceiro } from "@/components/contrato/parceiro";
-import { TelaAssinar } from "@/pages/parceiro/Contrato";
+import { useTermosParceiro } from "@/components/contrato/termos";
+import { TelaAceitarTermos } from "@/pages/parceiro/Contrato";
 
 export default function Inicio() {
   const { perfil } = useAuth();
   const parceiroQ = useMeuParceiro();
   const p = parceiroQ.data;
   const hubQ = useParametro<string>("wise_hub_url");
-  // Contrato ainda não assinado: a primeira tela é o formulário dos dados e o contrato para assinar (05/12/2026)
-  const contratoQ = useContratoParceiro(!!perfil?.parceiro_id);
+  // Termos ainda não aceitos: a primeira tela são os termos de serviço com o botão de aceite (07/12/2026)
+  const termosQ = useTermosParceiro(!!perfil?.parceiro_id && !!parceiroQ.data && parceiroQ.data.tipo_parceria !== "cliente");
 
   const responsavelQ = useQuery({
     enabled: !!p?.responsavel_id,
@@ -44,7 +44,7 @@ export default function Inicio() {
     },
   });
 
-  if (parceiroQ.isLoading || contratoQ.isLoading) return <Carregando />;
+  if (parceiroQ.isLoading || termosQ.isLoading) return <Carregando />;
   if (parceiroQ.error || !p) return <ErroCarga erro={parceiroQ.error ?? "Parceria não encontrada."} />;
 
   const assinado = !!p.data_assinatura;
@@ -54,7 +54,7 @@ export default function Inicio() {
 
   // Empresa só cliente do grupo: a área dela é o Catálogo de parceiros (FO-19)
   if (p.tipo_parceria === "cliente") return <Navigate to="/parceiro/catalogo" replace />;
-  if (contratoQ.data?.precisa && !contratoQ.data.aceite) return <TelaAssinar contrato={contratoQ.data} />;
+  if (termosQ.data?.precisa) return <TelaAceitarTermos t={termosQ.data} />;
 
   return (
     <div className="space-y-6">
@@ -67,14 +67,21 @@ export default function Inicio() {
 
       {!assinado && (
         <div className="rounded-[14px] border border-menta-500/30 bg-menta-500/5 p-4 text-sm">
-          A parceria ainda está em conversa. As entregas da Wise começam depois da assinatura do contrato.
+          A parceria ainda está em conversa. As entregas da Wise começam depois do aceite dos termos de serviço.
+        </div>
+      )}
+
+      {termosQ.data?.nova_versao && (
+        <div className="flex flex-col gap-3 rounded-[14px] border border-primary/30 bg-primary/5 p-4 text-sm sm:flex-row sm:items-center sm:justify-between">
+          <span>Os termos de serviço do programa têm uma versão nova. Leia e aceite quando puder.</span>
+          <Button asChild variant="outline" size="sm" className="sm:shrink-0"><Link to="/parceiro/contrato">Ler os termos</Link></Button>
         </div>
       )}
 
       <section className="grid gap-4 rounded-[14px] border border-white/10 bg-card p-4 sm:grid-cols-2 sm:p-5 lg:grid-cols-3">
         <Info titulo="Parceria">{p.nome_fantasia}</Info>
         <Info titulo="Nível"><SeloNivel tipo={p.tipo_parceria} nivel={p.nivel} /></Info>
-        <Info titulo="Início">{assinado ? data(p.data_assinatura) : "Após a assinatura"}</Info>
+        <Info titulo="Início">{assinado ? data(p.data_assinatura) : "Após o aceite dos termos"}</Info>
         <div className="sm:col-span-2 lg:col-span-3">
           <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Responsável na Wise</p>
           {responsavelQ.data ? (

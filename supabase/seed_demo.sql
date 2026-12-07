@@ -778,6 +778,15 @@ select 'parceiros', 'demo-geral-' || g, 40 + g * 3, (g % 4 = 0)::int, now() - ma
 select pg_temp.como(null);
 select public.rotina_diaria();
 
+-- Termos de serviço (07/12/2026, migração 63): a Pinhão Software aceitou no portal; a Trâmite e a Federação ainda não
+-- (no primeiro acesso, o Início mostra os termos com o botão de aceite).
+insert into public.termos_aceites (parceiro_id, perfil_id, nome, email, versao, hash, frase, ip, navegador, aceito_em)
+select pf.parceiro_id, pf.id, pf.nome, pf.email, t.versao, t.hash, 'Aceito os termos de serviço', '200.150.10.20', 'Demonstração',
+       (select data_assinatura from public.parceiros where id = pf.parceiro_id)::timestamptz + interval '10 hours'
+  from public.perfis pf cross join public.termos_servico t
+ where pf.email = 'fabio@pinhao.demo' and t.versao = 1
+on conflict (parceiro_id, versao) do nothing;
+
 commit;
 
 -- Comunidade (05/12/2026, migração 60): logo e banner de alguns parceiros, para a vitrine mostrar a capa e a logo sobre ela.

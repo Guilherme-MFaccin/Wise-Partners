@@ -36,7 +36,7 @@ function abasDoParceiro(p: { tipo_parceria: string; data_assinatura: string | nu
     { valor: "visao", rotulo: "Resumo", fixa: true },
     { valor: "conversas", rotulo: "Conversas", papeis: LEITURA },
     // Contrato só para parceiro (comercial ou entidade); cliente do grupo e empresa da comunidade não assinam (29/11/2026)
-    { valor: "contrato", rotulo: "Contrato e onboarding", papeis: LEITURA, mostrar: ["comercial", "institucional"].includes(p.tipo_parceria) },
+    { valor: "contrato", rotulo: "Termos e onboarding", papeis: LEITURA, mostrar: ["comercial", "institucional"].includes(p.tipo_parceria) },
     { valor: "parceria", rotulo: "Parceria", papeis: PAPEIS_V2.nossaParceria },
     { valor: "desligamento", rotulo: "Desligamento", papeis: PAPEIS_V2.desligamento, mostrar: temFluxo || encerrando },
   ];
@@ -120,7 +120,7 @@ export default function FichaParceiro() {
         )}
         {aba === "contrato" && (
           <div className="space-y-8">
-            <Bloco titulo="Contrato"><AbaContrato parceiroId={p.id} /></Bloco>
+            <Bloco titulo="Termos e contrato"><AbaContrato parceiroId={p.id} /></Bloco>
             <Bloco titulo="Documentos"><AbaDocumentos parceiro={p} /></Bloco>
             {comercial && PAPEIS_V2.onboarding.includes(papel) && <Bloco titulo="Onboarding"><AbaOnboarding parceiro={p} /></Bloco>}
           </div>
