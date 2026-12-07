@@ -42,7 +42,7 @@ const ESQUEMA = {
 };
 const Resposta = z.object({ passos: z.array(z.string()).min(1), mensagem: z.string().nullable() });
 
-const semTraco = (s: string) => s.replace(/\s*[–—]\s*/g, ", ").replace(/\s+/g, " ").trim();
+const semTraco = (s: string) => s.replace(/\s*[\u2013\u2014]\s*/g, ", ").replace(/\s+/g, " ").trim();
 
 type Contexto = { id: string; titulo: string } & Record<string, unknown>;
 
