@@ -293,8 +293,11 @@ Variáveis: `SUPABASE_ACCESS_TOKEN`, `NETLIFY_AUTH_TOKEN` e o Reference ID (`REF
 - Último contato atualizado pelas mensagens das empresas no WhatsApp e pelos contatos registrados; status recalculado (35 ativas, 1 morna).
 - Contas de demonstração não tocadas.
 
-## A publicar (07/12/2026): Oportunidades em dois funis e Possíveis clientes
+## Publicação de 07/12/2026, noite (Oportunidades em dois funis e Possíveis clientes)
 
-- Migração 62 (`20261207000062_oportunidades_funil.sql`): etapas Negociação e Nutrição, cartão do cliente (`oportunidades_ficha`), histórico da venda (`oportunidade_historico`), tarefas da oportunidade (etapa, follow-up, nutrição) e conversas de WhatsApp com situação `cliente` ligadas à oportunidade.
-- Site: Oportunidades com Para a Wise fechar e Para os parceiros (quadro por etapa, nutrição, encerradas), página de cada oportunidade e Conversas, Possíveis clientes. Recebidas e Indicações redirecionam.
-- Dados: transcrição do diagnóstico da Odonto Excellence no bucket `documentos` (`oportunidades/a8210e77-41d6-442c-8195-9f8b7e74ef55/`) e `scripts/oportunidades/odonto_excellence.sql` (cliente, oportunidade da PluggMe em Proposta, cartão, histórico, tarefas e o grupo em Possíveis clientes). Depois, pedir o histórico do grupo ao robô.
+- Migração 62 (`20261207000062_oportunidades_funil.sql`) aplicada e registrada: etapas Negociação e Nutrição, cartão do cliente (`oportunidades_ficha`), histórico da venda (`oportunidade_historico`), tarefas da oportunidade (etapa, follow-up, nutrição) e conversas de WhatsApp com situação `cliente` ligadas à oportunidade.
+- Site publicado: Oportunidades com Para a Wise fechar e Para os parceiros (quadro por etapa, nutrição, encerradas), página de cada oportunidade e Conversas, Possíveis clientes. Recebidas e Indicações redirecionam.
+- Transcrição do diagnóstico da Odonto Excellence no bucket privado `documentos` (`oportunidades/a8210e77-41d6-442c-8195-9f8b7e74ef55/`).
+- Dados: `scripts/oportunidades/odonto_excellence.sql` aplicado depois de ensaio com rollback. Odonto Excellence em Proposta, indicada pela PluggMe Hub, com cartão, 5 registros no histórico (a reunião com o PDF anexado), 2 tarefas abertas e o grupo em Possíveis clientes.
+- O grupo ainda não tem mensagem no portal: o pedido de mensagens anteriores precisa de uma mensagem nova como ponto de partida (ou Reconectar).
+- Conferido: site no ar igual ao build, função do robô respondendo.
