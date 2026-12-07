@@ -119,7 +119,7 @@ function Resumo({ plano: pl }: { plano: Plano }) {
       </div>
       {pl.indicacao_ativacao_id && (
         <p className="mt-3 text-sm">
-          <Link to={`/app/indicacoes?id=${pl.indicacao_ativacao_id}`} className="text-menta-400 hover:underline">Abrir a indicação que ativou o parceiro</Link>
+          <Link to={`/app/oportunidades/o/${pl.indicacao_ativacao_id}`} className="text-menta-400 hover:underline">Abrir a indicação que ativou o parceiro</Link>
         </p>
       )}
     </Secao>

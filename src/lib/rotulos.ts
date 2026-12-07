@@ -93,7 +93,8 @@ export const ORIGENS_INDICACAO: Record<string, string> = {
   link_parceiro: "Link exclusivo do parceiro", cruzamento: "Cruzamento de carteiras", acao_conjunta: "Ação conjunta",
 };
 export const ETAPAS_INDICACAO: Record<string, string> = {
-  nova: "Nova", em_contato: "Em contato", reuniao: "Reunião", proposta: "Proposta", fechada: "Fechada", perdida: "Perdida",
+  nova: "Nova", em_contato: "Em contato", reuniao: "Reunião", proposta: "Proposta", negociacao: "Negociação", nutricao: "Nutrição",
+  fechada: "Fechada", perdida: "Perdida",
 };
 
 export const ESTADOS_COMISSAO: Record<string, string> = {

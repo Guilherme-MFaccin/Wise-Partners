@@ -23,6 +23,8 @@ export const SECOES_INTERNAS: SecaoNav[] = [
     id: "conversas", rotulo: "Conversas", icone: MessageCircle, descricao: "Com quem das empresas a Wise está falando",
     abas: [
       { to: "/app/mensagens", rotulo: "Mensagens", papeis: GESTAO },
+      // 07/12/2026: conversas de venda com os clientes que os parceiros trazem, cada uma ligada à oportunidade
+      { to: "/app/conversas/clientes", rotulo: "Possíveis clientes", papeis: GESTAO },
       { to: "/app/conversas", rotulo: "Para conferir", papeis: GESTAO },
     ],
   },
@@ -59,12 +61,13 @@ export const SECOES_INTERNAS: SecaoNav[] = [
   {
     // 05/12/2026: a ordem segue a finalidade do programa. Primeiro o que os parceiros trazem para a Wise (cadastros pelo link e
     // indicações registradas), depois os diagnósticos, o que a Wise devolve aos parceiros e o que se paga.
-    id: "oportunidades", rotulo: "Oportunidades", icone: Handshake, descricao: "O que os parceiros trazem, o que a Wise devolve e o que se paga",
+    id: "oportunidades", rotulo: "Oportunidades", icone: Handshake, descricao: "O que os parceiros trazem para a Wise fechar, o que a Wise leva aos parceiros e o que se paga",
     abas: [
-      { to: "/app/recebidas", rotulo: "Recebidas", papeis: GESTAO_E_TIME },
+      // 07/12/2026: dois funis de venda. O que os parceiros trazem para a Wise fechar (o gerente de parcerias é o closer)
+      // e o que a Wise leva aos parceiros (a venda é do parceiro e a Wise acompanha no grupo).
+      { to: "/app/oportunidades/wise", rotulo: "Para a Wise fechar", papeis: GESTAO_E_TIME, prefixos: ["/app/oportunidades/o/"] },
+      { to: "/app/oportunidades/parceiros", rotulo: "Para os parceiros", papeis: GESTAO_E_TIME },
       { to: "/app/diagnosticos", rotulo: "Diagnósticos", papeis: GESTAO_E_TIME },
-      // 30/11/2026: as indicações do grupo para parceiros, registradas também por consultores e gestores de projeto
-      { to: "/app/indicacoes", rotulo: "Enviadas", papeis: GESTAO_E_TIME },
       { to: "/app/comissoes", rotulo: "Comissões", papeis: [...GESTAO, ...FINANCEIRO] },
     ],
   },

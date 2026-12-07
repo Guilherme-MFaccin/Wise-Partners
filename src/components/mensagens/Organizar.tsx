@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { useQuery } from "@tanstack/react-query";
-import { Building2, Crown, Loader2, Sprout, Trash2, Users } from "lucide-react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { Building2, Crown, Loader2, Search, Sparkles, Sprout, Trash2, Users } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { ParceiroBusca } from "@/components/comum/ParceiroBusca";
@@ -16,7 +16,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
-import { telefone, useLigarEncontrada, useMarcar, useParticipantes, useVincular, type Conversa } from "./dados";
+import { ETAPAS_INDICACAO, rotulo } from "@/lib/rotulos";
+import { telefone, useLigarEncontrada, useLigarOportunidade, useMarcar, useParticipantes, useVincular, type Conversa } from "./dados";
 
 // Organizar as conversas (05/12/2026). A conversa particular entra ligada quando o número é de um contato cadastrado; a de
 // número desconhecido entra em triagem. Daqui a Gestão liga à empresa (com o contato), marca como possível parceiro ou tira
@@ -235,4 +236,82 @@ export function ParticipantesDialog({ conversa, aberto, onOpenChange }: { conver
       </DialogContent>
     </Dialog>
   );
+}
+
+// Conversa com possível cliente da Wise (07/12/2026): liga a conversa (grupo com o cliente ou conversa particular) a uma
+// oportunidade do funil Para a Wise fechar. Ela passa a aparecer em Conversas, Possíveis clientes, e na oportunidade.
+type OpcaoOportunidade = { id: string; etapa: string; cliente: { razao_social: string } | null; parceiro: { nome_fantasia: string } | null };
+export function OportunidadeDialog({ conversa, aberto, onOpenChange }: { conversa: Conversa; aberto: boolean; onOpenChange: (v: boolean) => void }) {
+  const qc = useQueryClient();
+  const ligar = useLigarOportunidade();
+  const [busca, setBusca] = useState("");
+  const [escolhida, setEscolhida] = useState<string | null>(conversa.indicacao_id ?? null);
+  useEffect(() => { if (aberto) { setBusca(""); setEscolhida(conversa.indicacao_id ?? null); } }, [aberto, conversa.indicacao_id]);
+  const opcoes = useQuery({
+    queryKey: ["mensagens", "oportunidades-abertas"],
+    enabled: aberto,
+    queryFn: async () => {
+      const { data, error } = await supabase.from("indicacoes")
+        .select("id, etapa, cliente:clientes(razao_social), parceiro:parceiros(nome_fantasia)")
+        .eq("sentido", "parceiro_para_grupo").not("etapa", "in", "(fechada,perdida)").order("updated_at", { ascending: false }).limit(300);
+      if (error) throw error;
+      return (data ?? []) as unknown as OpcaoOportunidade[];
+    },
+  });
+  const termo = busca.trim().toLowerCase();
+  const lista = (opcoes.data ?? []).filter((o) => !termo || [o.cliente?.razao_social, o.parceiro?.nome_fantasia].some((t) => (t ?? "").toLowerCase().includes(termo)));
+  return (
+    <Dialog open={aberto} onOpenChange={onOpenChange}>
+      <DialogContent className="max-w-lg">
+        <DialogHeader>
+          <DialogTitle>Possível cliente da Wise</DialogTitle>
+          <DialogDescription>Escolha a oportunidade desta conversa. Ela vai para Possíveis clientes e aparece no cartão do cliente.</DialogDescription>
+        </DialogHeader>
+        <div className="relative">
+          <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
+          <Input value={busca} onChange={(e) => setBusca(e.target.value)} placeholder="Cliente ou parceiro" aria-label="Buscar oportunidade" className="pl-9" />
+        </div>
+        <div className="max-h-72 overflow-y-auto rounded-[12px] border">
+          {opcoes.isLoading ? <Carregando texto="Carregando as oportunidades" />
+            : opcoes.error ? <ErroCarga erro={opcoes.error} aoTentar={() => opcoes.refetch()} />
+            : !lista.length ? (
+              <p className="p-4 text-sm text-muted-foreground">
+                {termo ? `Nenhuma oportunidade com "${busca.trim()}".` : "Nenhuma oportunidade aberta."} Registre o cliente em
+                {" "}<Link to="/app/oportunidades/wise" className="font-medium text-foreground underline underline-offset-2">Para a Wise fechar</Link> e volte aqui.
+              </p>
+            ) : (
+              <ul role="radiogroup" aria-label="Oportunidades" className="divide-y">
+                {lista.map((o) => (
+                  <li key={o.id}>
+                    <button type="button" role="radio" aria-checked={escolhida === o.id} onClick={() => setEscolhida(o.id)}
+                      className={cn("flex w-full items-center gap-3 px-3 py-2.5 text-left text-sm hover:bg-muted/60", escolhida === o.id && "bg-muted")}>
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate font-medium">{o.cliente?.razao_social ?? "Cliente"}</span>
+                        <span className="block truncate text-xs text-muted-foreground">Indicação de {o.parceiro?.nome_fantasia ?? "parceiro"}</span>
+                      </span>
+                      <Pilula tom="neutro">{rotulo(ETAPAS_INDICACAO, o.etapa)}</Pilula>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+        </div>
+        <DialogFooter className="gap-2 sm:gap-0">
+          <Button variant="outline" onClick={() => onOpenChange(false)}>Cancelar</Button>
+          <Button disabled={!escolhida || ligar.isPending} onClick={() => ligar.mutate({ jid: conversa.jid, indicacao: escolhida },
+            { onSuccess: () => { qc.invalidateQueries({ queryKey: ["oportunidade"] }); toast.success("Conversa em Possíveis clientes."); onOpenChange(false); } })}>
+            {ligar.isPending ? <Loader2 className="animate-spin" /> : <Sparkles />} Ligar à oportunidade
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+export function useDesligarOportunidade() {
+  const qc = useQueryClient();
+  const ligar = useLigarOportunidade();
+  return (jid: string, aoFim?: () => void) => ligar.mutate({ jid, indicacao: null }, {
+    onSuccess: () => { qc.invalidateQueries({ queryKey: ["oportunidade"] }); toast.success("A conversa saiu de Possíveis clientes e voltou para a triagem."); aoFim?.(); },
+  });
 }

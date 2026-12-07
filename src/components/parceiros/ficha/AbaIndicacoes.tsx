@@ -63,7 +63,7 @@ export function AbaIndicacoes({ parceiroId }: { parceiroId: string }) {
     <div className="space-y-4">
       <Secao titulo="Indicadores de qualidade" acoes={
         <Button asChild size="sm" variant="outline">
-          <Link to={`/app/indicacoes?parceiro=${parceiroId}`}>Ver todas as indicações <ArrowRight /></Link>
+          <Link to={`/app/oportunidades/wise?parceiro=${parceiroId}`}>Ver todas as indicações <ArrowRight /></Link>
         </Button>
       }>
         <div className="grid grid-cols-2 gap-3 md:grid-cols-4">

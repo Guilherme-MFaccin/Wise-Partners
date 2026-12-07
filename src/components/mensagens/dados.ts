@@ -13,8 +13,10 @@ export type GrupoMensagens = {
 };
 // 05/12/2026: a lista mostra grupos e conversas particulares (pessoa). Situação da particular: triagem, possível parceiro ou nenhuma.
 export type Conversa = GrupoMensagens & {
-  tipo: "grupo" | "pessoa"; numero: string | null; situacao: "triagem" | "prospeccao" | null; nota: string | null;
+  tipo: "grupo" | "pessoa"; numero: string | null; situacao: "triagem" | "prospeccao" | "cliente" | null; nota: string | null;
   contato_id: string | null; contato_nome: string | null; ultima_tipo: string | null; aguardando: boolean;
+  // 07/12/2026: conversa com possível cliente, ligada a uma oportunidade de venda
+  indicacao_id?: string | null; oportunidade_cliente?: string | null; oportunidade_etapa?: string | null; oportunidade_sentido?: string | null;
 };
 export type Mensagem = {
   id: string; grupo_jid: string; autor: string | null; autor_numero: string | null; de_mim: boolean; tipo: string; texto: string;
@@ -384,6 +386,21 @@ export function useMarcar() {
   return useMutation({
     mutationFn: async (v: { jid: string; situacao: "triagem" | "prospeccao" | "pessoal"; nota?: string | null }) => {
       const { error } = await supabase.rpc("whatsapp_marcar" as any, { p_jid: v.jid, p_situacao: v.situacao, p_nota: v.nota ?? null });
+      if (error) throw error;
+    },
+    onSuccess: apos,
+    onError: toastErro,
+  });
+}
+
+// Conversa com possível cliente: ligar a uma oportunidade (o robô libera as mensagens retidas) ou desligar
+export function useLigarOportunidade() {
+  const apos = useAposOrganizar();
+  return useMutation({
+    mutationFn: async (v: { jid: string; indicacao: string | null }) => {
+      const { error } = v.indicacao
+        ? await supabase.rpc("whatsapp_ligar_oportunidade" as any, { p_jid: v.jid, p_indicacao: v.indicacao })
+        : await supabase.rpc("whatsapp_desligar_oportunidade" as any, { p_jid: v.jid });
       if (error) throw error;
     },
     onSuccess: apos,

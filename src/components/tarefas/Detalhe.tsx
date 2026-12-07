@@ -69,6 +69,12 @@ export function DetalheTarefa({ tarefa, pessoas, fechar }: { tarefa: Tarefa | nu
             </div>
 
             {t.origem === "regra" && <BlocoRegra t={t} />}
+            {t.origem !== "regra" && t.indicacao_id && t.link && (
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-[10px] border p-3 text-sm">
+                <p className="text-muted-foreground">Tarefa do funil de oportunidades. Concluída sem mudar de etapa, nasce o follow-up.</p>
+                <Button asChild size="sm" variant="outline"><Link to={t.link}>Abrir a oportunidade <ArrowRight /></Link></Button>
+              </div>
+            )}
 
             <div className="grid gap-4 sm:grid-cols-2">
               <CampoSelect id="t-status" rotulo="Estado" valor={t.status} opcoes={STATUS.map((s) => ({ v: s.id, r: s.rotulo }))} aoMudar={(v) => salvar({ status: v as Status })} />

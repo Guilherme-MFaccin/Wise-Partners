@@ -18,8 +18,9 @@ import NaoEncontrada from "@/pages/NaoEncontrada";
 
 const Parceiros = lazy(() => import("@/pages/app/Parceiros"));
 const FichaParceiro = lazy(() => import("@/pages/app/FichaParceiro"));
-const Indicacoes = lazy(() => import("@/pages/app/Indicacoes"));
-const Recebidas = lazy(() => import("@/pages/app/Recebidas"));
+const FunilOportunidades = lazy(() => import("@/pages/app/oportunidades/Funil"));
+const Oportunidade = lazy(() => import("@/pages/app/oportunidades/Oportunidade"));
+const RedirecionarOportunidade = lazy(() => import("@/pages/app/oportunidades/Redirecionar"));
 const Comissoes = lazy(() => import("@/pages/app/Comissoes"));
 const BaseAtiva = lazy(() => import("@/pages/app/BaseAtiva"));
 const Usuarios = lazy(() => import("@/pages/app/Usuarios"));
@@ -132,6 +133,7 @@ export default function App() {
                   <Route path="formacao" element={<Formacao />} />
                   <Route path="conversas" element={<Conversas />} />
                   <Route path="mensagens" element={<Mensagens />} />
+                  <Route path="conversas/clientes" element={<Mensagens clientes />} />
                   <Route path="candidatos" element={<Navigate to="/app/candidatos/funil" replace />} />
                   <Route path="candidatos/campanhas" element={<Campanhas />} />
                   <Route path="candidatos/funil" element={<FunilEntrada />} />
@@ -145,8 +147,12 @@ export default function App() {
                   <Route path="programa/ver-como" element={<VerComoAdmin />} />
                   <Route path="parceiros" element={<Parceiros />} />
                   <Route path="parceiros/:id" element={<FichaParceiro />} />
-                  <Route path="recebidas" element={<Recebidas />} />
-                  <Route path="indicacoes" element={<Indicacoes />} />
+                  <Route path="oportunidades" element={<Navigate to="/app/oportunidades/wise" replace />} />
+                  <Route path="oportunidades/wise" element={<FunilOportunidades key="wise" funil="wise" />} />
+                  <Route path="oportunidades/parceiros" element={<FunilOportunidades key="parceiros" funil="parceiros" />} />
+                  <Route path="oportunidades/o/:id" element={<Oportunidade />} />
+                  <Route path="recebidas" element={<RedirecionarOportunidade funil="wise" />} />
+                  <Route path="indicacoes" element={<RedirecionarOportunidade funil="parceiros" />} />
                   <Route path="comissoes" element={<Comissoes />} />
                   <Route path="base-ativa" element={<BaseAtiva />} />
                   <Route path="contrato" element={<ContratoPadrao />} />

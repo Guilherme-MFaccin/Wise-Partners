@@ -292,3 +292,9 @@ Variáveis: `SUPABASE_ACCESS_TOKEN`, `NETLIFY_AUTH_TOKEN` e o Reference ID (`REF
 - Etapas avançadas pelas conversas de novembro e dezembro (PluggMe Hub em Fechamento; Bioma e Marcomim em Proposta com o decisor; Agendor em Qualificação; BAS, Oferta Nacional e In Growth em Reunião realizada; Starmeta e Ecoty em Reunião agendada; InteliDesk em Retornou), com a data do fato como início da etapa.
 - Último contato atualizado pelas mensagens das empresas no WhatsApp e pelos contatos registrados; status recalculado (35 ativas, 1 morna).
 - Contas de demonstração não tocadas.
+
+## A publicar (07/12/2026): Oportunidades em dois funis e Possíveis clientes
+
+- Migração 62 (`20261207000062_oportunidades_funil.sql`): etapas Negociação e Nutrição, cartão do cliente (`oportunidades_ficha`), histórico da venda (`oportunidade_historico`), tarefas da oportunidade (etapa, follow-up, nutrição) e conversas de WhatsApp com situação `cliente` ligadas à oportunidade.
+- Site: Oportunidades com Para a Wise fechar e Para os parceiros (quadro por etapa, nutrição, encerradas), página de cada oportunidade e Conversas, Possíveis clientes. Recebidas e Indicações redirecionam.
+- Dados: transcrição do diagnóstico da Odonto Excellence no bucket `documentos` (`oportunidades/a8210e77-41d6-442c-8195-9f8b7e74ef55/`) e `scripts/oportunidades/odonto_excellence.sql` (cliente, oportunidade da PluggMe em Proposta, cartão, histórico, tarefas e o grupo em Possíveis clientes). Depois, pedir o histórico do grupo ao robô.

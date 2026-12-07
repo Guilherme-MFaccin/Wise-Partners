@@ -55,7 +55,7 @@ const KPIS: { chave: string; rotulo: string; dica: string; dinheiro?: boolean; l
   { chave: "candidatos", rotulo: "Candidatos a parceiro", dica: "Empresas que se cadastraram pela página querendo ser parceiras", link: "/app/candidatos/funil" },
   { chave: "novos_parceiros", rotulo: "Novos parceiros com contrato", dica: "Parceiros comerciais que assinaram no período", link: "/app/parceiros" },
   { chave: "empresas", rotulo: "Empresas na comunidade", dica: "Clientes do grupo e empresas que se cadastraram para entrar na comunidade", link: "/app/parceiros" },
-  { chave: "indicacoes_grupo", rotulo: "Indicações do grupo", dica: "Parceiros que o grupo indicou para os seus clientes", link: "/app/indicacoes" },
+  { chave: "indicacoes_grupo", rotulo: "Indicações do grupo", dica: "Parceiros que o grupo indicou para os seus clientes", link: "/app/oportunidades/parceiros" },
   { chave: "comissoes_pagas", rotulo: "Comissões pagas", dica: "Valor pago aos parceiros no período", dinheiro: true, link: "/app/comissoes" },
 ];
 const HEROI = { chave: "clientes_fechados", rotulo: "Clientes fechados por indicação de parceiros", link: "/app/diagnosticos" };

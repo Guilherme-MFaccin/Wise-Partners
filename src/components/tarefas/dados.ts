@@ -12,6 +12,7 @@ export type Tarefa = {
   responsavel_id: string | null; criado_por: string | null; parceiro_id: string | null; origem: "manual" | "regra"; tipo: string;
   grupo: "decidir" | "responder" | "acompanhar" | null; chave_regra: string | null; link: string | null; etiquetas: string[]; checklist: ItemChecklist[];
   inicio: string | null; prazo: string | null; ordem: number; concluida_em: string | null; resolvida_pela_regra: boolean;
+  indicacao_id?: string | null;
   created_at: string; updated_at: string; parceiro: { nome_fantasia: string } | null;
 };
 export type Pessoa = { id: string; nome: string; papel: string };
