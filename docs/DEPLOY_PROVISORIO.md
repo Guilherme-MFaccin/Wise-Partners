@@ -308,3 +308,10 @@ Variáveis: `SUPABASE_ACCESS_TOKEN`, `NETLIFY_AUTH_TOKEN` e o Reference ID (`REF
 - Texto da versão 1 em `docs/textos-legais/termos-servico-2026-12-07.md`, pelo modelo de negócio atual. Também vira o texto da página pública `/parceiros/termo`.
 - Site: o Início do parceiro sem aceite mostra os termos com o botão Aceito os termos de serviço; Minha parceria, Termos de serviço; Cadastros, Termos de serviço (quem aceitou e o link público); na ficha, Termos e onboarding, com o acesso ao portal antes do aceite e o contrato sob medida recolhido como opção.
 - Publicado: migração 63 aplicada e registrada (versão 1 em vigor, nenhum aceite ainda), site no ar igual ao build, termos públicos respondendo sem login, função do robô respondendo.
+
+## Publicação de 07/12/2026, noite (tarefas com a empresa e a sugestão da IA)
+
+- Função `sugerir-tarefas` publicada (sem verificação de JWT no gateway: a rotina chama com `x-cron-secret` e o painel com o token de quem é do time, conferido dentro da função). Usa `ANTHROPIC_API_KEY` e `CLAUDE_MODEL`, os mesmos das leituras de conversa.
+- Migração 64 (`20261207000064_tarefas_sugestao_ia.sql`): colunas `sugestao`, `sugestao_em`, `sugestao_pedida_em` e `sugestao_tentativas` em `tarefas`; gatilho que chama a função quando uma tarefa nasce; `tarefas_para_sugerir` (só a service_role) separa as tarefas sem leitura dupla e monta o contexto; rotina `wise-sugerir-tarefas` a cada 10 minutos, só quando há tarefa esperando. A sugestão não muda a data de atualização da tarefa. Empresas de demonstração ficam fora.
+- Site: cartão do quadro com o banner e a logo da empresa, botão de concluir no cartão com Desfazer, primeiro passo da sugestão no cartão; painel com o banner, a logo, Como fazer (passos, mensagem pronta para copiar, Outra sugestão).
+- Publicado: função antes da migração; migração aplicada e registrada (52 tarefas abertas na fila); primeira rodada disparada à mão gerou 15 sugestões; o resto sai nas rodadas seguintes. Site no ar igual ao build; a função recusa sem login (401) e sem tarefa (400); função do robô respondendo.
