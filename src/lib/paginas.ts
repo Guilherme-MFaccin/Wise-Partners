@@ -8,8 +8,10 @@ import { FAIXAS_FATURAMENTO } from "@/lib/diagnostico";
 // ---------------------------------------------------------------------------
 // Formato
 // ---------------------------------------------------------------------------
-export type Item = { titulo: string; texto: string };
-export type Pergunta = { pergunta: string; resposta: string };
+// Os campos opcionais de Item servem a blocos com oferta (preço, condição e o que vem junto); a maioria usa só título e texto
+export type Item = { titulo: string; texto: string; destaque?: string; preco?: string; unidade?: string; condicao?: string; pontos?: string[] };
+export type LinkPergunta = { tipo: "site" | "instagram" | "youtube" | "whatsapp"; rotulo: string; url: string };
+export type Pergunta = { pergunta: string; resposta: string; links?: LinkPergunta[] };
 export const CAMPOS_TEXTO = ["eyebrow", "titulo", "texto", "botao", "nota"] as const;
 export type CampoTexto = (typeof CAMPOS_TEXTO)[number];
 export const CAMPOS_LISTA = ["itens", "itens_parceiro"] as const;
@@ -150,8 +152,13 @@ export function montarConteudo<K extends string>(padrao: ConteudoPronto<K>, salv
     const b = { visivel: typeof o.visivel === "boolean" ? o.visivel : base.visivel } as BlocoPronto;
     for (const c of CAMPOS_TEXTO) b[c] = p(textoValido(o[c]) ? o[c]! : base[c]);
     for (const c of CAMPOS_LISTA) {
-      const lista = listaValida(o[c]) ? o[c]!.map((i) => ({ titulo: String(i.titulo ?? ""), texto: String(i.texto ?? "") })) : base[c];
-      b[c] = lista.map((i) => ({ titulo: p(i.titulo), texto: p(i.texto) }));
+      const lista: Item[] = listaValida(o[c]) ? o[c]!.map((i) => ({ titulo: String(i.titulo ?? ""), texto: String(i.texto ?? "") })) : base[c];
+      b[c] = lista.map((i) => {
+        const out: Item = { titulo: p(i.titulo), texto: p(i.texto) };
+        for (const x of ["destaque", "preco", "unidade", "condicao"] as const) if (i[x]) out[x] = p(i[x]!);
+        if (i.pontos?.length) out.pontos = i.pontos.map(p);
+        return out;
+      });
     }
     secoes[k] = b;
   }
@@ -159,7 +166,7 @@ export function montarConteudo<K extends string>(padrao: ConteudoPronto<K>, salv
     ? s.perguntas.filter((q) => q && textoValido(q.pergunta) && textoValido(q.resposta))
     : null;
   const perguntas = (perguntasSalvas && perguntasSalvas.length ? perguntasSalvas : padrao.perguntas)
-    .map((q) => ({ pergunta: p(q.pergunta), resposta: p(q.resposta) }));
+    .map((q) => ({ pergunta: p(q.pergunta), resposta: p(q.resposta), ...(q.links?.length ? { links: q.links } : {}) }));
   return { secoes, perguntas };
 }
 
@@ -173,14 +180,14 @@ export function compactarConteudo<K extends string>(padrao: ConteudoPronto<K>, a
     if (a.visivel !== base.visivel) d.visivel = a.visivel;
     for (const c of CAMPOS_TEXTO) if (a[c].trim() !== base[c].trim() && a[c].trim() !== "") d[c] = a[c].trim();
     for (const c of CAMPOS_LISTA) {
-      const limpa = a[c].map((i) => ({ titulo: i.titulo.trim(), texto: i.texto.trim() })).filter((i) => i.titulo);
+      const limpa = a[c].map((i) => ({ ...i, titulo: i.titulo.trim(), texto: i.texto.trim() })).filter((i) => i.titulo);
       if (limpa.length && JSON.stringify(limpa) !== JSON.stringify(base[c])) d[c] = limpa;
     }
     if (Object.keys(d).length) secoes[k] = d;
   }
   const out: Conteudo = {};
   if (Object.keys(secoes).length) out.secoes = secoes;
-  const perguntas = atual.perguntas.map((q) => ({ pergunta: q.pergunta.trim(), resposta: q.resposta.trim() })).filter((q) => q.pergunta && q.resposta);
+  const perguntas = atual.perguntas.map((q) => ({ ...q, pergunta: q.pergunta.trim(), resposta: q.resposta.trim() })).filter((q) => q.pergunta && q.resposta);
   if (JSON.stringify(perguntas) !== JSON.stringify(padrao.perguntas)) out.perguntas = perguntas;
   return out;
 }
@@ -566,17 +573,56 @@ export const PADRAO_CLIENTE: ConteudoPronto<BlocoCliente> = {
         { titulo: "Autodiagnóstico online", texto: "Para empresas abaixo do perfil da reunião: o resultado sai na hora, com o acesso ao Wise Hub." },
       ],
     }),
+    // Três formatos contratados à parte, sem ordem obrigatória: a consultoria contínua é a oferta principal (09/12/2026)
     jornada: bloco({
       eyebrow: "Depois do diagnóstico",
-      titulo: "Se quiser ir além, a Wise segue com você, no seu ritmo.",
-      texto: "O diagnóstico é gratuito e não obriga a nada. Se a sua empresa quiser seguir com a Wise, tem uma condição especial por ter chegado pelo seu fornecedor.",
+      titulo: "Quer seguir com a Wise? Escolha o formato.",
+      texto: "O diagnóstico não obriga a nada. Se quiser ajuda pra colocar o plano em prática, cada formato é contratado à parte. Você entra pelo que fizer sentido agora.",
       itens: [
-        { titulo: "Diagnóstico gratuito", texto: "Reunião de cerca de 2 horas, plano de ação para os próximos 6 meses e acesso ao Wise Hub. Valor de referência {valor_total}, sem custo." },
-        { titulo: "Mês 1: acompanhamento guiado", texto: "4 encontros semanais de 2 horas para estruturar as ferramentas, treinar a equipe dentro do plano e abrir a perspectiva de 12 meses. {preco_mes1} em vez de {preco_mes1_tabela}." },
-        { titulo: "Mês 2: Plano de Tração", texto: "Mais 4 encontros de 2 horas: metas por vendedor, comissão e bônus, playbook do time e campanha de reativação da base. Mais {preco_mes2}." },
-        { titulo: "Do mês 3 em diante: continuidade", texto: "Plano mensal com 2 encontros por mês, de 3 a 4 horas: leitura dos indicadores, gestão do time, aquisição e retenção. {preco_continuidade} por mês." },
+        {
+          titulo: "Consultoria contínua",
+          destaque: "O formato mais completo",
+          texto: "A Wise entra na rotina do seu comercial todo mês, ao lado de quem decide, e acompanha o plano até virar resultado.",
+          preco: "{preco_continuidade}",
+          unidade: "por mês",
+          pontos: [
+            "2 encontros por mês, de 3 a 4 horas cada",
+            "Leitura dos indicadores comerciais do mês",
+            "Gestão do time de vendas",
+            "Aquisição de clientes novos",
+            "Retenção e venda pra quem já é cliente",
+          ],
+        },
+        {
+          titulo: "Acompanhamento guiado",
+          destaque: "Opção de 1 mês",
+          texto: "Pra tirar o plano do papel com a equipe da Wise do lado.",
+          preco: "{preco_mes1}",
+          unidade: "pelo mês",
+          condicao: "Em vez de {preco_mes1_tabela}, por você ter chegado pelo seu fornecedor.",
+          pontos: [
+            "4 encontros semanais de 2 horas",
+            "Ferramentas estruturadas",
+            "Equipe treinada dentro do plano",
+            "Perspectiva dos próximos 12 meses",
+          ],
+        },
+        {
+          titulo: "Plano de Tração",
+          destaque: "Opção de 1 mês",
+          texto: "Pra colocar o time pra vender com regra clara.",
+          preco: "{preco_mes2}",
+          unidade: "pelo mês",
+          pontos: [
+            "4 encontros de 2 horas",
+            "Metas por vendedor",
+            "Comissão e bônus",
+            "Playbook do time",
+            "Campanha de reativação da base",
+          ],
+        },
       ],
-      nota: "Ao fim de cada etapa, você decide: seguir sozinho ou com a Wise.",
+      nota: "Cada formato é contratado sozinho, sem precisar passar pelos outros. Na reunião de diagnóstico, a Wise mostra qual faz mais sentido pra sua empresa.",
     }),
     valor: bloco({
       eyebrow: "Wise Hub",
@@ -619,8 +665,17 @@ export const PADRAO_CLIENTE: ConteudoPronto<BlocoCliente> = {
     { pergunta: "Serve pra minha empresa?", resposta: "Serve pra qualquer empresa com time comercial. Para empresas {perfil_reuniao}, o diagnóstico é numa reunião online com a equipe da Wise. Nos outros casos, você faz o autodiagnóstico online e vê o resultado na hora." },
     { pergunta: "Quanto tempo leva?", resposta: "O cadastro leva uns 2 minutos e o autodiagnóstico, uns 5. A reunião de diagnóstico dura cerca de 2 horas, online, no horário que você escolher, e o plano de ação chega por e-mail em até 2 dias úteis." },
     { pergunta: "É curso? Vou ter que assistir 20 horas?", resposta: "Não. Primeiro vem o diagnóstico e o plano. O Wise Hub tem a imersão de mais de 20 horas e as ferramentas, e você usa o que fizer sentido, no seu ritmo." },
-    { pergunta: "Depois vão me cobrar alguma coisa?", resposta: "Não. O diagnóstico com o plano de ação para 6 meses (valor de referência {valor_diagnostico}) e o acesso ao Wise Hub ({valor_hub}) não têm custo e não pedem cartão. Se quiser seguir com a Wise, o mês 1 guiado sai por {preco_mes1} em vez de {preco_mes1_tabela}, por você ter chegado pelo seu fornecedor. Só se você quiser." },
-    { pergunta: "Quem é a Wise Makers?", resposta: "Uma consultoria de estrutura e gestão comercial de Maringá, Paraná. Já estruturou o comercial de mais de 40 indústrias e empresas B2B da região." },
+    { pergunta: "Depois vão me cobrar alguma coisa?", resposta: "Não. O diagnóstico com o plano de ação para 6 meses (valor de referência {valor_diagnostico}) e o acesso ao Wise Hub ({valor_hub}) não têm custo e não pedem cartão. Se quiser seguir com a Wise, você escolhe o formato: a consultoria contínua, por {preco_continuidade} por mês, ou um mês só de acompanhamento guiado ({preco_mes1} em vez de {preco_mes1_tabela}) ou de Plano de Tração ({preco_mes2}). Só se você quiser." },
+    {
+      pergunta: "Quem é a Wise Makers?",
+      resposta: "Uma consultoria de estrutura e gestão comercial de Maringá, Paraná. Já estruturou o comercial de mais de 40 indústrias e empresas B2B da região. Conheça mais ou fale direto com a gente:",
+      links: [
+        { tipo: "site", rotulo: "Site", url: "https://wisemakers.com.br" },
+        { tipo: "instagram", rotulo: "Instagram", url: "https://www.instagram.com/wise.makers/" },
+        { tipo: "youtube", rotulo: "YouTube", url: "https://www.youtube.com/@WiseMakers" },
+        { tipo: "whatsapp", rotulo: "WhatsApp", url: "https://wa.me/5544998588389?text=Ol%C3%A1%2C%20vim%20pela%20p%C3%A1gina%20do%20diagn%C3%B3stico%20da%20Wise%20Makers." },
+      ],
+    },
   ],
 };
 

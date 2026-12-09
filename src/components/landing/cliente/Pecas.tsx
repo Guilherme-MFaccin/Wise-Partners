@@ -1,11 +1,11 @@
 import { useState, type ComponentType, type ReactNode } from "react";
-import { Check, Play, Plus, X } from "lucide-react";
+import { Check, Globe, MessageCircle, Play, Plus, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Label } from "@/components/ui/label";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { CLIENTES, DEPOIMENTOS, LinkCaso, type Depoimento } from "@/components/landing/Blocos";
 import { CRITERIOS, PILARES } from "@/lib/diagnostico";
-import { percentualCase, reais, type Item, type Pergunta, type ResumoCases, type Valores } from "@/lib/paginas";
+import { percentualCase, reais, type Item, type LinkPergunta, type Pergunta, type ResumoCases, type Valores } from "@/lib/paginas";
 
 // Peças da página do cliente do parceiro (/c/:codigo), no desenho de 09/12/2026 (skills hallmark e unslop sobre
 // apple-design e a marca Wise). Só esta página usa estas peças: a página de parceiros segue com Blocos e Secoes.
@@ -236,25 +236,66 @@ export function Recibo({ valores, perfil }: { valores: Valores; perfil: string }
   );
 }
 
-// Jornada da consultoria numa linha do tempo: o diagnóstico gratuito marcado, as etapas pagas depois
-export function LinhaJornada({ itens, nota }: { itens: Item[]; nota?: string }) {
+// Formatos pra seguir com a Wise depois do diagnóstico: cada um contratado à parte, sem ordem.
+// O primeiro item é a oferta principal (largura toda, contorno menta e o botão); os outros são opções lado a lado.
+export function Formatos({ itens, nota, acao }: { itens: Item[]; nota?: string; acao?: ReactNode }) {
   if (!itens.length) return null;
+  const [principal, ...opcoes] = itens;
   return (
     <>
-      <ol className={cn("mt-14 grid gap-10 lg:mt-20 lg:gap-8", itens.length >= 4 ? "sm:grid-cols-2 lg:grid-cols-4" : "sm:grid-cols-3")}>
-        {itens.map((x, i) => (
-          <li key={`${i}-${x.titulo}`} className="min-w-0">
-            <span aria-hidden className="flex items-center gap-3">
-              <span className={cn("h-3 w-3 shrink-0 rounded-full border-2", i === 0 ? "border-menta-400 bg-menta-400" : "border-neutro-300")} />
-              <span className="h-px flex-1 bg-white/15" />
-            </span>
-            <h3 className={cn("mt-6 break-words text-[20px] font-semibold leading-snug", i === 0 && "text-menta-300")}>{x.titulo}</h3>
-            {x.texto && <p className="mt-3 text-[16px] leading-[1.6] text-neutro-300">{x.texto}</p>}
-          </li>
-        ))}
-      </ol>
+      <article className="mt-14 rounded-[24px] bg-card p-7 ring-1 ring-inset ring-menta-500/50 sm:p-10 lg:mt-20 lg:grid lg:grid-cols-12 lg:gap-x-8 lg:p-14">
+        <div className="min-w-0 lg:col-span-7">
+          {principal.destaque && <p className="text-[15px] font-semibold text-menta-300">{principal.destaque}</p>}
+          <h3 className="mt-3 break-words font-display text-[34px] font-semibold leading-[1.05] tracking-[-0.025em] sm:text-[44px] lg:text-[52px]">{principal.titulo}</h3>
+          {principal.texto && <p className="mt-5 max-w-[46ch] text-[17px] leading-[1.6] text-neutro-300 lg:text-[19px]">{principal.texto}</p>}
+          <Preco item={principal} grande />
+          {acao && <div className="mt-8">{acao}</div>}
+        </div>
+        {principal.pontos && principal.pontos.length > 0 && (
+          <div className="mt-10 min-w-0 border-t border-white/10 pt-8 lg:col-span-5 lg:mt-0 lg:border-l lg:border-t-0 lg:pl-10 lg:pt-0">
+            <p className="text-[15px] text-neutro-300">O que entra todo mês</p>
+            <Pontos pontos={principal.pontos} className="mt-5 text-[17px]" />
+          </div>
+        )}
+      </article>
+      {opcoes.length > 0 && (
+        <div className={cn("mt-6 grid gap-6 lg:gap-8", opcoes.length > 1 && "md:grid-cols-2")}>
+          {opcoes.map((o, i) => (
+            <article key={`${i}-${o.titulo}`} className="flex min-w-0 flex-col rounded-[20px] bg-card p-7 sm:p-10">
+              {o.destaque && <p className="text-[15px] text-neutro-300">{o.destaque}</p>}
+              <h3 className="mt-3 break-words font-display text-[28px] font-semibold leading-tight tracking-[-0.02em] sm:text-[32px]">{o.titulo}</h3>
+              {o.texto && <p className="mt-3 text-[16px] leading-[1.6] text-neutro-300">{o.texto}</p>}
+              <Preco item={o} />
+              {o.pontos && o.pontos.length > 0 && <Pontos pontos={o.pontos} className="mt-7 border-t border-white/10 pt-7 text-[16px]" />}
+            </article>
+          ))}
+        </div>
+      )}
       {nota && <p className="mt-12 max-w-[60ch] border-l-2 border-menta-500/60 pl-4 text-[17px] leading-snug">{nota}</p>}
     </>
+  );
+}
+
+function Preco({ item, grande = false }: { item: Item; grande?: boolean }) {
+  if (!item.preco) return null;
+  return (
+    <div className={grande ? "mt-8" : "mt-6"}>
+      <p className="flex flex-wrap items-baseline gap-x-2">
+        <span className={cn("font-display font-semibold tabular-nums tracking-[-0.02em]", grande ? "text-[44px] sm:text-[56px]" : "text-[32px] sm:text-[36px]")}>{item.preco}</span>
+        {item.unidade && <span className="text-[16px] text-neutro-300">{item.unidade}</span>}
+      </p>
+      {item.condicao && <p className="mt-2 text-[15px] leading-snug text-neutro-300">{item.condicao}</p>}
+    </div>
+  );
+}
+
+function Pontos({ pontos, className }: { pontos: string[]; className?: string }) {
+  return (
+    <ul className={cn("space-y-3.5", className)}>
+      {pontos.map((t) => (
+        <li key={t} className="flex gap-3 leading-snug"><Check aria-hidden className="mt-0.5 h-5 w-5 shrink-0 text-menta-400" />{t}</li>
+      ))}
+    </ul>
   );
 }
 
@@ -400,6 +441,18 @@ export function Perguntas({ titulo, rotulo, perguntas }: { titulo: string; rotul
               <Plus aria-hidden className="h-5 w-5 shrink-0 text-neutro-300 transition-transform duration-200 ease-out group-open:rotate-45 motion-reduce:transition-none" />
             </summary>
             <p className="max-w-[64ch] whitespace-pre-line pb-6 text-[16px] leading-[1.65] text-neutro-300 lg:text-[17px]">{q.resposta}</p>
+            {q.links && q.links.length > 0 && (
+              <ul className="-mt-2 flex flex-wrap gap-3 pb-7">
+                {q.links.map((l) => (
+                  <li key={l.url}>
+                    <a href={l.url} target="_blank" rel="noopener noreferrer"
+                      className="inline-flex min-h-11 items-center gap-2 rounded-full border border-white/15 px-4 text-[15px] font-semibold transition-colors duration-150 hover:border-menta-400 hover:text-menta-300">
+                      <IconeLink tipo={l.tipo} />{l.rotulo}<span className="sr-only"> (abre em outra aba)</span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            )}
           </details>
         ))}
       </div>
@@ -441,5 +494,28 @@ export function CampoCliente({ id, rotulo, erro, children }: { id: string; rotul
       {children}
       {erro && <p id={`${id}-erro`} className="text-[14px] text-destructive">{erro}</p>}
     </div>
+  );
+}
+
+// Ícones dos links da Wise Makers: o lucide desta versão não traz Instagram nem YouTube, então os dois são desenhados no mesmo traço
+function IconeLink({ tipo }: { tipo: LinkPergunta["tipo"] }) {
+  const classe = "h-[18px] w-[18px] shrink-0";
+  if (tipo === "site") return <Globe aria-hidden className={classe} />;
+  if (tipo === "whatsapp") return <MessageCircle aria-hidden className={classe} />;
+  return (
+    <svg aria-hidden viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" className={classe}>
+      {tipo === "instagram" ? (
+        <>
+          <rect x="3" y="3" width="18" height="18" rx="5" />
+          <circle cx="12" cy="12" r="4" />
+          <path d="M17.5 6.5h.01" />
+        </>
+      ) : (
+        <>
+          <rect x="2" y="5" width="20" height="14" rx="4" />
+          <path d="m10 9 5 3-5 3z" />
+        </>
+      )}
+    </svg>
   );
 }

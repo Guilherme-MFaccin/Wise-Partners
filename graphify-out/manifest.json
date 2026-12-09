@@ -888,9 +888,9 @@
     "semantic_hash": ""
   },
   "src/lib/paginas.ts": {
-    "mtime": 1795889035.3371964,
-    "seen": 1795891410.316086,
-    "ast_hash": "86a526a5a287954c06cbba45e62c06df",
+    "mtime": 1796847722.6753168,
+    "seen": 1796847761.585112,
+    "ast_hash": "a713d708ffa73ac7f1c900dd96f47d26",
     "semantic_hash": ""
   },
   "src/lib/pdf.ts": {
@@ -1122,9 +1122,9 @@
     "semantic_hash": "9c295a2461856d36d0f8fd886284877d"
   },
   "src/pages/publico/LandingCliente.tsx": {
-    "mtime": 1796846558.440298,
-    "seen": 1796846708.9570568,
-    "ast_hash": "a27cdcb756b733de3305151a77f5b290",
+    "mtime": 1796847583.9282846,
+    "seen": 1796847761.585188,
+    "ast_hash": "87e44b20d0544140a9a97eee18fbec90",
     "semantic_hash": ""
   },
   "src/pages/publico/LandingParceiros.tsx": {
@@ -2760,9 +2760,9 @@
     "semantic_hash": ""
   },
   "src/components/landing/cliente/Pecas.tsx": {
-    "mtime": 1796846648.896454,
-    "seen": 1796846708.956743,
-    "ast_hash": "0c9ed604829c0a39cd664f2bacab6773",
+    "mtime": 1796847595.542414,
+    "seen": 1796847761.584906,
+    "ast_hash": "33563398581762d68bd3d66fa246dc64",
     "semantic_hash": ""
   },
   "src/pages/publico/landing-cliente.css": {

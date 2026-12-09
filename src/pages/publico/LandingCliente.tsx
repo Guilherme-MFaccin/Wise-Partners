@@ -14,7 +14,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Video } from "@/components/landing/Blocos";
 import { BarraFixa, EsqueletoPagina, PaginaAviso, useBarraFixa, useCabecalhoPagina } from "@/components/landing/Secoes";
 import {
-  BlocosBeneficios, CAIXA, Cabeca, CampoCliente, Depoimentos, FotosEquipe, GRADE, LinhaJornada, LinhasPilares, ListaEntregas, MuralClientes, Passos, Perguntas,
+  BlocosBeneficios, CAIXA, Cabeca, CampoCliente, Depoimentos, FotosEquipe, GRADE, Formatos, LinhasPilares, ListaEntregas, MuralClientes, Passos, Perguntas,
   RankingCases, Recibo, TabelaLadoALado,
 } from "@/components/landing/cliente/Pecas";
 import "./landing-cliente.css";
@@ -261,7 +261,8 @@ export default function LandingCliente() {
           <section className="border-t border-white/10 py-24 lg:py-36">
             <div className={CAIXA}>
               <Cabeca rotulo={s.jornada.eyebrow} titulo={s.jornada.titulo} texto={s.jornada.texto} />
-              <LinhaJornada itens={s.jornada.itens} nota={s.jornada.nota} />
+              <Formatos itens={s.jornada.itens} nota={s.jornada.nota}
+                acao={<Button size="lg" onClick={irParaCadastro} className="h-12 px-7 text-base">Começar pelo diagnóstico</Button>} />
             </div>
           </section>
         )}
