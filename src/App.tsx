@@ -20,6 +20,9 @@ const Parceiros = lazy(() => import("@/pages/app/Parceiros"));
 const FichaParceiro = lazy(() => import("@/pages/app/FichaParceiro"));
 const FunilOportunidades = lazy(() => import("@/pages/app/oportunidades/Funil"));
 const Oportunidade = lazy(() => import("@/pages/app/oportunidades/Oportunidade"));
+const QuadroRfp = lazy(() => import("@/pages/app/rfp/Quadro"));
+const PedidoRfp = lazy(() => import("@/pages/app/rfp/Pedido"));
+const PRfp = lazy(() => import("@/pages/parceiro/Rfp"));
 const RedirecionarOportunidade = lazy(() => import("@/pages/app/oportunidades/Redirecionar"));
 const Comissoes = lazy(() => import("@/pages/app/Comissoes"));
 const BaseAtiva = lazy(() => import("@/pages/app/BaseAtiva"));
@@ -154,14 +157,15 @@ export default function App() {
                   <Route path="oportunidades/o/:id" element={<Oportunidade />} />
                   <Route path="recebidas" element={<RedirecionarOportunidade funil="wise" />} />
                   <Route path="indicacoes" element={<RedirecionarOportunidade funil="parceiros" />} />
+                  <Route path="rfp" element={<QuadroRfp />} />
+                  <Route path="rfp/:id" element={<PedidoRfp />} />
                   <Route path="comissoes" element={<Comissoes />} />
                   <Route path="base-ativa" element={<BaseAtiva />} />
                   <Route path="contrato" element={<TermosServico />} />
                   <Route path="contrato/minuta" element={<ContratoPadrao />} />
                   <Route path="pendencias" element={<Navigate to="/app" replace />} />
                   {/* Telas que saíram na simplificação de 28/11/2026: os endereços antigos levam à tela que ficou com a função */}
-                  {[["meu-painel", "/app/parceiros"], ["atividades", "/app/parceiros"], ["rfp", "/app/catalogo/membros"], ["rfp/:id", "/app/catalogo/membros"],
-                    ["cruzamento", "/app/parceiros"], ["maturidade", "/app/painel"], ["ranking", "/app/painel"], ["programa/wireframe", "/app"],
+                  {[["meu-painel", "/app/parceiros"], ["atividades", "/app/parceiros"], ["cruzamento", "/app/parceiros"], ["maturidade", "/app/painel"], ["ranking", "/app/painel"], ["programa/wireframe", "/app"],
                     ["importar", "/app/parceiros"], ["painel", "/app/resultados"], ["resultado", "/app/resultados"], ["custos", "/app/resultados"],
                     ["configuracoes", "/app"], ["acoes", "/app/parceiros"]].map(([de, para]) => <Route key={de} path={de} element={<Navigate to={para} replace />} />)}
                   <Route path="usuarios" element={<Usuarios />} />
@@ -185,7 +189,8 @@ export default function App() {
                   <Route path="contrato" element={<PContrato />} />
                   <Route path="comunicados" element={<PComunicados />} />
                   <Route path="indicacoes" element={<PIndicacoes />} />
-                  {[["rfps", "/parceiro/catalogo"], ["ranking", "/parceiro"], ["pesquisa", "/parceiro"], ["cruzamento", "/parceiro"], ["ofertas", "/parceiro/ficha"],
+                  <Route path="rfp" element={<PRfp />} />
+                  {[["rfps", "/parceiro/rfp"], ["ranking", "/parceiro"], ["pesquisa", "/parceiro"], ["cruzamento", "/parceiro"], ["ofertas", "/parceiro/ficha"],
                     ["nivel", "/parceiro/regras"], ["parceria", "/parceiro"], ["acoes", "/parceiro"], ["contrapartidas", "/parceiro"], ["materiais", "/parceiro/capacitacao"], ["usuarios", "/parceiro"]]
                     .map(([de, para]) => <Route key={de} path={de} element={<Navigate to={para} replace />} />)}
                   <Route path="ficha" element={<PFicha />} />

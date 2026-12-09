@@ -24,6 +24,7 @@ import { AbaNivel } from "@/components/parceiros/ficha/AbaNivel";
 import { AbaOnboarding } from "@/components/parceiros/ficha/AbaOnboarding";
 import { AbaDesligamento, useFluxosDesligamento } from "@/components/parceiros/ficha/AbaDesligamento";
 import { PAPEIS_V2 } from "@/components/parceiros/ficha/v2";
+import { RfpsDaEmpresa } from "@/components/rfp/RfpsDaEmpresa";
 
 type Aba = { valor: string; rotulo: string; grupo?: string; fixa?: boolean; papeis?: string[]; mostrar?: boolean };
 
@@ -101,6 +102,7 @@ export default function FichaParceiro() {
             </div>
             {/* 05/12/2026: o que a empresa trouxe vem logo depois de quem ela é */}
             <Bloco titulo="Indicações"><AbaIndicacoes parceiroId={p.id} /></Bloco>
+            <RfpsDaEmpresa parceiroId={p.id} />
             {leInterno(papel) && <DadosInternos parceiroId={p.id} />}
             {veComissao && <InstrumentoParceiro parceiroId={p.id} />}
             {LEITURA.includes(papel) && <Bloco titulo="Perfil e categoria"><AbaPerfil parceiro={p} /></Bloco>}

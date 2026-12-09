@@ -15,6 +15,7 @@ import { useComunicadosNaoLidos, usePlanoOnboarding } from "@/components/portal/
 import { ORDEM_MEMBRO, SECOES_PARCEIRO, type AbaParceiro } from "@/lib/navegacao";
 import { useAcessoHub, usePedidosAbertos } from "@/components/catalogo/dados";
 import { BarraAbas, MenuSecoes, filtrarSecoes } from "@/components/layout/Navegacao";
+import { useTemRfp } from "@/components/rfp/funil";
 
 // Seções da área logada (src/lib/navegacao.ts), filtradas pelo acesso que o banco devolve (acesso_comunidade):
 // parceiro do programa vê as suas seções; empresa sem parceria (cliente do grupo ou cadastrada) vê Catálogo, Indicar e Conhecer.
@@ -23,12 +24,14 @@ export function useSecoes() {
   const onboardingQ = usePlanoOnboarding();
   const parceiroQ = useMeuParceiro();
   const hub = useAcessoHub();
+  const temRfp = !!useTemRfp().data;
   const temPlano = !!onboardingQ.data?.plano;
   const comercial = parceiroQ.data?.tipo_parceria === "comercial";
   const a = hub.data;
   const membro = !!a && !a.parceiroPrograma;
   const verHub = (x: AbaParceiro) => x.hub === "ver" ? true : x.hub === "ofertar" ? !!a?.ofertar : !!(a?.ver || a?.ofertar);
   const secoes = filtrarSecoes(SECOES_PARCEIRO, (x: AbaParceiro) => {
+    if (x.rfp && !temRfp) return false;
     if (x.hub) return verHub(x);
     if (x.indicar && !a?.indicar) return false;
     if (membro) return !!x.membro;

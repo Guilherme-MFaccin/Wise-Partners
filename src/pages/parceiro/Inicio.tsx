@@ -1,7 +1,7 @@
 import { Link, Navigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { EtapasOnboarding, useEtapasOnboarding } from "@/components/portal/EtapasOnboarding";
-import { ExternalLink, Handshake, Mail, Store } from "lucide-react";
+import { ClipboardList, ExternalLink, Handshake, Mail, Store } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { ok } from "@/lib/erros";
@@ -13,12 +13,14 @@ import { SeloNivel } from "@/components/comum/Selos";
 import { useMeuParceiro, useParametro } from "@/components/portal/dados";
 import { useTermosParceiro } from "@/components/contrato/termos";
 import { TelaAceitarTermos } from "@/pages/parceiro/Contrato";
+import { useTemRfp } from "@/components/rfp/funil";
 
 export default function Inicio() {
   const { perfil } = useAuth();
   const parceiroQ = useMeuParceiro();
   const p = parceiroQ.data;
   const hubQ = useParametro<string>("wise_hub_url");
+  const rfpQ = useTemRfp();
   // Termos ainda não aceitos: a primeira tela são os termos de serviço com o botão de aceite (07/12/2026)
   const termosQ = useTermosParceiro(!!perfil?.parceiro_id && !!parceiroQ.data && parceiroQ.data.tipo_parceria !== "cliente");
 
@@ -44,7 +46,7 @@ export default function Inicio() {
     },
   });
 
-  if (parceiroQ.isLoading || termosQ.isLoading) return <Carregando />;
+  if (parceiroQ.isLoading || termosQ.isLoading || rfpQ.isLoading) return <Carregando />;
   if (parceiroQ.error || !p) return <ErroCarga erro={parceiroQ.error ?? "Parceria não encontrada."} />;
 
   const assinado = !!p.data_assinatura;
@@ -52,8 +54,8 @@ export default function Inicio() {
   const hubUrl = typeof hubQ.data === "string" ? hubQ.data.trim() : "";
   const mostraHub = assinado && !!beneficiosQ.data?.wise_hub && !!hubUrl;
 
-  // Empresa só cliente do grupo: a área dela é o Catálogo de parceiros (FO-19)
-  if (p.tipo_parceria === "cliente") return <Navigate to="/parceiro/catalogo" replace />;
+  // Empresa só cliente: a área dela é o Catálogo de parceiros (FO-19); com um RFP aberto, o RFP vem primeiro (09/12/2026)
+  if (p.tipo_parceria === "cliente") return <Navigate to={rfpQ.data ? "/parceiro/rfp" : "/parceiro/catalogo"} replace />;
   if (termosQ.data?.precisa) return <TelaAceitarTermos t={termosQ.data} />;
 
   return (
@@ -94,6 +96,13 @@ export default function Inicio() {
           ) : <p className="mt-1 text-sm text-muted-foreground">A definir</p>}
         </div>
       </section>
+
+      {rfpQ.data && (
+        <Link to="/parceiro/rfp" className="pressionavel flex items-center gap-3 rounded-[14px] border border-menta-500/30 bg-menta-500/5 p-4 text-sm hover:bg-menta-500/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+          <ClipboardList className="size-5 shrink-0 text-menta-500" aria-hidden />
+          <span className="min-w-0"><span className="block font-semibold">A sua empresa está num RFP</span><span className="block text-muted-foreground">Veja o que o cliente precisa e como está a sua participação.</span></span>
+        </Link>
+      )}
 
       <PrimeirosPassos parceiroId={perfil!.parceiro_id!} />
 

@@ -1,5 +1,5 @@
 import {
-  Award, BarChart3, GraduationCap, Store, Handshake, Home, ListChecks, MessageCircle, Send, Settings2, UserPlus, type LucideIcon,
+  Award, BarChart3, ClipboardList, GraduationCap, Store, Handshake, Home, ListChecks, MessageCircle, Send, Settings2, UserPlus, type LucideIcon,
 } from "lucide-react";
 
 // Arquitetura do portal (v4, 28/11/2026, formulário de simplificação): menos seções, poucas abas, só o que se usa toda semana.
@@ -72,6 +72,12 @@ export const SECOES_INTERNAS: SecaoNav[] = [
     ],
   },
   {
+    // RFP (09/12/2026): pedidos de RFP dos clientes num quadro por etapa. Os consultores acompanham cada pedido e os
+    // fornecedores que concorrem; o cliente acompanha o próprio pedido e cada fornecedor só a própria participação.
+    id: "rfp", rotulo: "RFP", icone: ClipboardList, descricao: "Clientes escolhendo um sistema com a Wise: etapa de cada pedido e fornecedores",
+    abas: [{ to: "/app/rfp", rotulo: "RFP", papeis: GESTAO_E_TIME, prefixos: ["/app/rfp/"] }],
+  },
+  {
     id: "resultados", rotulo: "Resultados", icone: BarChart3, descricao: "O programa está trazendo empresas, indicações e clientes?",
     abas: [{ to: "/app/resultados", rotulo: "Resultados", papeis: GESTAO }],
   },
@@ -93,10 +99,10 @@ export function inicioInterno(papeis: string[]) {
 
 // Área logada das empresas (Comunidade Wise Partners). Filtros: `responsavel` (só o responsável nomeado), `onboarding` (só com plano),
 // `comercial` (só parceria comercial), `hub` (abas do Catálogo, pelo acesso do banco), `membro` (aba que a empresa sem parceria
-// também vê: cliente do grupo ou empresa cadastrada na comunidade), `indicar` (só com o link liberado: parceiro ou cliente confirmado).
+// também vê: cliente do grupo ou empresa cadastrada na comunidade), `indicar` (só com o link liberado: parceiro ou cliente confirmado), `rfp` (só quando a empresa tem um RFP, como cliente ou fornecedora).
 // Para quem não é parceiro, o Catálogo vem primeiro e as seções usam `rotuloMembro`.
 export type AbaParceiro = Aba & {
-  responsavel?: boolean; onboarding?: boolean; comercial?: boolean; contador?: "comunicados" | "notificacoes" | "pedidos"; hub?: "ver" | "ofertar" | "pedidos"; membro?: boolean; indicar?: boolean;
+  responsavel?: boolean; onboarding?: boolean; comercial?: boolean; contador?: "comunicados" | "notificacoes" | "pedidos"; hub?: "ver" | "ofertar" | "pedidos"; membro?: boolean; indicar?: boolean; rfp?: boolean;
 };
 export type SecaoParceiro = Omit<SecaoNav, "abas"> & { abas: AbaParceiro[]; rotuloMembro?: string };
 
@@ -104,6 +110,11 @@ export const SECOES_PARCEIRO: SecaoParceiro[] = [
   {
     id: "inicio", rotulo: "Início", icone: Home, descricao: "O que fazer agora",
     abas: [{ to: "/parceiro", rotulo: "Início", exato: true }],
+  },
+  {
+    // 09/12/2026: o pedido de RFP do cliente e a participação do fornecedor (só aparece para quem tem um)
+    id: "rfp", rotulo: "RFP", icone: ClipboardList, descricao: "O seu pedido de RFP ou a sua participação como fornecedora",
+    abas: [{ to: "/parceiro/rfp", rotulo: "RFP", membro: true, rfp: true }],
   },
   {
     id: "oportunidades", rotulo: "Indicar", icone: Send, descricao: "Indicar a Wise Makers e acompanhar quem você indicou",
@@ -132,9 +143,9 @@ export const SECOES_PARCEIRO: SecaoParceiro[] = [
   },
 ];
 
-// Ordem para a empresa da comunidade (com ou sem o selo de cliente do grupo): Comunidade primeiro, depois Indicar.
+// Ordem para a empresa da comunidade (com ou sem o selo de cliente do grupo): o RFP (quando tem), a Comunidade, depois Indicar.
 // Notificações e comunicados ficam no sino do topo.
-export const ORDEM_MEMBRO = ["catalogo", "oportunidades"];
+export const ORDEM_MEMBRO = ["rfp", "catalogo", "oportunidades"];
 
 // A aba ativa é a de caminho mais específico que casa com a URL
 export function casaAba(aba: Aba, caminho: string) {
