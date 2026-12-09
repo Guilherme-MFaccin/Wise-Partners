@@ -381,7 +381,7 @@ export function Depoimentos({ cabeca, cases }: { cabeca: ReactNode; cases: Resum
           <div key={x.texto} className="min-w-0">
             <dt className="sr-only">{x.texto}</dt>
             <dd className="font-display text-[40px] font-semibold leading-none tracking-[-0.03em] tabular-nums sm:text-[52px] lg:text-[60px]">{x.numero}</dd>
-            <dd className="mt-3 max-w-[24ch] text-[15px] leading-snug text-neutro-300">{x.texto}</dd>
+            <dd aria-hidden className="mt-3 max-w-[24ch] text-[15px] leading-snug text-neutro-300">{x.texto}</dd>
           </div>
         ))}
       </dl>

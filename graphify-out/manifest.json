@@ -2760,15 +2760,15 @@
     "semantic_hash": ""
   },
   "src/components/landing/cliente/Pecas.tsx": {
-    "mtime": 1796853368.9305298,
-    "seen": 1796853390.0477352,
-    "ast_hash": "add1cfff18c9dbe64c4b62953bf9f854",
+    "mtime": 1796853601.0139265,
+    "seen": 1796853623.1357453,
+    "ast_hash": "e07c4bc44ef289a36c2c5d8797999adc",
     "semantic_hash": ""
   },
   "src/pages/publico/landing-cliente.css": {
-    "mtime": 1796853364.6761158,
-    "seen": 1796853390.0479505,
-    "ast_hash": "bc75dc7070f2eac45d17aa12463990d5",
+    "mtime": 1796853401.464803,
+    "seen": 1796853623.1360486,
+    "ast_hash": "74f87cc0450eefeaae046cc74c584e4c",
     "semantic_hash": ""
   },
   "package-lock.json": {
