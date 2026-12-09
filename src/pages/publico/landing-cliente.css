@@ -1,0 +1,43 @@
+/* Hallmark · shape: Long Document (the portal's 15 editable blocks, order kept) · genre: editorial · theme: brand (Wise Makers: menta #00E193 on graphite, system faces, SF Pro Rounded display) · hero: Stage · nav: edge-aligned with a running head · footer: mast · signature: the receipt that zeroes R$ 5.000
+ * axes: graphite/rounded system/menta · posture: Restrained · contrast: pass · fold: pass · redesign: full · v2.0.0 */
+/* Hallmark · pre-emit critique: P4 H4 E4 S4 R4 V3 · weakest: V, the block order is the portal's and stays; variety comes from eleven compositions (split, steps, bento, rows, band, offer, timeline, ranking, statement, table, form) */
+/* Hallmark · waive 59 · 16 sections, one per block of PADRAO_CLIENTE in src/lib/paginas.ts · each block is switched on or off in the portal; bands and hairlines group them */
+/* Hallmark · reworded "Sem custo · Sem cartão · Sem ligação insistente" to a list of three · 63 names the middle dots; the portal text is unchanged */
+
+/* Página do cliente do parceiro (/c/:codigo). Só regras que valem para esta página; o resto está nos tokens do portal. */
+html:has(.lp-cliente),
+body:has(.lp-cliente) {
+  overflow-x: clip;
+}
+
+.lp-cliente :where(a, button, summary, [role="combobox"], input, textarea, select):focus-visible {
+  outline: 2px solid hsl(var(--ring));
+  outline-offset: 2px;
+  transition: none;
+}
+
+.lp-cliente :where(a, summary):active {
+  opacity: 0.75;
+}
+
+.lp-cliente :where(button, input, textarea, select):disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.lp-cliente h1,
+.lp-cliente h2 {
+  overflow-wrap: break-word;
+  text-wrap: balance;
+  min-width: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lp-cliente *,
+  .lp-cliente *::before,
+  .lp-cliente *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}

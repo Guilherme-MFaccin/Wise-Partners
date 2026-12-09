@@ -1,0 +1,445 @@
+import { useState, type ComponentType, type ReactNode } from "react";
+import { Check, Play, Plus, X } from "lucide-react";
+import { cn } from "@/lib/utils";
+import { Label } from "@/components/ui/label";
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
+import { CLIENTES, DEPOIMENTOS, LinkCaso, type Depoimento } from "@/components/landing/Blocos";
+import { CRITERIOS, PILARES } from "@/lib/diagnostico";
+import { percentualCase, reais, type Item, type Pergunta, type ResumoCases, type Valores } from "@/lib/paginas";
+
+// Peças da página do cliente do parceiro (/c/:codigo), no desenho de 09/12/2026 (skills hallmark e unslop sobre
+// apple-design e a marca Wise). Só esta página usa estas peças: a página de parceiros segue com Blocos e Secoes.
+// Grade: um contêiner de 1312 px (1440 menos 64 de cada lado) com 12 colunas de 32 px de intervalo.
+
+export const CAIXA = "mx-auto w-full max-w-[1440px] px-5 sm:px-8 lg:px-16";
+export const GRADE = "lg:grid lg:grid-cols-12 lg:gap-x-8";
+
+// Cabeça de seção: o título nas colunas 4 a 11 e, à esquerda, o rótulo editável do portal como nota de margem
+// (no computador). No celular a nota de margem sai, porque o título já diz o mesmo.
+export function Cabeca({ id, rotulo, titulo, texto, className }: { id?: string; rotulo?: string; titulo: string; texto?: string; className?: string }) {
+  return (
+    <div className={cn(GRADE, className)}>
+      <div className="min-w-0 lg:col-span-8 lg:col-start-4 lg:row-start-1">
+        <h2 id={id} className="max-w-[22ch] break-words font-display text-[32px] font-semibold leading-[1.08] tracking-[-0.025em] sm:text-[40px] lg:text-[48px]">
+          {titulo}
+        </h2>
+        {texto && <p className="mt-5 max-w-[60ch] text-[17px] leading-[1.6] text-neutro-300 lg:text-[19px]">{texto}</p>}
+      </div>
+      {rotulo && (
+        <p className="hidden min-w-0 border-t border-menta-500/50 pt-3 text-[15px] leading-snug text-neutro-300 lg:col-span-3 lg:col-start-1 lg:row-start-1 lg:mt-2 lg:block">
+          {rotulo}
+        </p>
+      )}
+    </div>
+  );
+}
+
+// Logos de clientes da Wise Makers, parados, em duas linhas de 12 no computador
+export function MuralClientes({ titulo }: { titulo: string }) {
+  return (
+    <section aria-labelledby="clientes-titulo" className="border-y border-white/10">
+      <div className={cn(CAIXA, GRADE, "py-10 lg:items-center lg:py-12")}>
+        <h2 id="clientes-titulo" className="max-w-[30ch] text-[15px] leading-snug text-neutro-300 lg:col-span-3">{titulo}</h2>
+        <ul className="mt-6 grid grid-cols-6 gap-2 sm:grid-cols-8 sm:gap-3 lg:col-span-9 lg:mt-0 lg:grid-cols-12">
+          {CLIENTES.map(([n, nome]) => (
+            <li key={n}>
+              <img src={`/landing/cliente-${String(n).padStart(2, "0")}.webp`} alt={nome} width={424} height={424} loading="lazy" decoding="async"
+                className="aspect-square h-auto w-full rounded-[10px]" />
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  );
+}
+
+// Passos com o número grande (lista ordenada de verdade)
+export function Passos({ itens }: { itens: Item[] }) {
+  return (
+    <ol className={cn("mt-14 grid gap-12 lg:mt-20 lg:gap-8", itens.length >= 4 ? "md:grid-cols-2 lg:grid-cols-4" : "md:grid-cols-3")}>
+      {itens.map((p, i) => (
+        <li key={`${i}-${p.titulo}`} className="min-w-0 border-t border-white/15 pt-6">
+          <span aria-hidden className="block font-display text-[56px] font-semibold leading-none tabular-nums text-menta-400 lg:text-[72px]">{i + 1}</span>
+          <h3 className="mt-6 break-words text-[22px] font-semibold leading-snug lg:text-[24px]">{p.titulo}</h3>
+          {p.texto && <p className="mt-3 max-w-[40ch] text-[16px] leading-[1.6] text-neutro-300">{p.texto}</p>}
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+// Desenhos dos benefícios (exemplos ilustrativos, sem números inventados), feitos para ficar dentro do bloco, sem caixa própria
+function DesenhoBeneficio({ posicao }: { posicao: number }) {
+  if (posicao === 0) {
+    const barras: [string, number, boolean][] = [
+      ["Identidade e posicionamento", 70, false], ["Demanda e aquisição", 45, false], ["Conversão e experiência", 60, false],
+      ["Expansão e retenção", 20, true], ["Governança e integração", 40, false],
+    ];
+    return (
+      <figure aria-hidden className="mt-10">
+        <ul className="space-y-4">
+          {barras.map(([n, w, fragil]) => (
+            <li key={n} className="text-[14px]">
+              <span className="flex items-baseline justify-between gap-3">
+                <span className={fragil ? "font-semibold text-foreground" : "text-neutro-300"}>{n}</span>
+                {fragil && <span className="shrink-0 text-menta-300">Comece por aqui</span>}
+              </span>
+              <span className="mt-2 block h-1.5 rounded-full bg-white/[0.07]">
+                <span className={cn("block h-1.5 rounded-full", fragil ? "bg-menta-500" : "bg-neutro-500")} style={{ width: `${w}%` }} />
+              </span>
+            </li>
+          ))}
+        </ul>
+        <figcaption className="mt-5 text-[13px] text-neutro-300">Exemplo ilustrativo do resultado</figcaption>
+      </figure>
+    );
+  }
+  if (posicao === 1) {
+    return (
+      <figure aria-hidden className="mt-10 grid grid-cols-2 border-t border-white/10 text-[15px]">
+        <div className="border-r border-white/10 py-5 pr-4">
+          <p className="text-neutro-300">Hoje</p>
+          <ul className="mt-4 space-y-3 text-neutro-300">
+            {["Planilhas paralelas", "Informação espalhada no WhatsApp", "Decisão no achismo"].map((t) => (
+              <li key={t} className="flex gap-2"><X className="mt-0.5 h-4 w-4 shrink-0 text-neutro-500" />{t}</li>
+            ))}
+          </ul>
+        </div>
+        <div className="py-5 pl-5">
+          <p className="text-menta-300">Com processo</p>
+          <ul className="mt-4 space-y-3">
+            {["Etapas da venda definidas", "Informação num lugar só", "Decisão com número"].map((t) => (
+              <li key={t} className="flex gap-2"><Check className="mt-0.5 h-4 w-4 shrink-0 text-menta-400" />{t}</li>
+            ))}
+          </ul>
+        </div>
+      </figure>
+    );
+  }
+  if (posicao === 2) {
+    const fases: [string, string][] = [
+      ["30 dias", "Definir o cliente ideal e as etapas da venda"],
+      ["60 dias", "Rotina semanal de prospecção e reunião de números"],
+      ["90 dias", "Metas por vendedor acompanhadas com dados"],
+    ];
+    return (
+      <figure aria-hidden className="min-w-0">
+        <ol className="grid gap-6 sm:grid-cols-3 sm:gap-4">
+          {fases.map(([t, d], i) => (
+            <li key={t} className="border-t-2 pt-4 text-[15px] leading-snug" style={{ borderColor: i === 0 ? "hsl(var(--primary))" : undefined }}>
+              <span className={cn("block font-semibold tabular-nums", i === 0 ? "text-menta-300" : "text-foreground")}>{t}</span>
+              <span className="mt-2 block text-neutro-300">{d}</span>
+            </li>
+          ))}
+        </ol>
+        <figcaption className="mt-5 text-[13px] text-neutro-300">Exemplo ilustrativo de plano</figcaption>
+      </figure>
+    );
+  }
+  return null;
+}
+
+// Benefícios em blocos de tamanhos diferentes: o primeiro maior, o segundo ao lado, o terceiro na largura toda
+export function BlocosBeneficios({ itens }: { itens: Item[] }) {
+  const larg = ["lg:col-span-7", "lg:col-span-5", "lg:col-span-12"];
+  return (
+    <div className="mt-14 grid gap-4 lg:mt-20 lg:grid-cols-12 lg:gap-8">
+      {itens.map((b, i) => {
+        const largo = i === 2;
+        return (
+          <article key={`${i}-${b.titulo}`} className={cn("min-w-0 rounded-[20px] bg-card p-6 sm:p-8 lg:p-10", larg[i] ?? "lg:col-span-6", largo && "lg:grid lg:grid-cols-12 lg:items-start lg:gap-x-8")}>
+            <div className={cn("min-w-0", largo && "lg:col-span-5")}>
+              <h3 className="break-words text-[22px] font-semibold leading-snug lg:text-[26px]">{b.titulo}</h3>
+              {b.texto && <p className="mt-3 max-w-[52ch] text-[16px] leading-[1.6] text-neutro-300">{b.texto}</p>}
+            </div>
+            {i < 3 && <div className={cn("min-w-0", largo && "mt-10 lg:col-span-7 lg:mt-1")}><DesenhoBeneficio posicao={i} /></div>}
+          </article>
+        );
+      })}
+    </div>
+  );
+}
+
+// Os cinco pilares da matriz em linhas, e os cinco critérios embaixo
+export function LinhasPilares() {
+  return (
+    <>
+      <ol className="mt-14 border-t border-white/10 lg:mt-20">
+        {PILARES.map((p, i) => (
+          <li key={p.chave} className={cn(GRADE, "grid grid-cols-[2.5rem_1fr] gap-x-4 gap-y-2 border-b border-white/10 py-6 lg:items-baseline lg:py-8")}>
+            <span aria-hidden className="text-[15px] tabular-nums text-neutro-300 lg:col-span-1">{i + 1}</span>
+            <h3 className="min-w-0 break-words text-[20px] font-semibold leading-snug lg:col-span-4 lg:col-start-2 lg:text-[24px]">{p.nome}</h3>
+            <p className="col-start-2 text-[16px] leading-[1.6] text-neutro-300 lg:col-span-6 lg:col-start-7 lg:text-[17px]">{p.dica}</p>
+          </li>
+        ))}
+      </ol>
+      <div className={cn(GRADE, "mt-10")}>
+        <p className="text-[15px] text-neutro-300 lg:col-span-4 lg:col-start-2">Cada pilar é visto por cinco critérios</p>
+        <ul className="mt-4 flex flex-wrap gap-2 lg:col-span-6 lg:col-start-7 lg:mt-0">
+          {CRITERIOS.map((c) => (
+            <li key={c.chave} className="rounded-full border border-white/15 px-3 py-1.5 text-[14px]">{c.nome}</li>
+          ))}
+        </ul>
+      </div>
+    </>
+  );
+}
+
+// Entregas da consultoria em duas colunas, separadas por linhas finas
+export function ListaEntregas({ itens, icones }: { itens: Item[]; icones: ComponentType<{ className?: string }>[] }) {
+  return (
+    <ul className="mt-14 grid gap-x-8 border-t border-white/10 sm:grid-cols-2 lg:mt-20">
+      {itens.map((x, i) => {
+        const Icone = icones[i] ?? Check;
+        return (
+          <li key={`${i}-${x.titulo}`} className="grid grid-cols-[2rem_1fr] gap-x-3 border-b border-white/10 py-7 lg:py-9">
+            <Icone className="mt-1 h-5 w-5 text-neutro-300" aria-hidden />
+            <div className="min-w-0">
+              <h3 className="break-words text-[20px] font-semibold leading-snug lg:text-[22px]">{x.titulo}</h3>
+              {x.texto && <p className="mt-2 max-w-[48ch] text-[16px] leading-[1.6] text-neutro-300">{x.texto}</p>}
+            </div>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+// O recibo que zera: os valores de referência do diagnóstico e do Hub, a soma riscada e o "pra você"
+export function Recibo({ valores, perfil }: { valores: Valores; perfil: string }) {
+  const linhas = [
+    { titulo: "Reunião de diagnóstico e plano de ação", texto: `Cerca de 2 horas, online, com a equipe da Wise Makers, pela Matriz de Governança Comercial 5x5. O plano de ação chega por e-mail em até 2 dias úteis. Para empresas ${perfil}.`, valor: reais(valores.diagnostico) },
+    { titulo: "Wise Hub", texto: "Imersão de mais de 20 horas em quatro módulos, autodiagnóstico, plano de 30, 60 e 90 dias, calculadoras, planilhas e checklists.", valor: reais(valores.hub) },
+  ];
+  return (
+    <div className="rounded-[20px] bg-card p-6 sm:p-8 lg:p-10">
+      <ul>
+        {linhas.map((h) => (
+          <li key={h.titulo} className="grid grid-cols-[1fr_auto] gap-x-6 border-b border-dashed border-white/15 pb-6 pt-1 [&+&]:pt-6">
+            <span className="min-w-0">
+              <span className="block text-[17px] font-semibold leading-snug">{h.titulo}</span>
+              <span className="mt-2 block text-[15px] leading-[1.55] text-neutro-300">{h.texto}</span>
+            </span>
+            <span className="text-[17px] tabular-nums text-neutro-300">{h.valor}</span>
+          </li>
+        ))}
+      </ul>
+      <p className="flex items-baseline justify-between gap-4 pt-6 text-[16px] text-neutro-300">
+        Valor de referência
+        <span className="tabular-nums line-through decoration-neutro-500">{reais(valores.total)}</span>
+      </p>
+      <p className="mt-6 flex items-end justify-between gap-4 border-t border-white/10 pt-6">
+        <span className="text-[17px] font-semibold">Pra você</span>
+        <span className="font-display text-[56px] font-semibold leading-none tabular-nums text-menta-400 lg:text-[72px]">R$&nbsp;0</span>
+      </p>
+    </div>
+  );
+}
+
+// Jornada da consultoria numa linha do tempo: o diagnóstico gratuito marcado, as etapas pagas depois
+export function LinhaJornada({ itens, nota }: { itens: Item[]; nota?: string }) {
+  if (!itens.length) return null;
+  return (
+    <>
+      <ol className={cn("mt-14 grid gap-10 lg:mt-20 lg:gap-8", itens.length >= 4 ? "sm:grid-cols-2 lg:grid-cols-4" : "sm:grid-cols-3")}>
+        {itens.map((x, i) => (
+          <li key={`${i}-${x.titulo}`} className="min-w-0">
+            <span aria-hidden className="flex items-center gap-3">
+              <span className={cn("h-3 w-3 shrink-0 rounded-full border-2", i === 0 ? "border-menta-400 bg-menta-400" : "border-neutro-300")} />
+              <span className="h-px flex-1 bg-white/15" />
+            </span>
+            <h3 className={cn("mt-6 break-words text-[20px] font-semibold leading-snug", i === 0 && "text-menta-300")}>{x.titulo}</h3>
+            {x.texto && <p className="mt-3 text-[16px] leading-[1.6] text-neutro-300">{x.texto}</p>}
+          </li>
+        ))}
+      </ol>
+      {nota && <p className="mt-12 max-w-[60ch] border-l-2 border-menta-500/60 pl-4 text-[17px] leading-snug">{nota}</p>}
+    </>
+  );
+}
+
+// Cases: a média grande à esquerda e o ranking com barras finas, do banco
+export function RankingCases({ cases, nota }: { cases: ResumoCases; nota?: string }) {
+  if (!cases.itens.length) return null;
+  const itens = [...cases.itens].sort((a, b) => Number(b.crescimento) - Number(a.crescimento));
+  const maior = Math.max(...itens.map((c) => Math.abs(Number(c.crescimento))), 1);
+  return (
+    <div className="mt-14 grid gap-12 lg:mt-20 lg:grid-cols-12 lg:gap-x-8">
+      <div className="lg:col-span-4">
+        {cases.media !== null && (
+          <>
+            <p className="font-display text-[88px] font-semibold leading-none tracking-[-0.03em] tabular-nums text-menta-400 lg:text-[120px]">
+              {cases.media > 0 ? "+" : ""}{cases.media}%
+            </p>
+            <p className="mt-4 text-[19px] font-semibold leading-snug">de faturamento em média, {cases.quantidade === 1 ? "em 1 empresa" : `nas ${cases.quantidade} empresas`}</p>
+          </>
+        )}
+        {nota && <p className="mt-4 max-w-[40ch] text-[15px] leading-[1.55] text-neutro-300">{nota}</p>}
+      </div>
+      <ol className="border-t border-white/10 lg:col-span-8">
+        {itens.map((c) => (
+          <li key={c.empresa} className="grid grid-cols-[1fr_auto] gap-x-6 border-b border-white/10 py-5">
+            <span className="min-w-0">
+              <span className="block break-words text-[17px] font-semibold leading-snug">{c.empresa}</span>
+              <span className="mt-1 block break-words text-[15px] text-neutro-300">{c.segmento}, {c.periodo}</span>
+            </span>
+            <span className="text-[22px] font-semibold tabular-nums leading-none">{percentualCase(Number(c.crescimento))}</span>
+            <span aria-hidden className="col-span-2 mt-4 block h-1 rounded-full bg-white/[0.07]">
+              <span className="block h-1 rounded-full bg-neutro-300" style={{ width: `${(Math.abs(Number(c.crescimento)) / maior) * 100}%` }} />
+            </span>
+          </li>
+        ))}
+      </ol>
+    </div>
+  );
+}
+
+// Depoimentos: a frase grande à esquerda e os dois vídeos em retrato à direita
+export function Depoimentos({ cabeca }: { cabeca: ReactNode }) {
+  const [aberto, setAberto] = useState<Depoimento | null>(null);
+  return (
+    <>
+      {cabeca}
+      <div className="mt-14 grid gap-14 lg:mt-20 lg:grid-cols-12 lg:gap-x-8">
+        <figure className="lg:col-span-5 lg:self-center">
+          <blockquote className="font-display text-[30px] font-semibold leading-[1.15] tracking-[-0.02em] lg:text-[40px]">
+            <span className="-ml-[0.45em]">“</span>Loucura é esperar resultados diferentes fazendo sempre as mesmas coisas.”
+          </blockquote>
+          <figcaption className="mt-6 text-[15px] text-neutro-300">João Vitor, sócio e gerente comercial do Grupo Protectpool</figcaption>
+        </figure>
+        <ul className="grid gap-10 sm:grid-cols-2 sm:gap-8 lg:col-span-7">
+          {DEPOIMENTOS.map((d) => (
+            <li key={d.video} className="min-w-0">
+              <button type="button" onClick={() => setAberto(d)} aria-label={`Assistir ao depoimento ${d.caso?.nome ?? "da " + d.empresa}`}
+                className="group relative block w-full overflow-hidden rounded-[20px] bg-card">
+                <img src={d.capa} alt="" width={360} height={640} loading="lazy" decoding="async"
+                  className="aspect-[4/5] h-auto w-full object-cover object-[50%_25%]" />
+                <span aria-hidden className="absolute bottom-4 left-4 flex h-12 w-12 items-center justify-center rounded-full bg-puro text-[hsl(var(--primary-foreground))] transition-transform duration-150 ease-out group-hover:scale-105 group-active:scale-95 motion-reduce:transition-none">
+                  <Play className="ml-0.5 h-5 w-5 fill-current" />
+                </span>
+              </button>
+              <p className="mt-6 text-[36px] font-semibold leading-none tabular-nums">{d.numero}</p>
+              <p className="mt-2 text-[15px] text-neutro-300">{d.legenda}</p>
+              <h3 className="mt-5 text-[17px] font-semibold">{d.empresa}</h3>
+              <p className="mt-1 text-[14px] text-neutro-300">{d.segmento}</p>
+              <p className="mt-3 text-[16px] leading-[1.6]">{d.texto}</p>
+              {d.detalhe && <p className="mt-2 text-[15px] text-neutro-300">{d.detalhe}</p>}
+              {d.caso && <LinkCaso caso={d.caso} nome={d.caso.nome} />}
+            </li>
+          ))}
+        </ul>
+      </div>
+      <Dialog open={!!aberto} onOpenChange={(v) => !v && setAberto(null)}>
+        <DialogContent className="w-[min(400px,calc(100vw-2rem))] max-w-none gap-0 overflow-hidden rounded-[14px] border-white/10 bg-black p-0">
+          <div className="px-4 py-3 pr-12">
+            <DialogTitle className="text-sm font-semibold">Depoimento {aberto?.empresa}</DialogTitle>
+            <DialogDescription className="text-xs text-neutro-300">{aberto?.numero} {aberto?.legenda}</DialogDescription>
+          </div>
+          {aberto && (
+            <iframe src={`https://www.youtube-nocookie.com/embed/${aberto.video}?autoplay=1&rel=0&playsinline=1`} title={`Depoimento ${aberto.empresa}`}
+              className="aspect-[9/16] max-h-[78vh] w-full" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen />
+          )}
+        </DialogContent>
+      </Dialog>
+    </>
+  );
+}
+
+// Comparação em tabela aberta: só linhas horizontais, a última coluna em destaque
+export function TabelaLadoALado({ legenda, colunas, linhas, marcas, custo }: {
+  legenda: string; colunas: string[]; linhas: Item[]; marcas: boolean[]; custo: { rotulo: string; valores: ReactNode[] };
+}) {
+  const ultima = colunas.length - 1;
+  return (
+    <table className="mt-14 w-full table-fixed text-left lg:mt-20">
+      <caption className="sr-only">{legenda}</caption>
+      <thead>
+        <tr className="border-b border-white/15">
+          <th scope="col" className="py-4 pr-3"><span className="sr-only">O que entra</span></th>
+          {colunas.map((c, i) => (
+            <th key={c} scope="col" className={cn("w-[3.75rem] px-0.5 py-4 text-center align-bottom text-[12px] font-normal leading-snug sm:w-36 sm:text-[15px] lg:w-48", i === ultima ? "font-semibold text-menta-300" : "text-neutro-300")}>{c}</th>
+          ))}
+        </tr>
+      </thead>
+      <tbody>
+        {linhas.map((l, n) => (
+          <tr key={`${n}-${l.titulo}`} className="border-b border-white/10">
+            <th scope="row" className="break-words py-5 pr-3 text-[15px] font-normal leading-snug sm:text-[17px]">{l.titulo}</th>
+            {marcas.map((v, k) => (
+              <td key={k} className="px-0.5 py-5 text-center">
+                {v ? <Check className={cn("mx-auto h-5 w-5", k === ultima ? "text-menta-400" : "text-foreground")} aria-label="Sim" />
+                  : <X className="mx-auto h-5 w-5 text-neutro-500" aria-label="Não" />}
+              </td>
+            ))}
+          </tr>
+        ))}
+        <tr>
+          <th scope="row" className="py-6 pr-3 text-[15px] font-semibold sm:text-[17px]">{custo.rotulo}</th>
+          {custo.valores.map((v, k) => (
+            <td key={k} className={cn("px-1 py-6 text-center tabular-nums", k === custo.valores.length - 1 ? "font-display text-[22px] font-semibold text-menta-400 sm:text-[32px]" : "text-[12px] text-neutro-300 sm:text-[16px]")}>{v}</td>
+          ))}
+        </tr>
+      </tbody>
+    </table>
+  );
+}
+
+// Perguntas frequentes: o título fica parado à esquerda enquanto as perguntas rolam à direita
+export function Perguntas({ titulo, rotulo, perguntas }: { titulo: string; rotulo?: string; perguntas: Pergunta[] }) {
+  return (
+    <div className={GRADE}>
+      <div className="lg:sticky lg:top-28 lg:col-span-4 lg:self-start">
+        <h2 className="max-w-[16ch] break-words font-display text-[32px] font-semibold leading-[1.08] tracking-[-0.025em] sm:text-[40px] lg:text-[44px]">{titulo}</h2>
+        {rotulo && <p className="mt-4 text-[15px] text-neutro-300">{rotulo}</p>}
+      </div>
+      <div className="mt-12 border-t border-white/10 lg:col-span-7 lg:col-start-6 lg:mt-0">
+        {perguntas.map((q, i) => (
+          <details key={`${i}-${q.pergunta}`} className="group border-b border-white/10 [&_summary::-webkit-details-marker]:hidden">
+            <summary className="flex min-h-[64px] cursor-pointer list-none items-center justify-between gap-6 py-5 text-[17px] font-semibold leading-snug transition-colors duration-150 hover:text-menta-300 lg:text-[19px]">
+              <span className="min-w-0 break-words">{q.pergunta}</span>
+              <Plus aria-hidden className="h-5 w-5 shrink-0 text-neutro-300 transition-transform duration-200 ease-out group-open:rotate-45 motion-reduce:transition-none" />
+            </summary>
+            <p className="max-w-[64ch] whitespace-pre-line pb-6 text-[16px] leading-[1.65] text-neutro-300 lg:text-[17px]">{q.resposta}</p>
+          </details>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+// Fotos da equipe: uma grande e duas menores ao lado, nunca três iguais
+const FOTOS = {
+  grande: { src: "/landing/equipe.webp", alt: "Equipe da Wise Makers reunida no palco de uma imersão", legenda: "O time da Wise Makers", posicao: "object-center", w: 900, h: 600 },
+  menores: [
+    { src: "/landing/igor-retrato.webp", alt: "Igor, diretor da Wise Makers", legenda: "Igor, diretor da Wise Makers", posicao: "object-[50%_22%]", w: 900, h: 1350 },
+    { src: "/landing/aula-bant.webp", alt: "Consultor da Wise Makers dando aula sobre qualificação de leads com a metodologia BANT", legenda: "Aula da imersão: qualificação de leads", posicao: "object-center", w: 900, h: 600 },
+  ],
+};
+export function FotosEquipe() {
+  const foto = (f: typeof FOTOS.grande, classe: string) => (
+    <figure className="min-w-0">
+      <img src={f.src} alt={f.alt} width={f.w} height={f.h} loading="lazy" decoding="async"
+        className={cn("h-auto w-full rounded-[20px] object-cover", f.posicao, classe)} />
+      <figcaption className="mt-3 text-[14px] text-neutro-300">{f.legenda}</figcaption>
+    </figure>
+  );
+  return (
+    <div className="mt-14 grid gap-8 lg:mt-20 lg:grid-cols-12">
+      <div className="lg:col-span-8">{foto(FOTOS.grande, "aspect-[3/2]")}</div>
+      <div className="grid gap-8 sm:grid-cols-2 lg:col-span-4 lg:grid-cols-1 lg:content-between">
+        {FOTOS.menores.map((f) => <div key={f.src}>{foto(f, "aspect-[16/10]")}</div>)}
+      </div>
+    </div>
+  );
+}
+
+// Campo do formulário desta página: rótulo maior e campos de 48 px, com o mesmo id de erro de antes
+export function CampoCliente({ id, rotulo, erro, children }: { id: string; rotulo: string; erro?: string; children: ReactNode }) {
+  return (
+    <div className="space-y-2">
+      <Label htmlFor={id} className="text-[15px] font-normal text-neutro-100">{rotulo}</Label>
+      {children}
+      {erro && <p id={`${id}-erro`} className="text-[14px] text-destructive">{erro}</p>}
+    </div>
+  );
+}
