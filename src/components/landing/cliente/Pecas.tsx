@@ -249,6 +249,19 @@ export function Formatos({ itens, nota, acao }: { itens: Item[]; nota?: string; 
           <h3 className="mt-3 break-words font-display text-[34px] font-semibold leading-[1.05] tracking-[-0.025em] sm:text-[44px] lg:text-[52px]">{principal.titulo}</h3>
           {principal.texto && <p className="mt-5 max-w-[46ch] text-[17px] leading-[1.6] text-neutro-300 lg:text-[19px]">{principal.texto}</p>}
           <Preco item={principal} grande />
+          {principal.planos && principal.planos.length > 0 && (
+            <ul className={cn("mt-8 grid gap-4", principal.planos.length > 1 && "sm:grid-cols-2")}>
+              {principal.planos.map((x) => (
+                <li key={x.titulo} className="min-w-0 rounded-[16px] border border-white/10 p-5 sm:p-6">
+                  <p className="text-[15px] leading-snug text-neutro-300">{x.titulo}</p>
+                  <p className="mt-3 flex flex-wrap items-baseline gap-x-2">
+                    <span className="font-display text-[34px] font-semibold tabular-nums tracking-[-0.02em] sm:text-[40px]">{x.preco}</span>
+                    {x.unidade && <span className="text-[16px] text-neutro-300">{x.unidade}</span>}
+                  </p>
+                </li>
+              ))}
+            </ul>
+          )}
           {acao && <div className="mt-8">{acao}</div>}
         </div>
         {principal.pontos && principal.pontos.length > 0 && (

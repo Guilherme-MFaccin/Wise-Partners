@@ -149,8 +149,10 @@ function Item({ rotulo: r, children, largo }: { rotulo: string; children: ReactN
   );
 }
 
-// Preço de cada mês da jornada pontual (proposta comercial): sugere o valor; o closer ajusta se a condição for outra
-const PRECO_MES_PADRAO = 4997;
+// Preço do mês avulso (tabela de 09/12/2026): sugere o valor; o closer ajusta se for o pacote de 2 meses ou outra condição
+const PRECO_MES_PADRAO = 7997;
+const PRECO_DOIS_MESES = 14397; // pacote de 2 meses avulsos, com 10% de desconto
+const sugestaoPontual = (meses: number) => (meses === 2 ? PRECO_DOIS_MESES : PRECO_MES_PADRAO * meses);
 
 type Andamento = {
   etapa: string; data_reuniao: string; valor_base: string; data_fechamento: string; data_compensacao: string;
@@ -248,7 +250,7 @@ function FormAndamento({ i }: { i: Indicacao }) {
           <div className="grid gap-3 rounded-[10px] border border-white/10 p-3 sm:col-span-2 sm:grid-cols-3">
             <p className="text-xs text-neutro-300 sm:col-span-3">Venda pontual (mês 1, ou mês 1 e mês 2 da jornada): comissão de 6% ao parceiro e 1,5% ao gerente.</p>
             <Campo rotulo="Meses vendidos">
-              <Select value={f.meses_pontuais} onValueChange={(v) => setF((x) => ({ ...x, meses_pontuais: v, valor_pontual: v === "0" ? "" : x.valor_pontual || String(PRECO_MES_PADRAO * Number(v)) }))}>
+              <Select value={f.meses_pontuais} onValueChange={(v) => setF((x) => ({ ...x, meses_pontuais: v, valor_pontual: v === "0" ? "" : x.valor_pontual || String(sugestaoPontual(Number(v))) }))}>
                 <SelectTrigger><SelectValue /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="0">Nenhum</SelectItem>
