@@ -17,12 +17,13 @@ import {
   ETAPAS_RFP_ABERTAS, nomeCliente, tarefasAbertasRfp, useEmpresasGrupo, useEmpresasParaRfp, useNovoPedido, usePodeGerirRfp, useQuadroRfp, useTimeRfp, useVeRfp,
   type PedidoRfp,
 } from "@/components/rfp/funil";
+import { encerrado, precisaPerguntar } from "@/components/rfp/trilha";
 import { hojeISO, semTravessao } from "@/lib/formato";
 import { toastErro } from "@/lib/erros";
 
 // RFP (09/12/2026): cada cartão é um pedido de RFP de um cliente. O consultor acompanha as etapas, os fornecedores que
 // concorrem e a próxima tarefa. O cliente acompanha o próprio pedido no portal; cada fornecedor vê só a própria participação.
-type Filtro = "abertos" | "comigo" | "vencidas" | "todos";
+type Filtro = "abertos" | "comigo" | "vencidas" | "perguntar" | "todos";
 
 export default function QuadroRfpPagina() {
   const { perfil } = useAuth();
@@ -40,16 +41,18 @@ export default function QuadroRfpPagina() {
 
   const aberto = (p: PedidoRfp) => (ETAPAS_RFP_ABERTAS as string[]).includes(p.etapa);
   const vencida = (p: PedidoRfp) => tarefasAbertasRfp(p).some((t) => !!t.prazo && t.prazo < hoje);
+  // Perguntar ao cliente: pedido aberto com fornecedor sem notícia há uma semana ou mais
+  const perguntar = (p: PedidoRfp) => aberto(p) && p.participantes.some((x) => precisaPerguntar(x));
   const passa: Record<Filtro, (p: PedidoRfp) => boolean> = {
-    abertos: () => true, todos: () => true, comigo: (p) => p.consultor_id === perfil?.id, vencidas: vencida,
+    abertos: () => true, todos: () => true, comigo: (p) => p.consultor_id === perfil?.id, vencidas: vencida, perguntar,
   };
   const termo = busca.trim().toLowerCase();
   const lista = todos.filter((p) => passa[filtro](p)
     && (!termo || [nomeCliente(p), p.titulo, ...p.participantes.map((x) => x.nome)].some((x) => (x ?? "").toLowerCase().includes(termo))));
   const abertos = todos.filter(aberto);
-  const fornecedores = abertos.reduce((s, p) => s + p.participantes.filter((x) => x.situacao !== "desistiu").length, 0);
+  const fornecedores = abertos.reduce((s, p) => s + p.participantes.filter((x) => !encerrado(x)).length, 0);
   const vencidas = todos.filter(vencida).length;
-  const decisao = todos.filter((p) => p.etapa === "decisao").length;
+  const semNoticia = abertos.reduce((s, p) => s + p.participantes.filter((x) => precisaPerguntar(x)).length, 0);
 
   return (
     <div>
@@ -68,13 +71,14 @@ export default function QuadroRfpPagina() {
             <dl className="mb-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
               <Numero rotulo="Pedidos em aberto" valor={abertos.length} />
               <Numero rotulo="Fornecedores concorrendo" valor={fornecedores} />
-              <Numero rotulo="Em decisão" valor={decisao} />
+              <Numero rotulo="Fornecedores sem notícia há 7 dias" valor={semNoticia} aviso={semNoticia > 0} />
               <Numero rotulo="Tarefas vencidas" valor={vencidas} alerta={vencidas > 0} />
             </dl>
             <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <Chips<Filtro> rotulo="Mostrar" valor={filtro} onChange={setFiltro} opcoes={[
                 { id: "abertos", rotulo: "Todos", n: todos.length },
                 { id: "comigo", rotulo: "Comigo", n: todos.filter(passa.comigo).length },
+                { id: "perguntar", rotulo: "Perguntar ao cliente", n: todos.filter(perguntar).length },
                 { id: "vencidas", rotulo: "Tarefa vencida", n: vencidas },
               ]} />
               <label className="relative block sm:w-72">
@@ -94,11 +98,12 @@ export default function QuadroRfpPagina() {
   );
 }
 
-function Numero({ rotulo, valor, alerta }: { rotulo: string; valor: React.ReactNode; alerta?: boolean }) {
+function Numero({ rotulo, valor, alerta, aviso }: { rotulo: string; valor: React.ReactNode; alerta?: boolean; aviso?: boolean }) {
+  const cor = alerta ? " text-destructive" : aviso ? " text-warning" : "";
   return (
     <div className="rounded-[12px] border bg-card px-3 py-2.5">
       <dt className="text-xs text-muted-foreground">{rotulo}</dt>
-      <dd className={alerta ? "mt-1 text-xl font-semibold tabular-nums text-destructive" : "mt-1 text-xl font-semibold tabular-nums"}>{valor}</dd>
+      <dd className={`mt-1 text-xl font-semibold tabular-nums${cor}`}>{valor}</dd>
     </div>
   );
 }

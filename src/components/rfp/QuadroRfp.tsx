@@ -1,10 +1,10 @@
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type MouseEvent, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import {
   DndContext, DragOverlay, MouseSensor, TouchSensor, useDraggable, useDroppable, useSensor, useSensors,
   type Announcements, type DragEndEvent,
 } from "@dnd-kit/core";
-import { CalendarClock, ChevronDown, CircleAlert, Loader2 } from "lucide-react";
+import { CalendarClock, ChevronDown, CircleAlert, ExternalLink, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { Pilula } from "@/components/comum/Selos";
 import { AvatarEmpresa } from "@/components/catalogo/Componentes";
@@ -17,9 +17,17 @@ import { data as dataCurta, hojeISO } from "@/lib/formato";
 import { toastErro } from "@/lib/erros";
 import { cn } from "@/lib/utils";
 import {
-  diasNaEtapaRfp, ETAPAS_RFP, ETAPAS_RFP_ABERTAS, NOME_ETAPA_RFP, NOME_SITUACAO, nomeCliente, tarefasAbertasRfp, tituloPedido, TOM_SITUACAO,
+  diasNaEtapaRfp, ETAPAS_RFP, ETAPAS_RFP_ABERTAS, NOME_ETAPA_RFP, nomeCliente, tarefasAbertasRfp, tituloPedido,
   useSalvarPedido, type EtapaRfp, type PedidoRfp,
 } from "./funil";
+import { situacaoDoFornecedor, TrilhaMini } from "./Trilha";
+import { diasSemNoticia, encerrado, precisaPerguntar } from "./trilha";
+
+// O RFP abre em outra aba do navegador, para o quadro continuar aberto onde estava
+export const linkRfp = (id: string) => `/app/rfp/${id}`;
+export function abrirRfpEmOutraAba(id: string) {
+  window.open(linkRfp(id), "_blank", "noopener");
+}
 
 // Troca de etapa do pedido. Cancelado pede o motivo; as outras etapas mudam direto. O banco registra no histórico,
 // fecha a tarefa anterior, cria a da etapa nova e avisa o cliente.
@@ -87,6 +95,8 @@ export function QuadroRfp({ pedidos, podeGerir }: { pedidos: PedidoRfp[]; podeGe
   useEffect(() => setMovidos({}), [pedidos]);
   const lista = useMemo(() => pedidos.map((p) => (movidos[p.id] ? { ...p, etapa: movidos[p.id] } : p)), [pedidos, movidos]);
   const [arrastado, setArrastado] = useState<PedidoRfp | null>(null);
+  // Um clique logo depois de soltar o cartão não abre o pedido
+  const soltouEm = useRef(0);
   const [verEncerrados, setVerEncerrados] = useState(false);
   const sensores = useSensors(
     useSensor(MouseSensor, { activationConstraint: { distance: 6 } }),
@@ -96,6 +106,7 @@ export function QuadroRfp({ pedidos, podeGerir }: { pedidos: PedidoRfp[]; podeGe
   const zona = (id: string) => NOME_ETAPA_RFP[id as EtapaRfp] ?? id;
   function aoSoltar(ev: DragEndEvent) {
     setArrastado(null);
+    soltouEm.current = Date.now();
     const p = lista.find((x) => x.id === ev.active.id);
     if (!p || !ev.over) return;
     const etapa = String(ev.over.id) as EtapaRfp;
@@ -112,13 +123,14 @@ export function QuadroRfp({ pedidos, podeGerir }: { pedidos: PedidoRfp[]; podeGe
   const cancelados = lista.filter((p) => p.etapa === "cancelado");
   const cartao = (p: PedidoRfp) => (
     <Arrastavel key={p.id} id={p.id} ativo={podeGerir(p)}>
-      <CartaoRfp p={p} podeEditar={podeGerir(p)} aoEscolher={(e) => troca.escolher(p, e)} />
+      <CartaoRfp p={p} podeEditar={podeGerir(p)} aoEscolher={(e) => troca.escolher(p, e)}
+        aoAbrir={() => { if (Date.now() - soltouEm.current > 400) abrirRfpEmOutraAba(p.id); }} />
     </Arrastavel>
   );
 
   return (
     <DndContext sensors={sensores} autoScroll={{ threshold: { x: 0.06, y: 0.12 }, acceleration: 5 }}
-      onDragStart={(ev) => setArrastado(lista.find((p) => p.id === ev.active.id) ?? null)} onDragEnd={aoSoltar} onDragCancel={() => setArrastado(null)}
+      onDragStart={(ev) => setArrastado(lista.find((p) => p.id === ev.active.id) ?? null)} onDragEnd={aoSoltar} onDragCancel={() => { setArrastado(null); soltouEm.current = Date.now(); }}
       accessibility={{ announcements: avisos, screenReaderInstructions: { draggable: "Use o seletor de etapa do cartão para mudar o RFP de etapa pelo teclado." } }}>
       <div className="space-y-6">
         <div className="-mx-1 flex snap-x snap-mandatory items-start gap-4 overflow-x-auto px-1 pb-3 sm:snap-none md:h-[calc(100dvh-17rem)] md:min-h-[420px]"
@@ -183,34 +195,44 @@ function Arrastavel({ id, ativo, children }: { id: string; ativo: boolean; child
 
 // Cartão do pedido: o cliente, o que ele pediu, quem acompanha, os fornecedores com a situação de cada um,
 // os dias na etapa e a próxima tarefa (vermelha quando venceu)
-export function CartaoRfp({ p, podeEditar, aoEscolher }: { p: PedidoRfp; podeEditar: boolean; aoEscolher: (e: EtapaRfp) => void }) {
+export function CartaoRfp({ p, podeEditar, aoEscolher, aoAbrir }: { p: PedidoRfp; podeEditar: boolean; aoEscolher: (e: EtapaRfp) => void; aoAbrir?: () => void }) {
   const proxima = tarefasAbertasRfp(p)[0];
   const hoje = hojeISO();
   const vencida = !!proxima?.prazo && proxima.prazo < hoje;
   const dias = diasNaEtapaRfp(p);
   const cliente = nomeCliente(p);
   return (
-    <article className="min-w-0 rounded-[12px] border bg-card p-3 shadow-[var(--sombra-cartao)]">
+    <article onClick={(e: MouseEvent) => { if (aoAbrir && !(e.target as HTMLElement).closest("a, button, [role='combobox'], [role='option']")) aoAbrir(); }}
+      className={cn("min-w-0 rounded-[12px] border bg-card p-3 shadow-[var(--sombra-cartao)] transition-colors motion-reduce:transition-none",
+        aoAbrir && "cursor-pointer hover:border-primary/50")}>
       <div className="flex items-start gap-2.5">
         <AvatarEmpresa nome={cliente} caminho={p.cliente?.logo_caminho ?? null} tamanho="sm" />
         <div className="min-w-0">
-          <Link to={`/app/rfp/${p.id}`} draggable={false} className="block font-semibold leading-snug hover:underline focus-visible:underline focus-visible:outline-none">
-            {cliente}
+          <Link to={linkRfp(p.id)} target="_blank" rel="noopener" draggable={false} aria-label={`${cliente}: abrir o RFP em outra aba`}
+            className="flex items-center gap-1 font-semibold leading-snug hover:underline focus-visible:underline focus-visible:outline-none">
+            <span className="min-w-0 truncate">{cliente}</span><ExternalLink className="size-3.5 shrink-0 text-muted-foreground" aria-hidden />
           </Link>
           <p className="truncate text-xs text-muted-foreground">{tituloPedido(p)}{p.consultor?.nome ? ` · ${p.consultor.nome.split(" ")[0]}` : ""}</p>
         </div>
       </div>
       {p.participantes.length > 0 ? (
         <ul className="mt-2.5 space-y-1" aria-label="Fornecedores">
-          {p.participantes.map((x) => (
-            <li key={x.id} className="flex items-center justify-between gap-2 text-xs">
-              <span className="flex min-w-0 items-center gap-1.5">
-                <AvatarEmpresa nome={x.nome} caminho={x.parceiro?.logo_caminho ?? null} tamanho="xs" />
-                <span className="truncate">{x.nome}</span>
-              </span>
-              <Pilula tom={TOM_SITUACAO[x.situacao]} className="px-2 text-[0.6875rem]">{NOME_SITUACAO[x.situacao]}</Pilula>
-            </li>
-          ))}
+          {p.participantes.map((x) => {
+            const alerta = precisaPerguntar(x);
+            return (
+              <li key={x.id} className="flex items-center justify-between gap-2 text-xs">
+                <span className="flex min-w-0 items-center gap-1.5">
+                  <AvatarEmpresa nome={x.nome} caminho={x.parceiro?.logo_caminho ?? null} tamanho="xs" />
+                  <span className="min-w-0">
+                    <span className="block truncate">{x.nome}</span>
+                    <span className="block truncate text-[0.6875rem] text-muted-foreground">{situacaoDoFornecedor(x)}</span>
+                    {alerta && <span className="block text-[0.6875rem] font-medium text-warning">Sem notícia há {diasSemNoticia(x.noticia_em)} dias</span>}
+                  </span>
+                </span>
+                {!encerrado(x) || x.situacao === "escolhido" ? <TrilhaMini p={x} nome={x.nome} /> : null}
+              </li>
+            );
+          })}
         </ul>
       ) : <p className="mt-2 text-xs text-muted-foreground">Nenhum fornecedor ainda.</p>}
       {p.prazo_decisao && p.etapa !== "contratado" && p.etapa !== "cancelado" && (

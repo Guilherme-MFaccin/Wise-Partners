@@ -9,6 +9,8 @@ import {
   AJUDA_ETAPA_RFP, ETAPAS_RFP_ABERTAS, NOME_ETAPA_RFP, NOME_SITUACAO, TOM_SITUACAO, useRfpPortal,
   type EtapaRfp, type PedidoDoCliente, type PedidoDoFornecedor, type Requisito,
 } from "@/components/rfp/funil";
+import { TrilhaMarcos } from "@/components/rfp/Trilha";
+import { rotuloSituacao, situacaoAtual } from "@/components/rfp/trilha";
 import { data as dataCurta, dataHora } from "@/lib/formato";
 import { cn } from "@/lib/utils";
 
@@ -112,7 +114,7 @@ function PedidoCliente({ p }: { p: PedidoDoCliente }) {
         <h3 id={`forn-${p.id}`} className="text-sm font-semibold">Fornecedores</h3>
         {p.participantes.length ? (
           <ul className="mt-2 grid gap-3 md:grid-cols-2">
-            {p.participantes.map((x) => (
+            {p.participantes.map((x) => { const sit = situacaoAtual(x); return (
               <li key={x.id} className="rounded-[12px] border p-3">
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex min-w-0 items-center gap-2.5">
@@ -122,14 +124,15 @@ function PedidoCliente({ p }: { p: PedidoDoCliente }) {
                       {x.empresa && x.empresa !== x.nome && <p className="truncate text-xs text-muted-foreground">{x.empresa}</p>}
                     </div>
                   </div>
-                  <Pilula tom={TOM_SITUACAO[x.situacao]}>{NOME_SITUACAO[x.situacao]}</Pilula>
+                  <Pilula tom={TOM_SITUACAO[sit]}>{rotuloSituacao(x)}</Pilula>
                 </div>
+                <TrilhaMarcos p={x} nome={x.nome} className="mt-3" />
                 {x.solucao && <p className="mt-2 text-sm text-muted-foreground">{x.solucao}</p>}
                 {x.proposta_valor && <p className="mt-2 text-sm"><span className="text-muted-foreground">Proposta: </span><span className="font-medium">{x.proposta_valor}</span></p>}
                 {x.proposta_resumo && <p className="mt-1 whitespace-pre-line text-sm">{x.proposta_resumo}</p>}
                 {x.demonstracao_em && <p className="mt-1 text-sm"><span className="text-muted-foreground">Demonstração: </span>{dataHora(x.demonstracao_em)}</p>}
               </li>
-            ))}
+            ); })}
           </ul>
         ) : <p className="mt-2 text-sm text-muted-foreground">A Wise ainda está escolhendo os fornecedores que vão concorrer.</p>}
       </section>
@@ -156,6 +159,7 @@ function PedidoCliente({ p }: { p: PedidoDoCliente }) {
 
 function PedidoFornecedor({ p }: { p: PedidoDoFornecedor }) {
   const m = p.minha;
+  const sit = situacaoAtual(m);
   return (
     <article className={cn(CLASSE_CARD, "space-y-5 p-4 sm:p-6")} aria-labelledby={`rfpf-${p.participante_id}`}>
       <header className="flex items-start gap-3">
@@ -171,8 +175,9 @@ function PedidoFornecedor({ p }: { p: PedidoDoFornecedor }) {
       <section className="rounded-[12px] border bg-muted/30 p-4" aria-labelledby={`minha-${p.participante_id}`}>
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h3 id={`minha-${p.participante_id}`} className="text-sm font-semibold">A sua participação: {m.nome}</h3>
-          <Pilula tom={TOM_SITUACAO[m.situacao]} className="gap-1">{m.situacao === "escolhido" && <Check className="size-3" aria-hidden />}{NOME_SITUACAO[m.situacao]}</Pilula>
+          <Pilula tom={TOM_SITUACAO[sit]} className="gap-1">{sit === "escolhido" && <Check className="size-3" aria-hidden />}{rotuloSituacao(m)}</Pilula>
         </div>
+        <TrilhaMarcos p={m} nome={m.nome} className="mt-4" />
         <dl className="mt-3 grid gap-3 text-sm sm:grid-cols-2">
           <div><dt className="text-muted-foreground">Proposta</dt><dd className="font-medium">{m.proposta_valor ?? "Ainda não registrada"}</dd></div>
           <div><dt className="text-muted-foreground">Demonstração</dt><dd className="font-medium">{m.demonstracao_em ? dataHora(m.demonstracao_em) : "A combinar com a Wise"}</dd></div>

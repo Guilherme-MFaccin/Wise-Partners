@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
+import type { MarcosFornecedor } from "./trilha";
 
 // RFP em funil (09/12/2026, migração 65): o pedido de RFP de um cliente anda por etapas e tem fornecedores participantes.
 // A Wise lê as tabelas; cliente e parceiro leem só pela função rfp_do_portal (o parceiro vê apenas a própria participação).
@@ -39,6 +40,7 @@ export type ParticipanteRfp = {
   id: string; pedido_id: string; parceiro_id: string | null; empresa_grupo_id: string | null; nome: string; solucao: string | null;
   situacao: SituacaoParticipante; situacao_desde: string; proposta_valor: string | null; proposta_resumo: string | null;
   demonstracao_em: string | null; nota_interna: string | null; ordem: number;
+  convite_em: string; reuniao_em: string | null; proposta_em: string | null; resultado_em: string | null; noticia_em: string;
   parceiro: { nome_fantasia: string; logo_caminho: string | null } | null;
   empresa_grupo: { nome: string } | null;
 };
@@ -54,8 +56,9 @@ export type PedidoRfp = {
 };
 
 export type HistoricoRfp = {
-  id: string; pedido_id: string; tipo: "etapa" | "participante" | "reuniao" | "nota" | "proposta" | "demonstracao";
+  id: string; pedido_id: string; tipo: "etapa" | "participante" | "reuniao" | "nota" | "proposta" | "demonstracao" | "noticia";
   titulo: string; texto: string | null; visivel_cliente: boolean; data: string; autor_id: string | null; autor: { nome: string } | null;
+  participante_id: string | null;
 };
 
 const SELECT_PEDIDO = `id, titulo, cliente_nome, cliente_parceiro_id, consultor_id, empresa_grupo_id, necessidade, etapa, etapa_desde, prazo_decisao,
@@ -63,7 +66,7 @@ const SELECT_PEDIDO = `id, titulo, cliente_nome, cliente_parceiro_id, consultor_
   cliente:parceiros!pedidos_rfp_cliente_parceiro_id_fkey(id, nome_fantasia, logo_caminho, banner_caminho),
   consultor:perfis!pedidos_rfp_consultor_id_fkey(id, nome),
   participantes:rfp_participantes(id, pedido_id, parceiro_id, empresa_grupo_id, nome, solucao, situacao, situacao_desde, proposta_valor,
-    proposta_resumo, demonstracao_em, nota_interna, ordem, parceiro:parceiros(nome_fantasia, logo_caminho), empresa_grupo:empresas_grupo(nome)),
+    proposta_resumo, demonstracao_em, nota_interna, ordem, convite_em, reuniao_em, proposta_em, resultado_em, noticia_em, parceiro:parceiros(nome_fantasia, logo_caminho), empresa_grupo:empresas_grupo(nome)),
   tarefas(id, titulo, prazo, status)`;
 
 const PAPEIS_RFP = ["admin", "parcerias", "consultor", "comercial"];
@@ -124,7 +127,7 @@ export function useHistoricoRfp(id: string | undefined) {
     enabled: ve && !!id,
     queryFn: async () => {
       const { data, error } = await (supabase.from("rfp_historico" as any) as any)
-        .select("id, pedido_id, tipo, titulo, texto, visivel_cliente, data, autor_id, autor:perfis!rfp_historico_autor_id_fkey(nome)")
+        .select("id, pedido_id, tipo, titulo, texto, visivel_cliente, data, autor_id, participante_id, autor:perfis!rfp_historico_autor_id_fkey(nome)")
         .eq("pedido_id", id).order("data", { ascending: false });
       if (error) throw error;
       return (data ?? []) as HistoricoRfp[];
@@ -167,7 +170,7 @@ export function useNovoPedido() {
   });
 }
 
-export type DadosParticipante = Partial<Pick<ParticipanteRfp, "nome" | "solucao" | "situacao" | "proposta_valor" | "proposta_resumo" | "demonstracao_em" | "nota_interna" | "ordem">>;
+export type DadosParticipante = Partial<Pick<ParticipanteRfp, "nome" | "solucao" | "situacao" | "proposta_valor" | "proposta_resumo" | "demonstracao_em" | "nota_interna" | "ordem" | "convite_em">>;
 export function useSalvarParticipante() {
   const invalidar = useInvalidarRfp();
   return useMutation({
@@ -189,6 +192,60 @@ export function useRemoverParticipante() {
       if (error) throw error;
     },
     onSuccess: invalidar,
+  });
+}
+
+// Andamento de um fornecedor (o que o cliente contou), com a data em que aconteceu
+export type MarcoAndamento = "reuniao" | "demonstracao" | "demonstracao_agendada" | "proposta" | "finalista" | "escolhido" | "nao_escolhido" | "desistiu" | "noticia";
+export const OPCOES_ANDAMENTO: { valor: MarcoAndamento; nome: string }[] = [
+  { valor: "reuniao", nome: "Conversou com o cliente" },
+  { valor: "demonstracao_agendada", nome: "Demonstração marcada" },
+  { valor: "demonstracao", nome: "Demonstração feita" },
+  { valor: "proposta", nome: "Proposta enviada" },
+  { valor: "finalista", nome: "Ficou entre os finalistas" },
+  { valor: "escolhido", nome: "Foi escolhido" },
+  { valor: "nao_escolhido", nome: "Não foi escolhido" },
+  { valor: "desistiu", nome: "Desistiu" },
+  { valor: "noticia", nome: "Outra notícia" },
+];
+export type Andamento = { participante: string; marco: MarcoAndamento; data: string; texto: string | null; visivel: boolean; valor: string | null };
+export function useRegistrarAndamento() {
+  const invalidar = useInvalidarRfp();
+  return useMutation({
+    mutationFn: async (lista: Andamento[]) => {
+      for (const a of lista) {
+        const { error } = await supabase.rpc("rfp_registrar_andamento" as any, {
+          p_participante: a.participante, p_marco: a.marco, p_data: a.data, p_texto: a.texto, p_visivel_cliente: a.visivel, p_valor: a.valor,
+        });
+        if (error) throw error;
+      }
+    },
+    onSettled: invalidar,
+  });
+}
+
+// Quem atende a empresa cliente (contato principal primeiro), o número de WhatsApp e o grupo do portal, para perguntar como anda o RFP
+export type ContatoCliente = { nome: string | null; numero: string | null; grupoJid: string | null };
+export function useContatoCliente(parceiroId: string | null) {
+  const ve = useVeRfp();
+  return useQuery({
+    queryKey: ["rfp", "contato", parceiroId],
+    enabled: ve && !!parceiroId,
+    staleTime: 300_000,
+    queryFn: async (): Promise<ContatoCliente> => {
+      const [contatos, grupo] = await Promise.all([
+        (supabase.from("parceiro_contatos" as any) as any).select("principal, contatos(nome, whatsapp, telefone)").eq("parceiro_id", parceiroId)
+          .order("principal", { ascending: false }),
+        (supabase.from("whatsapp_grupos" as any) as any).select("jid").eq("parceiro_id", parceiroId).eq("ativo", true).limit(1),
+      ]);
+      const c = ((contatos.data ?? []) as any[]).map((l) => l.contatos).find(Boolean) ?? null;
+      const digitos = String(c?.whatsapp || c?.telefone || "").replace(/\D/g, "");
+      return {
+        nome: c?.nome ?? null,
+        numero: digitos.length >= 10 ? (digitos.length <= 11 ? `55${digitos}` : digitos) : null,
+        grupoJid: ((grupo.data ?? []) as any[])[0]?.jid ?? null,
+      };
+    },
   });
 }
 
@@ -248,20 +305,20 @@ export function useTimeRfp() {
 }
 
 // Área da empresa logada: como cliente (o pedido inteiro) e como fornecedora (só a própria participação)
-export type ParticipanteDoCliente = {
-  id: string; nome: string; solucao: string | null; situacao: SituacaoParticipante; proposta_valor: string | null; proposta_resumo: string | null;
-  demonstracao_em: string | null; empresa: string | null; logo_caminho: string | null; site: string | null;
+export type ParticipanteDoCliente = MarcosFornecedor & {
+  id: string; nome: string; solucao: string | null; proposta_valor: string | null; proposta_resumo: string | null;
+  empresa: string | null; logo_caminho: string | null; site: string | null;
 };
 export type PedidoDoCliente = {
   id: string; titulo: string; necessidade: string; etapa: EtapaRfp; etapa_desde: string; prazo_decisao: string | null;
   requisitos: Requisito[]; investimento: string | null; consultor: { nome: string; email: string | null } | null;
-  participantes: ParticipanteDoCliente[]; historico: { titulo: string; texto: string | null; tipo: string; data: string }[];
+  participantes: ParticipanteDoCliente[];
+  historico: { titulo: string; texto: string | null; tipo: string; data: string; participante_id: string | null }[];
 };
 export type PedidoDoFornecedor = {
   id: string; participante_id: string; cliente: string; cliente_logo: string | null; titulo: string; necessidade: string; requisitos: Requisito[];
   etapa: EtapaRfp; prazo_decisao: string | null; consultor: { nome: string; email: string | null } | null;
-  minha: { nome: string; solucao: string | null; situacao: SituacaoParticipante; situacao_desde: string; proposta_valor: string | null;
-           proposta_resumo: string | null; demonstracao_em: string | null };
+  minha: MarcosFornecedor & { nome: string; solucao: string | null; proposta_valor: string | null; proposta_resumo: string | null };
 };
 export function useRfpPortal() {
   const { perfil } = useAuth();

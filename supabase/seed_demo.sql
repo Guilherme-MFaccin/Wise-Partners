@@ -879,8 +879,10 @@ update public.tarefas set sugestao_em = now() - interval '1 day', sugestao_tenta
     'mensagem', null)
  where titulo = 'Montar o comunicado do mês';
 
--- RFP (09/12/2026, migração 65): três pedidos para o quadro, a visão do cliente (Metalúrgica Sul, gustavo@metalurgicasul.demo)
--- e a visão do fornecedor (Litoral CRM, diego@litoral.demo, que só vê a própria participação).
+-- RFP (09/12/2026, migrações 65 e 66): três pedidos para o quadro, a visão do cliente (Metalúrgica Sul, gustavo@metalurgicasul.demo)
+-- e a visão do fornecedor (Litoral CRM, diego@litoral.demo, que só vê a própria participação). Cada fornecedor anda no próprio
+-- ritmo: a Araucária já mandou proposta e está sem notícia há 10 dias, a Litoral tem demonstração marcada e o Tríade OS
+-- entrou depois e já mandou proposta.
 do $$
 declare
   v_wise uuid := (select id from public.empresas_grupo where codigo = 'wise');
@@ -889,6 +891,10 @@ declare
   v_mariana uuid := pg_temp.uid(3);
   v_crm uuid := 'd0000000-0000-4000-a000-0000000a0001';
   v_bi uuid := 'd0000000-0000-4000-a000-0000000a0003';
+  v_lit uuid := 'd0000000-0000-4000-a000-0000000b0001';
+  v_ara uuid := 'd0000000-0000-4000-a000-0000000b0002';
+  v_tri uuid := 'd0000000-0000-4000-a000-0000000b0003';
+  v_hor uuid := 'd0000000-0000-4000-a000-0000000b0004';
 begin
   perform pg_temp.como(v_mariana);
 
@@ -901,26 +907,31 @@ begin
       jsonb_build_object('titulo', 'Integração com o ERP', 'texto', 'Pedido fechado no CRM entra no ERP sem digitar de novo.'),
       jsonb_build_object('titulo', 'Painel da diretoria', 'texto', 'Funil, conversão e motivos de perda por vendedor.')),
     current_date + 20, 'Até R$ 1.500 por mês', 'Diagnóstico da consultoria', 'publicado', now() - interval '18 days');
-  insert into public.rfp_participantes (pedido_id, parceiro_id, empresa_grupo_id, nome, solucao, situacao, proposta_valor, proposta_resumo, demonstracao_em, nota_interna, ordem)
+  insert into public.rfp_participantes (id, pedido_id, parceiro_id, empresa_grupo_id, nome, solucao, convite_em, ordem)
   values
-    (v_crm, pg_temp.uid(1004), null, 'Litoral CRM', 'Litoral CRM Indústria', 'convidado', null, null, null, null, 1),
-    (v_crm, pg_temp.uid(1001), null, 'Sistemas Araucária', 'Araucária Vendas', 'convidado', null, null, null, null, 2),
-    (v_crm, null, v_triade, 'Tríade OS', 'CRM do Grupo Tríade', 'convidado', null, null, null, null, 3);
+    (v_lit, v_crm, pg_temp.uid(1004), null, 'Litoral CRM', 'Litoral CRM Indústria', current_date - 15, 1),
+    (v_ara, v_crm, pg_temp.uid(1001), null, 'Sistemas Araucária', 'Araucária Vendas', current_date - 15, 2),
+    (v_tri, v_crm, null, v_triade, 'Tríade OS', 'CRM do Grupo Tríade', current_date - 8, 3);
   update public.pedidos_rfp set etapa = 'convites' where id = v_crm;
-  update public.rfp_participantes set situacao = 'proposta', proposta_valor = 'R$ 1.290 por mês, até 8 usuários',
-         proposta_resumo = 'Implantação em 30 dias com importação das planilhas e integração com o ERP inclusa.'
-   where pedido_id = v_crm and parceiro_id = pg_temp.uid(1001);
-  update public.rfp_participantes set situacao = 'proposta', proposta_valor = 'R$ 497 por mês, até 5 usuários',
-         proposta_resumo = 'Instalação e configuração em duas semanas. Integração com o ERP cobrada à parte.',
-         nota_interna = 'Conferir se 5 usuários bastam: a diretoria também quer acesso.'
-   where pedido_id = v_crm and empresa_grupo_id = v_triade;
+
+  perform public.rfp_registrar_andamento(v_ara, 'reuniao', ((current_date - 14) + time '10:00') at time zone 'America/Sao_Paulo',
+    'Gustavo achou a Araucária bem preparada para indústria.', true);
+  perform public.rfp_registrar_andamento(v_ara, 'proposta', ((current_date - 10) + time '12:00') at time zone 'America/Sao_Paulo',
+    'Chegou por e-mail, com a integração com o ERP inclusa.', true, 'R$ 1.290 por mês, até 8 usuários');
+  perform public.rfp_registrar_andamento(v_lit, 'reuniao', ((current_date - 9) + time '15:00') at time zone 'America/Sao_Paulo',
+    'Primeira conversa por vídeo. Pediram os relatórios de vendas para preparar a demonstração.', true);
+  perform public.rfp_registrar_andamento(v_tri, 'proposta', ((current_date - 3) + time '12:00') at time zone 'America/Sao_Paulo',
+    null, true, 'R$ 497 por mês, até 5 usuários');
   update public.pedidos_rfp set etapa = 'demonstracoes' where id = v_crm;
-  update public.rfp_participantes set situacao = 'demonstracao', demonstracao_em = (current_date + 2) + time '14:00',
-         proposta_valor = 'R$ 980 por mês, até 10 usuários'
-   where pedido_id = v_crm and parceiro_id = pg_temp.uid(1004);
+  perform public.rfp_registrar_andamento(v_lit, 'demonstracao_agendada', ((current_date + 2) + time '14:00') at time zone 'America/Sao_Paulo',
+    'Gustavo confirmou a data no grupo.', true);
+  update public.rfp_participantes set proposta_resumo = 'Implantação em 30 dias com importação das planilhas e integração com o ERP inclusa.',
+         noticia_em = now() - interval '10 days' where id = v_ara;
+  update public.rfp_participantes set proposta_resumo = 'Instalação e configuração em duas semanas. Integração com o ERP cobrada à parte.',
+         nota_interna = 'Conferir se 5 usuários bastam: a diretoria também quer acesso.' where id = v_tri;
   insert into public.rfp_historico (pedido_id, tipo, titulo, texto, visivel_cliente, data)
   values (v_crm, 'reuniao', 'Reunião de requisitos com a diretoria',
-    'Gustavo confirmou os três requisitos e pediu que a integração com o ERP pese mais na escolha.', true, current_date - 15),
+    'Gustavo confirmou os três requisitos e pediu que a integração com o ERP pese mais na escolha.', true, current_date - 16),
          (v_crm, 'nota', 'Prioridade para integração',
     'Araucária já integra com o ERP deles; Litoral precisa de conector. Levar isso para a avaliação.', false, current_date - 3);
 
@@ -928,12 +939,18 @@ begin
   update public.pedidos_rfp set titulo = 'ERP para os Laticínios Vale do Ivaí', origem_detalhe = 'Indicação de parceiro'
    where cliente_nome = 'Laticínios Vale do Ivaí';
 
+  perform pg_temp.como(pg_temp.uid(1));
   insert into public.pedidos_rfp (id, titulo, cliente_nome, consultor_id, empresa_grupo_id, necessidade, prazo_decisao, estado, created_at)
   values (v_bi, 'Painéis de BI para a Graf Print', 'Graf Print', pg_temp.uid(1), v_wise,
     'Painéis de vendas e produção atualizados todo dia, sem montar planilha.', current_date - 10, 'publicado', now() - interval '45 days');
-  insert into public.rfp_participantes (pedido_id, parceiro_id, nome, solucao, situacao, proposta_valor, ordem)
-  values (v_bi, pg_temp.uid(1002), 'Horizonte ERP', 'Horizonte BI', 'proposta', 'R$ 18.000 de implantação', 1);
+  insert into public.rfp_participantes (id, pedido_id, parceiro_id, nome, solucao, convite_em, ordem)
+  values (v_hor, v_bi, pg_temp.uid(1002), 'Horizonte ERP', 'Horizonte BI', current_date - 40, 1);
+  perform public.rfp_registrar_andamento(v_hor, 'reuniao', ((current_date - 35) + time '10:00') at time zone 'America/Sao_Paulo', null, true);
+  perform public.rfp_registrar_andamento(v_hor, 'demonstracao', ((current_date - 30) + time '14:00') at time zone 'America/Sao_Paulo', null, true);
+  perform public.rfp_registrar_andamento(v_hor, 'proposta', ((current_date - 25) + time '12:00') at time zone 'America/Sao_Paulo',
+    null, true, 'R$ 18.000 de implantação');
   update public.pedidos_rfp set etapa = 'avaliacao' where id = v_bi;
-  update public.rfp_participantes set situacao = 'escolhido' where pedido_id = v_bi;
+  perform public.rfp_registrar_andamento(v_hor, 'escolhido', ((current_date - 12) + time '12:00') at time zone 'America/Sao_Paulo',
+    'A Lívia fechou com a Horizonte.', true);
   update public.pedidos_rfp set etapa = 'contratado' where id = v_bi;
 end $$;

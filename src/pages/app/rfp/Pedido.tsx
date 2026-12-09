@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { CalendarClock, ChevronLeft, Eye, EyeOff, Loader2, Pencil, Plus, Trash2 } from "lucide-react";
+import { CalendarClock, ChevronDown, ChevronLeft, Eye, EyeOff, Loader2, MessageCircleQuestion, NotebookPen, Pencil, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { useAuth } from "@/hooks/useAuth";
 import { Cabecalho } from "@/components/comum/Cabecalho";
@@ -17,16 +17,20 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Textarea } from "@/components/ui/textarea";
 import { SeletorEtapaRfp, useTrocaEtapaRfp } from "@/components/rfp/QuadroRfp";
 import {
-  AJUDA_ETAPA_RFP, diasNaEtapaRfp, NOME_ETAPA_RFP, NOME_SITUACAO, nomeCliente, SITUACOES, tarefasAbertasRfp, tituloPedido, TOM_SITUACAO,
+  AJUDA_ETAPA_RFP, diasNaEtapaRfp, NOME_ETAPA_RFP, nomeCliente, tarefasAbertasRfp, tituloPedido, TOM_SITUACAO,
   useEmpresasGrupo, useEmpresasParaRfp, useHistoricoRfp, useNovoRegistroRfp, usePedidoRfp, useRemoverParticipante, useSalvarParticipante,
-  usePodeGerirRfp, useSalvarPedido, useTimeRfp, useVeRfp, type HistoricoRfp, type ParticipanteRfp, type PedidoRfp, type Requisito, type SituacaoParticipante,
+  usePodeGerirRfp, useSalvarPedido, useTimeRfp, useVeRfp, type HistoricoRfp, type ParticipanteRfp, type PedidoRfp, type Requisito,
 } from "@/components/rfp/funil";
+import { PerguntarAoCliente, RegistrarAndamento, situacaoDoFornecedor, TrilhaMarcos, UltimaNoticia } from "@/components/rfp/Trilha";
+import { encerrado, precisaPerguntar, situacaoAtual } from "@/components/rfp/trilha";
 import { data as dataCurta, dataHora, hojeISO, semTravessao } from "@/lib/formato";
 import { toastErro } from "@/lib/erros";
 import { cn } from "@/lib/utils";
 
-// Um pedido de RFP (09/12/2026): o que o cliente precisa, os fornecedores e a situação de cada um, a etapa, as tarefas
-// do consultor e o histórico. O que tem o olho aberto o cliente também vê no portal; a nota interna fica só com a Wise.
+// Um pedido de RFP (09/12/2026): a trilha de cada fornecedor (cada um no próprio ritmo), o que o cliente precisa, a etapa,
+// as tarefas do consultor e o histórico. O consultor sabe do andamento perguntando ao cliente: Perguntar ao cliente monta a
+// mensagem e Registrar o que o cliente contou grava o marco de cada fornecedor com a data em que aconteceu.
+// O que tem o olho aberto o cliente também vê no portal; a nota interna fica só com a Wise. Abre também em outra aba, pelo quadro.
 export default function PedidoRfpPagina() {
   const { id } = useParams();
   const { isParcerias } = useAuth();
@@ -36,6 +40,8 @@ export default function PedidoRfpPagina() {
   const troca = useTrocaEtapaRfp();
   const [editar, setEditar] = useState(false);
   const [participante, setParticipante] = useState<ParticipanteRfp | "novo" | null>(null);
+  const [andamento, setAndamento] = useState<ParticipanteRfp[] | null>(null);
+  const [perguntar, setPerguntar] = useState(false);
 
   if (!ve) return <div><Cabecalho titulo="RFP" /><Vazio titulo="Sem permissão">Só a Gestão e os consultores da Wise veem os pedidos de RFP.</Vazio></div>;
   if (consulta.isLoading) return <Carregando texto="Carregando o RFP" />;
@@ -49,6 +55,8 @@ export default function PedidoRfpPagina() {
   const hoje = hojeISO();
   // A Gestão e o consultor do pedido mudam etapa, fornecedores e histórico; o restante do time acompanha
   const pode = podeGerirRfp(p);
+  const ativos = p.participantes.filter((x) => !encerrado(x));
+  const semNoticia = ativos.filter((x) => precisaPerguntar(x));
 
   return (
     <div>
@@ -57,10 +65,40 @@ export default function PedidoRfpPagina() {
       </Link>
       <Cabecalho titulo={cliente}
         descricao={`Em que etapa está o RFP de ${cliente}, como está cada fornecedor e qual o próximo passo?`}
-        acoes={pode ? <Button variant="outline" onClick={() => setEditar(true)}><Pencil /> Editar o pedido</Button> : <Pilula tom="neutro">Só acompanhar</Pilula>} />
+        acoes={pode ? (
+          <div className="flex flex-wrap gap-2">
+            {ativos.length > 0 && <Button onClick={() => setPerguntar(true)}><MessageCircleQuestion /> Perguntar ao cliente</Button>}
+            {ativos.length > 0 && <Button variant="outline" onClick={() => setAndamento(ativos)}><NotebookPen /> Registrar o que o cliente contou</Button>}
+            <Button variant="ghost" onClick={() => setEditar(true)}><Pencil /> Editar o pedido</Button>
+          </div>
+        ) : <Pilula tom="neutro">Só acompanhar</Pilula>} />
 
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_22rem]">
-        <div className="order-2 min-w-0 space-y-5 lg:order-1">
+        <div className="min-w-0 space-y-5">
+          <section className={cn(CLASSE_CARD, "p-4 sm:p-5")} aria-labelledby="rfp-fornecedores">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 id="rfp-fornecedores" className="text-base font-semibold">Trilha de cada fornecedor</h2>
+                <p className="text-xs text-muted-foreground">Cada um anda no próprio ritmo. O cliente vê todos; cada fornecedor vê só a própria trilha.</p>
+              </div>
+              {pode && <Button size="sm" variant="outline" onClick={() => setParticipante("novo")}><Plus /> Incluir fornecedor</Button>}
+            </div>
+            {semNoticia.length > 0 && (
+              <p className="mt-3 rounded-[10px] bg-warning/10 px-3 py-2 text-sm text-warning">
+                {semNoticia.length === 1 ? `Sem notícia de ${semNoticia[0].nome} há mais de uma semana.` : `Sem notícia de ${semNoticia.length} fornecedores há mais de uma semana.`}
+                {pode ? " Vale perguntar ao cliente." : ""}
+              </p>
+            )}
+            {p.participantes.length ? (
+              <ul className="mt-4 space-y-3">
+                {p.participantes.map((x) => (
+                  <CartaoFornecedor key={x.id} x={x} pode={pode} verFicha={!!x.parceiro_id && isParcerias}
+                    aoRegistrar={() => setAndamento([x])} aoEditar={() => setParticipante(x)} />
+                ))}
+              </ul>
+            ) : <p className="mt-4 text-sm text-muted-foreground">Nenhum fornecedor no pedido. Inclua os parceiros e os produtos do grupo que vão concorrer.</p>}
+          </section>
+
           <section className={cn(CLASSE_CARD, "p-4 sm:p-5")} aria-labelledby="rfp-necessidade">
             <h2 id="rfp-necessidade" className="text-base font-semibold">{tituloPedido(p)}</h2>
             <p className="mt-1 whitespace-pre-line text-sm text-muted-foreground">{p.necessidade}</p>
@@ -77,58 +115,10 @@ export default function PedidoRfpPagina() {
             ) : <p className="mt-2 text-sm text-muted-foreground">Nenhum requisito ainda. Em Editar o pedido, anote o que o cliente precisa que o sistema resolva.</p>}
           </section>
 
-          <section className={cn(CLASSE_CARD, "p-4 sm:p-5")} aria-labelledby="rfp-fornecedores">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <h2 id="rfp-fornecedores" className="text-base font-semibold">Fornecedores</h2>
-                <p className="text-xs text-muted-foreground">O cliente vê todos. Cada fornecedor vê só a própria participação.</p>
-              </div>
-              {pode && <Button size="sm" variant="outline" onClick={() => setParticipante("novo")}><Plus /> Incluir fornecedor</Button>}
-            </div>
-            {p.participantes.length ? (
-              <ul className="mt-4 space-y-3">
-                {p.participantes.map((x) => (
-                  <li key={x.id} className="rounded-[12px] border p-3">
-                    <div className="flex items-start justify-between gap-3">
-                      <div className="flex min-w-0 items-center gap-2.5">
-                        <AvatarEmpresa nome={x.nome} caminho={x.parceiro?.logo_caminho ?? null} tamanho="sm" />
-                        <div className="min-w-0">
-                          <p className="font-semibold leading-snug">{x.nome}</p>
-                          <p className="truncate text-xs text-muted-foreground">
-                            {x.empresa_grupo ? `Produto do ${x.empresa_grupo.nome}`
-                              : x.parceiro?.nome_fantasia && x.parceiro.nome_fantasia !== x.nome ? x.parceiro.nome_fantasia : "Empresa da Comunidade"}
-                          </p>
-                        </div>
-                      </div>
-                      <Pilula tom={TOM_SITUACAO[x.situacao]}>{NOME_SITUACAO[x.situacao]}</Pilula>
-                    </div>
-                    {x.solucao && <p className="mt-2 text-sm text-muted-foreground">{x.solucao}</p>}
-                    <dl className="mt-2 grid gap-x-4 gap-y-1 text-sm sm:grid-cols-2">
-                      {x.proposta_valor && <Linha rotulo="Proposta">{x.proposta_valor}</Linha>}
-                      {x.demonstracao_em && <Linha rotulo="Demonstração">{dataHora(x.demonstracao_em)}</Linha>}
-                    </dl>
-                    {x.proposta_resumo && <p className="mt-1 whitespace-pre-line text-sm">{x.proposta_resumo}</p>}
-                    {x.nota_interna && (
-                      <p className="mt-2 flex items-start gap-1.5 rounded-[8px] bg-muted/60 px-2.5 py-1.5 text-xs text-muted-foreground">
-                        <EyeOff className="mt-0.5 size-3.5 shrink-0" aria-label="Só a Wise vê" />{x.nota_interna}
-                      </p>
-                    )}
-                    <div className="mt-3 flex flex-wrap gap-2">
-                      {pode && <Button size="sm" variant="outline" onClick={() => setParticipante(x)}><Pencil /> Atualizar</Button>}
-                      {x.parceiro_id && isParcerias && (
-                        <Button size="sm" variant="ghost" asChild><Link to={`/app/parceiros/${x.parceiro_id}`}>Ver a ficha</Link></Button>
-                      )}
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            ) : <p className="mt-4 text-sm text-muted-foreground">Nenhum fornecedor no pedido. Inclua os parceiros e os produtos do grupo que vão concorrer.</p>}
-          </section>
-
           <HistoricoPedido p={p} pode={pode} />
         </div>
 
-        <aside className="order-1 min-w-0 space-y-5 lg:order-2">
+        <aside className="min-w-0 space-y-5">
           <section className={cn(CLASSE_CARD, "space-y-4 p-4")} aria-label="Etapa do RFP">
             <Pilula tom="neutro">{dias === 0 ? "Entrou na etapa hoje" : `${dias} ${dias === 1 ? "dia" : "dias"} na etapa`}</Pilula>
             <div className="space-y-1.5">
@@ -177,7 +167,86 @@ export default function PedidoRfpPagina() {
       {troca.dialogo}
       <EditarPedido p={p} aberto={editar} onOpenChange={setEditar} />
       <DialogoParticipante p={p} alvo={participante} onClose={() => setParticipante(null)} />
+      <RegistrarAndamento p={p} alvo={andamento} onClose={() => setAndamento(null)} />
+      <PerguntarAoCliente p={p} aberto={perguntar} onOpenChange={setPerguntar} aoRegistrar={() => setAndamento(ativos)} />
     </div>
+  );
+}
+
+// Um fornecedor: a trilha com a data de cada marco, a proposta, a nota interna e a linha do tempo só dele
+function CartaoFornecedor({ x, pode, verFicha, aoRegistrar, aoEditar }: {
+  x: ParticipanteRfp; pode: boolean; verFicha: boolean; aoRegistrar: () => void; aoEditar: () => void;
+}) {
+  const [linha, setLinha] = useState(false);
+  const historico = useHistoricoRfp(x.pedido_id);
+  const meus = (historico.data ?? []).filter((h) => h.participante_id === x.id);
+  const situacao = situacaoAtual(x);
+  return (
+    <li className="rounded-[12px] border p-3 sm:p-4">
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between sm:gap-3">
+        <div className="flex min-w-0 items-center gap-2.5">
+          <AvatarEmpresa nome={x.nome} caminho={x.parceiro?.logo_caminho ?? null} tamanho="sm" />
+          <div className="min-w-0">
+            <p className="font-semibold leading-snug">{x.nome}</p>
+            <p className="truncate text-xs text-muted-foreground">
+              {x.empresa_grupo ? `Produto do ${x.empresa_grupo.nome}`
+                : x.parceiro?.nome_fantasia && x.parceiro.nome_fantasia !== x.nome ? x.parceiro.nome_fantasia : "Empresa da Comunidade"}
+            </p>
+          </div>
+        </div>
+        <div className="flex shrink-0 flex-wrap items-center gap-x-2 gap-y-1 sm:flex-col sm:items-end">
+          <Pilula tom={TOM_SITUACAO[situacao]}>{situacaoDoFornecedor(x)}</Pilula>
+          <UltimaNoticia p={x} />
+        </div>
+      </div>
+      <TrilhaMarcos p={x} nome={x.nome} className="mt-4" />
+      {x.solucao && <p className="mt-4 text-sm text-muted-foreground">{x.solucao}</p>}
+      {x.proposta_valor && <p className="mt-2 text-sm"><span className="text-muted-foreground">Proposta: </span><span className="font-medium">{x.proposta_valor}</span></p>}
+      {x.proposta_resumo && <p className="mt-1 whitespace-pre-line text-sm">{x.proposta_resumo}</p>}
+      {x.demonstracao_em && <p className="mt-1 text-sm"><span className="text-muted-foreground">Demonstração: </span>{dataHora(x.demonstracao_em)}</p>}
+      {x.nota_interna && (
+        <p className="mt-2 flex items-start gap-1.5 rounded-[8px] bg-muted/60 px-2.5 py-1.5 text-xs text-muted-foreground">
+          <EyeOff className="mt-0.5 size-3.5 shrink-0" aria-label="Só a Wise vê" />{x.nota_interna}
+        </p>
+      )}
+      <div className="mt-3 flex flex-wrap items-center gap-2">
+        {pode && <Button size="sm" onClick={aoRegistrar}><NotebookPen /> Registrar andamento</Button>}
+        {pode && <Button size="sm" variant="outline" onClick={aoEditar}><Pencil /> Dados</Button>}
+        {verFicha && <Button size="sm" variant="ghost" asChild><Link to={`/app/parceiros/${x.parceiro_id}`}>Ver a ficha</Link></Button>}
+        <Button size="sm" variant="ghost" aria-expanded={linha} aria-controls={`linha-${x.id}`} onClick={() => setLinha((v) => !v)}>
+          <ChevronDown className={cn("transition-transform motion-reduce:transition-none", linha && "rotate-180")} />
+          Linha do tempo{meus.length ? ` (${meus.length})` : ""}
+        </Button>
+      </div>
+      {linha && (
+        <div id={`linha-${x.id}`} className="mt-3">
+          {historico.isLoading ? <p className="text-sm text-muted-foreground">Carregando...</p>
+            : historico.error ? <p role="alert" className="text-sm text-destructive">A linha do tempo não carregou. <button type="button" className="underline" onClick={() => historico.refetch()}>Tentar de novo</button></p>
+            : !meus.length ? <p className="text-sm text-muted-foreground">Nada registrado sobre {x.nome} ainda.</p>
+            : <LinhaDoTempo lista={meus} />}
+        </div>
+      )}
+    </li>
+  );
+}
+
+function LinhaDoTempo({ lista }: { lista: HistoricoRfp[] }) {
+  return (
+    <ol className="space-y-3 border-l pl-4">
+      {lista.map((h) => (
+        <li key={h.id} className="relative">
+          <span className="absolute -left-[21px] top-1.5 size-2.5 rounded-full border-2 border-background bg-muted-foreground/60" aria-hidden />
+          <p className="flex flex-wrap items-center gap-x-2 text-sm font-medium">
+            {h.titulo}
+            {h.visivel_cliente
+              ? <Eye className="size-3.5 text-muted-foreground" aria-label="O cliente vê" />
+              : <EyeOff className="size-3.5 text-muted-foreground" aria-label="Só a Wise vê" />}
+          </p>
+          {h.texto && <p className="mt-0.5 whitespace-pre-line text-sm text-muted-foreground">{h.texto}</p>}
+          <p className="mt-0.5 text-xs text-muted-foreground">{dataCurta(h.data)}{h.autor?.nome ? ` · ${h.autor.nome}` : ""}</p>
+        </li>
+      ))}
+    </ol>
   );
 }
 
@@ -269,13 +338,13 @@ function DialogoParticipante({ p, alvo, onClose }: { p: PedidoRfp; alvo: Partici
   const grupo = useEmpresasGrupo();
   const novo = alvo === "novo";
   const [origem, setOrigem] = useState<"parceiro" | "grupo">("parceiro");
-  const [f, setF] = useState({ ref: "", nome: "", solucao: "", situacao: "convidado" as SituacaoParticipante, proposta_valor: "", proposta_resumo: "", demonstracao_em: "", nota_interna: "" });
+  const [f, setF] = useState({ ref: "", nome: "", solucao: "", proposta_valor: "", proposta_resumo: "", nota_interna: "", convite_em: hojeISO() });
   useEffect(() => {
     if (!alvo) return;
     setOrigem("parceiro");
-    if (alvo === "novo") setF({ ref: "", nome: "", solucao: "", situacao: "convidado", proposta_valor: "", proposta_resumo: "", demonstracao_em: "", nota_interna: "" });
-    else setF({ ref: "", nome: alvo.nome, solucao: alvo.solucao ?? "", situacao: alvo.situacao, proposta_valor: alvo.proposta_valor ?? "",
-                proposta_resumo: alvo.proposta_resumo ?? "", demonstracao_em: alvo.demonstracao_em ? alvo.demonstracao_em.slice(0, 16) : "", nota_interna: alvo.nota_interna ?? "" });
+    if (alvo === "novo") setF({ ref: "", nome: "", solucao: "", proposta_valor: "", proposta_resumo: "", nota_interna: "", convite_em: hojeISO() });
+    else setF({ ref: "", nome: alvo.nome, solucao: alvo.solucao ?? "", proposta_valor: alvo.proposta_valor ?? "",
+                proposta_resumo: alvo.proposta_resumo ?? "", nota_interna: alvo.nota_interna ?? "", convite_em: alvo.convite_em });
   }, [alvo]);
   if (!alvo) return null;
   const ja = new Set(p.participantes.map((x) => x.parceiro_id ?? x.empresa_grupo_id));
@@ -283,17 +352,16 @@ function DialogoParticipante({ p, alvo, onClose }: { p: PedidoRfp; alvo: Partici
     ? (empresas.data ?? []).filter((e) => e.tipo_parceria !== "cliente" && e.id !== p.cliente_parceiro_id && !ja.has(e.id)).map((e) => ({ id: e.id, nome: e.nome_fantasia }))
     : (grupo.data ?? []).filter((g) => !ja.has(g.id)).map((g) => ({ id: g.id, nome: g.nome }));
   const muda = (k: keyof typeof f) => (e: { target: { value: string } }) => setF((x) => ({ ...x, [k]: e.target.value }));
-  const valido = novo ? !!f.ref && !!f.nome.trim() : !!f.nome.trim();
+  const valido = (novo ? !!f.ref && !!f.nome.trim() && (!f.convite_em || f.convite_em <= hojeISO()) : !!f.nome.trim());
   const limpo = (t: string) => semTravessao(t.trim()) || null;
 
   function gravar() {
     const comum = {
-      nome: semTravessao(f.nome.trim()), solucao: limpo(f.solucao), situacao: f.situacao, proposta_valor: limpo(f.proposta_valor),
+      nome: semTravessao(f.nome.trim()), solucao: limpo(f.solucao), proposta_valor: limpo(f.proposta_valor),
       proposta_resumo: limpo(f.proposta_resumo), nota_interna: limpo(f.nota_interna),
-      demonstracao_em: f.demonstracao_em ? new Date(f.demonstracao_em).toISOString() : null,
     };
     const dados = novo
-      ? { ...comum, pedido_id: p.id, ordem: p.participantes.length + 1, parceiro_id: origem === "parceiro" ? f.ref : null, empresa_grupo_id: origem === "grupo" ? f.ref : null }
+      ? { ...comum, pedido_id: p.id, ordem: p.participantes.length + 1, convite_em: f.convite_em || hojeISO(), parceiro_id: origem === "parceiro" ? f.ref : null, empresa_grupo_id: origem === "grupo" ? f.ref : null }
       : { ...comum, id: (alvo as ParticipanteRfp).id };
     salvar.mutate(dados, {
       onSuccess: () => { toast.success(novo ? `${comum.nome} entrou no RFP.` : `${comum.nome} atualizado.`); onClose(); },
@@ -305,10 +373,10 @@ function DialogoParticipante({ p, alvo, onClose }: { p: PedidoRfp; alvo: Partici
     <Dialog open onOpenChange={(v) => { if (!v) onClose(); }}>
       <DialogContent className="max-h-[90dvh] max-w-lg overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>{novo ? "Incluir fornecedor" : `Atualizar ${(alvo as ParticipanteRfp).nome}`}</DialogTitle>
+          <DialogTitle>{novo ? "Incluir fornecedor" : `Dados de ${(alvo as ParticipanteRfp).nome}`}</DialogTitle>
           <DialogDescription>
             {novo ? "O parceiro incluído recebe o aviso e vê só a própria participação, nunca os concorrentes."
-              : "A situação, a proposta e a demonstração aparecem para o cliente. A nota interna fica só com a Wise."}
+              : "O andamento (conversa, demonstração, proposta, decisão) entra por Registrar andamento. A nota interna fica só com a Wise."}
           </DialogDescription>
         </DialogHeader>
         <div className="space-y-4">
@@ -333,6 +401,12 @@ function DialogoParticipante({ p, alvo, onClose }: { p: PedidoRfp; alvo: Partici
               </div>
             </>
           )}
+          {novo && (
+            <div className="space-y-1.5">
+              <Label htmlFor="pt-convite">Convidado em</Label>
+              <Input id="pt-convite" type="date" value={f.convite_em} max={hojeISO()} onChange={muda("convite_em")} />
+            </div>
+          )}
           <div className="space-y-1.5">
             <Label htmlFor="pt-nome">Nome da solução</Label>
             <Input id="pt-nome" value={f.nome} onChange={muda("nome")} placeholder="Ex.: Tríade OS" maxLength={120} />
@@ -341,23 +415,6 @@ function DialogoParticipante({ p, alvo, onClose }: { p: PedidoRfp; alvo: Partici
             <Label htmlFor="pt-solucao">Resumo da solução</Label>
             <Textarea id="pt-solucao" value={f.solucao} onChange={muda("solucao")} rows={2} maxLength={1000} />
           </div>
-          {!novo && (
-            <>
-              <div className="grid gap-4 sm:grid-cols-2">
-                <div className="space-y-1.5">
-                  <Label htmlFor="pt-situacao">Situação</Label>
-                  <Select value={f.situacao} onValueChange={(v) => setF((x) => ({ ...x, situacao: v as SituacaoParticipante }))}>
-                    <SelectTrigger id="pt-situacao"><SelectValue /></SelectTrigger>
-                    <SelectContent>{SITUACOES.map((s) => <SelectItem key={s} value={s}>{NOME_SITUACAO[s]}</SelectItem>)}</SelectContent>
-                  </Select>
-                </div>
-                <div className="space-y-1.5">
-                  <Label htmlFor="pt-demo">Demonstração</Label>
-                  <Input id="pt-demo" type="datetime-local" value={f.demonstracao_em} onChange={muda("demonstracao_em")} />
-                </div>
-              </div>
-            </>
-          )}
           <div className="space-y-1.5">
             <Label htmlFor="pt-valor">Valor da proposta</Label>
             <Input id="pt-valor" value={f.proposta_valor} onChange={muda("proposta_valor")} placeholder="Ex.: R$ 497 por mês, até 5 usuários" maxLength={300} />
@@ -408,21 +465,7 @@ function HistoricoPedido({ p, pode }: { p: PedidoRfp; pode: boolean }) {
         : consulta.error ? <p role="alert" className="mt-3 text-sm text-destructive">O histórico não carregou. O resto do pedido está completo. <button type="button" className="underline" onClick={() => consulta.refetch()}>Tentar de novo</button></p>
         : !lista.length ? <p className="mt-3 text-sm text-muted-foreground">Nada registrado ainda.</p>
         : (
-          <ol className="mt-4 space-y-3 border-l pl-4">
-            {lista.map((h) => (
-              <li key={h.id} className="relative">
-                <span className="absolute -left-[21px] top-1.5 size-2.5 rounded-full border-2 border-background bg-muted-foreground/60" aria-hidden />
-                <p className="flex flex-wrap items-center gap-x-2 text-sm font-medium">
-                  {h.titulo}
-                  {h.visivel_cliente
-                    ? <Eye className="size-3.5 text-muted-foreground" aria-label="O cliente vê" />
-                    : <EyeOff className="size-3.5 text-muted-foreground" aria-label="Só a Wise vê" />}
-                </p>
-                {h.texto && <p className="mt-0.5 whitespace-pre-line text-sm text-muted-foreground">{h.texto}</p>}
-                <p className="mt-0.5 text-xs text-muted-foreground">{dataCurta(h.data)}{h.autor?.nome ? ` · ${h.autor.nome}` : ""}</p>
-              </li>
-            ))}
-          </ol>
+          <div className="mt-4"><LinhaDoTempo lista={lista} /></div>
         )}
       <Dialog open={aberto} onOpenChange={setAberto}>
         <DialogContent className="max-w-md">
