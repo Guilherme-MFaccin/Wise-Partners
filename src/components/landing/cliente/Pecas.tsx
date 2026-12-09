@@ -236,28 +236,50 @@ export function Recibo({ valores, perfil }: { valores: Valores; perfil: string }
   );
 }
 
-// Formatos pra seguir com a Wise depois do diagnóstico: cada um contratado à parte, sem ordem.
-// O primeiro item é a oferta principal (largura toda, contorno menta e o botão); os outros são opções lado a lado.
-export function Formatos({ itens, nota, acao }: { itens: Item[]; nota?: string; acao?: ReactNode }) {
+// Formatos pra seguir com a Wise depois do diagnóstico, do preço mais alto ao mais baixo (ancoragem): os avulsos
+// vêm primeiro, compactos, e a consultoria contínua fecha a seção em destaque, com quanto ela economiza por mês.
+// O item com planos é o destaque; os outros são as âncoras. "ponte" é a frase que liga os avulsos ao destaque.
+export function Formatos({ itens, nota, ponte, acao }: { itens: Item[]; nota?: string; ponte?: string; acao?: ReactNode }) {
   if (!itens.length) return null;
-  const [principal, ...opcoes] = itens;
+  const principal = itens.find((i) => i.planos?.length) ?? itens[itens.length - 1];
+  const ancoras = itens.filter((i) => i !== principal);
   return (
     <>
-      <article className="mt-14 rounded-[24px] bg-card p-7 ring-1 ring-inset ring-menta-500/50 sm:p-10 lg:mt-20 lg:grid lg:grid-cols-12 lg:gap-x-8 lg:p-14">
+      {ancoras.length > 0 && (
+        <ul className={cn("mt-14 grid gap-6 lg:mt-20 lg:gap-8", ancoras.length > 1 && "md:grid-cols-2")}>
+          {ancoras.map((o, i) => (
+            <li key={`${i}-${o.titulo}`} className="flex min-w-0 flex-col rounded-[20px] border border-white/10 p-7 sm:p-8">
+              {o.destaque && <p className="text-[15px] text-neutro-300">{o.destaque}</p>}
+              <h3 className="mt-2 break-words font-display text-[26px] font-semibold leading-tight tracking-[-0.02em]">{o.titulo}</h3>
+              <Preco item={o} />
+              {o.texto && <p className="mt-4 text-[15px] leading-[1.6] text-neutro-300">{o.texto}</p>}
+              {o.pontos && o.pontos.length > 0 && <Pontos pontos={o.pontos} discreto className="mt-5 border-t border-white/10 pt-5 text-[15px]" />}
+            </li>
+          ))}
+        </ul>
+      )}
+      {ponte && ancoras.length > 0 && (
+        <p className="mt-14 flex items-center gap-4 text-[17px] font-semibold lg:mt-16 lg:text-[19px]">
+          <span aria-hidden className="h-px w-8 shrink-0 bg-menta-500/70 sm:w-14" />
+          <span className="min-w-0">{ponte}</span>
+        </p>
+      )}
+      <article className={cn("rounded-[24px] bg-card p-7 ring-1 ring-inset ring-menta-500/50 sm:p-10 lg:grid lg:grid-cols-12 lg:gap-x-8 lg:p-14", ancoras.length ? "mt-8" : "mt-14 lg:mt-20")}>
         <div className="min-w-0 lg:col-span-7">
           {principal.destaque && <p className="text-[15px] font-semibold text-menta-300">{principal.destaque}</p>}
           <h3 className="mt-3 break-words font-display text-[34px] font-semibold leading-[1.05] tracking-[-0.025em] sm:text-[44px] lg:text-[52px]">{principal.titulo}</h3>
           {principal.texto && <p className="mt-5 max-w-[46ch] text-[17px] leading-[1.6] text-neutro-300 lg:text-[19px]">{principal.texto}</p>}
           <Preco item={principal} grande />
           {principal.planos && principal.planos.length > 0 && (
-            <ul className={cn("mt-8 grid gap-4", principal.planos.length > 1 && "sm:grid-cols-2")}>
+            <ul className="mt-8 space-y-4">
               {principal.planos.map((x) => (
                 <li key={x.titulo} className="min-w-0 rounded-[16px] border border-white/10 p-5 sm:p-6">
                   <p className="text-[15px] leading-snug text-neutro-300">{x.titulo}</p>
-                  <p className="mt-3 flex flex-wrap items-baseline gap-x-2">
-                    <span className="font-display text-[34px] font-semibold tabular-nums tracking-[-0.02em] sm:text-[40px]">{x.preco}</span>
+                  <p className="mt-2 flex flex-wrap items-baseline gap-x-2">
+                    <span className="font-display text-[36px] font-semibold tabular-nums tracking-[-0.02em] sm:text-[44px]">{x.preco}</span>
                     {x.unidade && <span className="text-[16px] text-neutro-300">{x.unidade}</span>}
                   </p>
+                  {x.ganho && <p className="mt-2 text-[15px] font-semibold leading-snug text-menta-300">{x.ganho}</p>}
                 </li>
               ))}
             </ul>
@@ -271,19 +293,6 @@ export function Formatos({ itens, nota, acao }: { itens: Item[]; nota?: string; 
           </div>
         )}
       </article>
-      {opcoes.length > 0 && (
-        <div className={cn("mt-6 grid gap-6 lg:gap-8", opcoes.length > 1 && "md:grid-cols-2")}>
-          {opcoes.map((o, i) => (
-            <article key={`${i}-${o.titulo}`} className="flex min-w-0 flex-col rounded-[20px] bg-card p-7 sm:p-10">
-              {o.destaque && <p className="text-[15px] text-neutro-300">{o.destaque}</p>}
-              <h3 className="mt-3 break-words font-display text-[28px] font-semibold leading-tight tracking-[-0.02em] sm:text-[32px]">{o.titulo}</h3>
-              {o.texto && <p className="mt-3 text-[16px] leading-[1.6] text-neutro-300">{o.texto}</p>}
-              <Preco item={o} />
-              {o.pontos && o.pontos.length > 0 && <Pontos pontos={o.pontos} className="mt-7 border-t border-white/10 pt-7 text-[16px]" />}
-            </article>
-          ))}
-        </div>
-      )}
       {nota && <p className="mt-12 max-w-[60ch] border-l-2 border-menta-500/60 pl-4 text-[17px] leading-snug">{nota}</p>}
     </>
   );
@@ -292,9 +301,9 @@ export function Formatos({ itens, nota, acao }: { itens: Item[]; nota?: string; 
 function Preco({ item, grande = false }: { item: Item; grande?: boolean }) {
   if (!item.preco) return null;
   return (
-    <div className={grande ? "mt-8" : "mt-6"}>
+    <div className={grande ? "mt-8" : "mt-4"}>
       <p className="flex flex-wrap items-baseline gap-x-2">
-        <span className={cn("font-display font-semibold tabular-nums tracking-[-0.02em]", grande ? "text-[44px] sm:text-[56px]" : "text-[32px] sm:text-[36px]")}>{item.preco}</span>
+        <span className={cn("font-display font-semibold tabular-nums tracking-[-0.02em]", grande ? "text-[44px] sm:text-[56px]" : "text-[30px] sm:text-[34px]")}>{item.preco}</span>
         {item.unidade && <span className="text-[16px] text-neutro-300">{item.unidade}</span>}
       </p>
       {item.condicao && <p className="mt-2 text-[15px] leading-snug text-neutro-300">{item.condicao}</p>}
@@ -302,11 +311,11 @@ function Preco({ item, grande = false }: { item: Item; grande?: boolean }) {
   );
 }
 
-function Pontos({ pontos, className }: { pontos: string[]; className?: string }) {
+function Pontos({ pontos, className, discreto = false }: { pontos: string[]; className?: string; discreto?: boolean }) {
   return (
-    <ul className={cn("space-y-3.5", className)}>
+    <ul className={cn(discreto ? "space-y-2.5 text-neutro-300" : "space-y-3.5", className)}>
       {pontos.map((t) => (
-        <li key={t} className="flex gap-3 leading-snug"><Check aria-hidden className="mt-0.5 h-5 w-5 shrink-0 text-menta-400" />{t}</li>
+        <li key={t} className="flex gap-3 leading-snug"><Check aria-hidden className={cn("mt-0.5 h-5 w-5 shrink-0", discreto ? "text-neutro-500" : "text-menta-400")} />{t}</li>
       ))}
     </ul>
   );
@@ -348,41 +357,72 @@ export function RankingCases({ cases, nota }: { cases: ResumoCases; nota?: strin
   );
 }
 
-// Depoimentos: a frase grande à esquerda e os dois vídeos em retrato à direita
-export function Depoimentos({ cabeca }: { cabeca: ReactNode }) {
+// Prova da marca: os números dos clientes, os depoimentos em vídeo e a frase de quem viveu o processo.
+// Os números que não estão no banco (lucro e recordes) vêm da página de cases da Wise de 09/12/2026.
+const PROVAS_FIXAS = [
+  { numero: "3x", texto: "o lucro da Florart's Decor em 2026, sobre 2025" },
+  { numero: "4", texto: "empresas bateram o recorde de faturamento mensal durante o trabalho" },
+];
+
+export function Depoimentos({ cabeca, cases }: { cabeca: ReactNode; cases: ResumoCases }) {
   const [aberto, setAberto] = useState<Depoimento | null>(null);
+  const maior = [...cases.itens].sort((a, b) => Number(b.crescimento) - Number(a.crescimento))[0];
+  const cresceram = cases.itens.filter((c) => Number(c.crescimento) > 0).length;
+  const provas = [
+    ...(cases.itens.length ? [{ numero: `${cresceram} de ${cases.itens.length}`, texto: "empresas B2B faturaram mais no período com a Wise" }] : []),
+    ...(maior ? [{ numero: percentualCase(Number(maior.crescimento)), texto: `de faturamento na ${maior.empresa}, de ${maior.periodo}` }] : []),
+    ...PROVAS_FIXAS,
+  ];
   return (
     <>
       {cabeca}
-      <div className="mt-14 grid gap-14 lg:mt-20 lg:grid-cols-12 lg:gap-x-8">
-        <figure className="lg:col-span-5 lg:self-center">
-          <blockquote className="font-display text-[30px] font-semibold leading-[1.15] tracking-[-0.02em] lg:text-[40px]">
-            <span className="-ml-[0.45em]">“</span>Loucura é esperar resultados diferentes fazendo sempre as mesmas coisas.”
-          </blockquote>
-          <figcaption className="mt-6 text-[15px] text-neutro-300">João Vitor, sócio e gerente comercial do Grupo Protectpool</figcaption>
-        </figure>
-        <ul className="grid gap-10 sm:grid-cols-2 sm:gap-8 lg:col-span-7">
-          {DEPOIMENTOS.map((d) => (
-            <li key={d.video} className="min-w-0">
-              <button type="button" onClick={() => setAberto(d)} aria-label={`Assistir ao depoimento ${d.caso?.nome ?? "da " + d.empresa}`}
-                className="group relative block w-full overflow-hidden rounded-[20px] bg-card">
-                <img src={d.capa} alt="" width={360} height={640} loading="lazy" decoding="async"
-                  className="aspect-[4/5] h-auto w-full object-cover object-[50%_25%]" />
-                <span aria-hidden className="absolute bottom-4 left-4 flex h-12 w-12 items-center justify-center rounded-full bg-puro text-primary-foreground transition-transform duration-150 ease-out group-hover:scale-105 group-active:scale-95 motion-reduce:transition-none">
+      <dl className="mt-14 grid grid-cols-2 gap-x-6 gap-y-10 border-t border-white/10 pt-10 lg:mt-20 lg:grid-cols-4 lg:gap-x-8">
+        {provas.map((x) => (
+          <div key={x.texto} className="min-w-0">
+            <dt className="sr-only">{x.texto}</dt>
+            <dd className="font-display text-[40px] font-semibold leading-none tracking-[-0.03em] tabular-nums sm:text-[52px] lg:text-[60px]">{x.numero}</dd>
+            <dd className="mt-3 max-w-[24ch] text-[15px] leading-snug text-neutro-300">{x.texto}</dd>
+          </div>
+        ))}
+      </dl>
+      <p className="mt-6 text-[13px] text-neutro-300">Faturamento de cada empresa no período com a Wise contra os mesmos meses do ano anterior, pelas planilhas dos próprios clientes.</p>
+
+      <ul className="mt-16 grid gap-12 md:grid-cols-2 md:gap-8 lg:mt-24">
+        {DEPOIMENTOS.map((d) => (
+          <li key={d.video} className="min-w-0">
+            <button type="button" onClick={() => setAberto(d)} aria-label={`Assistir ao depoimento ${d.caso?.nome ?? "da " + d.empresa}`}
+              className="group relative block w-full overflow-hidden rounded-[24px] bg-card text-left">
+              <img src={d.capa} alt="" width={360} height={640} loading="lazy" decoding="async"
+                className="aspect-[4/5] lg:aspect-square h-auto w-full object-cover object-[50%_22%]" />
+              <span aria-hidden className="absolute inset-x-0 bottom-0 h-3/5 bg-gradient-to-t from-neutro-1000/90 via-neutro-1000/40 to-transparent" />
+              <span className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-4 p-6 sm:p-8">
+                <span className="min-w-0">
+                  <span className="block font-display text-[44px] font-semibold leading-none tracking-[-0.03em] tabular-nums text-puro sm:text-[56px]">{d.numero}</span>
+                  <span className="mt-2 block text-[15px] text-puro/80">{d.legenda}</span>
+                </span>
+                <span aria-hidden className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-puro text-primary-foreground transition-transform duration-150 ease-out group-hover:scale-105 group-active:scale-95 motion-reduce:transition-none">
                   <Play className="ml-0.5 h-5 w-5 fill-current" />
                 </span>
-              </button>
-              <p className="mt-6 text-[36px] font-semibold leading-none tabular-nums">{d.numero}</p>
-              <p className="mt-2 text-[15px] text-neutro-300">{d.legenda}</p>
-              <h3 className="mt-5 text-[17px] font-semibold">{d.empresa}</h3>
+              </span>
+            </button>
+            <div className="mt-6 sm:px-2">
+              <h3 className="text-[19px] font-semibold">{d.empresa}</h3>
               <p className="mt-1 text-[14px] text-neutro-300">{d.segmento}</p>
-              <p className="mt-3 text-[16px] leading-[1.6]">{d.texto}</p>
-              {d.detalhe && <p className="mt-2 text-[15px] text-neutro-300">{d.detalhe}</p>}
+              <p className="mt-4 text-[16px] leading-[1.6]">{d.texto}</p>
+              {d.detalhe && <p className="mt-2 text-[15px] leading-snug text-neutro-300">{d.detalhe}</p>}
               {d.caso && <LinkCaso caso={d.caso} nome={d.caso.nome} />}
-            </li>
-          ))}
-        </ul>
-      </div>
+            </div>
+          </li>
+        ))}
+      </ul>
+
+      <figure className="mt-20 lg:mt-28 lg:grid lg:grid-cols-12 lg:gap-x-8">
+        <blockquote className="font-display text-[30px] font-semibold leading-[1.15] tracking-[-0.02em] lg:col-span-9 lg:col-start-2 lg:text-[44px]">
+          <span className="-ml-[0.45em]">“</span>Loucura é esperar resultados diferentes fazendo sempre as mesmas coisas.”
+        </blockquote>
+        <figcaption className="mt-6 text-[15px] text-neutro-300 lg:col-span-9 lg:col-start-2">João Vitor, sócio e gerente comercial do Grupo Protectpool</figcaption>
+      </figure>
+
       <Dialog open={!!aberto} onOpenChange={(v) => !v && setAberto(null)}>
         <DialogContent className="w-[min(400px,calc(100vw-2rem))] max-w-none gap-0 overflow-hidden rounded-[14px] border-white/10 bg-neutro-1000 p-0">
           <div className="px-4 py-3 pr-12">

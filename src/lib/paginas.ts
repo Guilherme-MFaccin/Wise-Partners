@@ -9,7 +9,7 @@ import { FAIXAS_FATURAMENTO } from "@/lib/diagnostico";
 // Formato
 // ---------------------------------------------------------------------------
 // Os campos opcionais de Item servem a blocos com oferta (preço, condição e o que vem junto); a maioria usa só título e texto
-export type PlanoItem = { titulo: string; preco: string; unidade?: string };
+export type PlanoItem = { titulo: string; preco: string; unidade?: string; ganho?: string };
 export type Item = { titulo: string; texto: string; destaque?: string; preco?: string; unidade?: string; condicao?: string; pontos?: string[]; planos?: PlanoItem[] };
 export type LinkPergunta = { tipo: "site" | "instagram" | "youtube" | "whatsapp"; rotulo: string; url: string };
 export type Pergunta = { pergunta: string; resposta: string; links?: LinkPergunta[] };
@@ -115,6 +115,9 @@ export const MARCADORES: { chave: string; descricao: string }[] = [
   { chave: "preco_avulso_1m", descricao: "consultoria avulsa de 1 mês, 4 encontros" },
   { chave: "preco_avulso_2m", descricao: "consultoria avulsa de 2 meses, 8 encontros" },
   { chave: "avulso_2m_sem_desconto", descricao: "dois meses avulsos sem o desconto" },
+  { chave: "avulso_2m_por_mes", descricao: "pacote de 2 meses avulsos dividido por mês" },
+  { chave: "economia_continuidade_4", descricao: "quanto a contínua de 4 encontros sai mais barata por mês que o avulso" },
+  { chave: "economia_continuidade", descricao: "quanto a contínua de 2 encontros sai mais barata por mês que o avulso" },
 ];
 
 export type Variaveis = Record<string, string>;
@@ -135,6 +138,9 @@ export function variaveis(valores: Valores, icp: Icp, cases: ResumoCases): Varia
     preco_avulso_1m: reais(valores.preco_avulso_1m ?? VALORES_PADRAO.preco_avulso_1m!),
     preco_avulso_2m: reais(valores.preco_avulso_2m ?? VALORES_PADRAO.preco_avulso_2m!),
     avulso_2m_sem_desconto: reais(2 * (valores.preco_avulso_1m ?? VALORES_PADRAO.preco_avulso_1m!)),
+    avulso_2m_por_mes: reais(Math.round((valores.preco_avulso_2m ?? VALORES_PADRAO.preco_avulso_2m!) / 2)),
+    economia_continuidade_4: reais((valores.preco_avulso_1m ?? VALORES_PADRAO.preco_avulso_1m!) - (valores.preco_continuidade_4 ?? VALORES_PADRAO.preco_continuidade_4!)),
+    economia_continuidade: reais((valores.preco_avulso_1m ?? VALORES_PADRAO.preco_avulso_1m!) - (valores.preco_continuidade ?? VALORES_PADRAO.preco_continuidade!)),
   };
 }
 
@@ -172,7 +178,7 @@ export function montarConteudo<K extends string>(padrao: ConteudoPronto<K>, salv
         const out: Item = { titulo: p(i.titulo), texto: p(i.texto) };
         for (const x of ["destaque", "preco", "unidade", "condicao"] as const) if (i[x]) out[x] = p(i[x]!);
         if (i.pontos?.length) out.pontos = i.pontos.map(p);
-        if (i.planos?.length) out.planos = i.planos.map((x) => ({ titulo: p(x.titulo), preco: p(x.preco), ...(x.unidade ? { unidade: p(x.unidade) } : {}) }));
+        if (i.planos?.length) out.planos = i.planos.map((x) => ({ titulo: p(x.titulo), preco: p(x.preco), ...(x.unidade ? { unidade: p(x.unidade) } : {}), ...(x.ganho ? { ganho: p(x.ganho) } : {}) }));
         return out;
       });
     }
@@ -589,55 +595,45 @@ export const PADRAO_CLIENTE: ConteudoPronto<BlocoCliente> = {
         { titulo: "Autodiagnóstico online", texto: "Para empresas abaixo do perfil da reunião: o resultado sai na hora, com o acesso ao Wise Hub." },
       ],
     }),
-    // Formatos depois do diagnóstico (09/12/2026): a consultoria contínua em destaque, com 2 ou 4 encontros por mês,
-    // e os períodos avulsos de 1 e 2 meses como opção. Os preços vêm de VALORES_PADRAO.
+    // Formatos depois do diagnóstico (09/12/2026), do preço mais alto ao mais baixo: os avulsos ancoram o preço e a
+    // consultoria contínua fecha a seção como a escolha que sai mais em conta por mês. Os preços vêm de VALORES_PADRAO.
+    // O último item com planos é o destaque; os anteriores são as âncoras. O campo botao é a frase entre os dois.
     jornada: bloco({
       eyebrow: "Depois do diagnóstico",
-      titulo: "Quer seguir com a Wise? Escolha o formato.",
-      texto: "O diagnóstico não obriga a nada. Se quiser ajuda pra colocar o plano em prática, a Wise segue com você todo mês, na consultoria contínua, ou num período fechado de 1 ou 2 meses.",
+      titulo: "Quer seguir com a Wise? Compare os formatos.",
+      texto: "O diagnóstico não obriga a nada. Se quiser ajuda pra colocar o plano em prática, quanto mais tempo a Wise fica junto, menos você paga por mês.",
+      botao: "Ou fique com a Wise todo mês, pagando bem menos por isso",
       itens: [
-        {
-          titulo: "Consultoria contínua",
-          destaque: "O formato mais completo",
-          texto: "A Wise entra na rotina do seu comercial todo mês e acompanha o plano até virar resultado. Você escolhe o ritmo dos encontros.",
-          planos: [
-            { titulo: "2 encontros por mês, de 3 a 4 horas", preco: "{preco_continuidade}", unidade: "por mês" },
-            { titulo: "4 encontros por mês, um por semana", preco: "{preco_continuidade_4}", unidade: "por mês" },
-          ],
-          pontos: [
-            "Leitura dos indicadores comerciais do mês",
-            "Gestão do time de vendas",
-            "Aquisição de clientes novos",
-            "Retenção e venda pra quem já é cliente",
-            "Mensalidade mais em conta que a do período avulso",
-          ],
-        },
-        {
-          titulo: "1 mês",
-          destaque: "Consultoria avulsa",
-          texto: "Um mês fechado pra tirar o plano do papel com a equipe da Wise do lado.",
-          preco: "{preco_avulso_1m}",
-          unidade: "pagamento único",
-          pontos: [
-            "4 encontros semanais de 2 horas",
-            "Ferramentas estruturadas",
-            "Equipe treinada dentro do plano",
-            "Perspectiva dos próximos 12 meses",
-          ],
-        },
         {
           titulo: "2 meses",
           destaque: "Consultoria avulsa",
           texto: "Dois meses fechados: o primeiro pra estruturar, o segundo pra colocar o time pra vender com regra clara.",
           preco: "{preco_avulso_2m}",
           unidade: "pelos 2 meses",
-          condicao: "10% de desconto sobre dois meses avulsos ({avulso_2m_sem_desconto}).",
+          condicao: "Equivale a {avulso_2m_por_mes} por mês, com 10% de desconto sobre dois meses avulsos.",
+          pontos: ["8 encontros semanais de 2 horas", "Metas por vendedor, comissão e bônus", "Playbook do time e reativação da base"],
+        },
+        {
+          titulo: "1 mês",
+          destaque: "Consultoria avulsa",
+          texto: "Um mês fechado pra tirar o plano do papel com a equipe da Wise do lado.",
+          preco: "{preco_avulso_1m}",
+          unidade: "pelo mês",
+          pontos: ["4 encontros semanais de 2 horas", "Ferramentas estruturadas e equipe treinada", "Perspectiva dos próximos 12 meses"],
+        },
+        {
+          titulo: "Consultoria contínua",
+          destaque: "O formato mais vantajoso",
+          texto: "A Wise entra na rotina do seu comercial todo mês e acompanha o plano até virar resultado. Você escolhe o ritmo dos encontros.",
+          planos: [
+            { titulo: "4 encontros por mês, um por semana", preco: "{preco_continuidade_4}", unidade: "por mês", ganho: "{economia_continuidade_4} a menos por mês que o avulso, com os mesmos 4 encontros" },
+            { titulo: "2 encontros por mês, de 3 a 4 horas", preco: "{preco_continuidade}", unidade: "por mês", ganho: "{economia_continuidade} a menos por mês que o avulso" },
+          ],
           pontos: [
-            "8 encontros semanais de 2 horas",
-            "Tudo do período de 1 mês",
-            "Metas por vendedor, comissão e bônus",
-            "Playbook do time",
-            "Campanha de reativação da base",
+            "Leitura dos indicadores comerciais do mês",
+            "Gestão do time de vendas",
+            "Aquisição de clientes novos",
+            "Retenção e venda pra quem já é cliente",
           ],
         },
       ],
@@ -650,12 +646,12 @@ export const PADRAO_CLIENTE: ConteudoPronto<BlocoCliente> = {
       itens: so("Sem cartão e sem instalação", "No navegador ou no celular", "Plano de ação em até 2 dias úteis", "Aulas com cases reais"),
     }),
     cases: bloco({
-      eyebrow: "Resultados",
-      titulo: "Quem aplicou o método mostra o resultado.",
-      texto: "Empresas que estruturaram o comercial com a Wise Makers.",
+      eyebrow: "Cases",
+      titulo: "Empresa por empresa, o crescimento com a Wise.",
+      texto: "Indústrias e empresas B2B que estruturaram o comercial com a Wise Makers.",
       nota: "Cada case compara os meses de trabalho com a Wise com os mesmos meses do ano anterior.",
     }),
-    depoimentos: bloco({ eyebrow: "Depoimentos", titulo: "Em vídeo, quem viveu o processo." }),
+    depoimentos: bloco({ eyebrow: "Resultados dos clientes", titulo: "Quem estruturou o comercial com a Wise Makers conta o resultado." }),
     comparacao: bloco({
       eyebrow: "Lado a lado",
       titulo: "Resolver sozinho, contratar à parte ou usar o que o seu fornecedor incluiu.",

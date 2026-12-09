@@ -2,6 +2,8 @@
  * axes: graphite/rounded system/menta · posture: Restrained · contrast: pass · fold: pass · redesign: full · v2.0.0 */
 /* Hallmark · pre-emit critique: P4 H4 E4 S4 R4 V3 · weakest: V, the block order is the portal's and stays; variety comes from eleven compositions (split, steps, bento, rows, band, offer, timeline, ranking, statement, table, form) */
 /* Hallmark · waive 59 · 16 sections, one per block of PADRAO_CLIENTE in src/lib/paginas.ts · each block is switched on or off in the portal; bands and hairlines group them */
+/* Hallmark · waive 39b · the 640px "button.group" is a capa inteira do vídeo em Depoimentos (Pecas.tsx) abre o player · em Depoimentos o controle visível é o círculo de play de 56px */
+/* Hallmark · waive 81 · the two 640x384 gradients sit over the client video covers in Depoimentos · escurecem a foto do vídeo para ler o número de faturamento por cima, não são imagem vazia */
 /* Hallmark · reworded "Sem custo · Sem cartão · Sem ligação insistente" to a list of three · 63 names the middle dots; the portal text is unchanged */
 
 /* Página do cliente do parceiro (/c/:codigo). Só regras que valem para esta página; o resto está nos tokens do portal. */

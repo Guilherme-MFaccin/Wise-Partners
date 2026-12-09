@@ -36,20 +36,22 @@ export type Depoimento = {
   video: string; capa: string; empresa: string; segmento: string; numero: string; legenda: string; texto: string;
   detalhe?: string; caso?: { desktop: string; celular: string; nome: string };
 };
+// Números da página de cases da Wise (09/12/2026): o período com a Wise contra os mesmos meses do ano anterior
 export const DEPOIMENTOS: Depoimento[] = [
   {
     video: "8trnyTsn6RY", capa: "/landing/depoimento-protectpool.webp", empresa: "Grupo Protectpool",
     segmento: "Indústria líder em proteção para piscinas, com mais de 200 parceiros e franqueados",
-    numero: "+54,83%", legenda: "de faturamento em julho, mês recorde",
+    numero: "+20,8%", legenda: "de faturamento em 22 meses",
     texto: "Já estava no topo do setor. Estruturou o CRM e o processo comercial da rede e bateu o recorde de faturamento seis meses antes do planejado.",
-    detalhe: "Antes do recorde: +35,56% em maio e +26,65% em junho.",
+    detalhe: "Em agosto de 2026, o maior faturamento mensal desde 2022.",
     caso: { ...CASOS.protectpool, nome: "do Grupo Protectpool" },
   },
   {
     video: "rw0lCWnnQ9Q", capa: "/landing/depoimento-fusion.webp", empresa: "Fusion Alumínios",
     segmento: "Indústria do ramo moveleiro, 18 anos de mercado",
-    numero: "+30%", legenda: "de faturamento em 8 meses",
+    numero: "+25,7%", legenda: "de faturamento em 10 meses",
     texto: "Análise dos dados comerciais, treinamento do time e ajuste do processo, com a operação rodando com uma equipe mais enxuta.",
+    detalhe: "Em novembro de 2025, +105% sobre novembro de 2024: o maior mês desde 2024.",
     caso: { ...CASOS.fusion, nome: "da Fusion Alumínios" },
   },
 

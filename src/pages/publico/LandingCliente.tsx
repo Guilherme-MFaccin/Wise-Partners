@@ -186,8 +186,16 @@ export default function LandingCliente() {
           </section>
         )}
 
+        {s.depoimentos.visivel && (
+          <section className="border-t border-white/10 py-24 lg:py-36">
+            <div className={CAIXA}>
+              <Depoimentos cases={cases} cabeca={<Cabeca rotulo={s.depoimentos.eyebrow} titulo={s.depoimentos.titulo} />} />
+            </div>
+          </section>
+        )}
+
         {s.beneficios.visivel && (
-          <section className="pb-24 lg:pb-36">
+          <section className="border-t border-white/10 py-24 lg:py-36">
             <div className={CAIXA}>
               <Cabeca rotulo={s.beneficios.eyebrow} titulo={s.beneficios.titulo} />
               <BlocosBeneficios itens={s.beneficios.itens} />
@@ -257,12 +265,13 @@ export default function LandingCliente() {
           </section>
         )}
 
-        {s.jornada.visivel && (
+        {s.comparacao.visivel && (
           <section className="border-t border-white/10 py-24 lg:py-36">
             <div className={CAIXA}>
-              <Cabeca rotulo={s.jornada.eyebrow} titulo={s.jornada.titulo} texto={s.jornada.texto} />
-              <Formatos itens={s.jornada.itens} nota={s.jornada.nota}
-                acao={<Button size="lg" onClick={irParaCadastro} className="h-12 px-7 text-base">Começar pelo diagnóstico</Button>} />
+              <Cabeca rotulo={s.comparacao.eyebrow} titulo={s.comparacao.titulo} />
+              <TabelaLadoALado legenda="Comparação entre resolver sozinho, contratar uma consultoria à parte e usar a consultoria incluída pelo seu fornecedor"
+                colunas={["Sozinho", "Contratando à parte", "Incluído pelo fornecedor"]} marcas={[false, true, true]} linhas={s.comparacao.itens}
+                custo={{ rotulo: "Quanto custa pra você", valores: ["Seu tempo", reais(valores.total), "R$ 0"] }} />
             </div>
           </section>
         )}
@@ -276,21 +285,12 @@ export default function LandingCliente() {
           </section>
         )}
 
-        {s.depoimentos.visivel && (
+        {s.jornada.visivel && (
           <section className="border-t border-white/10 py-24 lg:py-36">
             <div className={CAIXA}>
-              <Depoimentos cabeca={<Cabeca rotulo={s.depoimentos.eyebrow} titulo={s.depoimentos.titulo} />} />
-            </div>
-          </section>
-        )}
-
-        {s.comparacao.visivel && (
-          <section className="border-t border-white/10 py-24 lg:py-36">
-            <div className={CAIXA}>
-              <Cabeca rotulo={s.comparacao.eyebrow} titulo={s.comparacao.titulo} />
-              <TabelaLadoALado legenda="Comparação entre resolver sozinho, contratar uma consultoria à parte e usar a consultoria incluída pelo seu fornecedor"
-                colunas={["Sozinho", "Contratando à parte", "Incluído pelo fornecedor"]} marcas={[false, true, true]} linhas={s.comparacao.itens}
-                custo={{ rotulo: "Quanto custa pra você", valores: ["Seu tempo", reais(valores.total), "R$ 0"] }} />
+              <Cabeca rotulo={s.jornada.eyebrow} titulo={s.jornada.titulo} texto={s.jornada.texto} />
+              <Formatos itens={s.jornada.itens} nota={s.jornada.nota} ponte={s.jornada.botao}
+                acao={<Button size="lg" onClick={irParaCadastro} className="h-12 px-7 text-base">Começar pelo diagnóstico</Button>} />
             </div>
           </section>
         )}

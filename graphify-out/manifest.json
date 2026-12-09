@@ -336,9 +336,9 @@
     "semantic_hash": "07f3c095e88d56fbc8a8aa29de118a55"
   },
   "src/components/landing/Blocos.tsx": {
-    "mtime": 1796846590.167847,
-    "seen": 1796846708.9567363,
-    "ast_hash": "f0cec7abcd7f2117b73e9fba6865dbd0",
+    "mtime": 1796853115.9793792,
+    "seen": 1796853344.9298043,
+    "ast_hash": "8b911adcf3c43186ab66939bb054be17",
     "semantic_hash": ""
   },
   "src/components/landing/Comunidade.tsx": {
@@ -888,9 +888,9 @@
     "semantic_hash": ""
   },
   "src/lib/paginas.ts": {
-    "mtime": 1796849015.178301,
-    "seen": 1796849142.8078508,
-    "ast_hash": "9774f4cf204b849ec5de8a55fd048109",
+    "mtime": 1796853147.4654603,
+    "seen": 1796853344.9299846,
+    "ast_hash": "f343883820e618bd7ae1b5fa1d7081a8",
     "semantic_hash": ""
   },
   "src/lib/pdf.ts": {
@@ -1122,9 +1122,9 @@
     "semantic_hash": "9c295a2461856d36d0f8fd886284877d"
   },
   "src/pages/publico/LandingCliente.tsx": {
-    "mtime": 1796847583.9282846,
-    "seen": 1796847761.585188,
-    "ast_hash": "87e44b20d0544140a9a97eee18fbec90",
+    "mtime": 1796853115.9826124,
+    "seen": 1796853344.9300604,
+    "ast_hash": "93088f8568808a2cebcf3cd677ec7646",
     "semantic_hash": ""
   },
   "src/pages/publico/LandingParceiros.tsx": {
@@ -2760,15 +2760,15 @@
     "semantic_hash": ""
   },
   "src/components/landing/cliente/Pecas.tsx": {
-    "mtime": 1796849049.5231144,
-    "seen": 1796849142.8076875,
-    "ast_hash": "b624c5745ee58f7bba81a691782e8673",
+    "mtime": 1796853368.9305298,
+    "seen": 1796853390.0477352,
+    "ast_hash": "add1cfff18c9dbe64c4b62953bf9f854",
     "semantic_hash": ""
   },
   "src/pages/publico/landing-cliente.css": {
-    "mtime": 1796846558.442693,
-    "seen": 1796846708.9570622,
-    "ast_hash": "567c02dbbfb1dfc0cd36d29d257f2602",
+    "mtime": 1796853364.6761158,
+    "seen": 1796853390.0479505,
+    "ast_hash": "bc75dc7070f2eac45d17aa12463990d5",
     "semantic_hash": ""
   },
   "package-lock.json": {
