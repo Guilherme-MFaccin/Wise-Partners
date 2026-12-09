@@ -7,6 +7,8 @@ import {
 import { CalendarClock, ChevronDown, CircleAlert, ExternalLink, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { Pilula } from "@/components/comum/Selos";
+import { BotaoGrupo, useGruposDasEmpresas, type GrupoAtalho } from "@/components/mensagens/BotaoGrupo";
+import { useAuth } from "@/hooks/useAuth";
 import { AvatarEmpresa } from "@/components/catalogo/Componentes";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -98,6 +100,9 @@ export function QuadroRfp({ pedidos, podeGerir }: { pedidos: PedidoRfp[]; podeGe
   // Um clique logo depois de soltar o cartão não abre o pedido
   const soltouEm = useRef(0);
   const [verEncerrados, setVerEncerrados] = useState(false);
+  const { isParcerias } = useAuth();
+  const ids = useMemo(() => pedidos.flatMap((p) => [p.cliente_parceiro_id, ...p.participantes.map((x) => x.parceiro_id)]), [pedidos]);
+  const grupos = useGruposDasEmpresas(ids, isParcerias);
   const sensores = useSensors(
     useSensor(MouseSensor, { activationConstraint: { distance: 6 } }),
     useSensor(TouchSensor, { activationConstraint: { delay: 250, tolerance: 8 } }),
@@ -123,7 +128,7 @@ export function QuadroRfp({ pedidos, podeGerir }: { pedidos: PedidoRfp[]; podeGe
   const cancelados = lista.filter((p) => p.etapa === "cancelado");
   const cartao = (p: PedidoRfp) => (
     <Arrastavel key={p.id} id={p.id} ativo={podeGerir(p)}>
-      <CartaoRfp p={p} podeEditar={podeGerir(p)} aoEscolher={(e) => troca.escolher(p, e)}
+      <CartaoRfp p={p} podeEditar={podeGerir(p)} aoEscolher={(e) => troca.escolher(p, e)} grupos={gruposDoPedido(p, grupos.data)}
         aoAbrir={() => { if (Date.now() - soltouEm.current > 400) abrirRfpEmOutraAba(p.id); }} />
     </Arrastavel>
   );
@@ -195,14 +200,26 @@ function Arrastavel({ id, ativo, children }: { id: string; ativo: boolean; child
 
 // Cartão do pedido: o cliente, o que ele pediu, quem acompanha, os fornecedores com a situação de cada um,
 // os dias na etapa e a próxima tarefa (vermelha quando venceu)
-export function CartaoRfp({ p, podeEditar, aoEscolher, aoAbrir }: { p: PedidoRfp; podeEditar: boolean; aoEscolher: (e: EtapaRfp) => void; aoAbrir?: () => void }) {
+// Grupos de WhatsApp do pedido: o do cliente primeiro, depois o de cada fornecedor
+export function gruposDoPedido(p: PedidoRfp, mapa: Map<string, GrupoAtalho[]> | undefined): GrupoAtalho[] {
+  if (!mapa) return [];
+  const doCliente = (p.cliente_parceiro_id ? mapa.get(p.cliente_parceiro_id) ?? [] : []).map((g) => ({ ...g, rotulo: `Cliente: ${g.nome ?? "grupo"}` }));
+  const dosFornecedores = p.participantes.flatMap((x) => (x.parceiro_id ? mapa.get(x.parceiro_id) ?? [] : [])
+    .map((g) => ({ ...g, rotulo: `${x.nome}: ${g.nome ?? "grupo"}` })));
+  const vistos = new Set<string>();
+  return [...doCliente, ...dosFornecedores].filter((g) => (vistos.has(g.jid) ? false : (vistos.add(g.jid), true)));
+}
+
+export function CartaoRfp({ p, podeEditar, aoEscolher, aoAbrir, grupos = [] }: {
+  p: PedidoRfp; podeEditar: boolean; aoEscolher: (e: EtapaRfp) => void; aoAbrir?: () => void; grupos?: GrupoAtalho[];
+}) {
   const proxima = tarefasAbertasRfp(p)[0];
   const hoje = hojeISO();
   const vencida = !!proxima?.prazo && proxima.prazo < hoje;
   const dias = diasNaEtapaRfp(p);
   const cliente = nomeCliente(p);
   return (
-    <article onClick={(e: MouseEvent) => { if (aoAbrir && !(e.target as HTMLElement).closest("a, button, [role='combobox'], [role='option']")) aoAbrir(); }}
+    <article onClick={(e: MouseEvent) => { if (aoAbrir && !(e.target as HTMLElement).closest("a, button, [role='combobox'], [role='option'], [role='menu']")) aoAbrir(); }}
       className={cn("min-w-0 rounded-[12px] border bg-card p-3 shadow-[var(--sombra-cartao)] transition-colors motion-reduce:transition-none",
         aoAbrir && "cursor-pointer hover:border-primary/50")}>
       <div className="flex items-start gap-2.5">
@@ -246,8 +263,12 @@ export function CartaoRfp({ p, podeEditar, aoEscolher, aoAbrir }: { p: PedidoRfp
         </p>
       )}
       <p className="mt-2 text-[0.6875rem] text-muted-foreground">{dias === 0 ? "Entrou na etapa hoje" : `${dias} ${dias === 1 ? "dia" : "dias"} na etapa`}</p>
+      {grupos.length > 0 && (
+        <BotaoGrupo className="mt-3" grupos={grupos}
+          rotulo={grupos[0].rotulo?.startsWith("Cliente:") ? "Grupo do cliente" : `Grupo de ${grupos[0].rotulo?.split(":")[0] ?? "fornecedor"}`} />
+      )}
       {podeEditar && (
-        <div className="mt-3" onPointerDown={(e) => e.stopPropagation()}>
+        <div className="mt-2" onPointerDown={(e) => e.stopPropagation()}>
           <SeletorEtapaRfp p={p} aoEscolher={aoEscolher} className="h-8 w-full text-xs" />
         </div>
       )}

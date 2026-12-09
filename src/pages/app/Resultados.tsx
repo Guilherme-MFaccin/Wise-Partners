@@ -51,14 +51,14 @@ function intervalo(p: Periodo) {
 
 // Indicadores de apoio, na ordem da jornada. `link` leva à lista que explica o número.
 const KPIS: { chave: string; rotulo: string; dica: string; dinheiro?: boolean; link: string }[] = [
-  { chave: "diagnosticos", rotulo: "Diagnósticos pedidos", dica: "Clientes de parceiros que pediram a reunião ou fizeram o autodiagnóstico", link: "/app/diagnosticos" },
+  { chave: "diagnosticos", rotulo: "Diagnósticos pedidos", dica: "Clientes de parceiros que pediram a reunião ou fizeram o autodiagnóstico", link: "/app/oportunidades/wise" },
   { chave: "candidatos", rotulo: "Candidatos a parceiro", dica: "Empresas que se cadastraram pela página querendo ser parceiras", link: "/app/candidatos/funil" },
   { chave: "novos_parceiros", rotulo: "Novos parceiros com contrato", dica: "Parceiros comerciais que assinaram no período", link: "/app/parceiros" },
   { chave: "empresas", rotulo: "Empresas na comunidade", dica: "Clientes do grupo e empresas que se cadastraram para entrar na comunidade", link: "/app/parceiros" },
-  { chave: "indicacoes_grupo", rotulo: "Indicações do grupo", dica: "Parceiros que o grupo indicou para os seus clientes", link: "/app/oportunidades/parceiros" },
+  { chave: "indicacoes_grupo", rotulo: "Indicações do grupo", dica: "Parceiros que o grupo indicou para os seus clientes", link: "/app/rfp" },
   { chave: "comissoes_pagas", rotulo: "Comissões pagas", dica: "Valor pago aos parceiros no período", dinheiro: true, link: "/app/comissoes" },
 ];
-const HEROI = { chave: "clientes_fechados", rotulo: "Clientes fechados por indicação de parceiros", link: "/app/diagnosticos" };
+const HEROI = { chave: "clientes_fechados", rotulo: "Clientes fechados por indicação de parceiros", link: "/app/oportunidades/wise" };
 const NOMES: Record<string, string> = Object.fromEntries([...KPIS, HEROI].map((k) => [k.chave, k.rotulo]));
 const MESES = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
 const rotuloMes = (m: string) => `${MESES[Number(m.slice(5, 7)) - 1]}${m.slice(5, 7) === "01" ? ` ${m.slice(2, 4)}` : ""}`;
@@ -153,8 +153,8 @@ export default function Resultados() {
   const comparacao = `${d.periodo.anterior_inicio.split("-").reverse().join("/")} a ${d.periodo.anterior_fim.split("-").reverse().join("/")}`;
   const atencao = [
     { n: d.atencao.cadastros_na_fila, texto: "cadastros novos esperando contato", link: "/app/candidatos/funil" },
-    { n: d.atencao.reunioes_7_dias, texto: "reuniões de diagnóstico nos próximos 7 dias", link: "/app/diagnosticos" },
-    { n: d.atencao.planos_atrasados, texto: "planos de ação atrasados", link: "/app/diagnosticos" },
+    { n: d.atencao.reunioes_7_dias, texto: "reuniões de diagnóstico nos próximos 7 dias", link: "/app/oportunidades/wise" },
+    { n: d.atencao.planos_atrasados, texto: "planos de ação atrasados", link: "/app/oportunidades/wise" },
   ];
 
   return (
@@ -259,7 +259,7 @@ export default function Resultados() {
 
       {/* Explicação: as duas jornadas */}
       <div className="grid gap-4 lg:grid-cols-2">
-        <Funil titulo="Jornada do diagnóstico" coorte link="/app/diagnosticos" etapas={d.funil_indicacao}
+        <Funil titulo="Jornada do diagnóstico" coorte link="/app/oportunidades/wise" etapas={d.funil_indicacao}
           leitura="Dos clientes que pediram o diagnóstico no período, quantos chegaram a cada etapa." />
         <Funil titulo="Entrada de parceiros hoje" link="/app/candidatos/funil" etapas={d.funil_parceiros}
           leitura="Quantas empresas estão em cada fase do funil de parceiros agora, de quem se cadastrou até quem já está ativo." />

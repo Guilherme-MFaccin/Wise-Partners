@@ -799,8 +799,10 @@ update public.parceiros set logo_caminho = id || '/logo-demo.png'
 
 -- Oportunidades (07/12/2026, migração 62): os dois funis com todas as etapas, um cartão de possível cliente preenchido,
 -- o histórico com reunião e conversas e um grupo de WhatsApp com o cliente em Possíveis clientes.
+-- Leads Wise (09/12/2026, migração 67): o lead do cartão está na Coleta de dados, com o grupo ligado e uma mensagem do
+-- cliente esperando resposta; outro lead está no Plano de ação, com a apresentação marcada.
 do $$
-declare v_id uuid; v_cli text; v_resp uuid; v_neg uuid; v_nut uuid; v_par uuid;
+declare v_id uuid; v_cli text; v_resp uuid; v_neg uuid; v_nut uuid; v_par uuid; v_pla uuid;
 begin
   select i.id, c.razao_social, i.responsavel_id into v_id, v_cli, v_resp
     from public.indicacoes i join public.clientes c on c.id = i.cliente_id
@@ -809,15 +811,16 @@ begin
   select i.id into v_neg from public.indicacoes i where i.sentido = 'parceiro_para_grupo' and i.etapa = 'proposta' and i.id <> v_id order by i.created_at limit 1;
   select i.id into v_nut from public.indicacoes i where i.sentido = 'parceiro_para_grupo' and i.etapa = 'em_contato' order by i.created_at limit 1;
   select i.id into v_par from public.indicacoes i where i.sentido = 'grupo_para_parceiro' and i.etapa in ('reuniao', 'proposta') order by i.created_at limit 1;
+  select i.id into v_pla from public.indicacoes i where i.sentido = 'parceiro_para_grupo' and i.etapa = 'reuniao' order by i.created_at limit 1;
+  if v_pla is not null then update public.indicacoes set etapa = 'plano', devolutiva_em = current_date + 3 where id = v_pla; end if;
   if v_neg is not null then update public.indicacoes set etapa = 'negociacao' where id = v_neg; end if;
   if v_nut is not null then update public.indicacoes set etapa = 'nutricao', nutricao_ate = current_date + 12 where id = v_nut; end if;
   if v_par is not null then update public.indicacoes set etapa = 'negociacao' where id = v_par; end if;
-  update public.indicacoes set etapa_desde = now() - interval '6 days', data_reuniao = current_date - 6 where id = v_id;
-  -- A tarefa da proposta venceu ontem: o cartão mostra em vermelho
-  update public.tarefas set prazo = current_date - 1, inicio = current_date - 3 where indicacao_id = v_id and status = 'a_fazer';
+  update public.indicacoes set etapa = 'dados', dados_ate = current_date + 2, data_reuniao = current_date - 6 where id = v_id;
+  update public.indicacoes set etapa_desde = now() - interval '6 days' where id = v_id;
 
   insert into public.oportunidades_ficha (indicacao_id, resumo, ficha) values (v_id,
-    'Indústria de alimentos com duas fábricas e venda para redes regionais. O time comercial cresceu sem rotina e a margem caiu com descontos. Diagnóstico feito, proposta apresentada; falta a reunião com os dois sócios.',
+    'Indústria de alimentos com duas fábricas e venda para redes regionais. O time comercial cresceu sem rotina e a margem caiu com descontos. Diagnóstico feito; o cliente está mandando os relatórios no grupo para o plano de ação.',
     jsonb_build_object(
       'segmento', 'Indústria de alimentos', 'empresa', 'Duas fábricas, 3 sócios, 9 vendedores', 'local', 'Maringá e Sarandi (PR)',
       'unidades', jsonb_build_array('Maringá', 'Sarandi'), 'sistemas', jsonb_build_array('ERP próprio', 'Planilhas de pedidos'),
@@ -831,26 +834,30 @@ begin
         jsonb_build_object('rotulo', 'Conversão de propostas', 'valor', '18%')),
       'dores', jsonb_build_array('Sem rotina de visitas', 'Desconto sem regra', 'Carteira concentrada em 3 redes'),
       'recomendacoes', jsonb_build_array('Rotina semanal com indicadores', 'Política comercial escrita', 'Plano de contas por região'),
-      'proposta', jsonb_build_object('data', to_char(current_date - 6, 'DD/MM/YYYY'), 'resumo', 'Consultoria de gestão comercial por 6 meses.',
-        'opcoes', jsonb_build_array(jsonb_build_object('nome', 'Quinzenal', 'valor', 'R$ 5.500 por mês'), jsonb_build_object('nome', 'Semanal', 'valor', 'R$ 9.000 por mês'))),
       'dados_pedidos', jsonb_build_array('Relatório de vendas por vendedor', 'Tabela de preços e descontos'),
-      'proximos_passos', jsonb_build_array('Reunião com os dois sócios', 'Receber os relatórios para o plano de ação'),
+      'proximos_passos', jsonb_build_array('Receber os relatórios no grupo', 'Montar o plano de ação', 'Apresentar o plano aos dois sócios'),
       'fonte', 'Reunião de diagnóstico de demonstração'));
 
   insert into public.oportunidade_historico (indicacao_id, tipo, data, titulo, resumo, participantes, autor_id) values
     (v_id, 'whatsapp', now() - interval '8 days', 'Reunião confirmada', 'O parceiro apresentou a Wise e a reunião de diagnóstico ficou para a semana seguinte.', array['Parceiro', 'Marcos'], v_resp),
     (v_id, 'reuniao_presencial', now() - interval '6 days', 'Diagnóstico comercial presencial',
-     'Duas horas com o sócio comercial. Rotina, metas, política de desconto e carteira. Proposta apresentada no fim, com duas opções.', array['Marcos', 'Closer da Wise'], v_resp),
+     'Duas horas com o sócio comercial. Rotina, metas, política de desconto e carteira. Ficou combinado mandar os relatórios no grupo.', array['Marcos', 'Closer da Wise'], v_resp),
     (v_id, 'whatsapp', now() - interval '5 days', 'Grupo com o cliente criado', 'Grupo para receber os relatórios e marcar a reunião com os sócios.', array['Marcos'], v_resp);
 
   insert into public.whatsapp_grupos (jid, nome, participantes, ativo, ativado_em, situacao, situacao_em, indicacao_id)
-  values ('120363000000000090@g.us', left(v_cli, 40) || ' e Wise Makers', 4, true, now() - interval '5 days', 'cliente', now() - interval '5 days', v_id)
+  values ('120363000000000090@g.us', left(v_cli, 40) || ' | Wise Makers', 4, true, now() - interval '5 days', 'cliente', now() - interval '5 days', v_id)
   on conflict (jid) do nothing;
   insert into public.whatsapp_mensagens (id, grupo_jid, autor, autor_numero, de_mim, tipo, texto, enviada_em) values
     ('demo-cli-1', '120363000000000090@g.us', 'Eu', '5544999990000', true, 'texto', 'Marcos, criei o grupo para os relatórios do diagnóstico. Podemos marcar com a Paula na quinta?', now() - interval '5 days'),
     ('demo-cli-2', '120363000000000090@g.us', 'Marcos', '5544999330001', false, 'texto', 'Combinado. Te mando os relatórios até sexta.', now() - interval '4 days'),
-    ('demo-cli-3', '120363000000000090@g.us', 'Marcos', '5544999330001', false, 'documento', '[documento] Vendas por vendedor.xlsx', now() - interval '2 hours')
+    ('demo-cli-3', '120363000000000090@g.us', 'Marcos', '5544999330001', false, 'documento', '[documento] Vendas por vendedor.xlsx', now() - interval '2 hours'),
+    ('demo-cli-4', '120363000000000090@g.us', 'Marcos', '5544999330001', false, 'texto', 'Mandei o de vendas. A tabela de descontos sai amanhã, pode ser?', now() - interval '1 hour')
   on conflict (id) do nothing;
+  update public.whatsapp_grupos set convite = 'https://chat.whatsapp.com/DemonstracaoCliente01', convite_em = now() - interval '5 days'
+   where jid = '120363000000000090@g.us';
+  -- A tarefa de registrar o diagnóstico venceu ontem: o cartão mostra em vermelho
+  update public.tarefas set prazo = current_date - 1, inicio = current_date - 3
+   where indicacao_id = v_id and status = 'a_fazer' and titulo like 'Registrar o diagnóstico%';
 end $$;
 
 -- Tarefas (07/12/2026, migração 64): a logo e o banner das empresas das tarefas e a sugestão que a IA interna escreve.

@@ -46,7 +46,7 @@ const TOM_ESTADO: Record<string, Tom> = {
   pendente: "neutro", enviada: "info", validada: "menta", recusada: "perigo", atrasada: "alerta",
   aguardando_fechamento: "neutro", aguardando_compensacao: "info", a_pagar: "alerta", nf_recebida: "info", paga: "menta", cancelada: "neutro",
   fila: "neutro", em_ciclo: "menta", concluido: "info", suspenso: "alerta",
-  nova: "info", em_contato: "neutro", reuniao: "info", proposta: "alerta", negociacao: "alerta", nutricao: "neutro", fechada: "menta", perdida: "perigo",
+  nova: "info", em_contato: "neutro", reuniao: "info", dados: "info", plano: "info", proposta: "alerta", negociacao: "alerta", nutricao: "neutro", fechada: "menta", perdida: "perigo",
   rascunho: "neutro", publicado: "menta", encerrado: "neutro",
   aberto: "neutro", feito: "menta", vencido: "perigo",
 };

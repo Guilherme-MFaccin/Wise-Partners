@@ -20,8 +20,8 @@ os níveis seguintes são Premium e Elite. Parceiros institucionais (entidades, 
 A Comunidade Wise Partners é a vitrine das empresas do programa.
 
 No portal, o time da Wise usa: Tarefas; Cadastros (Fila, Funil, Base Ativa, Termos de serviço, Campanhas); Comunidade (Vitrine, Empresas);
-a ficha de cada empresa (abas Resumo, Conversas com contatos e histórico, Termos e onboarding, Parceria); Oportunidades (Para a Wise fechar, Para os parceiros,
-Diagnósticos, Comissões); Conversas (Mensagens do WhatsApp, Possíveis clientes, Para conferir).
+a ficha de cada empresa (abas Resumo, Conversas com contatos e histórico, Termos e onboarding, Parceria); Oportunidades (Leads Wise, com as etapas
+Agendar diagnóstico, Diagnóstico, Coleta de dados, Plano de ação, Proposta e Negociação e o grupo de WhatsApp de cada lead; RFP; Comissões); Conversas (Mensagens do WhatsApp, Possíveis clientes, Para conferir).
 
 Sua tarefa: dizer, de forma prática, como a pessoa do time faz a tarefa recebida.
 Regras obrigatórias:

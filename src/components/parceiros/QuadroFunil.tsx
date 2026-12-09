@@ -6,6 +6,7 @@ import {
 } from "@dnd-kit/core";
 import { CalendarClock } from "lucide-react";
 import { Pilula, SeloNivel, SeloStatus } from "@/components/comum/Selos";
+import { BotaoGrupo, useGruposDasEmpresas, type GrupoAtalho } from "@/components/mensagens/BotaoGrupo";
 import { data } from "@/lib/formato";
 import { ETAPAS, ETAPAS_FUNIL, ETAPAS_PAUSA, ETAPAS_PERDA, rotulo } from "@/lib/rotulos";
 import { cn } from "@/lib/utils";
@@ -43,6 +44,8 @@ export function QuadroFunil({
   }));
   const lista = useMemo(() => parceiros.map((p) => (movidos[p.id] ? { ...p, etapa: movidos[p.id] } : p)), [parceiros, movidos]);
   const [arrastado, setArrastado] = useState<ParceiroLista | null>(null);
+  // Atalho para o grupo de WhatsApp de cada empresa, direto do cartão (só a Gestão vê os grupos)
+  const grupos = useGruposDasEmpresas(useMemo(() => parceiros.map((p) => p.id), [parceiros]), podeEditar);
 
   const sensores = useSensors(
     useSensor(MouseSensor, { activationConstraint: { distance: 6 } }),
@@ -87,7 +90,7 @@ export function QuadroFunil({
 
   const cartao = (p: ParceiroLista, mostrarEtapa = false) => (
     <CartaoArrastavel key={p.id} id={p.id} ativo={podeEditar}>
-      <CartaoFunil parceiro={p} categoria={principal.get(p.id)} passo={passoPor.get(p.id)} podeEditar={podeEditar}
+      <CartaoFunil parceiro={p} categoria={principal.get(p.id)} passo={passoPor.get(p.id)} podeEditar={podeEditar} grupos={grupos.data?.get(p.id)}
         etapaNome={mostrarEtapa ? perdas.find((e) => e.codigo === p.etapa)?.nome : undefined} />
     </CartaoArrastavel>
   );
@@ -189,8 +192,8 @@ function CartaoArrastavel({ id, ativo, children }: { id: string; ativo: boolean;
 }
 
 function CartaoFunil({
-  parceiro: p, categoria, passo, podeEditar, etapaNome,
-}: { parceiro: ParceiroLista; categoria?: string; passo?: ProximoPasso; podeEditar: boolean; etapaNome?: string }) {
+  parceiro: p, categoria, passo, podeEditar, etapaNome, grupos = [],
+}: { parceiro: ParceiroLista; categoria?: string; passo?: ProximoPasso; podeEditar: boolean; etapaNome?: string; grupos?: GrupoAtalho[] }) {
   const vencido = passo?.estado === "vencido";
   return (
     <div className="min-w-0 rounded-[10px] border border-white/10 bg-card p-3">
@@ -217,8 +220,9 @@ function CartaoFunil({
         </p>
       )}
       {etapaNome && p.motivo_perda && <p className="mt-1 text-xs text-muted-foreground">{p.motivo_perda}</p>}
+      {grupos.length > 0 && <BotaoGrupo className="mt-3" grupos={grupos} rotulo={grupos.length > 1 ? "Grupos no WhatsApp" : "Grupo no WhatsApp"} />}
       {podeEditar && (
-        <div className="mt-3">
+        <div className={grupos.length ? "mt-2" : "mt-3"}>
           <SeletorEtapa parceiro={p} className="w-full text-xs" />
         </div>
       )}

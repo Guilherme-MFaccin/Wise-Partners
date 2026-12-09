@@ -59,23 +59,15 @@ export const SECOES_INTERNAS: SecaoNav[] = [
     abas: [{ to: "/app/formacao", rotulo: "Formação", papeis: TIME }],
   },
   {
-    // 05/12/2026: a ordem segue a finalidade do programa. Primeiro o que os parceiros trazem para a Wise (cadastros pelo link e
-    // indicações registradas), depois os diagnósticos, o que a Wise devolve aos parceiros e o que se paga.
-    id: "oportunidades", rotulo: "Oportunidades", icone: Handshake, descricao: "O que os parceiros trazem para a Wise fechar, o que a Wise leva aos parceiros e o que se paga",
+    // 09/12/2026: Leads Wise (o que os parceiros trazem para a Wise fechar, pelo caminho do Diagnóstico Comercial 360),
+    // RFP (clientes escolhendo um sistema com os fornecedores da rede; substitui o antigo "Para os parceiros") e Comissões.
+    // Diagnósticos saiu: o diagnóstico é uma etapa dos Leads Wise.
+    id: "oportunidades", rotulo: "Oportunidades", icone: Handshake, descricao: "Leads que a Wise fecha, pedidos de RFP com os fornecedores e o que se paga",
     abas: [
-      // 07/12/2026: dois funis de venda. O que os parceiros trazem para a Wise fechar (o gerente de parcerias é o closer)
-      // e o que a Wise leva aos parceiros (a venda é do parceiro e a Wise acompanha no grupo).
-      { to: "/app/oportunidades/wise", rotulo: "Para a Wise fechar", papeis: GESTAO_E_TIME, prefixos: ["/app/oportunidades/o/"] },
-      { to: "/app/oportunidades/parceiros", rotulo: "Para os parceiros", papeis: GESTAO_E_TIME },
-      { to: "/app/diagnosticos", rotulo: "Diagnósticos", papeis: GESTAO_E_TIME },
+      { to: "/app/oportunidades/wise", rotulo: "Leads Wise", papeis: GESTAO_E_TIME, prefixos: ["/app/oportunidades/o/"] },
+      { to: "/app/rfp", rotulo: "RFP", papeis: GESTAO_E_TIME, prefixos: ["/app/rfp/"] },
       { to: "/app/comissoes", rotulo: "Comissões", papeis: [...GESTAO, ...FINANCEIRO] },
     ],
-  },
-  {
-    // RFP (09/12/2026): pedidos de RFP dos clientes num quadro por etapa. Os consultores acompanham cada pedido e os
-    // fornecedores que concorrem; o cliente acompanha o próprio pedido e cada fornecedor só a própria participação.
-    id: "rfp", rotulo: "RFP", icone: ClipboardList, descricao: "Clientes escolhendo um sistema com a Wise: etapa de cada pedido e fornecedores",
-    abas: [{ to: "/app/rfp", rotulo: "RFP", papeis: GESTAO_E_TIME, prefixos: ["/app/rfp/"] }],
   },
   {
     id: "resultados", rotulo: "Resultados", icone: BarChart3, descricao: "O programa está trazendo empresas, indicações e clientes?",

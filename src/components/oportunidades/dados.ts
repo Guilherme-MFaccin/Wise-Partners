@@ -3,7 +3,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { toastErro } from "@/lib/erros";
 
 // Oportunidades (07/12/2026): dois funis de venda sobre a tabela indicacoes.
-// "wise": o parceiro traz o cliente e a Wise fecha (sentido parceiro_para_grupo); o gerente de parcerias é o closer.
+// "wise" (Leads Wise, 09/12/2026): o parceiro traz o cliente e a Wise fecha (sentido parceiro_para_grupo). O caminho segue o
+// Diagnóstico Comercial 360: agendar, diagnóstico, coleta de dados no grupo de WhatsApp, plano de ação, proposta e negociação.
 // "parceiros": a Wise leva o cliente ao parceiro e acompanha a venda dele no grupo (sentido grupo_para_parceiro).
 // O banco cria a tarefa de cada etapa, o follow-up quando a tarefa é concluída e o próximo contato da nutrição.
 
@@ -12,26 +13,36 @@ export type Funil = "wise" | "parceiros";
 export const SENTIDO_DO_FUNIL: Record<Funil, Sentido> = { wise: "parceiro_para_grupo", parceiros: "grupo_para_parceiro" };
 export const FUNIL_DO_SENTIDO: Record<Sentido, Funil> = { parceiro_para_grupo: "wise", grupo_para_parceiro: "parceiros" };
 
-export const ETAPAS_ABERTAS = ["nova", "em_contato", "reuniao", "proposta", "negociacao"] as const;
-export const ETAPAS_TODAS = [...ETAPAS_ABERTAS, "nutricao", "fechada", "perdida"] as const;
+export const ETAPAS_TODAS = ["nova", "em_contato", "reuniao", "dados", "plano", "proposta", "negociacao", "nutricao", "fechada", "perdida"] as const;
 export type Etapa = (typeof ETAPAS_TODAS)[number];
+// Colunas do quadro de cada funil. Nos Leads Wise não existe "Nova": o lead já nasce em "Agendar diagnóstico".
+export const ETAPAS_ABERTAS_DO_FUNIL: Record<Funil, readonly Etapa[]> = {
+  wise: ["em_contato", "reuniao", "dados", "plano", "proposta", "negociacao"],
+  parceiros: ["nova", "em_contato", "reuniao", "proposta", "negociacao"],
+};
+export const ETAPAS_DO_FUNIL: Record<Funil, readonly Etapa[]> = {
+  wise: [...ETAPAS_ABERTAS_DO_FUNIL.wise, "nutricao", "fechada", "perdida"],
+  parceiros: [...ETAPAS_ABERTAS_DO_FUNIL.parceiros, "nutricao", "fechada", "perdida"],
+};
 
 // O nome de cada etapa muda com quem conduz a venda
 export const NOME_ETAPA: Record<Funil, Record<Etapa, string>> = {
   wise: {
-    nova: "Nova", em_contato: "Em contato", reuniao: "Diagnóstico", proposta: "Proposta", negociacao: "Negociação",
-    nutricao: "Nutrição", fechada: "Fechada", perdida: "Perdida",
+    nova: "Agendar diagnóstico", em_contato: "Agendar diagnóstico", reuniao: "Diagnóstico", dados: "Coleta de dados",
+    plano: "Plano de ação", proposta: "Proposta", negociacao: "Negociação", nutricao: "Nutrição", fechada: "Fechada", perdida: "Perdida",
   },
   parceiros: {
-    nova: "Apresentar", em_contato: "Parceiro em contato", reuniao: "Reunião do parceiro", proposta: "Proposta do parceiro",
-    negociacao: "Negociação", nutricao: "Nutrição", fechada: "Fechada", perdida: "Perdida",
+    nova: "Apresentar", em_contato: "Parceiro em contato", reuniao: "Reunião do parceiro", dados: "Coleta de dados",
+    plano: "Plano de ação", proposta: "Proposta do parceiro", negociacao: "Negociação", nutricao: "Nutrição", fechada: "Fechada", perdida: "Perdida",
   },
 };
 
-export type TarefaResumo = { id: string; titulo: string; prazo: string | null; status: string; tipo: string; responsavel_id: string | null };
+export type TarefaResumo = { id: string; titulo: string; prazo: string | null; status: string; tipo: string; responsavel_id: string | null; link: string | null };
+export type GrupoLigado = { jid: string; nome: string | null; convite: string | null; tipo: "grupo" | "pessoa"; ativo: boolean };
 
 export type Oportunidade = {
   id: string; sentido: Sentido; etapa: Etapa; etapa_desde: string; nutricao_ate: string | null; motivo_perda: string | null;
+  dados_ate: string | null; devolutiva_em: string | null;
   data: string; data_reuniao: string | null; valor_base: number | null; valor_total: number | null; prazo_meses: number | null;
   origem: string; necessidade: string | null; observacoes: string | null; responsavel_id: string | null; parceiro_id: string;
   cadastro_id: string | null; created_at: string; atualizacao_pendente: Record<string, unknown> | null;
@@ -40,20 +51,27 @@ export type Oportunidade = {
   responsavel: { id: string; nome: string } | null;
   ficha: { resumo: string | null } | { resumo: string | null }[] | null;
   tarefas: TarefaResumo[];
+  grupos: GrupoLigado[] | null;
 };
 
-const SELECT = `id, sentido, etapa, etapa_desde, nutricao_ate, motivo_perda, data, data_reuniao, valor_base, valor_total, prazo_meses, origem,
+const SELECT = `id, sentido, etapa, etapa_desde, nutricao_ate, motivo_perda, dados_ate, devolutiva_em, data, data_reuniao, valor_base, valor_total, prazo_meses, origem,
   necessidade, observacoes, responsavel_id, parceiro_id, cadastro_id, created_at, atualizacao_pendente,
   parceiro:parceiros(id, nome_fantasia),
   cliente:clientes(id, razao_social, contato_nome, email, telefone, cnpj),
   responsavel:perfis!indicacoes_responsavel_id_fkey(id, nome),
   ficha:oportunidades_ficha(resumo),
-  tarefas(id, titulo, prazo, status, tipo, responsavel_id)`;
+  tarefas(id, titulo, prazo, status, tipo, responsavel_id, link),
+  grupos:whatsapp_grupos(jid, nome, convite, tipo, ativo)`;
 
 export const resumoFicha = (o: Oportunidade) => (Array.isArray(o.ficha) ? o.ficha[0]?.resumo : o.ficha?.resumo) ?? null;
 export const tarefasAbertas = (o: Pick<Oportunidade, "tarefas">) =>
   (o.tarefas ?? []).filter((t) => t.status !== "feito" && t.status !== "cancelada")
     .sort((a, b) => (a.prazo ?? "9999").localeCompare(b.prazo ?? "9999"));
+// Grupos de WhatsApp ativos ligados ao lead (o primeiro é o grupo do cliente)
+export const gruposDoLead = (o: Pick<Oportunidade, "grupos">) =>
+  (o.grupos ?? []).filter((g) => g.ativo).sort((a, b) => (a.tipo === b.tipo ? 0 : a.tipo === "grupo" ? -1 : 1));
+// O cliente escreveu no grupo e a Wise ainda não respondeu (tarefa aberta que leva às Mensagens)
+export const clienteEsperando = (o: Pick<Oportunidade, "tarefas">) => tarefasAbertas(o).some((t) => t.link?.startsWith("/app/mensagens"));
 export const diasNaEtapa = (o: Pick<Oportunidade, "etapa_desde">) =>
   Math.max(0, Math.floor((Date.now() - new Date(o.etapa_desde).getTime()) / 86_400_000));
 
@@ -102,7 +120,10 @@ export function useLevarAoFunil() {
   });
 }
 
-export type MudancaEtapa = { id: string; etapa: Etapa; data_reuniao?: string | null; nutricao_ate?: string | null; motivo_perda?: string | null };
+export type MudancaEtapa = {
+  id: string; etapa: Etapa; data_reuniao?: string | null; nutricao_ate?: string | null; motivo_perda?: string | null;
+  dados_ate?: string | null; devolutiva_em?: string | null;
+};
 export function useMudarEtapa() {
   const qc = useQueryClient();
   return useMutation({
@@ -111,7 +132,27 @@ export function useMudarEtapa() {
       if (m.etapa === "reuniao" && m.data_reuniao) campos.data_reuniao = m.data_reuniao;
       if (m.etapa === "nutricao") campos.nutricao_ate = m.nutricao_ate ?? null;
       if (m.etapa === "perdida") campos.motivo_perda = m.motivo_perda?.trim() || null;
+      if (m.etapa === "dados" && m.dados_ate) campos.dados_ate = m.dados_ate;
+      if (m.etapa === "plano" && m.devolutiva_em) campos.devolutiva_em = m.devolutiva_em;
       const { error } = await supabase.from("indicacoes").update(campos as any).eq("id", id);
+      if (error) throw error;
+    },
+    onSettled: () => {
+      qc.invalidateQueries({ queryKey: ["oportunidades"] });
+      qc.invalidateQueries({ queryKey: ["oportunidade"] });
+      qc.invalidateQueries({ queryKey: ["tarefas-lista"] });
+    },
+    onError: toastErro,
+  });
+}
+
+// Datas do lead (diagnóstico, dados combinados, apresentação do plano). O banco refaz as tarefas quando elas mudam.
+export type DatasLead = Partial<Pick<Oportunidade, "data_reuniao" | "dados_ate" | "devolutiva_em" | "nutricao_ate">>;
+export function useSalvarDatas(id: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (d: DatasLead) => {
+      const { error } = await supabase.from("indicacoes").update(d as any).eq("id", id);
       if (error) throw error;
     },
     onSettled: () => {
@@ -147,7 +188,7 @@ export type RegistroHistorico = {
   id: string; tipo: string; data: string; titulo: string; resumo: string | null; participantes: string[]; anexos: Anexo[];
   autor: { nome: string } | null;
 };
-export type ConversaLigada = { jid: string; nome: string | null; tipo: "grupo" | "pessoa"; numero: string | null; situacao: string | null; indicacao_id: string | null; parceiro_id: string | null };
+export type ConversaLigada = { jid: string; nome: string | null; tipo: "grupo" | "pessoa"; numero: string | null; convite: string | null; situacao: string | null; indicacao_id: string | null; parceiro_id: string | null };
 
 export function useOportunidade(id: string | undefined) {
   return useQuery({
@@ -232,12 +273,10 @@ export function useConversasDaOportunidade(o: Oportunidade | null | undefined) {
     queryKey: ["oportunidade", o?.id, "conversas", o?.parceiro_id],
     enabled: !!o,
     queryFn: async () => {
-      // As conversas com o cliente e, no funil dos parceiros, o grupo com o parceiro (onde a Wise acompanha a venda)
-      const filtro = o!.sentido === "grupo_para_parceiro"
-        ? `indicacao_id.eq.${o!.id},and(parceiro_id.eq.${o!.parceiro_id},tipo.eq.grupo)`
-        : `indicacao_id.eq.${o!.id}`;
+      // As conversas com o cliente e o grupo com o parceiro que indicou (ou que vai vender)
+      const filtro = `indicacao_id.eq.${o!.id},and(parceiro_id.eq.${o!.parceiro_id},tipo.eq.grupo)`;
       const { data, error } = await supabase.from("whatsapp_grupos" as any)
-        .select("jid, nome, tipo, numero, situacao, indicacao_id, parceiro_id").eq("ativo", true).or(filtro).limit(20);
+        .select("jid, nome, tipo, numero, convite, situacao, indicacao_id, parceiro_id").eq("ativo", true).or(filtro).limit(20);
       if (error) throw error;
       return (data ?? []) as unknown as ConversaLigada[];
     },

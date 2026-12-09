@@ -234,7 +234,10 @@ function FormAndamento({ i }: { i: Indicacao }) {
           <Select value={f.etapa} onValueChange={(v) => set("etapa", v)}>
             <SelectTrigger><SelectValue /></SelectTrigger>
             <SelectContent>
-              {Object.entries(ETAPAS_INDICACAO).map(([k, v]) => <SelectItem key={k} value={k}>{v}</SelectItem>)}
+              {Object.entries(ETAPAS_INDICACAO)
+                // Coleta de dados e Plano de ação só existem nos Leads Wise; "Nova" não existe mais lá
+                .filter(([k]) => (i.sentido === "parceiro_para_grupo" ? k !== "nova" || f.etapa === "nova" : k !== "dados" && k !== "plano"))
+                .map(([k, v]) => <SelectItem key={k} value={k}>{v}</SelectItem>)}
             </SelectContent>
           </Select>
         </Campo>

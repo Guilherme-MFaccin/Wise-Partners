@@ -34,7 +34,6 @@ const Comunicados = lazy(() => import("@/pages/app/Comunicados"));
 const PrimeiroAcesso = lazy(() => import("@/pages/PrimeiroAcesso"));
 const ModeloProcessos = lazy(() => import("@/pages/app/ModeloProcessos"));
 const Tarefas = lazy(() => import("@/pages/app/Tarefas"));
-const Diagnosticos = lazy(() => import("@/pages/app/Diagnosticos"));
 const Campanhas = lazy(() => import("@/pages/app/candidatos/Campanhas"));
 const FunilEntrada = lazy(() => import("@/pages/app/candidatos/Funil"));
 const Resultados = lazy(() => import("@/pages/app/Resultados"));
@@ -142,7 +141,7 @@ export default function App() {
                   <Route path="candidatos/campanhas" element={<Campanhas />} />
                   <Route path="candidatos/funil" element={<FunilEntrada />} />
                   <Route path="candidatos/origens" element={<Navigate to="/app/candidatos/campanhas" replace />} />
-                  <Route path="diagnosticos" element={<Diagnosticos />} />
+                  <Route path="diagnosticos" element={<Navigate to="/app/oportunidades/wise" replace />} />
                   <Route path="programa/paginas" element={<Navigate to="/app/candidatos/campanhas" replace />} />
                   <Route path="catalogo" element={<Navigate to="/app/comunidade" replace />} />
                   <Route path="catalogo/pedidos" element={<Navigate to="/app/comunidade" replace />} />
@@ -153,7 +152,7 @@ export default function App() {
                   <Route path="parceiros/:id" element={<FichaParceiro />} />
                   <Route path="oportunidades" element={<Navigate to="/app/oportunidades/wise" replace />} />
                   <Route path="oportunidades/wise" element={<FunilOportunidades key="wise" funil="wise" />} />
-                  <Route path="oportunidades/parceiros" element={<FunilOportunidades key="parceiros" funil="parceiros" />} />
+                  <Route path="oportunidades/parceiros" element={<Navigate to="/app/rfp" replace />} />
                   <Route path="oportunidades/o/:id" element={<Oportunidade />} />
                   <Route path="recebidas" element={<RedirecionarOportunidade funil="wise" />} />
                   <Route path="indicacoes" element={<RedirecionarOportunidade funil="parceiros" />} />

@@ -239,7 +239,7 @@ export function ParticipantesDialog({ conversa, aberto, onOpenChange }: { conver
 }
 
 // Conversa com possível cliente da Wise (07/12/2026): liga a conversa (grupo com o cliente ou conversa particular) a uma
-// oportunidade do funil Para a Wise fechar. Ela passa a aparecer em Conversas, Possíveis clientes, e na oportunidade.
+// oportunidade dos Leads Wise. Ela passa a aparecer em Conversas, Possíveis clientes, e na oportunidade.
 type OpcaoOportunidade = { id: string; etapa: string; cliente: { razao_social: string } | null; parceiro: { nome_fantasia: string } | null };
 export function OportunidadeDialog({ conversa, aberto, onOpenChange }: { conversa: Conversa; aberto: boolean; onOpenChange: (v: boolean) => void }) {
   const qc = useQueryClient();
@@ -277,7 +277,7 @@ export function OportunidadeDialog({ conversa, aberto, onOpenChange }: { convers
             : !lista.length ? (
               <p className="p-4 text-sm text-muted-foreground">
                 {termo ? `Nenhuma oportunidade com "${busca.trim()}".` : "Nenhuma oportunidade aberta."} Registre o cliente em
-                {" "}<Link to="/app/oportunidades/wise" className="font-medium text-foreground underline underline-offset-2">Para a Wise fechar</Link> e volte aqui.
+                {" "}<Link to="/app/oportunidades/wise" className="font-medium text-foreground underline underline-offset-2">Leads Wise</Link> e volte aqui.
               </p>
             ) : (
               <ul role="radiogroup" aria-label="Oportunidades" className="divide-y">

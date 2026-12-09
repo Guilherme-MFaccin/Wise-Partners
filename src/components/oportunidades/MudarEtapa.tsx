@@ -8,12 +8,18 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { hojeISO } from "@/lib/formato";
-import { ETAPAS_TODAS, FUNIL_DO_SENTIDO, NOME_ETAPA, useMudarEtapa, type Etapa, type Oportunidade } from "./dados";
+import { ETAPAS_DO_FUNIL, FUNIL_DO_SENTIDO, NOME_ETAPA, useMudarEtapa, type Etapa, type Oportunidade } from "./dados";
 
-// Troca de etapa de uma oportunidade. Reunião pede a data, nutrição pede o próximo contato e perda pede o motivo;
-// as outras etapas mudam direto. O banco cria a tarefa da etapa nova e fecha a anterior.
-const PEDE_DADO: Etapa[] = ["reuniao", "nutricao", "perdida"];
+// Troca de etapa de uma oportunidade. Reunião pede a data, coleta de dados pede até quando o cliente manda, plano de ação
+// pede (se já houver) o dia da apresentação, nutrição pede o próximo contato e perda pede o motivo; as outras etapas
+// mudam direto. O banco cria as tarefas da etapa nova e fecha as da anterior.
+const PEDE_DADO: Etapa[] = ["reuniao", "dados", "plano", "nutricao", "perdida"];
 const somarDias = (n: number) => { const d = new Date(); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); };
+const somarDiasUteis = (n: number) => {
+  const d = new Date();
+  while (n > 0) { d.setDate(d.getDate() + 1); if (d.getDay() !== 0 && d.getDay() !== 6) n--; }
+  return d.toISOString().slice(0, 10);
+};
 
 export function useTrocaDeEtapa() {
   const mudar = useMudarEtapa();
@@ -32,20 +38,35 @@ function DadosDaEtapa({ pedido, onClose }: { pedido: { o: Oportunidade; etapa: E
   const [valor, setValor] = useState("");
   useEffect(() => {
     if (!pedido) return;
-    setValor(pedido.etapa === "reuniao" ? pedido.o.data_reuniao ?? hojeISO() : pedido.etapa === "nutricao" ? somarDias(30) : "");
+    const { o, etapa } = pedido;
+    setValor(
+      etapa === "reuniao" ? o.data_reuniao ?? hojeISO()
+        : etapa === "dados" ? o.dados_ate ?? somarDiasUteis(5)
+          : etapa === "plano" ? o.devolutiva_em ?? ""
+            : etapa === "nutricao" ? somarDias(30) : "",
+    );
   }, [pedido]);
   if (!pedido) return null;
   const { o, etapa } = pedido;
   const nomes = NOME_ETAPA[FUNIL_DO_SENTIDO[o.sentido]];
   const cliente = o.cliente?.razao_social ?? "o cliente";
+  const wise = o.sentido === "parceiro_para_grupo";
   const textos = {
-    reuniao: { titulo: "Data da reunião", desc: `Quando é (ou foi) a reunião com ${cliente}? A tarefa de conduzir a reunião fica para esse dia.`, rotulo: "Data" },
+    reuniao: wise
+      ? { titulo: "Data do diagnóstico", desc: `Quando é (ou foi) o Diagnóstico Comercial 360 com ${cliente}? Na véspera nascem as tarefas de preparar e confirmar.`, rotulo: "Data" }
+      : { titulo: "Data da reunião", desc: `Quando é (ou foi) a reunião com ${cliente}? A tarefa de conduzir a reunião fica para esse dia.`, rotulo: "Data" },
+    dados: { titulo: "Prazo dos dados", desc: `Até quando ${cliente} manda os dados no grupo? Nesse dia nasce a tarefa de conferir, e o follow-up cobra se não chegarem.`, rotulo: "Dados até" },
+    plano: { titulo: "Apresentação do plano", desc: `Já está marcado o dia de apresentar o plano de ação a ${cliente}? Se ainda não, deixe em branco e a tarefa de combinar a data fica aberta.`, rotulo: "Apresentação (opcional)" },
     nutricao: { titulo: "Próximo contato da nutrição", desc: `Quando retomar o contato com ${cliente}? Nesse dia nasce a tarefa de retomar.`, rotulo: "Retomar em" },
     perdida: { titulo: "Motivo da perda", desc: `Por que a venda para ${cliente} não vai seguir? O motivo fica no histórico.`, rotulo: "Motivo" },
-  }[etapa as "reuniao" | "nutricao" | "perdida"];
-  const valido = etapa === "perdida" ? valor.trim().length >= 3 : !!valor;
+  }[etapa as "reuniao" | "dados" | "plano" | "nutricao" | "perdida"];
+  const valido = etapa === "perdida" ? valor.trim().length >= 3 : etapa === "plano" ? true : !!valor;
   const salvar = () => mudar.mutate(
-    { id: o.id, etapa, data_reuniao: etapa === "reuniao" ? valor : undefined, nutricao_ate: etapa === "nutricao" ? valor : undefined, motivo_perda: etapa === "perdida" ? valor : undefined },
+    {
+      id: o.id, etapa, data_reuniao: etapa === "reuniao" ? valor : undefined, nutricao_ate: etapa === "nutricao" ? valor : undefined,
+      motivo_perda: etapa === "perdida" ? valor : undefined, dados_ate: etapa === "dados" ? valor : undefined,
+      devolutiva_em: etapa === "plano" && valor ? valor : undefined,
+    },
     { onSuccess: () => { toast.success(`${cliente}: ${nomes[etapa]}.`); onClose(); } },
   );
   return (
@@ -62,7 +83,7 @@ function DadosDaEtapa({ pedido, onClose }: { pedido: { o: Oportunidade; etapa: E
               placeholder="Ex.: sem orçamento até março; escolheu outra consultoria" />
           ) : (
             <Input id="etapa-dado" type="date" value={valor} onChange={(e) => setValor(e.target.value)}
-              min={etapa === "nutricao" ? hojeISO() : undefined} />
+              min={etapa === "nutricao" || etapa === "dados" || etapa === "plano" ? hojeISO() : undefined} />
           )}
         </div>
         <DialogFooter className="gap-2 sm:gap-0">
@@ -85,7 +106,7 @@ export function SeletorEtapaOportunidade({ o, aoEscolher, className, rotulo }: {
         <SelectValue />
       </SelectTrigger>
       <SelectContent>
-        {ETAPAS_TODAS.map((e) => <SelectItem key={e} value={e}>{nomes[e]}</SelectItem>)}
+        {ETAPAS_DO_FUNIL[FUNIL_DO_SENTIDO[o.sentido]].map((e) => <SelectItem key={e} value={e}>{nomes[e]}</SelectItem>)}
       </SelectContent>
     </Select>
   );

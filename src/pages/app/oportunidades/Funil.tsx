@@ -12,19 +12,20 @@ import { Input } from "@/components/ui/input";
 import { NovaIndicacaoDialog } from "@/components/indicacoes/NovaIndicacaoDialog";
 import { QuadroOportunidades } from "@/components/oportunidades/QuadroOportunidades";
 import {
-  ETAPAS_ABERTAS, SENTIDO_DO_FUNIL, tarefasAbertas, useCadastrosForaDoFunil, useFunil, useLevarAoFunil, type Funil as TipoFunil, type Oportunidade,
+  clienteEsperando, ETAPAS_ABERTAS_DO_FUNIL, SENTIDO_DO_FUNIL, tarefasAbertas, useCadastrosForaDoFunil, useFunil, useLevarAoFunil, type Funil as TipoFunil, type Oportunidade,
 } from "@/components/oportunidades/dados";
 import { data as dataCurta, hojeISO, moeda } from "@/lib/formato";
 
-// Oportunidades (07/12/2026): dois funis de venda, um para o que os parceiros trazem para a Wise fechar e outro para o
-// que a Wise leva aos parceiros. Toda etapa tem tarefa; concluída a tarefa sem mudar de etapa, nasce o follow-up.
-type Filtro = "todas" | "minhas" | "vencidas" | "sem_tarefa" | "aguardando";
+// Oportunidades (07/12/2026): funil de venda sobre as indicações. Desde 09/12/2026 a aba é só "Leads Wise" (o que os
+// parceiros trazem para a Wise fechar, pelo caminho do Diagnóstico Comercial 360); o que a Wise leva aos parceiros passou
+// para o RFP. Toda etapa tem tarefa; concluída a tarefa sem mudar de etapa, nasce o follow-up.
+type Filtro = "todas" | "minhas" | "vencidas" | "sem_tarefa" | "aguardando" | "esperando";
 const TEXTOS: Record<TipoFunil, { titulo: string; pergunta: string; vazio: string; novo: string }> = {
   wise: {
-    titulo: "Para a Wise fechar",
-    pergunta: "Que clientes os parceiros trouxeram, em que etapa da venda cada um está e qual o próximo passo do closer?",
-    vazio: "Quando um parceiro indicar um cliente para a Wise, registre aqui. A tarefa do primeiro contato nasce sozinha.",
-    novo: "Registrar indicação",
+    titulo: "Leads Wise",
+    pergunta: "Em que passo do diagnóstico cada lead está, quem está esperando resposta no grupo e o que fazer hoje para ele virar cliente?",
+    vazio: "Quando um parceiro indicar um cliente para a Wise, registre aqui. As tarefas de contato e de agendar o diagnóstico nascem sozinhas.",
+    novo: "Registrar lead",
   },
   parceiros: {
     titulo: "Para os parceiros",
@@ -57,12 +58,15 @@ export default function Funil({ funil }: { funil: TipoFunil }) {
     vencidas: vencida,
     sem_tarefa: (o) => aberta(o) && !tarefasAbertas(o).length,
     aguardando: (o) => !!o.atualizacao_pendente,
+    esperando: clienteEsperando,
   };
   const termo = busca.trim().toLowerCase();
   const lista = todas.filter((o) => passa[filtro](o) && (!parceiroFiltro || o.parceiro_id === parceiroFiltro)
     && (!termo || [o.cliente?.razao_social, o.parceiro?.nome_fantasia, o.cliente?.contato_nome].some((x) => (x ?? "").toLowerCase().includes(termo))));
 
-  const emAberto = todas.filter((o) => (ETAPAS_ABERTAS as readonly string[]).includes(o.etapa));
+  const emAberto = todas.filter((o) => ETAPAS_ABERTAS_DO_FUNIL[funil].includes(o.etapa));
+  const naColeta = todas.filter((o) => o.etapa === "dados").length;
+  const esperando = todas.filter(clienteEsperando).length;
   const naProposta = todas.filter((o) => o.etapa === "proposta" || o.etapa === "negociacao");
   const emProposta = naProposta.reduce((s, o) => s + (Number(o.valor_total ?? o.valor_base) || 0), 0);
   const vencidas = todas.filter(vencida).length;
@@ -84,14 +88,17 @@ export default function Funil({ funil }: { funil: TipoFunil }) {
           <>
             <dl className="mb-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
               <Numero rotulo="Em aberto" valor={emAberto.length} />
+              {funil === "wise"
+                ? <Numero rotulo="Esperando os dados" valor={naColeta} />
+                : <Numero rotulo="Em nutrição" valor={nutricao} />}
               <Numero rotulo="Em proposta e negociação" valor={naProposta.length} detalhe={emProposta ? moeda(emProposta) : undefined} />
               <Numero rotulo="Tarefas vencidas" valor={vencidas} alerta={vencidas > 0} aoClicar={vencidas ? () => setFiltro("vencidas") : undefined} />
-              <Numero rotulo="Em nutrição" valor={nutricao} />
             </dl>
 
             <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <Chips<Filtro> rotulo="Mostrar" valor={filtro} onChange={setFiltro} opcoes={[
                 { id: "todas", rotulo: "Todas", n: todas.length },
+                ...(esperando ? [{ id: "esperando" as Filtro, rotulo: "Cliente esperando resposta", n: esperando }] : []),
                 { id: "minhas", rotulo: "Comigo", n: todas.filter(passa.minhas).length },
                 { id: "vencidas", rotulo: "Tarefa vencida", n: vencidas },
                 { id: "sem_tarefa", rotulo: "Sem tarefa", n: todas.filter(passa.sem_tarefa).length },

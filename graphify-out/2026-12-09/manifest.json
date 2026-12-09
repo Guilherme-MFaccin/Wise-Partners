@@ -1530,9 +1530,9 @@
     "semantic_hash": "0a37dd7d485b6e895ab951f6577750bf"
   },
   "supabase/seed_demo.sql": {
-    "mtime": 1796785180.0883203,
-    "seen": 1796785584.7049928,
-    "ast_hash": "30e5c61a3208f8899bd8ed62c848313d",
+    "mtime": 1796828027.2149234,
+    "seen": 1796828952.270059,
+    "ast_hash": "b79aafbcbb35fc79fdd8f28dc05f7452",
     "semantic_hash": ""
   },
   "tailwind.config.ts": {
@@ -1788,9 +1788,9 @@
     "semantic_hash": "a511c6a74dc2d2da16940b98d123faf6"
   },
   "docs/DEPLOY_PROVISORIO.md": {
-    "mtime": 1796677579.2979622,
-    "seen": 1796785584.7050579,
-    "ast_hash": "8a34f1083c3d3fdc6643bd7d866d2c3f",
+    "mtime": 1796828945.6109972,
+    "seen": 1796828952.2701216,
+    "ast_hash": "003d2225b6a1e8dc4ef02ddaa766dda9",
     "semantic_hash": ""
   },
   "docs/LANDING_CLIENTES.md": {
@@ -2676,9 +2676,9 @@
     "semantic_hash": ""
   },
   "src/components/rfp/QuadroRfp.tsx": {
-    "mtime": 1796785309.6524475,
-    "seen": 1796785584.70478,
-    "ast_hash": "941d36ebf4bd5bb2e1df324bf3d3b7fb",
+    "mtime": 1796828672.2637587,
+    "seen": 1796828952.2697785,
+    "ast_hash": "80cf07cd37085e07e928eec6fc552f9a",
     "semantic_hash": ""
   },
   "src/components/rfp/RfpsDaEmpresa.tsx": {
@@ -2688,27 +2688,27 @@
     "semantic_hash": ""
   },
   "src/components/rfp/funil.ts": {
-    "mtime": 1796785309.651779,
-    "seen": 1796785584.7047832,
-    "ast_hash": "af543a373e228edd5cab4e1fd4a4dd8b",
+    "mtime": 1796828341.3102434,
+    "seen": 1796828952.269785,
+    "ast_hash": "a277f9bb42a1ea09a071a06be98214e7",
     "semantic_hash": ""
   },
   "src/pages/app/rfp/Pedido.tsx": {
-    "mtime": 1796785508.6009185,
-    "seen": 1796785584.7048795,
-    "ast_hash": "3e5e1f38833fa81be07d566e480d70c6",
+    "mtime": 1796828883.615057,
+    "seen": 1796828952.2699332,
+    "ast_hash": "2f10573e25e3924611e221e9643129a3",
     "semantic_hash": ""
   },
   "src/pages/app/rfp/Quadro.tsx": {
-    "mtime": 1796785328.3450775,
-    "seen": 1796785584.7048807,
-    "ast_hash": "e0ad633d2c953f71f7ac99d21ef04347",
+    "mtime": 1796828475.285832,
+    "seen": 1796828952.2699347,
+    "ast_hash": "19fae477db1098ac5431edf38ea11fae",
     "semantic_hash": ""
   },
   "src/pages/parceiro/Rfp.tsx": {
-    "mtime": 1796784717.3347464,
-    "seen": 1796785584.7048895,
-    "ast_hash": "28ba5945a6dd7544f0107dc2ca098b87",
+    "mtime": 1796828672.2640593,
+    "seen": 1796828952.2699454,
+    "ast_hash": "b4b7ea7b220488c66982e17d598625ee",
     "semantic_hash": ""
   },
   "supabase/migrations/20261209000065_rfp_funil.sql": {
@@ -2721,6 +2721,30 @@
     "mtime": 1796785283.6309104,
     "seen": 1796785584.7050257,
     "ast_hash": "43566a4cfd1e7875d3f88a99f4b207f6",
+    "semantic_hash": ""
+  },
+  "src/components/rfp/Trilha.tsx": {
+    "mtime": 1796828806.325156,
+    "seen": 1796828952.269782,
+    "ast_hash": "0c2cd4a0b5fe8b73615e88935c919c52",
+    "semantic_hash": ""
+  },
+  "src/components/rfp/trilha.ts": {
+    "mtime": 1796828675.7528102,
+    "seen": 1796828952.269787,
+    "ast_hash": "a87379dbe9b4f3fd14d8d2395561c074",
+    "semantic_hash": ""
+  },
+  "supabase/migrations/20261209000066_rfp_trilhas.sql": {
+    "mtime": 1796827988.0991378,
+    "seen": 1796828952.270058,
+    "ast_hash": "588a2ab3588e99c272a58d02d97a0832",
+    "semantic_hash": ""
+  },
+  "tests/db/rfp_trilhas.test.ts": {
+    "mtime": 1796828081.5709004,
+    "seen": 1796828952.2700915,
+    "ast_hash": "607dbed05a5e03b75752c42d30d3952e",
     "semantic_hash": ""
   },
   "package-lock.json": {

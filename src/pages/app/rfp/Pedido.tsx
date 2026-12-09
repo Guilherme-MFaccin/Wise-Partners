@@ -15,7 +15,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
-import { SeletorEtapaRfp, useTrocaEtapaRfp } from "@/components/rfp/QuadroRfp";
+import { gruposDoPedido, SeletorEtapaRfp, useTrocaEtapaRfp } from "@/components/rfp/QuadroRfp";
+import { BotaoGrupo, useGruposDasEmpresas } from "@/components/mensagens/BotaoGrupo";
 import {
   AJUDA_ETAPA_RFP, diasNaEtapaRfp, NOME_ETAPA_RFP, nomeCliente, tarefasAbertasRfp, tituloPedido, TOM_SITUACAO,
   useEmpresasGrupo, useEmpresasParaRfp, useHistoricoRfp, useNovoRegistroRfp, usePedidoRfp, useRemoverParticipante, useSalvarParticipante,
@@ -42,6 +43,8 @@ export default function PedidoRfpPagina() {
   const [participante, setParticipante] = useState<ParticipanteRfp | "novo" | null>(null);
   const [andamento, setAndamento] = useState<ParticipanteRfp[] | null>(null);
   const [perguntar, setPerguntar] = useState(false);
+  const pedido = consulta.data;
+  const gruposEmpresas = useGruposDasEmpresas(pedido ? [pedido.cliente_parceiro_id, ...pedido.participantes.map((x) => x.parceiro_id)] : [], isParcerias);
 
   if (!ve) return <div><Cabecalho titulo="RFP" /><Vazio titulo="Sem permissão">Só a Gestão e os consultores da Wise veem os pedidos de RFP.</Vazio></div>;
   if (consulta.isLoading) return <Carregando texto="Carregando o RFP" />;
@@ -141,6 +144,22 @@ export default function PedidoRfpPagina() {
               {p.origem_detalhe && <Linha rotulo="Como chegou">{p.origem_detalhe}</Linha>}
             </dl>
           </section>
+          {isParcerias && (
+            <section className={cn(CLASSE_CARD, "p-4")} aria-labelledby="rfp-grupos">
+              <h2 id="rfp-grupos" className="text-sm font-semibold">Grupos de WhatsApp</h2>
+              {gruposEmpresas.isLoading ? <p className="mt-2 text-sm text-muted-foreground">Carregando...</p>
+                : gruposEmpresas.error ? <p role="alert" className="mt-2 text-sm text-destructive">Os grupos não carregaram agora.</p>
+                : gruposDoPedido(p, gruposEmpresas.data).length ? (
+                  <ul className="mt-2 space-y-2">
+                    {gruposDoPedido(p, gruposEmpresas.data).map((g) => <li key={g.jid}><BotaoGrupo grupos={[g]} rotulo={g.rotulo ?? g.nome ?? "Grupo"} /></li>)}
+                  </ul>
+                ) : (
+                  <p className="mt-2 text-sm text-muted-foreground">
+                    Nem o cliente nem os fornecedores têm grupo ligado à ficha. Em <Link to="/app/mensagens" className="font-medium text-foreground underline underline-offset-2">Mensagens</Link>, ligue o grupo à empresa.
+                  </p>
+                )}
+            </section>
+          )}
           <section className={cn(CLASSE_CARD, "p-4")} aria-labelledby="rfp-tarefas">
             <h2 id="rfp-tarefas" className="text-sm font-semibold">Próximo passo</h2>
             {tarefas.length ? (

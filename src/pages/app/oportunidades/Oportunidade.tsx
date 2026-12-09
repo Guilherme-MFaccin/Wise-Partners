@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { CalendarClock, ChevronLeft, CircleAlert, ClipboardList, Loader2, MessageCircle, Plus, Sparkles, Users } from "lucide-react";
+import { CalendarClock, ChevronLeft, CircleAlert, ClipboardList, ExternalLink, Loader2, MessageCircle, MessageCirclePlus, Plus, Users } from "lucide-react";
 import { toast } from "sonner";
 import { useAuth } from "@/hooks/useAuth";
 import { Cabecalho } from "@/components/comum/Cabecalho";
@@ -15,16 +15,18 @@ import { DetalheIndicacao } from "@/components/indicacoes/DetalheIndicacao";
 import { FichaCliente } from "@/components/oportunidades/FichaCliente";
 import { HistoricoOportunidade } from "@/components/oportunidades/Historico";
 import { SeletorEtapaOportunidade, useTrocaDeEtapa } from "@/components/oportunidades/MudarEtapa";
+import { GrupoDoLeadDialog, linkConversa } from "@/components/mensagens/BotaoGrupo";
 import {
-  diasNaEtapa, FUNIL_DO_SENTIDO, NOME_ETAPA, tarefasAbertas, useConcluirTarefa, useConversasDaOportunidade, useNovaTarefa, useOportunidade,
-  type Oportunidade as TipoOportunidade,
+  clienteEsperando, diasNaEtapa, FUNIL_DO_SENTIDO, gruposDoLead, NOME_ETAPA, tarefasAbertas, useConcluirTarefa, useConversasDaOportunidade,
+  useNovaTarefa, useOportunidade, useSalvarDatas, type DatasLead, type Oportunidade as TipoOportunidade,
 } from "@/components/oportunidades/dados";
 import { data as dataCurta, hojeISO, moeda, semTravessao } from "@/lib/formato";
 import { ORIGENS_INDICACAO, rotulo } from "@/lib/rotulos";
 import { cn } from "@/lib/utils";
 
-// Uma oportunidade de venda (07/12/2026): o cartão do possível cliente, a etapa, as tarefas do closer, o histórico com
-// os anexos e as conversas de WhatsApp ligadas. No funil dos parceiros, também o grupo onde a Wise acompanha a venda.
+// Um lead (07/12/2026, Leads Wise desde 09/12/2026): o cartão do possível cliente, a etapa e as datas que movem as tarefas
+// (diagnóstico, dados combinados, apresentação do plano), os próximos passos, o histórico com os anexos e o grupo de
+// WhatsApp do cliente e do parceiro, para entrar e seguir a conversa.
 export default function Oportunidade() {
   const { id } = useParams();
   const { isInterno, isParcerias } = useAuth();
@@ -47,11 +49,11 @@ export default function Oportunidade() {
   return (
     <div>
       <Link to={`/app/oportunidades/${funil}`} className="mb-3 inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
-        <ChevronLeft className="size-4" aria-hidden /> {funil === "wise" ? "Para a Wise fechar" : "Para os parceiros"}
+        <ChevronLeft className="size-4" aria-hidden /> {funil === "wise" ? "Leads Wise" : "Oportunidades"}
       </Link>
       <Cabecalho titulo={cliente}
         descricao={funil === "wise"
-          ? `Em que pé está a venda da Wise para ${cliente}, e qual o próximo passo?`
+          ? `Em que passo do diagnóstico está ${cliente}, e o que falta para virar cliente?`
           : `Como está a venda de ${o.parceiro?.nome_fantasia ?? "parceiro"} para ${cliente}, e o que a Wise precisa acompanhar?`}
         acoes={<Button variant="outline" onClick={() => setDados(true)}><ClipboardList /> Dados da indicação</Button>} />
 
@@ -64,7 +66,7 @@ export default function Oportunidade() {
         <aside className="order-1 min-w-0 space-y-5 lg:order-2">
           <section className={cn(CLASSE_CARD, "space-y-4 p-4")} aria-label="Etapa da venda">
             <div className="flex flex-wrap gap-1.5">
-              {funil === "wise" && <Pilula tom="menta" className="gap-1"><Sparkles className="size-3" aria-hidden />Possível cliente da Wise</Pilula>}
+              {clienteEsperando(o) && <Pilula tom="alerta" className="gap-1"><MessageCircle className="size-3" aria-hidden />Cliente esperando resposta</Pilula>}
               <Pilula tom="neutro">{dias === 0 ? "Entrou na etapa hoje" : `${dias} ${dias === 1 ? "dia" : "dias"} na etapa`}</Pilula>
             </div>
             {isParcerias ? (
@@ -79,17 +81,20 @@ export default function Oportunidade() {
               </Linha>
               <Linha rotulo={funil === "wise" ? "Closer" : "Acompanha"}>{o.responsavel?.nome ?? "Sem responsável"}</Linha>
               {o.cliente?.contato_nome && <Linha rotulo="Contato">{o.cliente.contato_nome}</Linha>}
-              {o.data_reuniao && <Linha rotulo={funil === "wise" ? "Diagnóstico" : "Reunião"}>{dataCurta(o.data_reuniao)}</Linha>}
-              {o.etapa === "nutricao" && o.nutricao_ate && <Linha rotulo="Retomar em">{dataCurta(o.nutricao_ate)}</Linha>}
+              {!isParcerias && o.data_reuniao && <Linha rotulo={funil === "wise" ? "Diagnóstico" : "Reunião"}>{dataCurta(o.data_reuniao)}</Linha>}
+              {!isParcerias && o.dados_ate && <Linha rotulo="Dados até">{dataCurta(o.dados_ate)}</Linha>}
+              {!isParcerias && o.devolutiva_em && <Linha rotulo="Apresentação">{dataCurta(o.devolutiva_em)}</Linha>}
+              {!isParcerias && o.etapa === "nutricao" && o.nutricao_ate && <Linha rotulo="Retomar em">{dataCurta(o.nutricao_ate)}</Linha>}
               {valor > 0 && <Linha rotulo="Valor">{moeda(valor)}{o.prazo_meses ? ` em ${o.prazo_meses} meses` : ""}</Linha>}
               <Linha rotulo="Origem">{rotulo(ORIGENS_INDICACAO, o.origem)} · {dataCurta(o.data)}</Linha>
               {o.etapa === "perdida" && o.motivo_perda && <Linha rotulo="Motivo">{o.motivo_perda}</Linha>}
             </dl>
             {o.necessidade && <p className="rounded-[10px] bg-muted/60 p-3 text-sm">{o.necessidade}</p>}
+            {isParcerias && <DatasDoLead o={o} wise={funil === "wise"} />}
           </section>
 
+          <ConversasOportunidade o={o} podeEditar={isParcerias && funil === "wise"} />
           <TarefasOportunidade o={o} podeEditar={isParcerias} />
-          <ConversasOportunidade o={o} />
         </aside>
       </div>
 
@@ -160,51 +165,98 @@ function TarefasOportunidade({ o, podeEditar }: { o: TipoOportunidade; podeEdita
         </form>
       )}
       <p className="mt-4 text-xs text-muted-foreground">
-        Cada etapa cria a tarefa dela. Concluir a última tarefa sem mudar de etapa cria o follow-up em 2 dias úteis.
+        Cada etapa cria as tarefas dela. Concluir a última sem mudar de etapa cria o follow-up, e mensagem nova do cliente no grupo cria a tarefa de responder.
         <Link to="/app/tarefas" className="ml-1 font-medium text-foreground underline underline-offset-2">Ver todas as tarefas</Link>
       </p>
     </section>
   );
 }
 
-function ConversasOportunidade({ o }: { o: TipoOportunidade }) {
+// Datas que mudam as tarefas: o banco refaz as da etapa quando uma delas muda
+function DatasDoLead({ o, wise }: { o: TipoOportunidade; wise: boolean }) {
+  const salvar = useSalvarDatas(o.id);
+  const campos: { chave: keyof DatasLead; rotulo: string; mostrar: boolean }[] = [
+    { chave: "data_reuniao", rotulo: wise ? "Diagnóstico" : "Reunião", mostrar: o.etapa === "reuniao" || !!o.data_reuniao },
+    { chave: "dados_ate", rotulo: "Dados até", mostrar: wise && (o.etapa === "dados" || !!o.dados_ate) },
+    { chave: "devolutiva_em", rotulo: "Apresentação do plano", mostrar: wise && (o.etapa === "plano" || !!o.devolutiva_em) },
+    { chave: "nutricao_ate", rotulo: "Retomar em", mostrar: o.etapa === "nutricao" },
+  ];
+  const visiveis = campos.filter((c) => c.mostrar);
+  if (!visiveis.length) return null;
+  return (
+    <div className="grid grid-cols-1 gap-3 border-t pt-4 sm:grid-cols-2 lg:grid-cols-1">
+      {visiveis.map((c) => {
+        const atual = (o[c.chave] ?? "").slice(0, 10);
+        return (
+        <div key={c.chave} className="space-y-1.5">
+          <Label htmlFor={`data-${c.chave}`}>{c.rotulo}</Label>
+          <Input id={`data-${c.chave}`} type="date" key={`${c.chave}-${atual}`} defaultValue={atual} disabled={salvar.isPending}
+            onBlur={(e) => {
+              const v = e.target.value || null;
+              if ((v ?? "") === atual) return;
+              if (!v && c.chave !== "devolutiva_em") { e.target.value = atual; return; }
+              salvar.mutate({ [c.chave]: v }, { onSuccess: () => toast.success(`${c.rotulo}: ${v ? dataCurta(v) : "a combinar"}. As tarefas foram refeitas.`) });
+            }} />
+        </div>
+        );
+      })}
+    </div>
+  );
+}
+
+function ConversasOportunidade({ o, podeEditar }: { o: TipoOportunidade; podeEditar: boolean }) {
   const consulta = useConversasDaOportunidade(o);
+  const [ligando, setLigando] = useState(false);
   const lista = consulta.data ?? [];
   const doCliente = lista.filter((c) => c.indicacao_id === o.id);
   const doParceiro = lista.filter((c) => c.indicacao_id !== o.id);
+  const encerrada = o.etapa === "fechada" || o.etapa === "perdida";
+  const item = (c: (typeof lista)[number], de: string, destaque: boolean) => (
+    <li key={c.jid} className="flex items-stretch gap-1.5">
+      <a href={linkConversa(c.jid)} target="_blank" rel="noreferrer"
+        className="pressionavel flex min-w-0 flex-1 items-center gap-2 rounded-[10px] border p-2.5 text-sm hover:bg-muted/50">
+        {c.tipo === "grupo" ? <Users className={cn("size-4 shrink-0", destaque ? "text-primary" : "text-muted-foreground")} aria-hidden />
+          : <MessageCircle className={cn("size-4 shrink-0", destaque ? "text-primary" : "text-muted-foreground")} aria-hidden />}
+        <span className="min-w-0 flex-1">
+          <span className="block truncate font-medium">{c.nome ?? c.numero ?? "Conversa"}</span>
+          <span className="block text-xs text-muted-foreground">{de}. Abre em outra aba</span>
+        </span>
+      </a>
+      {c.convite && (
+        <Button asChild variant="outline" size="icon" className="h-auto w-11 shrink-0 rounded-[10px]">
+          <a href={c.convite} target="_blank" rel="noreferrer" aria-label={`Abrir ${c.nome ?? "o grupo"} no WhatsApp`} title="Abrir no WhatsApp"><ExternalLink /></a>
+        </Button>
+      )}
+    </li>
+  );
   return (
     <section className={cn(CLASSE_CARD, "p-4")} aria-labelledby="conversas-titulo">
-      <h2 id="conversas-titulo" className="mb-3 font-semibold">Conversas</h2>
+      <header className="mb-3 flex items-center justify-between gap-2">
+        <h2 id="conversas-titulo" className="font-semibold">Grupo de WhatsApp</h2>
+        {podeEditar && doCliente.length > 0 && <Button variant="ghost" size="sm" onClick={() => setLigando(true)}>Trocar</Button>}
+      </header>
       {consulta.isLoading ? <p className="text-sm text-muted-foreground">Carregando...</p>
         : consulta.error ? <p role="alert" className="text-sm text-destructive">As conversas não carregaram agora.</p>
         : (
           <ul className="space-y-2">
-            {doCliente.map((c) => (
-              <li key={c.jid}>
-                <Link to={`/app/conversas/clientes?g=${encodeURIComponent(c.jid)}`} className="pressionavel flex items-center gap-2 rounded-[10px] border p-2.5 text-sm hover:bg-muted/50">
-                  {c.tipo === "grupo" ? <Users className="size-4 shrink-0 text-primary" aria-hidden /> : <MessageCircle className="size-4 shrink-0 text-primary" aria-hidden />}
-                  <span className="min-w-0 flex-1 truncate">{c.nome ?? c.numero ?? "Conversa"}</span>
-                  <span className="text-xs text-muted-foreground">Com o cliente</span>
-                </Link>
-              </li>
-            ))}
-            {doParceiro.map((c) => (
-              <li key={c.jid}>
-                <Link to={`/app/mensagens?g=${encodeURIComponent(c.jid)}`} className="pressionavel flex items-center gap-2 rounded-[10px] border p-2.5 text-sm hover:bg-muted/50">
-                  <Users className="size-4 shrink-0 text-muted-foreground" aria-hidden />
-                  <span className="min-w-0 flex-1 truncate">{c.nome ?? "Grupo do parceiro"}</span>
-                  <span className="text-xs text-muted-foreground">Grupo do parceiro</span>
-                </Link>
-              </li>
-            ))}
-            {!lista.length && (
-              <li className="text-sm text-muted-foreground">
-                Nenhuma conversa ligada. Em <Link to="/app/mensagens" className="font-medium text-foreground underline underline-offset-2">Mensagens</Link>,
-                abra a conversa com o cliente e escolha <span className="font-medium text-foreground">Possível cliente da Wise</span>.
+            {doCliente.map((c) => item(c, c.tipo === "grupo" ? "Grupo com o cliente" : "Conversa com o cliente", true))}
+            {!doCliente.length && (
+              <li className="rounded-[10px] border border-dashed p-3 text-sm">
+                <p className="text-muted-foreground">
+                  {encerrada ? "Nenhuma conversa com o cliente ficou ligada." : "O cliente ainda não tem grupo ligado. Sem o grupo, a coleta de dados e as mensagens dele não viram tarefa."}
+                </p>
+                {podeEditar && !encerrada && (
+                  <Button size="sm" className="mt-3 w-full" onClick={() => setLigando(true)}><MessageCirclePlus /> Ligar ou criar o grupo</Button>
+                )}
               </li>
             )}
+            {doParceiro.map((c) => item(c, `Grupo com ${o.parceiro?.nome_fantasia ?? "o parceiro"}`, false))}
           </ul>
         )}
+      {podeEditar && ligando && (
+        <GrupoDoLeadDialog aberto onOpenChange={(v) => { if (!v) setLigando(false); }}
+          lead={{ id: o.id, cliente: o.cliente, grupos: gruposDoLead(o) }} />
+      )}
     </section>
   );
 }

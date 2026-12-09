@@ -63,11 +63,12 @@ describe("página do portal (entrada única)", () => {
 });
 
 describe("navegação da área logada", () => {
-  it("quem não é parceiro vê Catálogo, Indicar e Conhecer, com o Catálogo primeiro", async () => {
+  it("quem não é parceiro vê RFP (quando tem), Catálogo e Indicar, com a Comunidade logo depois do RFP", async () => {
     const { SECOES_PARCEIRO, ORDEM_MEMBRO } = await import("@/lib/navegacao");
     const doMembro = SECOES_PARCEIRO.filter((s) => s.abas.some((a) => a.membro)).map((s) => s.id);
     expect(doMembro.sort()).toEqual([...ORDEM_MEMBRO].sort());
-    expect(ORDEM_MEMBRO[0]).toBe("catalogo");
+    // 09/12/2026: o cliente com pedido de RFP abre o portal no RFP; sem pedido, a seção some e a Comunidade fica primeiro
+    expect(ORDEM_MEMBRO.slice(0, 2)).toEqual(["rfp", "catalogo"]);
     const indicar = SECOES_PARCEIRO.flatMap((s) => s.abas).filter((a) => a.indicar).map((a) => a.to);
     expect(indicar).toEqual(["/parceiro/indicar", "/parceiro/indicacoes"]);
   });
