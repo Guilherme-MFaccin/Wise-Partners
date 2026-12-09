@@ -84,8 +84,8 @@ export function Video({ url, formato = "auto", carregando = false }: { url: stri
   }
   if (!fonte) {
     return (
-      <img src={CAPA_VIDEO} width={670} height={514} decoding="async"
-        alt="Igor, da Wise Makers, na capa do vídeo de apresentação do Programa Wise Partners"
+      <img src={CAPA_VIDEO} width={670} height={514} decoding="async" {...{ fetchpriority: "high" }}
+        alt="Igor, diretor da Wise Makers, na capa do vídeo de apresentação"
         className="h-auto w-full rounded-[14px] border border-white/10 bg-black" />
     );
   }
@@ -196,7 +196,7 @@ function VideoYoutube({ id, quadro }: { id: string; quadro: string }) {
 
 // Caso completo: a página de celular só aparece em tela pequena, a de computador nas demais
 export function LinkCaso({ caso, nome }: { caso: { desktop: string; celular: string }; nome: string }) {
-  const classe = "items-center gap-1 font-semibold text-menta-300 underline-offset-4 hover:underline";
+  const classe = "min-h-11 items-center gap-1 font-semibold text-menta-300 underline-offset-4 hover:underline";
   const texto = <>Ver o caso completo <ArrowUpRight className="h-4 w-4" aria-hidden /><span className="sr-only"> {nome} (abre em outra aba)</span></>;
   return (
     <p className="mt-4 text-sm sm:mt-5">

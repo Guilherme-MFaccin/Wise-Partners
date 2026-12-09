@@ -76,7 +76,7 @@ function DesenhoBeneficio({ posicao }: { posicao: number }) {
       ["Expansão e retenção", 20, true], ["Governança e integração", 40, false],
     ];
     return (
-      <figure aria-hidden className="mt-10">
+      <figure className="mt-10">
         <ul className="space-y-4">
           {barras.map(([n, w, fragil]) => (
             <li key={n} className="text-[14px]">
@@ -84,7 +84,7 @@ function DesenhoBeneficio({ posicao }: { posicao: number }) {
                 <span className={fragil ? "font-semibold text-foreground" : "text-neutro-300"}>{n}</span>
                 {fragil && <span className="shrink-0 text-menta-300">Comece por aqui</span>}
               </span>
-              <span className="mt-2 block h-1.5 rounded-full bg-white/[0.07]">
+              <span aria-hidden className="mt-2 block h-1.5 rounded-full bg-white/[0.07]">
                 <span className={cn("block h-1.5 rounded-full", fragil ? "bg-menta-500" : "bg-neutro-500")} style={{ width: `${w}%` }} />
               </span>
             </li>
@@ -96,12 +96,12 @@ function DesenhoBeneficio({ posicao }: { posicao: number }) {
   }
   if (posicao === 1) {
     return (
-      <figure aria-hidden className="mt-10 grid grid-cols-2 border-t border-white/10 text-[15px]">
+      <figure className="mt-10 grid grid-cols-2 border-t border-white/10 text-[15px]">
         <div className="border-r border-white/10 py-5 pr-4">
           <p className="text-neutro-300">Hoje</p>
           <ul className="mt-4 space-y-3 text-neutro-300">
             {["Planilhas paralelas", "Informação espalhada no WhatsApp", "Decisão no achismo"].map((t) => (
-              <li key={t} className="flex gap-2"><X className="mt-0.5 h-4 w-4 shrink-0 text-neutro-500" />{t}</li>
+              <li key={t} className="flex gap-2"><X aria-hidden className="mt-0.5 h-4 w-4 shrink-0 text-neutro-500" />{t}</li>
             ))}
           </ul>
         </div>
@@ -109,7 +109,7 @@ function DesenhoBeneficio({ posicao }: { posicao: number }) {
           <p className="text-menta-300">Com processo</p>
           <ul className="mt-4 space-y-3">
             {["Etapas da venda definidas", "Informação num lugar só", "Decisão com número"].map((t) => (
-              <li key={t} className="flex gap-2"><Check className="mt-0.5 h-4 w-4 shrink-0 text-menta-400" />{t}</li>
+              <li key={t} className="flex gap-2"><Check aria-hidden className="mt-0.5 h-4 w-4 shrink-0 text-menta-400" />{t}</li>
             ))}
           </ul>
         </div>
@@ -123,7 +123,7 @@ function DesenhoBeneficio({ posicao }: { posicao: number }) {
       ["90 dias", "Metas por vendedor acompanhadas com dados"],
     ];
     return (
-      <figure aria-hidden className="min-w-0">
+      <figure className="min-w-0">
         <ol className="grid gap-6 sm:grid-cols-3 sm:gap-4">
           {fases.map(([t, d], i) => (
             <li key={t} className="border-t-2 pt-4 text-[15px] leading-snug" style={{ borderColor: i === 0 ? "hsl(var(--primary))" : undefined }}>
@@ -314,7 +314,7 @@ export function Depoimentos({ cabeca }: { cabeca: ReactNode }) {
                 className="group relative block w-full overflow-hidden rounded-[20px] bg-card">
                 <img src={d.capa} alt="" width={360} height={640} loading="lazy" decoding="async"
                   className="aspect-[4/5] h-auto w-full object-cover object-[50%_25%]" />
-                <span aria-hidden className="absolute bottom-4 left-4 flex h-12 w-12 items-center justify-center rounded-full bg-puro text-[hsl(var(--primary-foreground))] transition-transform duration-150 ease-out group-hover:scale-105 group-active:scale-95 motion-reduce:transition-none">
+                <span aria-hidden className="absolute bottom-4 left-4 flex h-12 w-12 items-center justify-center rounded-full bg-puro text-primary-foreground transition-transform duration-150 ease-out group-hover:scale-105 group-active:scale-95 motion-reduce:transition-none">
                   <Play className="ml-0.5 h-5 w-5 fill-current" />
                 </span>
               </button>
@@ -330,7 +330,7 @@ export function Depoimentos({ cabeca }: { cabeca: ReactNode }) {
         </ul>
       </div>
       <Dialog open={!!aberto} onOpenChange={(v) => !v && setAberto(null)}>
-        <DialogContent className="w-[min(400px,calc(100vw-2rem))] max-w-none gap-0 overflow-hidden rounded-[14px] border-white/10 bg-black p-0">
+        <DialogContent className="w-[min(400px,calc(100vw-2rem))] max-w-none gap-0 overflow-hidden rounded-[14px] border-white/10 bg-neutro-1000 p-0">
           <div className="px-4 py-3 pr-12">
             <DialogTitle className="text-sm font-semibold">Depoimento {aberto?.empresa}</DialogTitle>
             <DialogDescription className="text-xs text-neutro-300">{aberto?.numero} {aberto?.legenda}</DialogDescription>
@@ -357,7 +357,7 @@ export function TabelaLadoALado({ legenda, colunas, linhas, marcas, custo }: {
         <tr className="border-b border-white/15">
           <th scope="col" className="py-4 pr-3"><span className="sr-only">O que entra</span></th>
           {colunas.map((c, i) => (
-            <th key={c} scope="col" className={cn("w-[3.75rem] px-0.5 py-4 text-center align-bottom text-[12px] font-normal leading-snug sm:w-36 sm:text-[15px] lg:w-48", i === ultima ? "font-semibold text-menta-300" : "text-neutro-300")}>{c}</th>
+            <th key={c} scope="col" className={cn("w-[4.5rem] px-0.5 py-4 text-center align-bottom text-[12px] font-normal leading-snug sm:w-36 sm:text-[15px] lg:w-48", i === ultima ? "font-semibold text-menta-300" : "text-neutro-300")}>{c}</th>
           ))}
         </tr>
       </thead>
@@ -376,7 +376,7 @@ export function TabelaLadoALado({ legenda, colunas, linhas, marcas, custo }: {
         <tr>
           <th scope="row" className="py-6 pr-3 text-[15px] font-semibold sm:text-[17px]">{custo.rotulo}</th>
           {custo.valores.map((v, k) => (
-            <td key={k} className={cn("px-1 py-6 text-center tabular-nums", k === custo.valores.length - 1 ? "font-display text-[22px] font-semibold text-menta-400 sm:text-[32px]" : "text-[12px] text-neutro-300 sm:text-[16px]")}>{v}</td>
+            <td key={k} className={cn("px-1 py-6 text-center tabular-nums", k === custo.valores.length - 1 ? "font-display text-[22px] font-semibold text-menta-400 sm:text-[32px]" : "text-[14px] text-neutro-300 sm:text-[16px]")}>{v}</td>
           ))}
         </tr>
       </tbody>

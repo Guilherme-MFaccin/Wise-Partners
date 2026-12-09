@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { cn } from "@/lib/utils";
 import { useMedicaoPagina } from "@/lib/medicao";
 import { useRolou } from "@/hooks/useRolou";
@@ -54,6 +54,13 @@ export default function LandingCliente() {
   const [enviando, setEnviando] = useState(false);
   const [falha, setFalha] = useState<string | null>(null);
   const [etapa, setEtapa] = useState<Etapa>({ tipo: "form" });
+  // Depois do envio o formulário sai da tela: o foco vai para a confirmação, e não para o começo da página
+  const confirmacaoRef = useRef<HTMLParagraphElement>(null);
+  const painelRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (etapa.tipo === "agenda") confirmacaoRef.current?.focus();
+    else if (etapa.tipo === "diagnostico") painelRef.current?.focus();
+  }, [etapa.tipo]);
   const set = (k: keyof typeof VAZIO, v: string | boolean) => setF((x) => ({ ...x, [k]: v }));
 
   useCabecalhoPagina("Wise Makers | Consultoria comercial");
@@ -89,7 +96,7 @@ export default function LandingCliente() {
   };
   const valido = Object.values(erros).every((e) => !e);
   const mostra = (k: keyof typeof erros) => (tocado ? erros[k] : "");
-  const rolarParaCadastro = () => formRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  const rolarParaCadastro = () => formRef.current?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
   const irParaCadastro = () => { contarClique(); rolarParaCadastro(); };
 
   async function enviar(e: FormEvent) {
@@ -290,7 +297,7 @@ export default function LandingCliente() {
         {s.perguntas.visivel && conteudo.perguntas.length > 0 && (
           <section className="border-t border-white/10 py-24 lg:py-36">
             <div className={CAIXA}>
-              <Perguntas titulo={s.perguntas.titulo} rotulo={s.perguntas.eyebrow} perguntas={conteudo.perguntas} />
+              <Perguntas titulo={s.perguntas.titulo} perguntas={conteudo.perguntas} />
             </div>
           </section>
         )}
@@ -309,7 +316,6 @@ export default function LandingCliente() {
           <section className={cn(CAIXA, GRADE, "py-24 lg:py-36")}>
             <div className="min-w-0 lg:col-span-5">
               <h2 className="max-w-[18ch] break-words font-display text-[32px] font-semibold leading-[1.08] tracking-[-0.025em] sm:text-[40px] lg:text-[48px]">{s.cadastro.titulo}</h2>
-              {s.cadastro.eyebrow && <p className="mt-4 text-[15px] text-neutro-300">{s.cadastro.eyebrow}</p>}
               <ul className="mt-10 space-y-4 text-[17px]">
                 {s.incluido.itens.map((t, i) => (
                   <li key={`${i}-${t.titulo}`} className="flex items-start gap-3"><CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-menta-400" aria-hidden />{t.titulo}</li>
@@ -323,10 +329,10 @@ export default function LandingCliente() {
                 </ul>
               )}
             </div>
-            <div className="mt-12 min-w-0 rounded-[20px] bg-card p-6 sm:p-8 lg:col-span-7 lg:mt-0 lg:p-10">
+            <div ref={painelRef} tabIndex={-1} className="mt-12 min-w-0 rounded-[20px] bg-card p-6 outline-none sm:p-8 lg:col-span-7 lg:mt-0 lg:p-10">
               {etapa.tipo === "agenda" ? (
-                <div className="space-y-4" role="status">
-                  <p className="flex items-center gap-2 text-[19px] font-semibold"><CheckCircle2 className="h-5 w-5 text-menta-400" aria-hidden />Cadastro feito. Agora escolha o horário.</p>
+                <div className="space-y-4">
+                  <p ref={confirmacaoRef} tabIndex={-1} role="status" className="flex items-center gap-2 text-[19px] font-semibold outline-none"><CheckCircle2 className="h-5 w-5 text-menta-400" aria-hidden />Cadastro feito. Agora escolha o horário.</p>
                   <p className="text-[16px] text-neutro-300">Pelo perfil da sua empresa, o diagnóstico é numa reunião online de cerca de 2 horas com a equipe da Wise Makers. O plano de ação chega por e-mail em até 2 dias úteis.</p>
                   {etapa.url ? (
                     <>
@@ -345,41 +351,41 @@ export default function LandingCliente() {
                 <form onSubmit={enviar} noValidate className="space-y-6">
                   <div className="grid gap-5 sm:grid-cols-2">
                     <CampoCliente id="nome" rotulo="Seu nome" erro={mostra("nome")}>
-                      <Input className={campo} id="nome" autoComplete="name" value={f.nome} onChange={(e) => set("nome", e.target.value)} aria-invalid={!!mostra("nome")} aria-describedby={mostra("nome") ? "nome-erro" : undefined} />
+                      <Input aria-required="true" className={campo} id="nome" autoComplete="name" value={f.nome} onChange={(e) => set("nome", e.target.value)} aria-invalid={!!mostra("nome")} aria-describedby={mostra("nome") ? "nome-erro" : undefined} />
                     </CampoCliente>
                     <CampoCliente id="cargo" rotulo="Cargo" erro={mostra("cargo")}>
-                      <Input className={campo} id="cargo" autoComplete="organization-title" value={f.cargo} onChange={(e) => set("cargo", e.target.value)} aria-invalid={!!mostra("cargo")} aria-describedby={mostra("cargo") ? "cargo-erro" : undefined} />
+                      <Input aria-required="true" className={campo} id="cargo" autoComplete="organization-title" value={f.cargo} onChange={(e) => set("cargo", e.target.value)} aria-invalid={!!mostra("cargo")} aria-describedby={mostra("cargo") ? "cargo-erro" : undefined} />
                     </CampoCliente>
                     <CampoCliente id="email" rotulo="E-mail de trabalho" erro={mostra("email")}>
-                      <Input className={campo} id="email" type="email" inputMode="email" autoComplete="email" value={f.email} onChange={(e) => set("email", e.target.value)} aria-invalid={!!mostra("email")} aria-describedby={mostra("email") ? "email-erro" : undefined} />
+                      <Input aria-required="true" className={campo} id="email" type="email" inputMode="email" autoComplete="email" value={f.email} onChange={(e) => set("email", e.target.value)} aria-invalid={!!mostra("email")} aria-describedby={mostra("email") ? "email-erro" : undefined} />
                     </CampoCliente>
                     <CampoCliente id="whatsapp" rotulo="WhatsApp" erro={mostra("whatsapp")}>
-                      <Input className={campo} id="whatsapp" type="tel" inputMode="tel" autoComplete="tel" placeholder="(44) 99999-0000" value={f.whatsapp}
+                      <Input aria-required="true" className={campo} id="whatsapp" type="tel" inputMode="tel" autoComplete="tel" placeholder="(44) 99999-0000" value={f.whatsapp}
                         onChange={(e) => set("whatsapp", mascaraTelefone(e.target.value))} aria-invalid={!!mostra("whatsapp")} aria-describedby={mostra("whatsapp") ? "whatsapp-erro" : undefined} />
                     </CampoCliente>
                     <CampoCliente id="empresa" rotulo="Empresa" erro={mostra("empresa")}>
-                      <Input className={campo} id="empresa" autoComplete="organization" value={f.empresa} onChange={(e) => set("empresa", e.target.value)} aria-invalid={!!mostra("empresa")} aria-describedby={mostra("empresa") ? "empresa-erro" : undefined} />
+                      <Input aria-required="true" className={campo} id="empresa" autoComplete="organization" value={f.empresa} onChange={(e) => set("empresa", e.target.value)} aria-invalid={!!mostra("empresa")} aria-describedby={mostra("empresa") ? "empresa-erro" : undefined} />
                     </CampoCliente>
                     <CampoCliente id="cnpj" rotulo="CNPJ" erro={mostra("cnpj")}>
-                      <Input className={campo} id="cnpj" inputMode="numeric" placeholder="00.000.000/0000-00" value={f.cnpj}
+                      <Input aria-required="true" className={campo} id="cnpj" inputMode="numeric" placeholder="00.000.000/0000-00" value={f.cnpj}
                         onChange={(e) => set("cnpj", mascaraCnpj(e.target.value))} aria-invalid={!!mostra("cnpj")} aria-describedby={mostra("cnpj") ? "cnpj-erro" : undefined} />
                     </CampoCliente>
                     <CampoCliente id="faturamento" rotulo="Faturamento por mês" erro={mostra("faturamento_faixa")}>
                       <Select value={f.faturamento_faixa} onValueChange={(v) => set("faturamento_faixa", v)}>
-                        <SelectTrigger id="faturamento" className={campo} aria-invalid={!!mostra("faturamento_faixa")} aria-describedby={mostra("faturamento_faixa") ? "faturamento-erro" : undefined}><SelectValue placeholder="Escolha a faixa" /></SelectTrigger>
+                        <SelectTrigger aria-required="true" id="faturamento" className={campo} aria-invalid={!!mostra("faturamento_faixa")} aria-describedby={mostra("faturamento_faixa") ? "faturamento-erro" : undefined}><SelectValue placeholder="Escolha a faixa" /></SelectTrigger>
                         <SelectContent>{FAIXAS_FATURAMENTO.map((x) => <SelectItem key={x.valor} value={x.valor}>{x.rotulo}</SelectItem>)}</SelectContent>
                       </Select>
                     </CampoCliente>
                     <CampoCliente id="vendedores" rotulo="Quantas pessoas vendem na empresa" erro={mostra("vendedores")}>
-                      <Input className={campo} id="vendedores" inputMode="numeric" placeholder="Ex.: 5" value={f.vendedores}
+                      <Input aria-required="true" className={campo} id="vendedores" inputMode="numeric" placeholder="Ex.: 5" value={f.vendedores}
                         onChange={(e) => set("vendedores", somenteDigitos(e.target.value).slice(0, 6))} aria-invalid={!!mostra("vendedores")} aria-describedby={mostra("vendedores") ? "vendedores-erro" : undefined} />
                     </CampoCliente>
                     <CampoCliente id="segmento" rotulo="Segmento" erro={mostra("segmento")}>
-                      <Input className={campo} id="segmento" placeholder="Ex.: indústria de alimentos" value={f.segmento} onChange={(e) => set("segmento", e.target.value)} aria-invalid={!!mostra("segmento")} aria-describedby={mostra("segmento") ? "segmento-erro" : undefined} />
+                      <Input aria-required="true" className={campo} id="segmento" placeholder="Ex.: indústria de alimentos" value={f.segmento} onChange={(e) => set("segmento", e.target.value)} aria-invalid={!!mostra("segmento")} aria-describedby={mostra("segmento") ? "segmento-erro" : undefined} />
                     </CampoCliente>
                     <div className="sm:col-span-2">
                       <CampoCliente id="desafio" rotulo="Seu principal desafio no comercial hoje" erro={mostra("desafio")}>
-                        <Textarea className="min-h-[96px] border-white/40 text-base" id="desafio" rows={3} maxLength={600} placeholder="Ex.: o time não prospecta, a meta não fecha, ninguém sabe em que pé está cada venda"
+                        <Textarea aria-required="true" className="min-h-[96px] border-white/40 text-base" id="desafio" rows={3} maxLength={600} placeholder="Ex.: o time não prospecta, a meta não fecha, ninguém sabe em que pé está cada venda"
                           value={f.desafio} onChange={(e) => set("desafio", e.target.value)} aria-invalid={!!mostra("desafio")} aria-describedby={mostra("desafio") ? "desafio-erro" : undefined} />
                       </CampoCliente>
                     </div>
@@ -425,7 +431,7 @@ export default function LandingCliente() {
             <p>Wise Makers</p>
             <p>Maringá, Paraná</p>
             <nav aria-label="Documentos" className="pt-2">
-              <Link to="/parceiros/privacidade" className="underline-offset-4 transition-colors duration-150 hover:text-foreground hover:underline">Política de privacidade</Link>
+              <Link to="/parceiros/privacidade" className="inline-flex min-h-11 items-center underline-offset-4 transition-colors duration-150 hover:text-foreground hover:underline">Política de privacidade</Link>
             </nav>
           </div>
         </div>

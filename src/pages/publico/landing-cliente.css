@@ -16,6 +16,11 @@ body:has(.lp-cliente) {
   transition: none;
 }
 
+/* Botões que cobrem um quadro com cantos cortados (vídeo, depoimento): o contorno vai para dentro, senão some */
+.lp-cliente .overflow-hidden > button:focus-visible {
+  outline-offset: -4px;
+}
+
 .lp-cliente :where(a, summary):active {
   opacity: 0.75;
 }

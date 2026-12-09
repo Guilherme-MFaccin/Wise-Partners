@@ -336,10 +336,10 @@
     "semantic_hash": "07f3c095e88d56fbc8a8aa29de118a55"
   },
   "src/components/landing/Blocos.tsx": {
-    "mtime": 1795726307.9953938,
-    "seen": 1795881291.881057,
-    "ast_hash": "0bab48946af19e27705b31d4fdbaa08e",
-    "semantic_hash": "0bab48946af19e27705b31d4fdbaa08e"
+    "mtime": 1796846590.167847,
+    "seen": 1796846708.9567363,
+    "ast_hash": "f0cec7abcd7f2117b73e9fba6865dbd0",
+    "semantic_hash": ""
   },
   "src/components/landing/Comunidade.tsx": {
     "mtime": 1795696895.9924824,
@@ -1122,9 +1122,9 @@
     "semantic_hash": "9c295a2461856d36d0f8fd886284877d"
   },
   "src/pages/publico/LandingCliente.tsx": {
-    "mtime": 1796846030.3885338,
-    "seen": 1796846443.0284853,
-    "ast_hash": "2bb88dbf05f90a8bd0973d22f21f6684",
+    "mtime": 1796846558.440298,
+    "seen": 1796846708.9570568,
+    "ast_hash": "a27cdcb756b733de3305151a77f5b290",
     "semantic_hash": ""
   },
   "src/pages/publico/LandingParceiros.tsx": {
@@ -2760,21 +2760,15 @@
     "semantic_hash": ""
   },
   "src/components/landing/cliente/Pecas.tsx": {
-    "mtime": 1796846217.3505247,
-    "seen": 1796846443.0282648,
-    "ast_hash": "eb91e3db81aa0906fd75bd3c96d0f355",
+    "mtime": 1796846648.896454,
+    "seen": 1796846708.956743,
+    "ast_hash": "0c9ed604829c0a39cd664f2bacab6773",
     "semantic_hash": ""
   },
   "src/pages/publico/landing-cliente.css": {
-    "mtime": 1796846254.5356972,
-    "seen": 1796846443.0284896,
-    "ast_hash": "b9bbc32f354bf14710bbd1bee5a9dbfb",
-    "semantic_hash": ""
-  },
-  "vite.captura.config.ts": {
-    "mtime": 1796845623.899203,
-    "seen": 1796846443.0287454,
-    "ast_hash": "fc8c69fafffec6d3db068d29b4c03337",
+    "mtime": 1796846558.442693,
+    "seen": 1796846708.9570622,
+    "ast_hash": "567c02dbbfb1dfc0cd36d29d257f2602",
     "semantic_hash": ""
   },
   "package-lock.json": {
