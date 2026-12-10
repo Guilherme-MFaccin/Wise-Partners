@@ -1902,5 +1902,112 @@
     "regioes": "Brasil",
     "ano_de_fundacao": 2012,
     "clientes_ativos": 6000
+  },
+  {
+    "id": "16291d5a-8821-4a26-90fc-a85f2e6a1890",
+    "nome": "Tríade Digital",
+    "encontrada": true,
+    "teste": false,
+    "fontes": [
+      "https://grupotriadedigital.com/",
+      "https://grupotriadedigital.com/nossa-historia/",
+      "https://grupotriadedigital.com/cases/protectpool/"
+    ],
+    "chamada": "Aceleradora de marketing e vendas para indústrias, com sede em Maringá",
+    "o_que_faz": "A Tríade Digital é uma aceleradora de marketing e vendas para indústrias, fundada em 2020 em Maringá, PR. Faz do digital um canal de demanda previsível para a fábrica, com estratégia, tráfego pago, conteúdo em vídeo e páginas de captura, e mede todo o processo até o custo por lead qualificado. A equipe, com mais de 40 pessoas, reúne estratégia, criação, audiovisual, tráfego e tecnologia e atende indústrias do Paraná, de Santa Catarina, do Rio Grande do Sul, de São Paulo, do Rio de Janeiro, de Minas Gerais e do Paraguai.",
+    "para_quem": "Indústrias B2B e B2C que querem atrair franqueados, captar revendas e distribuidores, vender mais no e-commerce ou fazer o consumidor final procurar a marca pelo nome.",
+    "diferenciais": [
+      "Dedicada à indústria, com cases em franquias, revendas, e-commerce e consumidor final",
+      "Medição de todo o processo, até o custo por lead qualificado",
+      "Estratégia, criação, audiovisual, tráfego e tecnologia na mesma equipe",
+      "Indústrias atendidas em seis estados e no Paraguai"
+    ],
+    "solucoes": [
+      {
+        "titulo": "Atrair franqueados qualificados",
+        "descricao": "Investidores com perfil e capital procurando a marca para abrir a próxima unidade da rede."
+      },
+      {
+        "titulo": "Captar revendas e distribuidores",
+        "descricao": "Lojistas e distribuidores pedindo para revender os produtos, e quem já revende fazendo pedidos maiores."
+      },
+      {
+        "titulo": "Expandir o e-commerce",
+        "descricao": "A loja virtual recebendo os compradores certos todos os dias, e as visitas virando pedidos."
+      },
+      {
+        "titulo": "Fazer o consumidor final comprar mais",
+        "descricao": "Clientes procurando a marca pelo nome e o time de vendas com a agenda cheia."
+      }
+    ],
+    "segmentos": [
+      "Alimentos e bebidas",
+      "Metalúrgica e metalmecânica",
+      "Química e farma",
+      "Moveleira",
+      "Têxtil",
+      "Embalagens"
+    ],
+    "regioes": "PR, SC, RS, SP, RJ, MG e Paraguai",
+    "ano_de_fundacao": 2020,
+    "clientes_ativos": null
+  },
+  {
+    "id": "abbafe37-51d7-4366-b50d-bae27cf564af",
+    "nome": "Swallow Filmes",
+    "encontrada": true,
+    "teste": false,
+    "fontes": [
+      "https://lp.swallowfilmes.com/",
+      "https://swallowfilmes.com.br/quem-somos/"
+    ],
+    "chamada": "Produtora audiovisual de Maringá, do roteiro ao filme pronto",
+    "o_que_faz": "A Swallow Filmes é uma produtora audiovisual de Maringá, PR, licenciada pela ANCINE. Nasceu da parceria entre a Tríade Digital e o produtor Lucas Suniga e entrega o projeto inteiro na mesma casa: pesquisa, roteiro, captação, animação, edição e fotografia publicitária. Produz campanhas, filmes institucionais, vídeo e foto de produto, cobertura de eventos corporativos, conteúdo para redes sociais, vídeos para anúncios e cursos online.",
+    "para_quem": "Empresas e indústrias que querem comunicar a marca com autoridade: campanhas, histórias da empresa, catálogo de produtos e presença constante nas redes.",
+    "diferenciais": [
+      "Da pesquisa à entrega final: roteiro, captação, animação e edição na mesma casa",
+      "Produtora licenciada pela ANCINE",
+      "Mais de 40 marcas atendidas na região",
+      "Contrato mensal de produção por diárias, com planejamento de conteúdo recorrente",
+      "Resposta ao pedido de orçamento em até um dia útil"
+    ],
+    "solucoes": [
+      {
+        "titulo": "Campanhas",
+        "descricao": "Filmes publicitários e outras entregas para fortalecer a marca."
+      },
+      {
+        "titulo": "Institucional",
+        "descricao": "Conteúdo documental para empresas que querem contar a história, as pessoas e as conquistas."
+      },
+      {
+        "titulo": "Swallow Flow",
+        "descricao": "Contrato mensal de produção por diárias, de meia a quatro por mês, com planejamento de conteúdo recorrente."
+      },
+      {
+        "titulo": "Cobertura de eventos corporativos",
+        "descricao": "Convenções, lançamentos, premiações e celebrações registrados por inteiro, com entrega rápida para as redes e um filme resumo."
+      },
+      {
+        "titulo": "Vídeo e foto de produto",
+        "descricao": "Imagens para catálogo, e-commerce ou lançamento."
+      },
+      {
+        "titulo": "Social Content",
+        "descricao": "Conteúdo para quem precisa estar sempre ativo nas redes sociais."
+      },
+      {
+        "titulo": "Vídeo Ads",
+        "descricao": "Criativos para as campanhas de tráfego pago performarem melhor."
+      },
+      {
+        "titulo": "Cursos online",
+        "descricao": "Cursos e treinamentos online com o conhecimento da empresa."
+      }
+    ],
+    "segmentos": [],
+    "regioes": "Maringá e região",
+    "ano_de_fundacao": null,
+    "clientes_ativos": null
   }
 ]
