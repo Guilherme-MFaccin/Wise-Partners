@@ -4,7 +4,7 @@ import { useMedicaoPagina } from "@/lib/medicao";
 import { useRolou } from "@/hooks/useRolou";
 import { Link, useParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
-import { CalendarCheck, CheckCircle2, ClipboardList, ExternalLink, Loader2, Map as MapaIcone, ShieldCheck, Sparkles } from "lucide-react";
+import { CheckCircle2, ExternalLink, Loader2, ShieldCheck } from "lucide-react";
 import { Logo } from "@/components/comum/Logo";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -14,8 +14,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Video } from "@/components/landing/Blocos";
 import { BarraFixa, EsqueletoPagina, PaginaAviso, useBarraFixa, useCabecalhoPagina } from "@/components/landing/Secoes";
 import {
-  BlocosBeneficios, CAIXA, Cabeca, CampoCliente, Depoimentos, FotosEquipe, GRADE, Formatos, LinhasPilares, ListaEntregas, MuralClientes, Passos, Perguntas,
-  RankingCases, Recibo, TabelaLadoALado,
+  CAIXA, Cabeca, CampoCliente, Citacao, Depoimentos, FALAS, FotosEquipe, GRADE, Formatos, ItensHub, LinhasPilares, MomentoEmpresa, MuralClientes, Passos,
+  Perguntas, PorQueGratis, QuemSomos, RankingCases, Recibo, TabelaLadoALado,
 } from "@/components/landing/cliente/Pecas";
 import "./landing-cliente.css";
 import { Autodiagnostico } from "@/components/landing/Autodiagnostico";
@@ -30,6 +30,8 @@ import { PADRAO_CLIENTE, montarConteudo, reais, resolverDados } from "@/lib/pagi
 // Desenho de 09/12/2026 (hallmark redesign completo e unslop, sobre apple-design e a marca Wise): as peças ficam em
 // src/components/landing/cliente/Pecas.tsx e o carimbo do desenho em ./landing-cliente.css.
 // Pergunta que a página responde: "O que eu ganho com essa consultoria e como começo?"
+// 10/12/2026: a ordem das seções segue o roteiro do vídeo (docs/ux/roteiro-video-cliente.pdf, versão 2): o que a pessoa
+// ganhou, quem é a Wise, o momento da empresa, como funciona, o Wise Hub, os resultados, por que é de graça e o pedido.
 // O código do link só atribui o cadastro ao parceiro que mandou o link. Textos, seções, perguntas, valores e cases
 // vêm do portal (Programa, Páginas); o padrão está em src/lib/paginas.ts.
 // No perfil (vendedores e faturamento mínimos, configuráveis), a pessoa escolhe o horário da reunião de diagnóstico;
@@ -40,7 +42,6 @@ const VAZIO = {
   autoriza_parceiro: false, aceite_privacidade: false, website: "",
 };
 
-const ICONES_INCLUIDO = [CalendarCheck, MapaIcone, Sparkles, ClipboardList];
 
 type Etapa = { tipo: "form" } | { tipo: "agenda"; url: string | null } | { tipo: "diagnostico"; id: string; chave: string; email: string };
 
@@ -142,8 +143,6 @@ export default function LandingCliente() {
 
   const botao = s.topo.botao || "Quero meu diagnóstico";
   const campo = "h-12 border-white/40 text-base";
-  // A nota da chamada do meio vem do portal como "A · B · C": vira uma lista, sem os pontos no meio
-  const pedacosNota = (t: string) => t.split(/\s*·\s*/).filter(Boolean);
 
   return (
     <div className="lp-cliente min-h-screen overflow-x-clip bg-background text-foreground">
@@ -175,30 +174,33 @@ export default function LandingCliente() {
           </div>
         </section>
 
+        {s.quem.visivel && (
+          <section aria-labelledby="quem-titulo" className="border-t border-white/10 py-24 lg:py-32">
+            <div className={CAIXA}>
+              <QuemSomos titulo={s.quem.titulo} rotulo={s.quem.eyebrow} texto={s.quem.texto} numeros={s.quem.itens} />
+            </div>
+          </section>
+        )}
+
         {s.logos.visivel && <MuralClientes titulo={s.logos.titulo} />}
 
-        {s.como_funciona.visivel && (
+        {s.momento.visivel && (
           <section className="py-24 lg:py-36">
+            <div className={CAIXA}>
+              <Cabeca rotulo={s.momento.eyebrow} titulo={s.momento.titulo} texto={s.momento.texto} />
+              <MomentoEmpresa itens={s.momento.itens} />
+            </div>
+          </section>
+        )}
+
+        {s.como_funciona.visivel && (
+          <section className="bg-card py-24 lg:py-36">
             <div className={CAIXA}>
               <Cabeca rotulo={s.como_funciona.eyebrow} titulo={s.como_funciona.titulo} />
               <Passos itens={s.como_funciona.itens} />
-            </div>
-          </section>
-        )}
-
-        {s.depoimentos.visivel && (
-          <section className="border-t border-white/10 py-24 lg:py-36">
-            <div className={CAIXA}>
-              <Depoimentos cases={cases} cabeca={<Cabeca rotulo={s.depoimentos.eyebrow} titulo={s.depoimentos.titulo} />} />
-            </div>
-          </section>
-        )}
-
-        {s.beneficios.visivel && (
-          <section className="border-t border-white/10 py-24 lg:py-36">
-            <div className={CAIXA}>
-              <Cabeca rotulo={s.beneficios.eyebrow} titulo={s.beneficios.titulo} />
-              <BlocosBeneficios itens={s.beneficios.itens} />
+              <div className={cn(GRADE, "mt-16 lg:mt-24")}>
+                <Citacao fala={FALAS.diagnostico} className="lg:col-span-8 lg:col-start-4" />
+              </div>
             </div>
           </section>
         )}
@@ -212,66 +214,31 @@ export default function LandingCliente() {
           </section>
         )}
 
-        {s.faixa_meio.visivel && (
-          <section className="bg-card">
-            <div className={cn(CAIXA, GRADE, "grid items-center gap-y-10 py-20 lg:py-28")}>
-              <img src="/landing/evento.webp" width={1200} height={868} loading="lazy" decoding="async"
-                alt="Equipe da Wise Makers com dezenas de profissionais de vendas de clientes num encontro presencial"
-                className="aspect-[4/3] h-auto w-full rounded-[20px] object-cover lg:col-span-7" />
-              <div className="min-w-0 lg:col-span-4 lg:col-start-9">
-                <h2 className="break-words font-display text-[30px] font-semibold leading-[1.1] tracking-[-0.025em] lg:text-[40px]">{s.faixa_meio.titulo}</h2>
-                {s.faixa_meio.texto && <p className="mt-5 text-[17px] leading-[1.6] text-neutro-300">{s.faixa_meio.texto}</p>}
-                <Button size="lg" onClick={irParaCadastro} className="mt-8 h-12 px-7 text-base">{s.faixa_meio.botao || botao}</Button>
-                {s.faixa_meio.nota && (
-                  <ul className="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-[15px] text-neutro-300">
-                    {pedacosNota(s.faixa_meio.nota).map((t) => <li key={t}>{t}</li>)}
-                  </ul>
-                )}
-              </div>
-            </div>
-          </section>
-        )}
-
-        {s.incluido.visivel && (
-          <section className="py-24 lg:py-36">
-            <div className={CAIXA}>
-              <Cabeca rotulo={s.incluido.eyebrow} titulo={s.incluido.titulo} />
-              <ListaEntregas itens={s.incluido.itens} icones={ICONES_INCLUIDO} />
-            </div>
-          </section>
-        )}
-
         {s.valor.visivel && (
-          <section className={cn("pb-24 lg:pb-36", !s.incluido.visivel && "pt-24 lg:pt-36")}>
+          <section className="py-24 lg:py-36">
             <div className={CAIXA}>
               <Cabeca rotulo={s.valor.eyebrow} titulo={s.valor.titulo} texto={s.valor.texto} />
               <div className="mt-14 grid gap-12 lg:mt-20 lg:grid-cols-12 lg:items-start lg:gap-x-8">
+                <img src="/landing/wise-hub.webp" width={1200} height={519} loading="lazy" decoding="async"
+                  alt="Tela inicial do Wise Hub com o painel de evolução, o vídeo de boas-vindas e a próxima etapa do Método Wise"
+                  className="h-auto w-full min-w-0 rounded-[20px] border border-white/10 lg:col-span-7" />
+                {s.valor.itens.length > 0 && <div className="min-w-0 lg:col-span-5"><ItensHub itens={s.valor.itens} /></div>}
+              </div>
+              <div className="mt-16 grid gap-12 lg:mt-24 lg:grid-cols-12 lg:items-center lg:gap-x-8">
                 <div className="min-w-0 lg:col-span-5"><Recibo valores={valores} perfil={vars.perfil_reuniao} /></div>
-                <div className="min-w-0 lg:col-span-7">
-                  <img src="/landing/wise-hub.webp" width={1200} height={519} loading="lazy" decoding="async"
-                    alt="Tela inicial do Wise Hub com o painel de evolução, o vídeo de boas-vindas e a próxima etapa do Método Wise"
-                    className="h-auto w-full rounded-[20px] border border-white/10" />
-                  {s.valor.itens.length > 0 && (
-                    <ul className="mt-8 grid gap-x-8 gap-y-3 text-[16px] sm:grid-cols-2">
-                      {s.valor.itens.map((v, i) => (
-                        <li key={`${i}-${v.titulo}`} className="flex items-start gap-3"><CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-menta-400" aria-hidden />{v.titulo}</li>
-                      ))}
-                    </ul>
-                  )}
-                  {s.valor.nota && <p className="mt-8 border-l-2 border-menta-500/60 pl-4 text-[19px] font-semibold leading-snug">{s.valor.nota}</p>}
+                <div className="min-w-0 lg:col-span-6 lg:col-start-7">
+                  {s.valor.nota && <p className="break-words font-display text-[28px] font-semibold leading-[1.15] tracking-[-0.02em] lg:text-[36px]">{s.valor.nota}</p>}
+                  <Citacao fala={FALAS.ferramentas} className="mt-10 border-t border-white/10 pt-8" />
                 </div>
               </div>
             </div>
           </section>
         )}
 
-        {s.comparacao.visivel && (
+        {s.depoimentos.visivel && (
           <section className="border-t border-white/10 py-24 lg:py-36">
             <div className={CAIXA}>
-              <Cabeca rotulo={s.comparacao.eyebrow} titulo={s.comparacao.titulo} />
-              <TabelaLadoALado legenda="Comparação entre resolver sozinho, contratar uma consultoria à parte e usar a consultoria incluída pelo seu fornecedor"
-                colunas={["Sozinho", "Contratando à parte", "Incluído pelo fornecedor"]} marcas={[false, true, true]} linhas={s.comparacao.itens}
-                custo={{ rotulo: "Quanto custa pra você", valores: ["Seu tempo", reais(valores.total), "R$ 0"] }} />
+              <Depoimentos cases={cases} cabeca={<Cabeca rotulo={s.depoimentos.eyebrow} titulo={s.depoimentos.titulo} />} />
             </div>
           </section>
         )}
@@ -285,12 +252,32 @@ export default function LandingCliente() {
           </section>
         )}
 
+        {s.gratis.visivel && (
+          <section className="bg-card py-24 lg:py-36">
+            <div className={CAIXA}>
+              <Cabeca rotulo={s.gratis.eyebrow} titulo={s.gratis.titulo} texto={s.gratis.texto} />
+              <PorQueGratis itens={s.gratis.itens} />
+            </div>
+          </section>
+        )}
+
         {s.jornada.visivel && (
-          <section className="border-t border-white/10 py-24 lg:py-36">
+          <section className="py-24 lg:py-36">
             <div className={CAIXA}>
               <Cabeca rotulo={s.jornada.eyebrow} titulo={s.jornada.titulo} texto={s.jornada.texto} />
               <Formatos itens={s.jornada.itens} nota={s.jornada.nota} ponte={s.jornada.botao}
                 acao={<Button size="lg" onClick={irParaCadastro} className="h-12 px-7 text-base">Começar pelo diagnóstico</Button>} />
+            </div>
+          </section>
+        )}
+
+        {s.comparacao.visivel && (
+          <section className="border-t border-white/10 py-24 lg:py-36">
+            <div className={CAIXA}>
+              <Cabeca rotulo={s.comparacao.eyebrow} titulo={s.comparacao.titulo} />
+              <TabelaLadoALado legenda="Comparação entre resolver sozinho, contratar uma consultoria à parte e usar a consultoria incluída pelo seu fornecedor"
+                colunas={["Sozinho", "Contratando à parte", "Incluído pelo fornecedor"]} marcas={[false, true, true]} linhas={s.comparacao.itens}
+                custo={{ rotulo: "Quanto custa pra você", valores: ["Seu tempo", reais(valores.total), "R$ 0"] }} />
             </div>
           </section>
         )}
@@ -322,6 +309,7 @@ export default function LandingCliente() {
                   <li key={`${i}-${t.titulo}`} className="flex items-start gap-3"><CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-menta-400" aria-hidden />{t.titulo}</li>
                 ))}
               </ul>
+              <Citacao fala={FALAS.indicaria} className="mt-10 border-t border-white/10 pt-8" />
               {s.cadastro.itens.length > 0 && (
                 <ul className="mt-10 space-y-3 border-t border-white/10 pt-8 text-[15px] text-neutro-300">
                   {s.cadastro.itens.map((g, i) => (
@@ -334,7 +322,7 @@ export default function LandingCliente() {
               {etapa.tipo === "agenda" ? (
                 <div className="space-y-4">
                   <p ref={confirmacaoRef} tabIndex={-1} role="status" className="flex items-center gap-2 text-[19px] font-semibold outline-none"><CheckCircle2 className="h-5 w-5 text-menta-400" aria-hidden />Cadastro feito. Agora escolha o horário.</p>
-                  <p className="text-[16px] text-neutro-300">Pelo perfil da sua empresa, o diagnóstico é numa reunião online de cerca de 2 horas com a equipe da Wise Makers. O plano de ação chega por e-mail em até 2 dias úteis.</p>
+                  <p className="text-[16px] text-neutro-300">Pelo perfil da sua empresa, o diagnóstico é numa reunião online de cerca de 2 horas com a equipe da Wise Makers. Depois dela, a Wise cria um grupo no WhatsApp com você, e por ele chegam o plano de ação e o acesso ao Wise Hub.</p>
                   {etapa.url ? (
                     <>
                       <iframe src={etapa.url} title="Agenda da reunião de diagnóstico" className="h-[640px] w-full rounded-[12px] border border-white/10 bg-puro" />

@@ -1,4 +1,4 @@
-import { useState, type ComponentType, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { Check, Globe, MessageCircle, Play, Plus, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Label } from "@/components/ui/label";
@@ -68,94 +68,110 @@ export function Passos({ itens }: { itens: Item[] }) {
   );
 }
 
-// Desenhos dos benefícios (exemplos ilustrativos, sem números inventados), feitos para ficar dentro do bloco, sem caixa própria
-function DesenhoBeneficio({ posicao }: { posicao: number }) {
-  if (posicao === 0) {
-    const barras: [string, number, boolean][] = [
-      ["Identidade e posicionamento", 70, false], ["Demanda e aquisição", 45, false], ["Conversão e experiência", 60, false],
-      ["Expansão e retenção", 20, true], ["Governança e integração", 40, false],
-    ];
-    return (
-      <figure className="mt-10">
-        <ul className="space-y-4">
-          {barras.map(([n, w, fragil]) => (
-            <li key={n} className="text-[14px]">
-              <span className="flex items-baseline justify-between gap-3">
-                <span className={fragil ? "font-semibold text-foreground" : "text-neutro-300"}>{n}</span>
-                {fragil && <span className="shrink-0 text-menta-300">Comece por aqui</span>}
-              </span>
-              <span aria-hidden className="mt-2 block h-1.5 rounded-full bg-white/[0.07]">
-                <span className={cn("block h-1.5 rounded-full", fragil ? "bg-menta-500" : "bg-neutro-500")} style={{ width: `${w}%` }} />
-              </span>
-            </li>
-          ))}
-        </ul>
-        <figcaption className="mt-5 text-[13px] text-neutro-300">Exemplo ilustrativo do resultado</figcaption>
-      </figure>
-    );
-  }
-  if (posicao === 1) {
-    return (
-      <figure className="mt-10 grid grid-cols-2 border-t border-white/10 text-[15px]">
-        <div className="border-r border-white/10 py-5 pr-4">
-          <p className="text-neutro-300">Hoje</p>
-          <ul className="mt-4 space-y-3 text-neutro-300">
-            {["Planilhas paralelas", "Informação espalhada no WhatsApp", "Decisão no achismo"].map((t) => (
-              <li key={t} className="flex gap-2"><X aria-hidden className="mt-0.5 h-4 w-4 shrink-0 text-neutro-500" />{t}</li>
-            ))}
-          </ul>
-        </div>
-        <div className="py-5 pl-5">
-          <p className="text-menta-300">Com processo</p>
-          <ul className="mt-4 space-y-3">
-            {["Etapas da venda definidas", "Informação num lugar só", "Decisão com número"].map((t) => (
-              <li key={t} className="flex gap-2"><Check aria-hidden className="mt-0.5 h-4 w-4 shrink-0 text-menta-400" />{t}</li>
-            ))}
-          </ul>
-        </div>
-      </figure>
-    );
-  }
-  if (posicao === 2) {
-    const fases: [string, string][] = [
-      ["30 dias", "Definir o cliente ideal e as etapas da venda"],
-      ["60 dias", "Rotina semanal de prospecção e reunião de números"],
-      ["90 dias", "Metas por vendedor acompanhadas com dados"],
-    ];
-    return (
-      <figure className="min-w-0">
-        <ol className="grid gap-6 sm:grid-cols-3 sm:gap-4">
-          {fases.map(([t, d], i) => (
-            <li key={t} className="border-t-2 pt-4 text-[15px] leading-snug" style={{ borderColor: i === 0 ? "hsl(var(--primary))" : undefined }}>
-              <span className={cn("block font-semibold tabular-nums", i === 0 ? "text-menta-300" : "text-foreground")}>{t}</span>
-              <span className="mt-2 block text-neutro-300">{d}</span>
-            </li>
-          ))}
-        </ol>
-        <figcaption className="mt-5 text-[13px] text-neutro-300">Exemplo ilustrativo de plano</figcaption>
-      </figure>
-    );
-  }
-  return null;
+// Falas literais dos depoimentos em vídeo da página de cases da Wise Makers, transcritas em 10/12/2026. Os tempos são os
+// do roteiro do vídeo (docs/ux/roteiro-video-cliente.pdf). Só o nome da empresa vai na legenda, porque os nomes de
+// quem fala vieram da transcrição automática e ainda não foram conferidos; o do João Vitor já estava na página.
+export const FALAS = {
+  limite: { texto: "Nós já víamos de uma crescente nos últimos anos, mas nós enxergávamos que nós chegamos num limite nosso, onde precisávamos trazer novas pessoas, implementar novos processos, novas ferramentas, novas estratégias para alcançar novos resultados.", quem: "João Vitor, sócio e gerente comercial do Grupo Protectpool" }, // Protectpool 0:47
+  capacidade: { texto: "A gente via que a empresa tinha capacidade de atender mais demandas do que estava atendendo no momento.", quem: "Chamego Bandeiras" }, // Chamego 2:06
+  especialista: { texto: "Quando começamos a enfrentar essas dificuldades, esses desafios, a gente procurou algum especialista que pudesse nos dar o norte e nos indicar qual seria o melhor caminho a tomar nessa situação.", quem: "Fusion Alumínios" }, // Fusion 1:03
+  diagnostico: { texto: "No início do trabalho foi realizado um diagnóstico completo e nós identificamos algumas necessidades e oportunidades.", quem: "João Vitor, sócio e gerente comercial do Grupo Protectpool" }, // Protectpool 1:22
+  ferramentas: { texto: "A entrada da Wise Makers, o Igor, que nos ajudou a enxergar ferramentas que a gente tinha disponível e a gente não sabia usar.", quem: "Florart's Decor" }, // Florart's 3:05
+  recorde: { texto: "Nesses 18 meses de trabalho com a Wise, nós tivemos um recorde de faturamento, recorde de lucro e um trabalho muito mais forte.", quem: "Florart's Decor" }, // Florart's 4:27
+  renovando: { texto: "Finalizado seis meses de trabalho com a Wise Makers, em tese, esse mês encerraríamos o trabalho. Mas nós já estamos renovando.", quem: "João Vitor, sócio e gerente comercial do Grupo Protectpool" }, // Protectpool 4:33
+  indicaria: { texto: "Eu indicaria a Wise para uma empresa que quer estruturar a casa e organizar o comercial.", quem: "Florart's Decor" }, // Florart's 5:46
+} as const;
+export type Fala = { texto: string; quem: string };
+
+// Fala de cliente: a aspa pendurada na margem, o texto no corpo da seção e a empresa embaixo
+export function Citacao({ fala, grande = false, className }: { fala: Fala; grande?: boolean; className?: string }) {
+  return (
+    <figure className={cn("min-w-0", className)}>
+      <blockquote className={cn("font-display font-semibold tracking-[-0.015em]", grande ? "text-[26px] leading-[1.2] sm:text-[32px] lg:text-[40px]" : "text-[19px] leading-[1.4] lg:text-[21px]")}>
+        <span aria-hidden className="text-menta-400">“</span>{fala.texto}<span aria-hidden className="text-menta-400">”</span>
+      </blockquote>
+      <figcaption className="mt-4 text-[15px] text-neutro-300">{fala.quem}</figcaption>
+    </figure>
+  );
 }
 
-// Benefícios em blocos de tamanhos diferentes: o primeiro maior, o segundo ao lado, o terceiro na largura toda
-export function BlocosBeneficios({ itens }: { itens: Item[] }) {
-  const larg = ["lg:col-span-7", "lg:col-span-5", "lg:col-span-12"];
+// Quem é a Wise Makers: a foto do encontro presencial, o texto e os números do site em tamanho grande. O rótulo do
+// portal não aparece como sobretítulo (o título já diz quem é); fica só como descrição para leitor de tela.
+export function QuemSomos({ titulo, rotulo, texto, numeros }: { titulo: string; rotulo?: string; texto?: string; numeros: Item[] }) {
   return (
-    <div className="mt-14 grid gap-4 lg:mt-20 lg:grid-cols-12 lg:gap-8">
-      {itens.map((b, i) => {
-        const largo = i === 2;
-        return (
-          <article key={`${i}-${b.titulo}`} className={cn("min-w-0 rounded-[20px] bg-card p-6 sm:p-8 lg:p-10", larg[i] ?? "lg:col-span-6", largo && "lg:grid lg:grid-cols-12 lg:items-start lg:gap-x-8")}>
-            <div className={cn("min-w-0", largo && "lg:col-span-5")}>
-              <h3 className="break-words text-[22px] font-semibold leading-snug lg:text-[26px]">{b.titulo}</h3>
-              {b.texto && <p className="mt-3 max-w-[52ch] text-[16px] leading-[1.6] text-neutro-300">{b.texto}</p>}
+    <div className={cn(GRADE, "grid items-center gap-y-10")}>
+      <img src="/landing/evento.webp" width={1200} height={868} loading="lazy" decoding="async"
+        alt="Equipe da Wise Makers com dezenas de profissionais de vendas de clientes num encontro presencial"
+        className="aspect-[4/3] h-auto w-full rounded-[20px] object-cover lg:col-span-6" />
+      <div className="min-w-0 lg:col-span-5 lg:col-start-8">
+        <h2 id="quem-titulo" aria-description={rotulo || undefined} className="break-words font-display text-[30px] font-semibold leading-[1.1] tracking-[-0.025em] sm:text-[36px] lg:text-[42px]">{titulo}</h2>
+        {texto && <p className="mt-5 text-[17px] leading-[1.6] text-neutro-300">{texto}</p>}
+      </div>
+      {numeros.length > 0 && (
+        <dl className="grid gap-8 border-t border-white/10 pt-10 sm:grid-cols-3 lg:col-span-12 lg:mt-6 lg:gap-x-8">
+          {numeros.map((n, i) => (
+            <div key={`${i}-${n.titulo}`} className="min-w-0">
+              <dt className="sr-only">{n.texto}</dt>
+              <dd className="font-display text-[56px] font-semibold leading-none tracking-[-0.03em] tabular-nums text-menta-400 lg:text-[80px]">{n.titulo}</dd>
+              <dd aria-hidden className="mt-3 max-w-[26ch] text-[17px] leading-snug">{n.texto}</dd>
             </div>
-            {i < 3 && <div className={cn("min-w-0", largo && "mt-10 lg:col-span-7 lg:mt-1")}><DesenhoBeneficio posicao={i} /></div>}
-          </article>
-        );
-      })}
+          ))}
+        </dl>
+      )}
+    </div>
+  );
+}
+
+// O momento da empresa: cada ponto do texto ao lado da fala de um cliente que viveu o mesmo
+const FALAS_MOMENTO: Fala[] = [FALAS.limite, FALAS.capacidade, FALAS.especialista];
+export function MomentoEmpresa({ itens }: { itens: Item[] }) {
+  return (
+    <ol className="mt-14 border-t border-white/10 lg:mt-20">
+      {itens.map((x, i) => (
+        <li key={`${i}-${x.titulo}`} className={cn(GRADE, "grid gap-y-8 border-b border-white/10 py-10 lg:py-14")}>
+          <div className="min-w-0 lg:col-span-5">
+            <h3 className="break-words text-[22px] font-semibold leading-snug lg:text-[26px]">{x.titulo}</h3>
+            {x.texto && <p className="mt-3 max-w-[46ch] text-[16px] leading-[1.6] text-neutro-300 lg:text-[17px]">{x.texto}</p>}
+          </div>
+          {FALAS_MOMENTO[i] && <Citacao fala={FALAS_MOMENTO[i]} className="lg:col-span-6 lg:col-start-7" />}
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+// O que tem no Wise Hub, em linhas finas, ao lado da tela do Hub
+export function ItensHub({ itens }: { itens: Item[] }) {
+  return (
+    <ul className="border-t border-white/10">
+      {itens.map((x, i) => (
+        <li key={`${i}-${x.titulo}`} className="grid grid-cols-[1.75rem_1fr] gap-x-3 border-b border-white/10 py-5">
+          <Check aria-hidden className="mt-1 h-5 w-5 text-menta-400" />
+          <div className="min-w-0">
+            <h3 className="break-words text-[18px] font-semibold leading-snug">{x.titulo}</h3>
+            {x.texto && <p className="mt-1.5 text-[15px] leading-[1.55] text-neutro-300">{x.texto}</p>}
+          </div>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+// Por que é de graça: os pontos numa coluna e, ao lado, a fala de quem renovou com a Wise
+export function PorQueGratis({ itens }: { itens: Item[] }) {
+  return (
+    <div className={cn(GRADE, "mt-14 grid gap-y-12 lg:mt-20")}>
+      <ul className="border-t border-white/10 lg:col-span-7">
+        {itens.map((x, i) => (
+          <li key={`${i}-${x.titulo}`} className="border-b border-white/10 py-7">
+            <h3 className="break-words text-[20px] font-semibold leading-snug lg:text-[22px]">{x.titulo}</h3>
+            {x.texto && <p className="mt-2 max-w-[52ch] text-[16px] leading-[1.6] text-neutro-300">{x.texto}</p>}
+          </li>
+        ))}
+      </ul>
+      <div className="lg:col-span-4 lg:col-start-9 lg:pt-7">
+        <Citacao fala={FALAS.renovando} />
+      </div>
     </div>
   );
 }
@@ -185,31 +201,11 @@ export function LinhasPilares() {
   );
 }
 
-// Entregas da consultoria em duas colunas, separadas por linhas finas
-export function ListaEntregas({ itens, icones }: { itens: Item[]; icones: ComponentType<{ className?: string }>[] }) {
-  return (
-    <ul className="mt-14 grid gap-x-8 border-t border-white/10 sm:grid-cols-2 lg:mt-20">
-      {itens.map((x, i) => {
-        const Icone = icones[i] ?? Check;
-        return (
-          <li key={`${i}-${x.titulo}`} className="grid grid-cols-[2rem_1fr] gap-x-3 border-b border-white/10 py-7 lg:py-9">
-            <Icone className="mt-1 h-5 w-5 text-neutro-300" aria-hidden />
-            <div className="min-w-0">
-              <h3 className="break-words text-[20px] font-semibold leading-snug lg:text-[22px]">{x.titulo}</h3>
-              {x.texto && <p className="mt-2 max-w-[48ch] text-[16px] leading-[1.6] text-neutro-300">{x.texto}</p>}
-            </div>
-          </li>
-        );
-      })}
-    </ul>
-  );
-}
-
 // O recibo que zera: os valores de referência do diagnóstico e do Hub, a soma riscada e o "pra você"
 export function Recibo({ valores, perfil }: { valores: Valores; perfil: string }) {
   const linhas = [
-    { titulo: "Reunião de diagnóstico e plano de ação", texto: `Cerca de 2 horas, online, com a equipe da Wise Makers, pela Matriz de Governança Comercial 5x5. O plano de ação chega por e-mail em até 2 dias úteis. Para empresas ${perfil}.`, valor: reais(valores.diagnostico) },
-    { titulo: "Wise Hub", texto: "Imersão de mais de 20 horas em quatro módulos, autodiagnóstico, plano de 30, 60 e 90 dias, calculadoras, planilhas e checklists.", valor: reais(valores.hub) },
+    { titulo: "Reunião de diagnóstico e plano de ação", texto: `Cerca de 2 horas, online, com a equipe da Wise Makers, pela Matriz de Governança Comercial 5x5, e o plano de ação para os próximos 6 meses. Para empresas ${perfil}.`, valor: reais(valores.diagnostico) },
+    { titulo: "Wise Hub", texto: "Método Wise em 22 etapas, mais de 20 horas de treinamentos, planejador comercial, calculadoras, planilhas e checklists.", valor: reais(valores.hub) },
   ];
   return (
     <div className="rounded-[20px] bg-card p-6 sm:p-8 lg:p-10">
@@ -334,7 +330,7 @@ export function RankingCases({ cases, nota }: { cases: ResumoCases; nota?: strin
             <p className="font-display text-[88px] font-semibold leading-none tracking-[-0.03em] tabular-nums text-menta-400 lg:text-[120px]">
               {cases.media > 0 ? "+" : ""}{cases.media}%
             </p>
-            <p className="mt-4 text-[19px] font-semibold leading-snug">de faturamento em média, {cases.quantidade === 1 ? "em 1 empresa" : `nas ${cases.quantidade} empresas`}</p>
+            <p className="mt-4 text-[19px] font-semibold leading-snug">de faturamento em média nos cases ao lado</p>
           </>
         )}
         {nota && <p className="mt-4 max-w-[40ch] text-[15px] leading-[1.55] text-neutro-300">{nota}</p>}
@@ -357,20 +353,18 @@ export function RankingCases({ cases, nota }: { cases: ResumoCases; nota?: strin
   );
 }
 
-// Prova da marca: os números dos clientes, os depoimentos em vídeo e a frase de quem viveu o processo.
-// Os números que não estão no banco (lucro e recordes) vêm da página de cases da Wise de 09/12/2026.
+// Prova da marca: exemplos diretos de clientes (sem contar quantas empresas), os depoimentos em vídeo e a fala de quem
+// viveu o processo. Os números que não estão no banco (lucro e mês recorde) vêm da página de cases da Wise de 09/12/2026.
 const PROVAS_FIXAS = [
   { numero: "3x", texto: "o lucro da Florart's Decor em 2026, sobre 2025" },
-  { numero: "4", texto: "empresas bateram o recorde de faturamento mensal durante o trabalho" },
+  { numero: "+105%", texto: "de faturamento na Fusion Alumínios em novembro de 2025, sobre novembro de 2024" },
 ];
 
 export function Depoimentos({ cabeca, cases }: { cabeca: ReactNode; cases: ResumoCases }) {
   const [aberto, setAberto] = useState<Depoimento | null>(null);
-  const maior = [...cases.itens].sort((a, b) => Number(b.crescimento) - Number(a.crescimento))[0];
-  const cresceram = cases.itens.filter((c) => Number(c.crescimento) > 0).length;
+  const maiores = [...cases.itens].sort((a, b) => Number(b.crescimento) - Number(a.crescimento)).slice(0, 2);
   const provas = [
-    ...(cases.itens.length ? [{ numero: `${cresceram} de ${cases.itens.length}`, texto: "empresas B2B faturaram mais no período com a Wise" }] : []),
-    ...(maior ? [{ numero: percentualCase(Number(maior.crescimento)), texto: `de faturamento na ${maior.empresa}, de ${maior.periodo}` }] : []),
+    ...maiores.map((c) => ({ numero: percentualCase(Number(c.crescimento)), texto: `de faturamento na ${c.empresa}, de ${c.periodo}` })),
     ...PROVAS_FIXAS,
   ];
   return (
@@ -416,12 +410,9 @@ export function Depoimentos({ cabeca, cases }: { cabeca: ReactNode; cases: Resum
         ))}
       </ul>
 
-      <figure className="mt-20 lg:mt-28 lg:grid lg:grid-cols-12 lg:gap-x-8">
-        <blockquote className="font-display text-[30px] font-semibold leading-[1.15] tracking-[-0.02em] lg:col-span-9 lg:col-start-2 lg:text-[44px]">
-          <span className="-ml-[0.45em]">“</span>Loucura é esperar resultados diferentes fazendo sempre as mesmas coisas.”
-        </blockquote>
-        <figcaption className="mt-6 text-[15px] text-neutro-300 lg:col-span-9 lg:col-start-2">João Vitor, sócio e gerente comercial do Grupo Protectpool</figcaption>
-      </figure>
+      <div className={cn(GRADE, "mt-20 lg:mt-28")}>
+        <Citacao fala={FALAS.recorde} grande className="lg:col-span-9 lg:col-start-2" />
+      </div>
 
       <Dialog open={!!aberto} onOpenChange={(v) => !v && setAberto(null)}>
         <DialogContent className="w-[min(400px,calc(100vw-2rem))] max-w-none gap-0 overflow-hidden rounded-[14px] border-white/10 bg-neutro-1000 p-0">
