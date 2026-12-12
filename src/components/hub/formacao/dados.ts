@@ -132,6 +132,16 @@ export function embedVideo(link: string | null | undefined): string | null {
       const m = u.pathname.match(/^\/(?:share|embed)\/([\w-]+)/);
       if (m) return `https://www.loom.com/embed/${m[1]}`;
     }
+    // Aulas gravadas no Google Drive (arquivo compartilhado por link) e insights curtos do Instagram
+    if (host === "drive.google.com") {
+      const m = u.pathname.match(/^\/file\/d\/([\w-]+)/);
+      const id = m?.[1] ?? (u.pathname === "/open" ? u.searchParams.get("id") : null);
+      if (id && /^[\w-]+$/.test(id)) return `https://drive.google.com/file/d/${id}/preview`;
+    }
+    if (host === "instagram.com") {
+      const m = u.pathname.match(/^\/(p|reel|tv)\/([\w-]+)/);
+      if (m) return `https://www.instagram.com/${m[1]}/${m[2]}/embed/`;
+    }
   } catch {
     return null;
   }

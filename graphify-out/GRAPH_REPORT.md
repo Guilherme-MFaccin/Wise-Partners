@@ -1,7 +1,7 @@
 # Graph Report - wise-partners  (2026-12-12)
 
 ## Corpus Check
-- 520 files · ~654,497 words
+- 520 files · ~654,554 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 12 file(s) not represented in the graph (top: (none) 4, .bat 3, .command 2)
 
@@ -11,7 +11,7 @@
 - Token cost: 751,460 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `59001506`
+- Built from commit: `bc91b15d`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -753,15 +753,15 @@ Nodes (4): linkCertificado(), dataExtenso(), BlocoCertificado(), Certificado()
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `Button` connect `Button` to `react`, `FormularioCadastro.tsx`, `EditorPlano.tsx`, `ErroCarga`, `SelectContent`, `ParceiroLayout.tsx`, `NavegacaoSecoes.tsx`, `MinhaEmpresa.tsx`, `toastErro`, `useAuth`, `app/Tarefas.tsx`, `ContratoPadrao.tsx`, `Rotas do App`, `Pilula`, `programa/VerComo.tsx`, `AceitarTermos.tsx`, `funil.ts`, `empresa/dados.ts`, `AppLayout.tsx`, `AbaOnboarding.tsx`, `react-router-dom`, `Conteudos.tsx`, `oportunidades/dados.ts`, `LandingParceiros.tsx`, `AvatarEmpresa`, `Mensagens.tsx`, `dataExtenso`, `BotaoGrupo.tsx`, `Pilula`, `Reprodutor.tsx`, `SugestaoIA`, `formulario.ts`, `formacao/dados.ts`, `AbaOnboarding.tsx`, `AbaDiagnostico.tsx`, `mensagens/dados.ts`, `AbaPlano.tsx`, `cn`, `LandingCliente.tsx`, `TrocarSenha.tsx`, `Catalogo.tsx`, `Empresas.tsx`, `tarefas/Visoes.tsx`, `Campanhas.tsx`, `ParceiroBusca.tsx`, `PaginaRfp.tsx`, `oggOpus.ts`, `PorEmpresa.tsx`, `AutoavaliacaoTela.tsx`?**
-  _High betweenness centrality (0.075) - this node is a cross-community bridge._
+  _High betweenness centrality (0.053) - this node is a cross-community bridge._
 - **Are the 89 inferred relationships involving `toastErro()` (e.g. with `CicloCard()` and `EventoFinalDialog()`) actually correct?**
   _`toastErro()` has 89 INFERRED edges - model-reasoned connections that need verification._
 - **What connects `RFC-6716`, `DATABASE_URL`, `@playwright/mcp` to the rest of the system?**
   _60 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `react` be split into smaller, more focused modules?**
   _Cohesion score 0.06966509231429799 - nodes in this community are weakly interconnected._
-- **Why does `IndicacaoLink()` connect `Button` to `react`, `TrocarSenha.tsx`, `cadastro-parceiro/index.ts`?**
-  _High betweenness centrality (0.056) - this node is a cross-community bridge._
+- **Why does `cn()` connect `cn` to `react`, `FormularioCadastro.tsx`, `EditorPlano.tsx`, `ErroCarga`, `SelectContent`, `marca.ts`, `NavegacaoSecoes.tsx`, `MinhaEmpresa.tsx`, `toastErro`, `ParceiroLayout.tsx`, `useAuth`, `Button`, `app/Tarefas.tsx`, `Pilula`, `navegacao.ts`, `AceitarTermos.tsx`, `programa/VerComo.tsx`, `tema.ts`, `funil.ts`, `Resultados.tsx`, `empresa/dados.ts`, `Plano.tsx`, `AbaOnboarding.tsx`, `react-router-dom`, `AppLayout.tsx`, `oportunidades/dados.ts`, `Leitor.tsx`, `AvatarEmpresa`, `Estado`, `Mensagens.tsx`, `BotaoGrupo.tsx`, `dataExtenso`, `Pilula`, `gestao/formato.ts`, `Reprodutor.tsx`, `formulario.ts`, `ParceiroLayout.tsx`, `formacao/dados.ts`, `AbaOnboarding.tsx`, `AbaDiagnostico.tsx`, `calculadoras.ts`, `AbaPlano.tsx`, `LandingCliente.tsx`, `TrocarSenha.tsx`, `LandingParceiros.tsx`, `Catalogo.tsx`, `Empresas.tsx`, `tarefas/Visoes.tsx`, `Campanhas.tsx`, `ParceiroBusca.tsx`, `chart.tsx`, `trilha.ts`, `Bolha.tsx`, `PorEmpresa.tsx`, `AutoavaliacaoTela.tsx`?**
+  _High betweenness centrality (0.052) - this node is a cross-community bridge._
 - **Should `public.tarefas` be split into smaller, more focused modules?**
   _Cohesion score 0.062310949788263764 - nodes in this community are weakly interconnected._
 
