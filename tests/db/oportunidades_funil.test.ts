@@ -21,8 +21,9 @@ describe("Leads Wise", () => {
       const id = await oportunidade(q, "parceiro_para_grupo", "Clínica Sorriso");
       expect((await q.um("select etapa from public.indicacoes where id = $1", [id])).etapa).toBe("em_contato");
       let t = await abertas(q, id);
-      expect(t.map((x: any) => x.titulo)).toEqual(["Fazer o primeiro contato com Clínica Sorriso", "Agendar o diagnóstico com Clínica Sorriso"]);
-      expect(t[0]).toMatchObject({ tipo: "oportunidade", responsavel_id: U.parcerias });
+      // As duas nascem no mesmo instante: a ordem entre elas não é garantida
+      expect(t.map((x: any) => x.titulo).sort()).toEqual(["Agendar o diagnóstico com Clínica Sorriso", "Fazer o primeiro contato com Clínica Sorriso"]);
+      expect(t.find((x: any) => x.titulo.startsWith("Fazer o primeiro contato"))).toMatchObject({ tipo: "oportunidade", responsavel_id: U.parcerias });
 
       // A data do diagnóstico no lead leva para Diagnóstico: preparar, confirmar na véspera e conduzir no dia
       await q.como(U.parcerias);

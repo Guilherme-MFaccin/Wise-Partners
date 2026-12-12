@@ -5,14 +5,14 @@ import { PainelAvisos } from "@/components/comum/PainelAvisos";
 import { useAuth } from "@/hooks/useAuth";
 import { AvisoSenhaProvisoria } from "@/components/conta/AvisoSenhaProvisoria";
 import { useNaoLidas } from "@/hooks/useNotificacoes";
-import { Logo } from "@/components/comum/Logo";
+import { LogoMarca, useMarcaDoPortal } from "@/components/layout/MarcaParceiro";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger, SheetTitle } from "@/components/ui/sheet";
 import { cn } from "@/lib/utils";
 import { useRolou } from "@/hooks/useRolou";
 import { useMeuParceiro } from "@/components/portal/dados";
 import { useComunicadosNaoLidos, usePlanoOnboarding } from "@/components/portal/dadosV2";
-import { ORDEM_MEMBRO, SECOES_PARCEIRO, type AbaParceiro } from "@/lib/navegacao";
+import { ORDEM_MEMBRO, SECOES_EMPRESA_HUB, SECOES_PARCEIRO, type AbaParceiro } from "@/lib/navegacao";
 import { useAcessoHub, usePedidosAbertos } from "@/components/catalogo/dados";
 import { BarraAbas, MenuSecoes, filtrarSecoes } from "@/components/layout/Navegacao";
 import { useTemRfp } from "@/components/rfp/funil";
@@ -30,13 +30,20 @@ export function useSecoes() {
   const a = hub.data;
   const membro = !!a && !a.parceiroPrograma;
   const verHub = (x: AbaParceiro) => x.hub === "ver" ? true : x.hub === "ofertar" ? !!a?.ofertar : !!(a?.ver || a?.ofertar);
+  const empresaHub = !!a?.cliente_hub;
+  const comPlano = empresaHub || !!a?.tem_plano;
   const secoes = filtrarSecoes(SECOES_PARCEIRO, (x: AbaParceiro) => {
     if (x.rfp && !temRfp) return false;
+    if (x.livre) return true;
+    if (empresaHub && x.to === "/parceiro") return true;
+    if (x.plano) return comPlano;
+    if (x.empresaHub) return empresaHub;
     if (x.hub) return verHub(x);
     if (x.indicar && !a?.indicar) return false;
     if (membro) return !!x.membro;
     return (!x.responsavel || !!perfil?.is_responsavel_parceiro) && (!x.onboarding || temPlano) && (!x.comercial || comercial);
   });
+  if (empresaHub) return secoes.filter((x) => SECOES_EMPRESA_HUB.includes(x.id)).sort((x, y) => SECOES_EMPRESA_HUB.indexOf(x.id) - SECOES_EMPRESA_HUB.indexOf(y.id));
   if (!membro) return secoes;
   return [...secoes].sort((x, y) => ORDEM_MEMBRO.indexOf(x.id) - ORDEM_MEMBRO.indexOf(y.id));
 }
@@ -71,9 +78,12 @@ export function ParceiroLayout() {
   const { perfil, sair } = useAuth();
   const navigate = useNavigate();
   const [menu, setMenu] = useState(false);
+  // A empresa que veio pelo link de um parceiro não está na Comunidade: o selo "Comunidade Wise Partners" não vale para ela
+  const empresaHub = !!useAcessoHub().data?.cliente_hub;
   const rolou = useRolou();
   const hub = useAcessoHub();
   const ehMembroSemParceria = !!hub.data && !hub.data.parceiroPrograma;
+  const marca = useMarcaDoPortal();
   const rodape = (
     <div className="borda-material shrink-0 border-t pt-4">
       <Link to="/parceiro/conta" onClick={() => setMenu(false)} className="pressionavel flex items-center gap-2 rounded-[10px] px-2 py-1.5 hover:bg-white/5">
@@ -92,8 +102,8 @@ export function ParceiroLayout() {
     <div className="min-h-screen lg:grid lg:grid-cols-[250px_1fr]">
       <aside className="material-lateral borda-material sticky top-0 hidden h-screen flex-col gap-4 border-r p-4 lg:flex">
         <Link to="/parceiro" className="block shrink-0 px-2 pt-1">
-          <Logo />
-          <p className="mt-1 text-xs font-semibold uppercase tracking-wider text-menta-400">Comunidade Wise Partners</p>
+          <LogoMarca marca={marca} />
+          {!marca && !empresaHub && <p className="mt-1 text-xs font-semibold uppercase tracking-wider text-menta-400">Comunidade Wise Partners</p>}
         </Link>
         <div className="-mx-1 min-h-0 flex-1 overflow-y-auto px-1">
           <Navegacao />
@@ -107,14 +117,14 @@ export function ParceiroLayout() {
               <SheetTrigger asChild><Button variant="ghost" size="icon" aria-label="Menu"><Menu /></Button></SheetTrigger>
               <SheetContent side="left" className="flex w-72 flex-col gap-4 bg-neutro-900 p-4">
                 <SheetTitle className="sr-only">Menu</SheetTitle>
-                <Logo className="shrink-0" />
+                <LogoMarca marca={marca} className="shrink-0" />
                 <div className="-mx-1 min-h-0 flex-1 overflow-y-auto px-1">
                   <Navegacao onNavegar={() => setMenu(false)} />
                 </div>
                 {rodape}
               </SheetContent>
             </Sheet>
-            <Logo className="h-6" />
+            <LogoMarca marca={marca} className="h-6" />
           </div>
           <PainelAvisos comunicados={ehMembroSemParceria ? undefined : "/parceiro/comunicados"} />
         </header>

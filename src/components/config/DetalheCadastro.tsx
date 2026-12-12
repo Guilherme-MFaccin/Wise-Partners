@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { Mail, MessageCircle, Phone } from "lucide-react";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Pilula } from "@/components/comum/Selos";
-import { FAIXAS_FATURAMENTO } from "@/lib/diagnostico";
+import { rotuloFaixa } from "@/lib/diagnostico";
 import { formatarCnpj } from "@/lib/formato";
 
 // Tudo o que a empresa deixou no formulário da página do portal (29/11/2026): contato, empresa, perfil, origem e aceite.
@@ -71,7 +71,7 @@ export function DetalheCadastro({ c, grupo, fechar, acoes }: { c: CadastroComple
                 <Linha rotulo="Segmento">{c.segmento}</Linha>
                 <Linha rotulo="Categoria">{c.categoria_nome}</Linha>
                 <Linha rotulo="Cidade">{[c.cidade, c.uf].filter(Boolean).join(", ")}</Linha>
-                <Linha rotulo="Faturamento">{FAIXAS_FATURAMENTO.find((f) => f.valor === c.faturamento)?.rotulo ?? c.faturamento}</Linha>
+                <Linha rotulo="Faturamento">{rotuloFaixa(c.faturamento)}</Linha>
                 <Linha rotulo="Vendedores">{c.vendedores ?? null}</Linha>
                 <Linha rotulo="Clientes ativos">{c.clientes_ativos ?? null}</Linha>
               </Grupo>

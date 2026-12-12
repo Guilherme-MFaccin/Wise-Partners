@@ -1,5 +1,5 @@
 import {
-  Award, BarChart3, ClipboardList, GraduationCap, Store, Handshake, Home, ListChecks, MessageCircle, Send, Settings2, UserPlus, type LucideIcon,
+  Award, BarChart3, Building2, ClipboardList, GraduationCap, Store, Handshake, Home, ListChecks, MessageCircle, Send, Settings2, Target, UserPlus, type LucideIcon,
 } from "lucide-react";
 
 // Arquitetura do portal (v4, 28/11/2026, formulário de simplificação): menos seções, poucas abas, só o que se usa toda semana.
@@ -55,8 +55,24 @@ export const SECOES_INTERNAS: SecaoNav[] = [
   },
   {
     // Time do grupo (30/11/2026): as aulas Como vender a Wise Makers. A Gestão edita as aulas em Ajustes, Capacitação.
-    id: "formacao", rotulo: "Formação", icone: GraduationCap, descricao: "Como apresentar e indicar a Wise Makers",
-    abas: [{ to: "/app/formacao", rotulo: "Formação", papeis: TIME }],
+    id: "formacao", rotulo: "Formação", icone: GraduationCap, descricao: "Como apresentar a Wise Makers e o conteúdo que as empresas estudam",
+    abas: [
+      { to: "/app/formacao", rotulo: "Como vender", papeis: TIME, exato: true },
+      // 11/12/2026: as aulas, o Método Wise e as ferramentas do antigo Wise Hub, as mesmas que as empresas veem
+      { to: "/app/formacao/aulas", rotulo: "Aulas", papeis: GESTAO_E_TIME, prefixos: ["/app/formacao/aulas/"] },
+      { to: "/app/formacao/metodo", rotulo: "Método Wise", papeis: GESTAO_E_TIME },
+      { to: "/app/formacao/ferramentas", rotulo: "Ferramentas", papeis: GESTAO_E_TIME, prefixos: ["/app/formacao/ferramentas/"] },
+    ],
+  },
+  {
+    // 11/12/2026: as empresas da área do cliente (Wise Hub integrado): quem fez o diagnóstico com a Wise e quem montou o plano
+    // sozinho pelo formulário guiado, o conteúdo que elas estudam e o roteiro e os prompts do diagnóstico.
+    id: "hub", rotulo: "Empresas clientes", icone: Building2, descricao: "Empresas com plano de ação no portal, conteúdo e método do diagnóstico",
+    abas: [
+      { to: "/app/hub/empresas", rotulo: "Empresas", papeis: GESTAO_E_TIME },
+      { to: "/app/hub/conteudos", rotulo: "Conteúdos", papeis: GESTAO, prefixos: ["/app/hub/conteudos/"] },
+      { to: "/app/hub/roteiro", rotulo: "Roteiro e prompts", papeis: GESTAO },
+    ],
   },
   {
     // 09/12/2026: Leads Wise (o que os parceiros trazem para a Wise fechar, pelo caminho do Diagnóstico Comercial 360),
@@ -93,8 +109,11 @@ export function inicioInterno(papeis: string[]) {
 // `comercial` (só parceria comercial), `hub` (abas do Catálogo, pelo acesso do banco), `membro` (aba que a empresa sem parceria
 // também vê: cliente do grupo ou empresa cadastrada na comunidade), `indicar` (só com o link liberado: parceiro ou cliente confirmado), `rfp` (só quando a empresa tem um RFP, como cliente ou fornecedora).
 // Para quem não é parceiro, o Catálogo vem primeiro e as seções usam `rotuloMembro`.
+// `plano`: só para empresa com plano de ação (cliente_hub ou plano publicado); `empresaHub`: só para a empresa que veio pelo link de um
+// parceiro (cliente_hub); `livre`: todo mundo da área logada vê (Formação e Ferramentas, sem custo para ninguém).
 export type AbaParceiro = Aba & {
   responsavel?: boolean; onboarding?: boolean; comercial?: boolean; contador?: "comunicados" | "notificacoes" | "pedidos"; hub?: "ver" | "ofertar" | "pedidos"; membro?: boolean; indicar?: boolean; rfp?: boolean;
+  plano?: boolean; empresaHub?: boolean; livre?: boolean;
 };
 export type SecaoParceiro = Omit<SecaoNav, "abas"> & { abas: AbaParceiro[]; rotuloMembro?: string };
 
@@ -102,6 +121,27 @@ export const SECOES_PARCEIRO: SecaoParceiro[] = [
   {
     id: "inicio", rotulo: "Início", icone: Home, descricao: "O que fazer agora",
     abas: [{ to: "/parceiro", rotulo: "Início", exato: true }],
+  },
+  {
+    // 11/12/2026: o plano de ação de 3 meses e as tarefas que saem dele (antigo Wise Hub)
+    id: "plano", rotulo: "Meu plano", icone: Target, descricao: "O plano de 3 meses e as tarefas de cada semana",
+    abas: [
+      { to: "/parceiro/plano", rotulo: "Plano", membro: true, plano: true },
+      { to: "/parceiro/tarefas", rotulo: "Tarefas", membro: true, plano: true },
+    ],
+  },
+  {
+    // 11/12/2026: aulas, Método Wise e ferramentas do antigo Wise Hub, livres para todas as empresas da área logada
+    id: "formacao", rotulo: "Formação", icone: GraduationCap, descricao: "Aulas, o Método Wise e as ferramentas de cálculo",
+    abas: [
+      { to: "/parceiro/formacao", rotulo: "Aulas", livre: true, prefixos: ["/parceiro/formacao/"] },
+      { to: "/parceiro/formacao/metodo", rotulo: "Método Wise", livre: true },
+      { to: "/parceiro/ferramentas", rotulo: "Ferramentas", livre: true, prefixos: ["/parceiro/ferramentas/"] },
+    ],
+  },
+  {
+    id: "empresa", rotulo: "Minha empresa", icone: Building2, descricao: "Dados da empresa, autoavaliação e quem trouxe você",
+    abas: [{ to: "/parceiro/empresa", rotulo: "Minha empresa", membro: true, empresaHub: true }],
   },
   {
     // 09/12/2026: o pedido de RFP do cliente e a participação do fornecedor (só aparece para quem tem um)
@@ -137,7 +177,9 @@ export const SECOES_PARCEIRO: SecaoParceiro[] = [
 
 // Ordem para a empresa da comunidade (com ou sem o selo de cliente do grupo): o RFP (quando tem), a Comunidade, depois Indicar.
 // Notificações e comunicados ficam no sino do topo.
-export const ORDEM_MEMBRO = ["rfp", "catalogo", "oportunidades"];
+export const ORDEM_MEMBRO = ["plano", "rfp", "catalogo", "oportunidades", "formacao", "empresa"];
+// Empresa que veio pelo link de um parceiro (antigo Wise Hub): plano, formação e a empresa; sem Comunidade nem Indicar
+export const SECOES_EMPRESA_HUB = ["inicio", "plano", "formacao", "empresa", "rfp"];
 
 // A aba ativa é a de caminho mais específico que casa com a URL
 export function casaAba(aba: Aba, caminho: string) {

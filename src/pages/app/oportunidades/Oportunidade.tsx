@@ -1,11 +1,16 @@
 import { useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useParams, useSearchParams } from "react-router-dom";
 import { CalendarClock, ChevronLeft, CircleAlert, ClipboardList, ExternalLink, Loader2, MessageCircle, MessageCirclePlus, Plus, Users } from "lucide-react";
 import { toast } from "sonner";
+import { useQuery } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { Cabecalho } from "@/components/comum/Cabecalho";
 import { Carregando, ErroCarga, Vazio } from "@/components/comum/Estados";
 import { Pilula } from "@/components/comum/Selos";
+import { Segmentado } from "@/components/comum/Visoes";
+import { AbaDiagnostico } from "@/components/hub/consultoria/AbaDiagnostico";
+import { AbaPlano } from "@/components/hub/consultoria/AbaPlano";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
@@ -27,12 +32,31 @@ import { cn } from "@/lib/utils";
 // Um lead (07/12/2026, Leads Wise desde 09/12/2026): o cartão do possível cliente, a etapa e as datas que movem as tarefas
 // (diagnóstico, dados combinados, apresentação do plano), os próximos passos, o histórico com os anexos e o grupo de
 // WhatsApp do cliente e do parceiro, para entrar e seguir a conversa.
+// 11/12/2026 (Hub no portal): nos Leads Wise, as abas Diagnóstico (roteiro, Matriz 5x5, dados recebidos e transcrição) e
+// Plano (geração pela IA, revisão, publicação e mensagens de acompanhamento). O endereço guarda a aba (?aba=plano).
+type AbaLead = "resumo" | "diagnostico" | "plano";
+const ABAS_LEAD: { id: AbaLead; rotulo: string }[] = [
+  { id: "resumo", rotulo: "Resumo" }, { id: "diagnostico", rotulo: "Diagnóstico" }, { id: "plano", rotulo: "Plano" },
+];
+
 export default function Oportunidade() {
   const { id } = useParams();
   const { isInterno, isParcerias } = useAuth();
   const consulta = useOportunidade(id);
   const [dados, setDados] = useState(false);
   const troca = useTrocaDeEtapa();
+  const [params, setParams] = useSearchParams();
+  const [ligandoGrupo, setLigandoGrupo] = useState(false);
+  // O time não lê a tabela de grupos (RLS só da Gestão): o banco diz se o lead tem grupo ligado
+  const grupoTimeQ = useQuery({
+    enabled: !!id && isInterno && !isParcerias,
+    queryKey: ["grupo-do-lead", id],
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc("grupo_do_lead" as any, { p_indicacao: id } as any);
+      if (error) throw error;
+      return (data ?? null) as { nome: string | null; convite: string | null } | null;
+    },
+  });
 
   if (!isInterno) return <div><Cabecalho titulo="Oportunidade" /><Vazio titulo="Sem permissão">Só a equipe da Wise vê as oportunidades.</Vazio></div>;
   if (consulta.isLoading) return <Carregando texto="Carregando a oportunidade" />;
@@ -45,6 +69,14 @@ export default function Oportunidade() {
   const cliente = o.cliente?.razao_social ?? "Cliente";
   const dias = diasNaEtapa(o);
   const valor = Number(o.valor_total ?? o.valor_base) || 0;
+  const wise = funil === "wise";
+  const pedida = params.get("aba") as AbaLead | null;
+  const aba: AbaLead = wise && pedida && ABAS_LEAD.some((a) => a.id === pedida) ? pedida : "resumo";
+  const irPara = (a: AbaLead) => setParams(a === "resumo" ? {} : { aba: a }, { replace: true });
+  // A Gestão lê os grupos ligados direto; o resto do time pergunta ao banco. Se a consulta falhar, o grupo fica
+  // "não sabido" (undefined) e o envio confere no banco.
+  const grupoCliente = isParcerias ? gruposDoLead(o).find((g) => g.tipo === "grupo") ?? null
+    : grupoTimeQ.isSuccess ? grupoTimeQ.data : undefined;
 
   return (
     <div>
@@ -57,6 +89,22 @@ export default function Oportunidade() {
           : `Como está a venda de ${o.parceiro?.nome_fantasia ?? "parceiro"} para ${cliente}, e o que a Wise precisa acompanhar?`}
         acoes={<Button variant="outline" onClick={() => setDados(true)}><ClipboardList /> Dados da indicação</Button>} />
 
+      {wise && (
+        <Segmentado<AbaLead> rotulo="Partes do lead" opcoes={ABAS_LEAD} valor={aba} onChange={irPara}
+          className="-mt-3 mb-5 w-full sm:inline-flex sm:w-auto sm:[&>button]:min-w-[7.5rem]" />
+      )}
+
+      {aba === "diagnostico" && <AbaDiagnostico indicacaoId={o.id} dataReuniao={o.data_reuniao} grupo={grupoCliente} />}
+      {aba === "plano" && (
+        <AbaPlano indicacaoId={o.id} cliente={cliente} grupo={grupoCliente} irParaDiagnostico={() => irPara("diagnostico")}
+          aoLigarGrupo={isParcerias ? () => setLigandoGrupo(true) : undefined} />
+      )}
+      {isParcerias && ligandoGrupo && (
+        <GrupoDoLeadDialog aberto onOpenChange={(v) => { if (!v) { setLigandoGrupo(false); consulta.refetch(); } }}
+          lead={{ id: o.id, cliente: o.cliente, grupos: gruposDoLead(o) }} />
+      )}
+
+      {aba === "resumo" && (
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_22rem]">
         <div className="order-2 min-w-0 space-y-5 lg:order-1">
           <FichaCliente id={o.id} podeEditar={isParcerias} />
@@ -97,6 +145,7 @@ export default function Oportunidade() {
           <TarefasOportunidade o={o} podeEditar={isParcerias} />
         </aside>
       </div>
+      )}
 
       {troca.dialogo}
       <DetalheIndicacao id={dados ? o.id : null} onOpenChange={(a) => { if (!a) { setDados(false); consulta.refetch(); } }} />

@@ -62,6 +62,22 @@ const PRegras = lazy(() => import("@/pages/parceiro/Regras"));
 const PContrato = lazy(() => import("@/pages/parceiro/Contrato"));
 const PComunicados = lazy(() => import("@/pages/parceiro/Comunicados"));
 
+// 11/12/2026: antigo Wise Hub integrado (área da empresa, formação, ferramentas e as telas da Wise)
+const HPlano = lazy(() => import("@/pages/parceiro/hub/Plano"));
+const HTarefas = lazy(() => import("@/pages/parceiro/hub/Tarefas"));
+const HMinhaEmpresa = lazy(() => import("@/pages/parceiro/hub/MinhaEmpresa"));
+const HFormacao = lazy(() => import("@/pages/parceiro/hub/Formacao"));
+const HConteudo = lazy(() => import("@/pages/parceiro/hub/Conteudo"));
+const HTrilha = lazy(() => import("@/pages/parceiro/hub/Trilha"));
+const HMetodo = lazy(() => import("@/pages/parceiro/hub/Metodo"));
+const HFerramentas = lazy(() => import("@/pages/parceiro/hub/Ferramentas"));
+const HFerramenta = lazy(() => import("@/pages/parceiro/hub/Ferramenta"));
+const HEmpresas = lazy(() => import("@/pages/app/hub/Empresas"));
+const HConteudos = lazy(() => import("@/pages/app/hub/Conteudos"));
+const HRoteiro = lazy(() => import("@/pages/app/hub/Roteiro"));
+const Certificado = lazy(() => import("@/pages/publico/Certificado"));
+const FormularioEmpresa = lazy(() => import("@/pages/publico/FormularioEmpresa"));
+
 const PaginaRfp = lazy(() => import("@/pages/publico/PaginaRfp"));
 const IndicacaoLink = lazy(() => import("@/pages/publico/IndicacaoLink"));
 const LandingParceiros = lazy(() => import("@/pages/publico/LandingParceiros"));
@@ -125,6 +141,8 @@ export default function App() {
                 <Route path="/comunidade/cadastro" element={<Navigate to="/parceiros#cadastro" replace />} />
                 <Route path="/comunidade/termo" element={<TextoLegalParceiros qual="uso" />} />
                 <Route path="/c/:codigo" element={<LandingCliente />} />
+                <Route path="/c/:codigo/plano" element={<FormularioEmpresa />} />
+                <Route path="/certificado/:codigo" element={<Certificado />} />
                 <Route path="/parceiros/termo" element={<TextoLegalParceiros qual="termo" />} />
                 <Route path="/parceiros/privacidade" element={<TextoLegalParceiros qual="privacidade" />} />
                 <Route path="/app" element={<Protegida publico="interno"><AppLayout /></Protegida>}>
@@ -134,6 +152,16 @@ export default function App() {
                   <Route path="comunidade/:id" element={<PParceiroComunidade interno />} />
                   <Route path="links" element={<Navigate to="/app/formacao" replace />} />
                   <Route path="formacao" element={<Formacao />} />
+                  <Route path="formacao/aulas" element={<HFormacao />} />
+                  <Route path="formacao/aulas/trilha/:slug" element={<HTrilha />} />
+                  <Route path="formacao/aulas/:slug" element={<HConteudo />} />
+                  <Route path="formacao/metodo" element={<HMetodo />} />
+                  <Route path="formacao/ferramentas" element={<HFerramentas />} />
+                  <Route path="formacao/ferramentas/:slug" element={<HFerramenta />} />
+                  <Route path="hub" element={<Navigate to="/app/hub/empresas" replace />} />
+                  <Route path="hub/empresas" element={<HEmpresas />} />
+                  <Route path="hub/conteudos" element={<HConteudos />} />
+                  <Route path="hub/roteiro" element={<HRoteiro />} />
                   <Route path="conversas" element={<Conversas />} />
                   <Route path="mensagens" element={<Mensagens />} />
                   <Route path="conversas/clientes" element={<Mensagens clientes />} />
@@ -189,6 +217,15 @@ export default function App() {
                   <Route path="comunicados" element={<PComunicados />} />
                   <Route path="indicacoes" element={<PIndicacoes />} />
                   <Route path="rfp" element={<PRfp />} />
+                  <Route path="plano" element={<HPlano />} />
+                  <Route path="tarefas" element={<HTarefas />} />
+                  <Route path="empresa" element={<HMinhaEmpresa />} />
+                  <Route path="formacao" element={<HFormacao />} />
+                  <Route path="formacao/metodo" element={<HMetodo />} />
+                  <Route path="formacao/trilha/:slug" element={<HTrilha />} />
+                  <Route path="formacao/:slug" element={<HConteudo />} />
+                  <Route path="ferramentas" element={<HFerramentas />} />
+                  <Route path="ferramentas/:slug" element={<HFerramenta />} />
                   {[["rfps", "/parceiro/rfp"], ["ranking", "/parceiro"], ["pesquisa", "/parceiro"], ["cruzamento", "/parceiro"], ["ofertas", "/parceiro/ficha"],
                     ["nivel", "/parceiro/regras"], ["parceria", "/parceiro"], ["acoes", "/parceiro"], ["contrapartidas", "/parceiro"], ["materiais", "/parceiro/capacitacao"], ["usuarios", "/parceiro"]]
                     .map(([de, para]) => <Route key={de} path={de} element={<Navigate to={para} replace />} />)}

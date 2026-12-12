@@ -50,7 +50,9 @@ export default {
         // Cores que acompanham o tema (claro e escuro): ver src/index.css
         white: "rgb(var(--tinta) / <alpha-value>)",
         menta: {
-          900: "#0d4d37", 800: "#0a6b48", 700: "#00905e", 600: "#00b877", 500: "#00e193",
+          900: "#0d4d37", 800: "#0a6b48", 700: "#00905e",
+          // 500 e 600 trocam pela cor do parceiro no white label (src/lib/marca.ts); sem parceiro ficam no verde menta
+          600: "rgb(var(--m-600, 0 184 119) / <alpha-value>)", 500: "rgb(var(--m-500, 0 225 147) / <alpha-value>)",
           400: "rgb(var(--m-400) / <alpha-value>)", 300: "rgb(var(--m-300) / <alpha-value>)",
           200: "rgb(var(--m-200) / <alpha-value>)", 100: "#c3fbe2",
         },

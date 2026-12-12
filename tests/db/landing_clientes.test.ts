@@ -36,16 +36,20 @@ describe("Página do cliente do parceiro", () => {
       await q.falha("select public.garantir_link_cliente($1)", [P.D]);
     }));
 
-  it("no ICP libera a agenda; fora do ICP vai para o autodiagnóstico", () =>
+  it("no perfil (a partir de 130 mil) vira lead com tarefa de contato; fora do perfil vai para o formulário guiado", () =>
     transacao(async (q) => {
       const c = await link(q);
-      await q.sql("update public.config_landing_cliente set agenda_url = 'https://calendar.app.google/teste' where id = 1");
-      const icp = (await q.um("select public.cadastrar_cliente_parceiro($1::jsonb) as r", [JSON.stringify(dados(c))])).r;
-      expect(icp).toMatchObject({ icp: true, agenda_url: "https://calendar.app.google/teste", parceiro: "Parceiro Alfa" });
-      const fora = (await q.um("select public.cadastrar_cliente_parceiro($1::jsonb) as r", [JSON.stringify(dados(c, { vendedores: "2" }))])).r;
-      expect(fora).toMatchObject({ icp: false, agenda_url: null });
-      const s = await q.sql("select caminho, status from public.cadastros_cliente where parceiro_id = $1 order by vendedores desc", [P.A]);
-      expect(s).toEqual([{ caminho: "agenda", status: "agenda_liberada" }, { caminho: "autodiagnostico", status: "cadastrado" }]);
+      const icp = (await q.um("select public.cadastrar_cliente_parceiro($1::jsonb) as r", [JSON.stringify(dados(c, { vendedores: "0" }))])).r;
+      expect(icp).toMatchObject({ icp: true, caminho: "lead", parceiro: "Parceiro Alfa" });
+      const lead = await q.um("select id, etapa from public.indicacoes where cadastro_id = $1", [icp.id]);
+      expect(lead.etapa).toBe("em_contato");
+      expect((await q.um("select count(*)::int n from public.tarefas where indicacao_id = $1 and chave_regra like '%contato'", [lead.id])).n).toBe(1);
+      const fora = (await q.um("select public.cadastrar_cliente_parceiro($1::jsonb) as r",
+        [JSON.stringify(dados(c, { faturamento_faixa: "ate_130k", cnpj: "22.333.444/0001-81" }))])).r;
+      expect(fora).toMatchObject({ icp: false, caminho: "solo" });
+      expect(await q.sql("select 1 from public.indicacoes where cadastro_id = $1", [fora.id])).toEqual([]);
+      const s = await q.sql("select caminho, status from public.cadastros_cliente where parceiro_id = $1 order by caminho", [P.A]);
+      expect(s).toEqual([{ caminho: "lead", status: "cadastrado" }, { caminho: "solo", status: "formulario" }]);
       expect((await q.um("select count(*)::int n from public.notificacoes where tipo = 'cliente_link'")).n).toBeGreaterThan(0);
     }));
 
@@ -57,13 +61,13 @@ describe("Página do cliente do parceiro", () => {
       expect(r.icp).toBe(false);
     }));
 
-  it("recusa link inválido, sem aceite, CNPJ inválido e campos vazios", () =>
+  it("recusa link inválido, sem aceite, CNPJ inválido e campo obrigatório vazio (o desafio é opcional desde 11/12/2026)", () =>
     transacao(async (q) => {
       const c = await link(q);
       await q.falha("select public.cadastrar_cliente_parceiro($1::jsonb)", [JSON.stringify(dados("naoexiste"))]);
       await q.falha("select public.cadastrar_cliente_parceiro($1::jsonb)", [JSON.stringify(dados(c, { aceite_privacidade: false }))]);
       await q.falha("select public.cadastrar_cliente_parceiro($1::jsonb)", [JSON.stringify(dados(c, { cnpj: "123" }))]);
-      await q.falha("select public.cadastrar_cliente_parceiro($1::jsonb)", [JSON.stringify(dados(c, { desafio: " " }))]);
+      await q.falha("select public.cadastrar_cliente_parceiro($1::jsonb)", [JSON.stringify(dados(c, { empresa: " " }))]);
       await q.falha("select public.cadastrar_cliente_parceiro($1::jsonb)", [JSON.stringify(dados(c, { faturamento_faixa: "x" }))]);
     }));
 

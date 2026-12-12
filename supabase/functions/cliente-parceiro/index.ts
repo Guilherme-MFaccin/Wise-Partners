@@ -1,17 +1,54 @@
-// Página do cliente do parceiro (/c/:codigo). Sem login. A página é única e geral: não mostra nome, logo nem cor do parceiro.
-// GET ?codigo=: se o link vale, vídeo, IDs de medição (os mesmos da página dos parceiros), conteúdo editável,
-// valores de referência, perfil da reunião e cases. O código só serve para atribuir o cadastro ao parceiro.
-// POST {acao:"cadastro"}: cadastro de qualificação; devolve se está no ICP (agenda) ou se segue para o autodiagnóstico.
-// POST {acao:"diagnostico"}: respostas da Matriz 5x5; o banco calcula o resultado e devolve o link do Wise Hub.
+// Página do cliente do parceiro (/c/:codigo) e formulário guiado (/c/:codigo/plano). Sem login.
+// Desde 11/12/2026 a página é white label: mostra a logo, as cores e o banner do parceiro que mandou o link.
+// GET ?codigo=: se o link vale, marca do parceiro, vídeo, IDs de medição, conteúdo editável, valores, perfil da reunião e cases.
+// POST {acao:"cadastro"}: formulário simples (empresa, responsável, e-mail, WhatsApp, vendedores e faturamento médio).
+//   No perfil (a partir de R$ 130 mil por mês) vira lead no funil da Wise, que chama a pessoa no WhatsApp.
+//   Fora do perfil devolve id e chave para o formulário guiado.
+// POST {acao:"formulario_carregar" | "formulario_salvar"}: o formulário guiado, passo a passo, com id e chave.
+// POST {acao:"concluir"}: cria a empresa e a conta (e-mail e senha). Com o Resend configurado, a conta só entra depois
+//   da confirmação pelo e-mail; sem ele, a conta já nasce confirmada. Depois pede o plano de 3 meses (gerar-plano, modo solo).
+// POST {acao:"diagnostico"}: Matriz 5x5 do fluxo antigo (cadastros feitos antes de 11/12/2026).
+import type { SupabaseClient } from "npm:@supabase/supabase-js@2";
 import { cors, erro, json } from "../_shared/cors.ts";
-import { admin } from "../_shared/supabase.ts";
+import { admin, urlDoApp } from "../_shared/supabase.ts";
 import { excedeuLimite, ipDe } from "../_shared/limite.ts";
+import { enviarEmail, layoutEmail } from "../_shared/email.ts";
 import { COLUNAS_CLIENTE, icp, valores } from "../_shared/paginas.ts";
 
 const SEM_CACHE = { "X-Robots-Tag": "noindex, nofollow", "Cache-Control": "no-store" };
+const URL_BASE = Deno.env.get("SUPABASE_URL")!;
 
 function texto(v: unknown, max: number) {
   return String(v ?? "").replace(/[\u0000-\u001f]/g, " ").trim().slice(0, max);
+}
+
+function imagem(caminho: string | null | undefined) {
+  if (!caminho) return null;
+  if (caminho.startsWith("/")) return caminho;
+  return `${URL_BASE}/storage/v1/object/public/logos/${caminho.split("/").map(encodeURIComponent).join("/")}`;
+}
+
+// Marca que a página e o formulário mostram: nome, logo, banner e cores do parceiro
+async function marcaDoParceiro(sb: SupabaseClient, id: string | null | undefined) {
+  if (!id) return null;
+  const { data: p } = await sb.from("parceiros")
+    .select("nome_fantasia, logo_caminho, banner_caminho, cor_principal, cor_destaque").eq("id", id).maybeSingle();
+  if (!p) return null;
+  return {
+    nome: p.nome_fantasia as string, logo_url: imagem(p.logo_caminho), banner_url: imagem(p.banner_caminho),
+    cor_principal: (p.cor_principal as string | null) ?? null, cor_destaque: (p.cor_destaque as string | null) ?? null,
+  };
+}
+
+function limparErro(m: string) {
+  return m.replace(/^.*?: /, "");
+}
+
+type Rt = { EdgeRuntime?: { waitUntil(p: Promise<unknown>): void } };
+function emSegundoPlano(p: Promise<unknown>) {
+  const rt = (globalThis as Rt).EdgeRuntime;
+  if (rt) rt.waitUntil(p);
+  else p.catch(() => {});
 }
 
 Deno.serve(async (req) => {
@@ -28,8 +65,6 @@ Deno.serve(async (req) => {
         sb.from("links_cliente").select("parceiro_id, ativo, liberado_sem_contrato").eq("codigo", codigo).maybeSingle(),
         sb.rpc("resumo_cases"),
       ]);
-      // A página é a mesma para todos: o código só confirma que o link vale (e atribui o cadastro no POST).
-      // Nome, logo e cor do parceiro não saem daqui.
       let linkValido = false;
       if (link?.ativo) {
         const { data: p } = await sb.from("parceiros").select("data_encerramento").eq("id", link.parceiro_id).maybeSingle();
@@ -40,10 +75,112 @@ Deno.serve(async (req) => {
         publicada: !!cfg?.publicada, link_valido: linkValido, video_url: cfg?.video_url ?? null, video_formato: cfg?.video_formato ?? "auto",
         pixel_meta_id: med?.pixel_meta_id ?? null, ga4_id: med?.ga4_id ?? null, privacidade_versao: med?.privacidade_versao ?? null,
         conteudo: cfg?.conteudo ?? {}, valores: valores(cfg), icp: icp(cfg), cases: cases ?? null,
+        marca: linkValido ? await marcaDoParceiro(sb, link?.parceiro_id) : null,
       }, 200, SEM_CACHE);
     }
     if (req.method !== "POST") return erro("Método não aceito.", 405);
     const b = await req.json().catch(() => ({}));
+    const id = texto(b?.id, 40);
+    const chave = texto(b?.chave, 80);
+
+    if (b?.acao === "formulario_carregar") {
+      if (excedeuLimite(`lcf:${ip}`, 120)) return erro("Muitas requisições. Tente de novo em instantes.", 429);
+      const { data, error } = await sb.rpc("formulario_cliente_carregar", { p_id: id, p_chave: chave });
+      if (error) return erro(limparErro(error.message), 404);
+      const { parceiro_id, ...resto } = (data ?? {}) as Record<string, unknown>;
+      return json({ ...resto, marca: await marcaDoParceiro(sb, parceiro_id as string) }, 200, SEM_CACHE);
+    }
+
+    if (b?.acao === "formulario_salvar") {
+      if (excedeuLimite(`lcs:${ip}`, 240)) return erro("Muitas requisições. Tente de novo em instantes.", 429);
+      const passo = Number.isInteger(b?.passo) ? Math.max(0, Math.min(20, b.passo as number)) : 0;
+      const dados = b?.dados && typeof b.dados === "object" && !Array.isArray(b.dados) ? b.dados : {};
+      const { data, error } = await sb.rpc("formulario_cliente_salvar", { p_id: id, p_chave: chave, p_passo: passo, p_dados: dados });
+      if (error) return erro(limparErro(error.message));
+      return json(data, 200, SEM_CACHE);
+    }
+
+    if (b?.acao === "concluir") {
+      if (excedeuLimite(`lck:${ip}`, 10, 3_600_000)) return erro("Muitas tentativas a partir desta conexão. Tente de novo mais tarde.", 429);
+      const senha = String(b?.senha ?? "");
+      if (senha.length < 8 || senha.length > 72) return erro("A senha precisa ter de 8 a 72 caracteres.");
+      // Confere a chave antes de criar qualquer coisa
+      const { data: cad, error: e1 } = await sb.rpc("formulario_cliente_carregar", { p_id: id, p_chave: chave });
+      if (e1) return erro(limparErro(e1.message), 404);
+      const email = String((cad as { email?: string })?.email ?? "").toLowerCase();
+      const nome = String((cad as { nome?: string })?.nome ?? "");
+
+      const { data: perfil } = await sb.from("perfis").select("id, parceiro_id, ativo").eq("email", email).maybeSingle();
+      const { data: fim, error: e2 } = await sb.rpc("concluir_formulario_cliente", { p_id: id, p_chave: chave });
+      if (e2) return erro(limparErro(e2.message));
+      const empresaId = (fim as { empresa_id: string }).empresa_id;
+
+      let conta: "criada" | "confirmar" | "existente" = "criada";
+      if (perfil) {
+        // Já tem acesso ao portal: entra com a senha que já tem
+        conta = "existente";
+        if (!perfil.parceiro_id) await sb.from("perfis").update({ parceiro_id: empresaId }).eq("id", perfil.id);
+      } else {
+        const up = await sb.from("convites").upsert({
+          email, nome, papel: "parceiro", parceiro_id: empresaId, is_responsavel_parceiro: true,
+        });
+        if (up.error) return erro(up.error.message, 500);
+        const comEmail = !!Deno.env.get("RESEND_API_KEY");
+        const { data: lista } = await sb.auth.admin.listUsers({ page: 1, perPage: 1000 });
+        const jaNoAuth = lista?.users?.find((u) => (u.email ?? "").toLowerCase() === email);
+        if (jaNoAuth) {
+          const at = await sb.auth.admin.updateUserById(jaNoAuth.id, { password: senha, email_confirm: !comEmail });
+          if (at.error) return erro(at.error.message, 500);
+          const ins = await sb.from("perfis").insert({
+            id: jaNoAuth.id, nome, email, papel: "parceiro", parceiro_id: empresaId, is_responsavel_parceiro: true,
+          });
+          if (ins.error) return erro(ins.error.message, 500);
+          await sb.from("convites").delete().eq("email", email);
+        } else {
+          const novo = await sb.auth.admin.createUser({ email, password: senha, email_confirm: !comEmail, user_metadata: { nome } });
+          if (novo.error) return erro(novo.error.message, 500);
+        }
+        if (comEmail) {
+          conta = "confirmar";
+          const app = await urlDoApp(sb);
+          let link = await sb.auth.admin.generateLink({ type: "signup", email, password: senha, options: { redirectTo: `${app}/parceiro` } });
+          if (link.error) link = await sb.auth.admin.generateLink({ type: "magiclink", email, options: { redirectTo: `${app}/parceiro` } });
+          const url = link.data?.properties?.action_link;
+          if (!url) {
+            // Sem link de confirmação: libera a conta para não travar a pessoa
+            const u = link.data?.user?.id ?? jaNoAuth?.id;
+            if (u) await sb.auth.admin.updateUserById(u, { email_confirm: true });
+            conta = "criada";
+          } else {
+            try {
+              await enviarEmail(email, "Confirme o seu e-mail para ver o plano de ação", layoutEmail({
+                titulo: "Falta só confirmar o e-mail",
+                paragrafos: [
+                  `Olá, ${nome.split(" ")[0] || "tudo bem"}. O plano de ação de 3 meses da sua empresa está sendo preparado.`,
+                  "Confirme o e-mail no botão abaixo. Depois é só entrar no portal com este e-mail e a senha que você criou.",
+                ],
+                botao: { texto: "Confirmar e-mail", url },
+              }), `Confirme o seu e-mail: ${url}`);
+            } catch (_e) {
+              const u = link.data?.user?.id ?? jaNoAuth?.id;
+              if (u) await sb.auth.admin.updateUserById(u, { email_confirm: true });
+              conta = "criada";
+            }
+          }
+        }
+      }
+
+      // O plano de 3 meses é gerado em segundo plano; a área da empresa mostra "preparando" até ficar pronto
+      const segredo = Deno.env.get("CRON_SECRET");
+      if (segredo) {
+        emSegundoPlano(fetch(`${URL_BASE}/functions/v1/gerar-plano`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "x-cron-secret": segredo, Authorization: `Bearer ${Deno.env.get("SUPABASE_ANON_KEY")}` },
+          body: JSON.stringify({ modo: "solo", cadastro_id: id }),
+        }).then((r) => r.text()));
+      }
+      return json({ ok: true, conta, email }, 200, SEM_CACHE);
+    }
 
     if (b?.acao === "diagnostico") {
       if (excedeuLimite(`lcd:${ip}`, 20, 3_600_000)) return erro("Muitas tentativas a partir desta conexão. Tente de novo mais tarde.", 429);
@@ -51,10 +188,8 @@ Deno.serve(async (req) => {
       for (const [k, v] of Object.entries(b?.respostas ?? {})) {
         if (/^[a-z]{4,12}\.[a-z]{4,12}$/.test(k) && Number.isInteger(v)) resp[k] = v as number;
       }
-      const { data, error } = await sb.rpc("registrar_diagnostico_cliente", {
-        p_id: texto(b?.id, 40), p_chave: texto(b?.chave, 80), p_respostas: resp,
-      });
-      if (error) return erro(error.message.replace(/^.*?: /, ""));
+      const { data, error } = await sb.rpc("registrar_diagnostico_cliente", { p_id: id, p_chave: chave, p_respostas: resp });
+      if (error) return erro(limparErro(error.message));
       return json(data, 200, SEM_CACHE);
     }
 
@@ -69,8 +204,7 @@ Deno.serve(async (req) => {
       utm_content: texto(b?.utm_content, 120), utm_term: texto(b?.utm_term, 120), referencia: texto(b?.referencia, 300),
     };
     const { data, error } = await sb.rpc("cadastrar_cliente_parceiro", { p: dados });
-    if (error) return erro(error.message.replace(/^.*?: /, ""));
-    // O nome do parceiro fica no banco (atribuição e avisos), mas não volta para a página
+    if (error) return erro(limparErro(error.message));
     const { parceiro: _parceiro, ...resposta } = (data ?? {}) as Record<string, unknown>;
     return json(resposta, 200, SEM_CACHE);
   } catch (e) {

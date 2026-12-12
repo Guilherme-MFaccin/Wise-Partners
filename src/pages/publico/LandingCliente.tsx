@@ -2,14 +2,13 @@ import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { cn } from "@/lib/utils";
 import { useMedicaoPagina } from "@/lib/medicao";
 import { useRolou } from "@/hooks/useRolou";
-import { Link, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
-import { CheckCircle2, ExternalLink, Loader2, ShieldCheck } from "lucide-react";
+import { CheckCircle2, Loader2, MessageCircle, ShieldCheck } from "lucide-react";
 import { Logo } from "@/components/comum/Logo";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Video } from "@/components/landing/Blocos";
 import { BarraFixa, EsqueletoPagina, PaginaAviso, useBarraFixa, useCabecalhoPagina } from "@/components/landing/Secoes";
@@ -18,36 +17,37 @@ import {
   Perguntas, PorQueGratis, QuemSomos, RankingCases, Recibo, TabelaLadoALado,
 } from "@/components/landing/cliente/Pecas";
 import "./landing-cliente.css";
-import { Autodiagnostico } from "@/components/landing/Autodiagnostico";
+import { guardarMarca, useCoresDaMarca } from "@/lib/marca";
 import {
-  capturarOrigem, carregarPaginaCliente, cnpjValido, enviarCliente, iniciarMedicao, mascaraCnpj, mascaraTelefone, registrarLead, somenteDigitos,
+  capturarOrigem, carregarPaginaCliente, enviarCliente, iniciarMedicao, mascaraTelefone, registrarLead, somenteDigitos,
   type PaginaCliente, type RespostaCadastroCliente,
 } from "@/lib/landing";
 import { FAIXAS_FATURAMENTO } from "@/lib/diagnostico";
 import { PADRAO_CLIENTE, montarConteudo, reais, resolverDados } from "@/lib/paginas";
 
-// Página única do cliente do parceiro (/c/:codigo): igual para todos, sem nome, logo ou cor do parceiro.
+// Página do cliente do parceiro (/c/:codigo). Desde 11/12/2026 é white label: logo, cor e banner do parceiro que mandou o link.
 // Desenho de 09/12/2026 (hallmark redesign completo e unslop, sobre apple-design e a marca Wise): as peças ficam em
 // src/components/landing/cliente/Pecas.tsx e o carimbo do desenho em ./landing-cliente.css.
 // Pergunta que a página responde: "O que eu ganho com essa consultoria e como começo?"
 // 10/12/2026: a ordem das seções segue o roteiro do vídeo (docs/ux/roteiro-video-cliente.pdf, versão 2): o que a pessoa
-// ganhou, quem é a Wise, o momento da empresa, como funciona, o Wise Hub, os resultados, por que é de graça e o pedido.
+// ganhou, quem é a Wise, o momento da empresa, como funciona, o portal, os resultados, por que é de graça e o pedido.
 // O código do link só atribui o cadastro ao parceiro que mandou o link. Textos, seções, perguntas, valores e cases
 // vêm do portal (Programa, Páginas); o padrão está em src/lib/paginas.ts.
-// No perfil (vendedores e faturamento mínimos, configuráveis), a pessoa escolhe o horário da reunião de diagnóstico;
-// abaixo dele, faz o autodiagnóstico na hora e só depois recebe o link do Wise Hub.
+// Formulário simples: empresa, responsável, e-mail, WhatsApp, vendedores e faturamento médio dos últimos 3 meses.
+// No perfil (a partir de R$ 130 mil por mês, configurável) vira lead e a Wise chama no WhatsApp para marcar o diagnóstico;
+// fora dele segue para o formulário guiado (/c/:codigo/plano), que termina com a conta e o plano de ação de 3 meses.
 
 const VAZIO = {
-  nome: "", cargo: "", email: "", whatsapp: "", empresa: "", cnpj: "", faturamento_faixa: "", vendedores: "", segmento: "", desafio: "",
+  nome: "", email: "", whatsapp: "", empresa: "", faturamento_faixa: "", vendedores: "",
   autoriza_parceiro: false, aceite_privacidade: false, website: "",
 };
 
-
-type Etapa = { tipo: "form" } | { tipo: "agenda"; url: string | null } | { tipo: "diagnostico"; id: string; chave: string; email: string };
+type Etapa = { tipo: "form" } | { tipo: "contato"; nome: string };
 
 export default function LandingCliente() {
   const rolou = useRolou();
   const { codigo = "" } = useParams();
+  const navigate = useNavigate();
   const origem = useMemo(() => capturarOrigem(), []);
   const contarClique = useMedicaoPagina("cliente");
   const [f, setF] = useState(VAZIO);
@@ -59,8 +59,7 @@ export default function LandingCliente() {
   const confirmacaoRef = useRef<HTMLParagraphElement>(null);
   const painelRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    if (etapa.tipo === "agenda") confirmacaoRef.current?.focus();
-    else if (etapa.tipo === "diagnostico") painelRef.current?.focus();
+    if (etapa.tipo === "contato") confirmacaoRef.current?.focus();
   }, [etapa.tipo]);
   const set = (k: keyof typeof VAZIO, v: string | boolean) => setF((x) => ({ ...x, [k]: v }));
 
@@ -73,6 +72,11 @@ export default function LandingCliente() {
   const linkValido = data?.link_valido ?? !!data?.parceiro;
   const pronta = !!data && data.publicada && linkValido;
   const { valores, cases, vars } = useMemo(() => resolverDados(data), [data]);
+  const marca = pronta ? data?.marca ?? null : null;
+  useCoresDaMarca(marca?.cor_principal);
+  useEffect(() => {
+    if (marca) guardarMarca(marca);
+  }, [marca]);
   const conteudo = useMemo(() => montarConteudo(PADRAO_CLIENTE, data?.conteudo, vars), [data?.conteudo, vars]);
   const s = conteudo.secoes;
   const { ctaTopo, formRef, fimRef, visivel } = useBarraFixa(pronta);
@@ -83,16 +87,12 @@ export default function LandingCliente() {
   }, [data, pronta]);
 
   const erros = {
-    nome: !f.nome.trim() ? "Informe o seu nome." : "",
-    cargo: !f.cargo.trim() ? "Informe o seu cargo." : "",
+    empresa: !f.empresa.trim() ? "Informe o nome da empresa." : "",
+    nome: !f.nome.trim() ? "Informe o nome de quem responde pela empresa." : "",
     email: !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.email.trim()) ? "Informe um e-mail válido." : "",
     whatsapp: somenteDigitos(f.whatsapp).length < 10 ? "Informe o WhatsApp com DDD." : "",
-    empresa: !f.empresa.trim() ? "Informe o nome da empresa." : "",
-    cnpj: !cnpjValido(f.cnpj) ? "Informe um CNPJ válido." : "",
+    vendedores: !/^\d{1,6}$/.test(f.vendedores) ? "Informe um número. Pode ser 0." : "",
     faturamento_faixa: !f.faturamento_faixa ? "Escolha uma faixa." : "",
-    vendedores: !/^\d{1,6}$/.test(f.vendedores) ? "Informe um número." : "",
-    segmento: !f.segmento.trim() ? "Informe o segmento." : "",
-    desafio: !f.desafio.trim() ? "Conte em uma frase." : "",
     aceite: !f.aceite_privacidade ? "Marque a caixa da política de privacidade pra continuar." : "",
   };
   const valido = Object.values(erros).every((e) => !e);
@@ -112,13 +112,15 @@ export default function LandingCliente() {
     setEnviando(true);
     const email = f.email.trim().toLowerCase();
     try {
-      const r = await enviarCliente<RespostaCadastroCliente>({
-        acao: "cadastro", codigo, ...f, email, cnpj: somenteDigitos(f.cnpj), ...origem,
-      });
+      const r = await enviarCliente<RespostaCadastroCliente>({ acao: "cadastro", codigo, ...f, email, ...origem });
       if (!r.id) return; // campo oculto preenchido
       registrarLead(r.icp);
-      setEtapa(r.icp ? { tipo: "agenda", url: r.agenda_url } : { tipo: "diagnostico", id: r.id, chave: r.chave, email });
-      setTimeout(rolarParaCadastro, 50);
+      if (r.icp) {
+        setEtapa({ tipo: "contato", nome: f.nome.trim().split(/\s+/)[0] ?? "" });
+        setTimeout(rolarParaCadastro, 50);
+      } else {
+        navigate(`/c/${encodeURIComponent(codigo)}/plano?id=${encodeURIComponent(r.id)}&chave=${encodeURIComponent(r.chave)}`);
+      }
     } catch (err) {
       setFalha(err instanceof Error ? err.message : "Sem conexão com o servidor. Confira a internet e tente de novo.");
     } finally {
@@ -149,7 +151,13 @@ export default function LandingCliente() {
       <header className={cn("material-barra sticky top-0 z-20 border-b transition-colors duration-200", rolou ? "borda-material" : "border-transparent")}>
         <div className={cn(CAIXA, "flex h-16 items-center justify-between gap-4")}>
           <div className="flex min-w-0 items-center gap-4">
-            <Logo className="h-7 shrink-0" />
+            {marca?.logo_url ? (
+              <span className="flex min-w-0 items-center gap-3">
+                <img src={marca.logo_url} alt={marca.nome} className="h-8 max-w-[140px] shrink-0 object-contain" />
+                <span className="text-[13px] text-neutro-300">com</span>
+                <Logo className="h-5 shrink-0" />
+              </span>
+            ) : <Logo className="h-7 shrink-0" />}
             {s.topo.eyebrow && <span className="hidden truncate border-l border-white/15 pl-4 text-[15px] text-neutro-300 lg:inline">{s.topo.eyebrow}</span>}
           </div>
           <Button size="sm" variant="outline" onClick={irParaCadastro} className="hidden h-10 px-5 text-[15px] sm:inline-flex">{botao}</Button>
@@ -219,8 +227,8 @@ export default function LandingCliente() {
             <div className={CAIXA}>
               <Cabeca rotulo={s.valor.eyebrow} titulo={s.valor.titulo} texto={s.valor.texto} />
               <div className="mt-14 grid gap-12 lg:mt-20 lg:grid-cols-12 lg:items-start lg:gap-x-8">
-                <img src="/landing/wise-hub.webp" width={1200} height={519} loading="lazy" decoding="async"
-                  alt="Tela inicial do Wise Hub com o painel de evolução, o vídeo de boas-vindas e a próxima etapa do Método Wise"
+                <img src="/landing/portal-empresa.webp" width={1200} height={519} loading="lazy" decoding="async"
+                  alt="Início da empresa no portal: o mês do plano de 3 meses, as tarefas feitas e as próximas, a autoavaliação e as aulas"
                   className="h-auto w-full min-w-0 rounded-[20px] border border-white/10 lg:col-span-7" />
                 {s.valor.itens.length > 0 && <div className="min-w-0 lg:col-span-5"><ItensHub itens={s.valor.itens} /></div>}
               </div>
@@ -303,6 +311,15 @@ export default function LandingCliente() {
         <div ref={formRef} id="cadastro" className="scroll-mt-16 border-t border-white/10">
           <section className={cn(CAIXA, GRADE, "py-24 lg:py-36")}>
             <div className="min-w-0 lg:col-span-5">
+              {marca && (
+                <figure className="mb-10 overflow-hidden rounded-[16px] border border-white/10 bg-card">
+                  {marca.banner_url && <img src={marca.banner_url} alt="" loading="lazy" decoding="async" className="aspect-[4/1] w-full object-cover" />}
+                  <figcaption className="flex items-center gap-3 px-4 py-3 text-[15px]">
+                    {marca.logo_url && <img src={marca.logo_url} alt="" className="h-7 max-w-[96px] object-contain" />}
+                    <span>Indicação de <strong className="font-semibold">{marca.nome}</strong></span>
+                  </figcaption>
+                </figure>
+              )}
               <h2 className="max-w-[18ch] break-words font-display text-[32px] font-semibold leading-[1.08] tracking-[-0.025em] sm:text-[40px] lg:text-[48px]">{s.cadastro.titulo}</h2>
               <ul className="mt-10 space-y-4 text-[17px]">
                 {s.incluido.itens.map((t, i) => (
@@ -319,65 +336,52 @@ export default function LandingCliente() {
               )}
             </div>
             <div ref={painelRef} tabIndex={-1} className="mt-12 min-w-0 rounded-[20px] bg-card p-6 outline-none sm:p-8 lg:col-span-7 lg:mt-0 lg:p-10">
-              {etapa.tipo === "agenda" ? (
-                <div className="space-y-4">
-                  <p ref={confirmacaoRef} tabIndex={-1} role="status" className="flex items-center gap-2 text-[19px] font-semibold outline-none"><CheckCircle2 className="h-5 w-5 text-menta-400" aria-hidden />Cadastro feito. Agora escolha o horário.</p>
-                  <p className="text-[16px] text-neutro-300">Pelo perfil da sua empresa, o diagnóstico é numa reunião online de cerca de 2 horas com a equipe da Wise Makers. Depois dela, a Wise cria um grupo no WhatsApp com você, e por ele chegam o plano de ação e o acesso ao Wise Hub.</p>
-                  {etapa.url ? (
-                    <>
-                      <iframe src={etapa.url} title="Agenda da reunião de diagnóstico" className="h-[640px] w-full rounded-[12px] border border-white/10 bg-puro" />
-                      <a href={etapa.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 text-[15px] font-semibold text-menta-300 underline-offset-4 hover:underline">
-                        Abrir a agenda em outra aba <ExternalLink className="h-4 w-4" aria-hidden />
-                      </a>
-                    </>
-                  ) : (
-                    <p className="text-[16px]">A equipe da Wise vai te chamar no WhatsApp pra combinar o horário.</p>
-                  )}
+              {etapa.tipo === "contato" ? (
+                <div className="space-y-5">
+                  <p ref={confirmacaoRef} tabIndex={-1} role="status" className="flex items-center gap-2 text-[21px] font-semibold outline-none">
+                    <CheckCircle2 className="h-6 w-6 shrink-0 text-menta-400" aria-hidden />Recebemos{etapa.nome ? `, ${etapa.nome}` : ""}.
+                  </p>
+                  <p className="text-[17px] leading-relaxed">
+                    Pelo tamanho da sua empresa, o diagnóstico é feito numa reunião com a equipe da Wise Makers, online ou presencial.
+                  </p>
+                  <div className="flex items-start gap-3 rounded-[14px] border border-white/10 p-4">
+                    <MessageCircle className="mt-0.5 h-5 w-5 shrink-0 text-menta-400" aria-hidden />
+                    <p className="text-[16px] leading-relaxed">
+                      A Wise vai te chamar no WhatsApp que você informou para combinar o melhor horário. Responda por lá, por favor.
+                    </p>
+                  </div>
+                  <ol className="space-y-2 border-t border-white/10 pt-5 text-[15px] text-neutro-300">
+                    <li>1. Marcamos a reunião de diagnóstico pelo WhatsApp.</li>
+                    <li>2. Na reunião a Wise entende a empresa e cria um grupo para receber os dados.</li>
+                    <li>3. Em uma segunda reunião você recebe o plano de 3 meses e o acesso ao portal.</li>
+                  </ol>
                 </div>
-              ) : etapa.tipo === "diagnostico" ? (
-                <Autodiagnostico id={etapa.id} chave={etapa.chave} email={etapa.email} />
               ) : (
                 <form onSubmit={enviar} noValidate className="space-y-6">
                   <div className="grid gap-5 sm:grid-cols-2">
-                    <CampoCliente id="nome" rotulo="Seu nome" erro={mostra("nome")}>
-                      <Input aria-required="true" className={campo} id="nome" autoComplete="name" value={f.nome} onChange={(e) => set("nome", e.target.value)} aria-invalid={!!mostra("nome")} aria-describedby={mostra("nome") ? "nome-erro" : undefined} />
-                    </CampoCliente>
-                    <CampoCliente id="cargo" rotulo="Cargo" erro={mostra("cargo")}>
-                      <Input aria-required="true" className={campo} id="cargo" autoComplete="organization-title" value={f.cargo} onChange={(e) => set("cargo", e.target.value)} aria-invalid={!!mostra("cargo")} aria-describedby={mostra("cargo") ? "cargo-erro" : undefined} />
-                    </CampoCliente>
-                    <CampoCliente id="email" rotulo="E-mail de trabalho" erro={mostra("email")}>
-                      <Input aria-required="true" className={campo} id="email" type="email" inputMode="email" autoComplete="email" value={f.email} onChange={(e) => set("email", e.target.value)} aria-invalid={!!mostra("email")} aria-describedby={mostra("email") ? "email-erro" : undefined} />
-                    </CampoCliente>
-                    <CampoCliente id="whatsapp" rotulo="WhatsApp" erro={mostra("whatsapp")}>
-                      <Input aria-required="true" className={campo} id="whatsapp" type="tel" inputMode="tel" autoComplete="tel" placeholder="(44) 99999-0000" value={f.whatsapp}
-                        onChange={(e) => set("whatsapp", mascaraTelefone(e.target.value))} aria-invalid={!!mostra("whatsapp")} aria-describedby={mostra("whatsapp") ? "whatsapp-erro" : undefined} />
-                    </CampoCliente>
                     <CampoCliente id="empresa" rotulo="Empresa" erro={mostra("empresa")}>
                       <Input aria-required="true" className={campo} id="empresa" autoComplete="organization" value={f.empresa} onChange={(e) => set("empresa", e.target.value)} aria-invalid={!!mostra("empresa")} aria-describedby={mostra("empresa") ? "empresa-erro" : undefined} />
                     </CampoCliente>
-                    <CampoCliente id="cnpj" rotulo="CNPJ" erro={mostra("cnpj")}>
-                      <Input aria-required="true" className={campo} id="cnpj" inputMode="numeric" placeholder="00.000.000/0000-00" value={f.cnpj}
-                        onChange={(e) => set("cnpj", mascaraCnpj(e.target.value))} aria-invalid={!!mostra("cnpj")} aria-describedby={mostra("cnpj") ? "cnpj-erro" : undefined} />
+                    <CampoCliente id="nome" rotulo="Responsável" erro={mostra("nome")}>
+                      <Input aria-required="true" className={campo} id="nome" autoComplete="name" placeholder="Quem responde pela empresa" value={f.nome} onChange={(e) => set("nome", e.target.value)} aria-invalid={!!mostra("nome")} aria-describedby={mostra("nome") ? "nome-erro" : undefined} />
                     </CampoCliente>
-                    <CampoCliente id="faturamento" rotulo="Faturamento por mês" erro={mostra("faturamento_faixa")}>
+                    <CampoCliente id="email" rotulo="E-mail" erro={mostra("email")}>
+                      <Input aria-required="true" className={campo} id="email" type="email" inputMode="email" autoComplete="email" value={f.email} onChange={(e) => set("email", e.target.value)} aria-invalid={!!mostra("email")} aria-describedby={mostra("email") ? "email-erro" : undefined} />
+                    </CampoCliente>
+                    <CampoCliente id="whatsapp" rotulo="Telefone com WhatsApp" erro={mostra("whatsapp")}>
+                      <Input aria-required="true" className={campo} id="whatsapp" type="tel" inputMode="tel" autoComplete="tel" placeholder="(44) 99999-0000" value={f.whatsapp}
+                        onChange={(e) => set("whatsapp", mascaraTelefone(e.target.value))} aria-invalid={!!mostra("whatsapp")} aria-describedby={mostra("whatsapp") ? "whatsapp-erro" : undefined} />
+                    </CampoCliente>
+                    <CampoCliente id="vendedores" rotulo="Quantas pessoas vendem" erro={mostra("vendedores")}>
+                      <Input aria-required="true" className={campo} id="vendedores" inputMode="numeric" placeholder="Ex.: 5" value={f.vendedores}
+                        onChange={(e) => set("vendedores", somenteDigitos(e.target.value).slice(0, 6))} aria-invalid={!!mostra("vendedores")} aria-describedby={mostra("vendedores") ? "vendedores-erro" : undefined} />
+                    </CampoCliente>
+                    <CampoCliente id="faturamento" rotulo="Faturamento médio por mês nos últimos 3 meses" erro={mostra("faturamento_faixa")}>
                       <Select value={f.faturamento_faixa} onValueChange={(v) => set("faturamento_faixa", v)}>
                         <SelectTrigger aria-required="true" id="faturamento" className={campo} aria-invalid={!!mostra("faturamento_faixa")} aria-describedby={mostra("faturamento_faixa") ? "faturamento-erro" : undefined}><SelectValue placeholder="Escolha a faixa" /></SelectTrigger>
                         <SelectContent>{FAIXAS_FATURAMENTO.map((x) => <SelectItem key={x.valor} value={x.valor}>{x.rotulo}</SelectItem>)}</SelectContent>
                       </Select>
                     </CampoCliente>
-                    <CampoCliente id="vendedores" rotulo="Quantas pessoas vendem na empresa" erro={mostra("vendedores")}>
-                      <Input aria-required="true" className={campo} id="vendedores" inputMode="numeric" placeholder="Ex.: 5" value={f.vendedores}
-                        onChange={(e) => set("vendedores", somenteDigitos(e.target.value).slice(0, 6))} aria-invalid={!!mostra("vendedores")} aria-describedby={mostra("vendedores") ? "vendedores-erro" : undefined} />
-                    </CampoCliente>
-                    <CampoCliente id="segmento" rotulo="Segmento" erro={mostra("segmento")}>
-                      <Input aria-required="true" className={campo} id="segmento" placeholder="Ex.: indústria de alimentos" value={f.segmento} onChange={(e) => set("segmento", e.target.value)} aria-invalid={!!mostra("segmento")} aria-describedby={mostra("segmento") ? "segmento-erro" : undefined} />
-                    </CampoCliente>
-                    <div className="sm:col-span-2">
-                      <CampoCliente id="desafio" rotulo="Seu principal desafio no comercial hoje" erro={mostra("desafio")}>
-                        <Textarea aria-required="true" className="min-h-[96px] border-white/40 text-base" id="desafio" rows={3} maxLength={600} placeholder="Ex.: o time não prospecta, a meta não fecha, ninguém sabe em que pé está cada venda"
-                          value={f.desafio} onChange={(e) => set("desafio", e.target.value)} aria-invalid={!!mostra("desafio")} aria-describedby={mostra("desafio") ? "desafio-erro" : undefined} />
-                      </CampoCliente>
-                    </div>
                   </div>
 
                   <div className="hidden" aria-hidden>
@@ -388,7 +392,7 @@ export default function LandingCliente() {
                   <div className="space-y-4 border-t border-white/10 pt-6 text-[15px] leading-snug">
                     <label className="flex items-start gap-3">
                       <Checkbox checked={f.autoriza_parceiro} onCheckedChange={(v) => set("autoriza_parceiro", v === true)} className="mt-0.5 rounded-[4px] border-white/60" />
-                      <span>Autorizo a Wise Makers a compartilhar o resultado do meu diagnóstico com o fornecedor que me enviou este link. <span className="text-neutro-300">(opcional)</span></span>
+                      <span>Autorizo a Wise Makers a contar o andamento do meu plano para {marca?.nome ?? "o fornecedor que me enviou este link"}. <span className="text-neutro-300">(opcional)</span></span>
                     </label>
                     <label className="flex items-start gap-3">
                       <Checkbox checked={f.aceite_privacidade} onCheckedChange={(v) => set("aceite_privacidade", v === true)} className="mt-0.5 rounded-[4px] border-white/60"

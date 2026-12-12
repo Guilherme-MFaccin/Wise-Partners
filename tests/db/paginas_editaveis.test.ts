@@ -69,7 +69,7 @@ describe("Conteúdo editável das páginas", () => {
       await q.sistema();
       expect((await q.um("select conteudo from public.config_landing where id = 1")).conteudo).toEqual({});
       const c = await q.um("select conteudo, valor_diagnostico::float d, valor_hub::float h, icp_min_vendedores v, icp_faturamento_min f from public.config_landing_cliente where id = 1");
-      expect(c).toMatchObject({ conteudo: {}, d: 2000, h: 3000, v: 3, f: "250k_500k" });
+      expect(c).toMatchObject({ conteudo: {}, d: 2000, h: 3000, v: 0, f: "130k_250k" });
     }));
 
   it("parcerias lê e não grava; administrador grava; parceiro e anônimo não veem", () =>

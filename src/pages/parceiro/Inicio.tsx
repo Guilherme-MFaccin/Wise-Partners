@@ -1,7 +1,9 @@
+import { lazy, Suspense } from "react";
 import { Link, Navigate } from "react-router-dom";
+import { useAcessoHub } from "@/components/catalogo/dados";
 import { useQuery } from "@tanstack/react-query";
 import { EtapasOnboarding, useEtapasOnboarding } from "@/components/portal/EtapasOnboarding";
-import { ClipboardList, ExternalLink, Handshake, Mail, Store } from "lucide-react";
+import { ClipboardList, GraduationCap, Handshake, Mail, Store } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { ok } from "@/lib/erros";
@@ -10,16 +12,25 @@ import { Button } from "@/components/ui/button";
 import { Cabecalho } from "@/components/comum/Cabecalho";
 import { Carregando, ErroCarga } from "@/components/comum/Estados";
 import { SeloNivel } from "@/components/comum/Selos";
-import { useMeuParceiro, useParametro } from "@/components/portal/dados";
+import { useMeuParceiro } from "@/components/portal/dados";
 import { useTermosParceiro } from "@/components/contrato/termos";
 import { TelaAceitarTermos } from "@/pages/parceiro/Contrato";
 import { useTemRfp } from "@/components/rfp/funil";
 
+const InicioEmpresa = lazy(() => import("@/pages/parceiro/hub/Inicio"));
+
+// 11/12/2026: a empresa que veio pelo link de um parceiro (antigo Wise Hub) tem um Início próprio, com o plano e as tarefas
 export default function Inicio() {
+  const hub = useAcessoHub();
+  if (hub.isLoading) return <Carregando />;
+  if (hub.data?.cliente_hub) return <Suspense fallback={<Carregando />}><InicioEmpresa /></Suspense>;
+  return <InicioParceiro />;
+}
+
+function InicioParceiro() {
   const { perfil } = useAuth();
   const parceiroQ = useMeuParceiro();
   const p = parceiroQ.data;
-  const hubQ = useParametro<string>("wise_hub_url");
   const rfpQ = useTemRfp();
   // Termos ainda não aceitos: a primeira tela são os termos de serviço com o botão de aceite (07/12/2026)
   const termosQ = useTermosParceiro(!!perfil?.parceiro_id && !!parceiroQ.data && parceiroQ.data.tipo_parceria !== "cliente");
@@ -50,9 +61,8 @@ export default function Inicio() {
   if (parceiroQ.error || !p) return <ErroCarga erro={parceiroQ.error ?? "Parceria não encontrada."} />;
 
   const assinado = !!p.data_assinatura;
-  // Wise Hub: só nos níveis que incluem o Hub (Premium e Elite), e só depois da assinatura
-  const hubUrl = typeof hubQ.data === "string" ? hubQ.data.trim() : "";
-  const mostraHub = assinado && !!beneficiosQ.data?.wise_hub && !!hubUrl;
+  // 11/12/2026: o antigo Wise Hub está dentro do portal (Formação), livre para todas as empresas; o atalho fica depois da assinatura
+  const mostraHub = assinado;
 
   // Empresa só cliente: a área dela é o Catálogo de parceiros (FO-19); com um RFP aberto, o RFP vem primeiro (09/12/2026)
   if (p.tipo_parceria === "cliente") return <Navigate to={rfpQ.data ? "/parceiro/rfp" : "/parceiro/catalogo"} replace />;
@@ -63,7 +73,7 @@ export default function Inicio() {
       <Cabecalho titulo={`Olá, ${perfil?.nome?.split(" ")[0] ?? ""}`} descricao={`O que ${p.nome_fantasia} tem para fazer agora no Wise Partners?`}
         acoes={mostraHub && (
           <Button asChild>
-            <a href={hubUrl} target="_blank" rel="noreferrer"><ExternalLink /> Acessar o Wise Hub</a>
+            <Link to="/parceiro/formacao"><GraduationCap /> Aulas e ferramentas</Link>
           </Button>
         )} />
 

@@ -94,7 +94,7 @@ export const DESCRICAO_MARCOS: Record<string, string> = {
   encontro_alinhamento: "Objetivos dos dois lados, proposta de valor em 4 pontos, régua de acompanhamento, metas dos 90 dias, entrega do link de indicação e convite das pessoas para a trilha.",
   encontro_vendas: "Como reconhecer um cliente no perfil ideal (ICP), como abordar e indicar, uso do link exclusivo.",
   marco_30: "Responsável com a trilha \"Como vender a Wise Makers\" iniciada e ao menos 1 indicação registrada.",
-  encontro_produto: "Oferta da Wise, mentoria, Wise Hub, cases e respostas às objeções.",
+  encontro_produto: "Oferta da Wise, mentoria, portal da empresa, cases e respostas às objeções.",
   marco_60: "Responsável certificado e ao menos 1 indicação qualificada.",
   encontro_pos_venda: "SLA, acompanhamento do cliente indicado, comissão e revisão dos resultados.",
   marco_90: "Ativação: primeira indicação com ICP confirmado pela Wise que virou reunião.",

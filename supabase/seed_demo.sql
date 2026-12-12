@@ -961,3 +961,264 @@ begin
     'A Lívia fechou com a Horizonte.', true);
   update public.pedidos_rfp set etapa = 'contratado' where id = v_bi;
 end $$;
+
+-- -------------------------------------------------------------------------------------
+-- Hub integrado (11/12/2026, migração 68): marca da Litoral CRM, formação, autoavaliações, roteiro e prompts de exemplo,
+-- uma empresa fora do perfil com plano publicado (Padaria Estrela, rosa@padariaestrela.demo), um lead no perfil com
+-- diagnóstico e plano em rascunho (Metal Forte) e um lead com plano publicado, grupo e mensagens de acompanhamento
+-- (Distribuidora Rio Ivaí, joao@distribuidorario.demo). Tudo fictício.
+-- -------------------------------------------------------------------------------------
+do $$
+declare
+  v_lit uuid := pg_temp.uid(1004);
+  v_mariana uuid := pg_temp.uid(3);
+  v_link text; r jsonb; v_cad uuid; v_chave text; v_emp uuid; v_pl uuid; v_lead uuid; v_lead2 uuid; v_emp2 uuid; v_pl2 uuid; v_pl3 uuid;
+  v_trilha uuid; c record; i int := 0; v_matriz jsonb := '{}'::jsonb; p text; cr text; n int := 0;
+  v_conteudo jsonb;
+begin
+  perform pg_temp.como(null);
+  update public.parceiros set cor_principal = '#2563EB', cor_destaque = '#F59E0B' where id = v_lit;
+
+  -- Formação: aulas, materiais e uma trilha com certificado
+  insert into public.formacao_conteudos (slug, codigo, tipo, titulo, subtitulo, descricao, corpo, tema, nivel, minutos, destaque, ordem) values
+    ('funil-de-vendas', 'A01', 'aula', 'Funil de vendas que o time usa', 'Etapas claras e um lugar para registrar', 'Como desenhar as etapas da venda com critérios de passagem e começar a medir a conversão.', 'Toda venda passa por etapas. Quando o time combina quais são e o que precisa acontecer para passar de uma para a outra, fica fácil ver onde as vendas param.', 'Processo', 'introdutorio', 18, true, 1),
+    ('meta-por-vendedor', 'A02', 'aula', 'Meta por vendedor', 'Do número da empresa ao número de cada um', 'Como dividir a meta mensal pelo time considerando carteira, histórico e capacidade.', 'A meta da empresa só vira ação quando cada vendedor sabe o próprio número e o que fazer por semana para chegar nele.', 'Metas', 'introdutorio', 14, false, 2),
+    ('reuniao-semanal', 'A03', 'aula', 'Reunião comercial semanal', 'Pauta de 45 minutos que funciona', 'A pauta, os números e as decisões de uma reunião semanal curta.', 'Uma reunião semanal com pauta fixa: números da semana, negócios travados, combinados e próximos passos.', 'Gestão', 'introdutorio', 12, false, 3),
+    ('follow-up', 'A04', 'aula', 'Retorno a quem não respondeu', 'Cadência de follow-up', 'Quando e como voltar a falar com o cliente que sumiu.', 'A maior parte das vendas perdidas morre sem resposta. Uma cadência simples resolve boa parte.', 'Processo', 'intermediario', 16, false, 4),
+    ('indicadores-essenciais', 'A05', 'aula', 'Cinco números para olhar toda semana', 'Indicadores essenciais', 'Os números que mostram se o mês vai fechar.', 'Contatos novos, propostas, conversão, valor médio e previsão do mês.', 'Números', 'intermediario', 20, true, 5),
+    ('playbook-modelo', null, 'playbook', 'Modelo de manual de vendas', null, 'Estrutura de manual com perfil de cliente, etapas, objeções e roteiros.', null, 'Processo', null, 30, false, 6),
+    ('planilha-meta', null, 'planilha', 'Planilha de meta e capacidade', null, 'Calcula quantos contatos e propostas cada vendedor precisa por semana.', null, 'Metas', null, 10, false, 7),
+    ('insight-dono-vendedor', null, 'insight', 'Quando o dono é o melhor vendedor', null, 'O que muda quando o dono sai da linha de frente.', 'O primeiro passo é escrever como o dono vende. O segundo é medir.', 'Gestão', null, 4, false, 8);
+  insert into public.formacao_trilhas (slug, titulo, descricao, certificado) values
+    ('imersao-gestao-comercial', 'Imersão em gestão comercial', 'Quatro aulas para organizar funil, metas, rotina e follow-up.', true)
+  returning id into v_trilha;
+  for c in select id, slug from public.formacao_conteudos where codigo in ('A01', 'A02', 'A03', 'A04') order by codigo loop
+    i := i + 1;
+    insert into public.formacao_trilha_itens (trilha_id, conteudo_id, posicao, modulo) values (v_trilha, c.id, i, case when i <= 2 then 'Estrutura' else 'Rotina' end);
+  end loop;
+  insert into public.formacao_metodo (fase, posicao, titulo, descricao, conteudo_id, rota, minutos) values
+    ('Diagnosticar', 1, 'Responder a autoavaliação', 'Ver em que pé está o comercial.', null, '/parceiro/ferramentas', 5),
+    ('Diagnosticar', 2, 'Calcular a receita de base', 'Quanto a carteira atual sustenta por mês.', null, '/parceiro/ferramentas', 5),
+    ('Planejar', 3, 'Desenhar o funil', null, (select id from public.formacao_conteudos where codigo = 'A01'), null, 18),
+    ('Planejar', 4, 'Dividir a meta por vendedor', null, (select id from public.formacao_conteudos where codigo = 'A02'), null, 14),
+    ('Estruturar', 5, 'Começar a reunião semanal', null, (select id from public.formacao_conteudos where codigo = 'A03'), null, 12),
+    ('Estruturar', 6, 'Combinar a cadência de retorno', null, (select id from public.formacao_conteudos where codigo = 'A04'), null, 16),
+    ('Escalar', 7, 'Acompanhar os cinco números', null, (select id from public.formacao_conteudos where codigo = 'A05'), null, 20),
+    ('Escalar', 8, 'Fazer a trilha completa', null, null, '/parceiro/formacao/trilha/imersao-gestao-comercial', 62);
+
+  -- Autoavaliações rápidas (configuração de exemplo)
+  insert into public.diagnosticos_rapidos (slug, titulo, objetivo, minutos, modo, config, ordem) values
+    ('maturidade-rapida', 'Maturidade comercial em 3 minutos', 'Ver em que estágio está o comercial e por onde começar.', 3, 'soma',
+     jsonb_build_object(
+       'questions', jsonb_build_array(
+         jsonb_build_object('id', 'q1', 'text', 'As vendas ficam registradas num sistema?', 'pillar', 'dados', 'options', jsonb_build_array(jsonb_build_object('label', 'Não', 'score', 0), jsonb_build_object('label', 'Em parte', 'score', 2), jsonb_build_object('label', 'Sim, todas', 'score', 3))),
+         jsonb_build_object('id', 'q2', 'text', 'Cada vendedor tem a sua meta?', 'pillar', 'gestao', 'options', jsonb_build_array(jsonb_build_object('label', 'Não', 'score', 0), jsonb_build_object('label', 'Alguns', 'score', 2), jsonb_build_object('label', 'Sim', 'score', 3))),
+         jsonb_build_object('id', 'q3', 'text', 'Existe reunião comercial toda semana?', 'pillar', 'gestao', 'options', jsonb_build_array(jsonb_build_object('label', 'Não', 'score', 0), jsonb_build_object('label', 'Às vezes', 'score', 1), jsonb_build_object('label', 'Sim', 'score', 3))),
+         jsonb_build_object('id', 'q4', 'text', 'O time sabe as etapas da venda?', 'pillar', 'processo', 'options', jsonb_build_array(jsonb_build_object('label', 'Não', 'score', 0), jsonb_build_object('label', 'Cada um do seu jeito', 'score', 1), jsonb_build_object('label', 'Sim, escritas', 'score', 3)))),
+       'pillars', jsonb_build_array(jsonb_build_object('id', 'dados', 'label', 'Dados'), jsonb_build_object('id', 'gestao', 'label', 'Gestão'), jsonb_build_object('id', 'processo', 'label', 'Processo')),
+       'levels', jsonb_build_array(
+         jsonb_build_object('min', 0, 'label', 'Inicial', 'summary', 'O comercial depende das pessoas. Comece pelo funil e pelo registro das vendas.'),
+         jsonb_build_object('min', 5, 'label', 'Em organização', 'summary', 'O básico existe. Transforme em rotina com a reunião semanal.'),
+         jsonb_build_object('min', 9, 'label', 'Estruturado', 'summary', 'Use os números para decidir e divida a meta por vendedor.'))), 1),
+    ('planejamento-rapido', 'Planejamento comercial', 'Ver se a empresa tem meta, números e rotina para planejar o trimestre.', 4, 'percentual',
+     jsonb_build_object(
+       'questions', jsonb_build_array(
+         jsonb_build_object('id', 'p1', 'text', 'A meta do trimestre está escrita?', 'pillar', 'metas', 'options', jsonb_build_array(jsonb_build_object('label', 'Não', 'score', 0), jsonb_build_object('label', 'Sim', 'score', 2))),
+         jsonb_build_object('id', 'p2', 'text', 'Sabe quantas propostas precisa por mês?', 'pillar', 'metas', 'options', jsonb_build_array(jsonb_build_object('label', 'Não', 'score', 0), jsonb_build_object('label', 'Mais ou menos', 'score', 1), jsonb_build_object('label', 'Sim', 'score', 2))),
+         jsonb_build_object('id', 'p3', 'text', 'Os números do mês passado foram analisados?', 'pillar', 'numeros', 'options', jsonb_build_array(jsonb_build_object('label', 'Não', 'score', 0), jsonb_build_object('label', 'Sim', 'score', 2)))),
+       'pillars', jsonb_build_array(jsonb_build_object('id', 'metas', 'label', 'Metas'), jsonb_build_object('id', 'numeros', 'label', 'Números')),
+       'levels', jsonb_build_array(
+         jsonb_build_object('min', 0, 'label', 'Sem base', 'summary', 'Escreva a meta e comece a medir as propostas.'),
+         jsonb_build_object('min', 40, 'label', 'Em construção', 'summary', 'Feche a conta de quantas propostas o mês precisa.'),
+         jsonb_build_object('min', 80, 'label', 'Pronto para planejar', 'summary', 'Siga para o plano de 3 meses.'))), 2);
+
+  -- Roteiro e prompts de exemplo (os reais ficam só na produção)
+  insert into public.roteiros_diagnostico (versao, titulo, conteudo, ativo) values ('demo', 'Roteiro de demonstração',
+    jsonb_build_object('versao', 'demo', 'titulo', 'Roteiro de demonstração', 'duracao_min', 120, 'blocos', jsonb_build_array(
+      jsonb_build_object('id', '0', 'titulo', 'Abertura', 'minutos', 5, 'objetivo', 'Combinar o objetivo da conversa.', 'tipo', 'perguntas', 'perguntas', jsonb_build_array(
+        jsonb_build_object('id', '0.1', 'texto', 'Apresentação e objetivo', 'essencial', true, 'origem', jsonb_build_array(), 'ajuda', 'Quem está na reunião e por que ela existe.', 'nota', ''))),
+      jsonb_build_object('id', '1.0', 'titulo', 'Empresa e contexto', 'minutos', 10, 'objetivo', 'Entender o negócio.', 'tipo', 'perguntas', 'perguntas', jsonb_build_array(
+        jsonb_build_object('id', '1.0.1', 'texto', 'O que a empresa vende e para quem', 'essencial', true, 'origem', jsonb_build_array('Hub'), 'ajuda', 'Produtos, clientes e regiões.', 'nota', ''),
+        jsonb_build_object('id', '1.0.2', 'texto', 'Quem decide no comercial', 'essencial', false, 'origem', jsonb_build_array(), 'ajuda', 'Sócios, gestor, vendedores.', 'nota', ''))),
+      jsonb_build_object('id', '1.14', 'titulo', 'Matriz de governança comercial 5x5', 'minutos', 7, 'objetivo', 'O decisor responde de 1 a 5.', 'tipo', 'matriz', 'perguntas', jsonb_build_array()),
+      jsonb_build_object('id', '2', 'titulo', 'Dados a enviar', 'objetivo', 'Pelo grupo de WhatsApp em até 5 dias úteis.', 'tipo', 'dados', 'perguntas', jsonb_build_array(
+        jsonb_build_object('id', '2.1', 'texto', 'Histórico de vendas mês a mês', 'essencial', true, 'origem', jsonb_build_array(), 'ajuda', 'Últimos 3 anos, por vendedor.', 'nota', ''),
+        jsonb_build_object('id', '2.2', 'texto', 'Lista de clientes ativos', 'essencial', false, 'origem', jsonb_build_array(), 'ajuda', 'Com a última compra.', 'nota', ''))))), true);
+  insert into public.prompts_ia (chave, texto, modelo) values
+    ('conferencia', 'Prompt de demonstração: confira os insumos e devolva o objeto conferencia.', null),
+    ('planejamento_consultoria', 'Prompt de demonstração: devolva o JSON do planejamento.', null),
+    ('planejamento_solo', 'Prompt de demonstração: plano de 3 meses a partir do formulário.', null),
+    ('sugestao_tarefa', 'Prompt de demonstração: como fazer a tarefa em 2 a 4 passos.', null);
+
+  -- Matriz 5x5 de exemplo
+  foreach p in array array['identidade', 'demanda', 'conversao', 'expansao', 'governanca'] loop
+    foreach cr in array array['estrategia', 'processo', 'dados', 'tecnologia', 'pessoas'] loop
+      n := n + 1;
+      v_matriz := v_matriz || jsonb_build_object(p || '.' || cr, 1 + (n * 7) % 4);
+    end loop;
+  end loop;
+
+  -- Empresa fora do perfil: cadastro, formulário guiado, conta e plano publicado
+  v_link := public.garantir_link_cliente(v_lit);
+  r := public.cadastrar_cliente_parceiro(jsonb_build_object('codigo', v_link, 'nome', 'Rosa Andrade', 'email', 'rosa@padariaestrela.demo',
+    'whatsapp', '(44) 99811-2233', 'empresa', 'Padaria Estrela', 'cnpj', pg_temp.cnpj(5001), 'cargo', 'Sócia', 'faturamento_faixa', 'ate_130k',
+    'vendedores', '2', 'segmento', 'Padaria e confeitaria', 'desafio', 'Vender encomendas para empresas', 'autoriza_parceiro', true, 'aceite_privacidade', true));
+  v_cad := (r->>'id')::uuid; v_chave := r->>'chave';
+  perform public.formulario_cliente_salvar(v_cad, v_chave, 9, jsonb_build_object(
+    'geral', jsonb_build_object('empresa', 'Padaria Estrela', 'segmento', 'Padaria e confeitaria', 'cidade', 'Maringá, PR', 'responsavel', 'Rosa Andrade'),
+    'comercial', jsonb_build_object('faturamento_mensal', 95000, 'meta_mensal', 120000, 'ticket_medio', 85, 'ciclo_venda_dias', 3, 'sazonalidade', 'Dezembro e maio são os meses fortes.'),
+    'estrutura', jsonb_build_object('qtd_vendedores', 2, 'qtd_gestores', 0, 'tem_sdr', false, 'canais_venda', 'Balcão, WhatsApp e encomendas', 'dificuldades_time', 'Ninguém procura cliente novo.'),
+    'marketing', jsonb_build_object('canais_aquisicao', 'Instagram e indicação', 'dependencia_indicacao', true),
+    'crm', jsonb_build_object('crm_utilizado', '', 'confiabilidade_dados', 'baixa', 'taxas_conversao_conhecidas', false, 'faz_forecast', false),
+    'gestao', jsonb_build_object('tem_reuniao_comercial', false, 'metas_individuais', false, 'cobranca_atividades', false),
+    'processo', jsonb_build_object('tem_playbook', false, 'tem_scripts', false, 'padrao_proposta', true),
+    'pessoas', jsonb_build_object('tem_onboarding', false, 'maior_gargalo', 'Depender do movimento do balcão.'),
+    'matriz', v_matriz));
+  v_emp := ((public.concluir_formulario_cliente(v_cad, v_chave))->>'empresa_id')::uuid;
+  insert into public.convites (email, nome, papel, parceiro_id, is_responsavel_parceiro) values ('rosa@padariaestrela.demo', 'Rosa Andrade', 'parceiro', v_emp, true);
+  insert into auth.users (id, email) values (pg_temp.uid(40), 'rosa@padariaestrela.demo');
+
+  v_conteudo := jsonb_build_object(
+    'capa', jsonb_build_object('titulo', 'Plano de ação de 3 meses', 'cliente', 'Padaria Estrela', 'parceiro', 'Litoral CRM'),
+    'sumario_executivo', jsonb_build_object('tese', 'As vendas dependem do movimento do balcão: ninguém procura cliente novo nem acompanha números.',
+      'estagio', 'Reativo', 'texto', 'A Padaria Estrela vende bem no balcão, mas não tem uma rotina para buscar encomendas de empresas, que é onde quer crescer. Os 3 meses organizam o básico: um lugar para registrar os pedidos, uma meta por pessoa e uma conversa semanal sobre os números.',
+      'tres_maiores_riscos', jsonb_build_array('Crescer só quando o movimento ajuda', 'Perder encomendas por falta de retorno', 'Não saber se a meta vai fechar'),
+      'o_que_os_3_meses_resolvem', 'Registro das vendas, meta por pessoa, reunião semanal e uma lista de empresas para oferecer encomendas.'),
+    'pilares', jsonb_build_object('radar', jsonb_build_array(jsonb_build_object('pilar', 'Gestão', 'nota', 17), jsonb_build_object('pilar', 'Números', 'nota', 0),
+      jsonb_build_object('pilar', 'Processo', 'nota', 15), jsonb_build_object('pilar', 'Pessoas', 'nota', 10), jsonb_build_object('pilar', 'Metas', 'nota', 58),
+      jsonb_build_object('pilar', 'Demanda', 'nota', 14), jsonb_build_object('pilar', 'Execução', 'nota', 40)), 'pilar_que_limita', 'Números'),
+    'prioridades', jsonb_build_array(
+      jsonb_build_object('ordem', 1, 'titulo', 'Registrar todas as vendas e encomendas', 'o_que_fazer', 'Uma planilha simples com cliente, valor e data.', 'se_nao_fizer', 'A meta continua sendo palpite.'),
+      jsonb_build_object('ordem', 2, 'titulo', 'Meta por pessoa e reunião semanal', 'o_que_fazer', 'Dividir a meta e conversar 30 minutos toda segunda.'),
+      jsonb_build_object('ordem', 3, 'titulo', 'Lista de empresas para encomendas', 'o_que_fazer', 'Vinte empresas da região para oferecer café da manhã e eventos.')),
+    'roteiro', jsonb_build_array(
+      jsonb_build_object('mes', 1, 'inicio', current_date - 20, 'fim', current_date + 10, 'tema', 'Organizar o registro', 'objetivo_de_negocio', 'Saber quanto vende e de onde vem cada venda.',
+        'ritual', 'Conversa de 30 minutos toda segunda-feira.', 'frentes', jsonb_build_array(
+        jsonb_build_object('nome', 'Registro', 'acoes', jsonb_build_array(
+          jsonb_build_object('id', 'M1-A1', 'titulo', 'Criar a planilha de vendas e encomendas', 'o_que_produzir', 'Planilha com cliente, produto, valor, data e canal.', 'responsavel_cargo', 'Sócia', 'prazo', current_date - 12, 'esforco', 'baixo', 'horas_estimadas', 2, 'criterio_pronto', 'Uma semana inteira registrada.', 'aula', 'A01'),
+          jsonb_build_object('id', 'M1-A2', 'titulo', 'Registrar as vendas da semana', 'o_que_produzir', 'Todas as vendas da semana na planilha.', 'responsavel_cargo', 'Atendente', 'prazo', current_date - 3, 'esforco', 'baixo', 'criterio_pronto', 'Nenhum pedido fora da planilha.'))),
+        jsonb_build_object('nome', 'Meta', 'acoes', jsonb_build_array(
+          jsonb_build_object('id', 'M1-A3', 'titulo', 'Dividir a meta do mês por pessoa', 'o_que_produzir', 'Meta de cada atendente por semana.', 'responsavel_cargo', 'Sócia', 'prazo', current_date + 4, 'esforco', 'medio', 'criterio_pronto', 'Cada pessoa sabe o próprio número.', 'aula', 'A02'))))),
+      jsonb_build_object('mes', 2, 'inicio', current_date + 11, 'fim', current_date + 40, 'tema', 'Rotina', 'objetivo_de_negocio', 'Acompanhar os números toda semana.',
+        'frentes', jsonb_build_array(jsonb_build_object('nome', 'Gestão', 'acoes', jsonb_build_array(
+          jsonb_build_object('id', 'M2-A1', 'titulo', 'Fazer a reunião semanal com a pauta fixa', 'o_que_produzir', 'Quatro reuniões com ata curta.', 'responsavel_cargo', 'Sócia', 'prazo', current_date + 25, 'esforco', 'medio', 'criterio_pronto', 'Quatro atas no mês.', 'aula', 'A03'),
+          jsonb_build_object('id', 'M2-A2', 'titulo', 'Montar a lista de 20 empresas da região', 'o_que_produzir', 'Nome, contato e quem conhece alguém lá.', 'responsavel_cargo', 'Sócia', 'prazo', current_date + 35, 'esforco', 'medio', 'criterio_pronto', 'Lista com 20 empresas e contato.'))))),
+      jsonb_build_object('mes', 3, 'inicio', current_date + 41, 'fim', current_date + 70, 'tema', 'Novos clientes', 'objetivo_de_negocio', 'Fechar as primeiras encomendas de empresas.',
+        'frentes', jsonb_build_array(jsonb_build_object('nome', 'Demanda', 'acoes', jsonb_build_array(
+          jsonb_build_object('id', 'M3-A1', 'titulo', 'Oferecer o café da manhã para 20 empresas', 'o_que_produzir', 'Mensagem e cardápio enviados.', 'responsavel_cargo', 'Sócia', 'prazo', current_date + 55, 'esforco', 'alto', 'criterio_pronto', '20 ofertas enviadas e respostas anotadas.', 'aula', 'A04'),
+          jsonb_build_object('id', 'M3-A2', 'titulo', 'Responder a autoavaliação de novo', 'o_que_produzir', 'Matriz 5x5 respondida no portal.', 'responsavel_cargo', 'Sócia', 'prazo', current_date + 68, 'esforco', 'baixo', 'criterio_pronto', 'Comparação com o início feita.')))))),
+    'indicadores', jsonb_build_object('tabela', jsonb_build_array(
+      jsonb_build_object('indicador', 'Faturamento do mês', 'linha_base', 95000, 'unidade', 'R$', 'meta_mes3', 120000, 'frequencia', 'semanal', 'responsavel', 'Sócia'),
+      jsonb_build_object('indicador', 'Encomendas de empresas', 'linha_base', 0, 'unidade', 'pedidos', 'meta_mes3', 6, 'frequencia', 'semanal', 'responsavel', 'Sócia'))),
+    'rituais', jsonb_build_array(jsonb_build_object('nome', 'Conversa da segunda', 'frequencia', 'semanal', 'objetivo', 'Ver os números da semana e combinar a próxima.', 'duracao_min', 30,
+      'pauta', jsonb_build_array('Vendas da semana', 'Encomendas em aberto', 'Combinados'))),
+    'onde_trava', jsonb_build_object('proximos_passos', 'No fim do mês 3, responda a autoavaliação de novo. Se quiser ajuda para ir além, fale com a Wise Makers ou com a Litoral CRM.'));
+  insert into public.planos_empresa (parceiro_id, cadastro_id, origem, situacao, conteudo, feito_por, gerado_em, inicio, fim)
+  values (v_emp, v_cad, 'solo', 'rascunho', v_conteudo, 'regras', now() - interval '20 days', current_date - 20, current_date + 70) returning id into v_pl;
+  perform public._publicar_plano(v_pl, null);
+  update public.planos_empresa set publicado_em = now() - interval '20 days' where id = v_pl;
+  update public.tarefas_empresa set status = 'feito', responsavel_nome = 'Rosa' where plano_id = v_pl and acao_id = 'M1-A1';
+  update public.tarefas_empresa set status = 'fazendo', responsavel_nome = 'Júlia' where plano_id = v_pl and acao_id = 'M1-A2';
+  update public.tarefas_empresa set sugestao = jsonb_build_object('passos', jsonb_build_array(
+      'Some as vendas dos últimos 3 meses e tire a média por semana.', 'Divida pelo número de pessoas, considerando quem fica mais no balcão.',
+      'Escreva o número de cada pessoa num quadro na cozinha.'), 'mensagem', null), sugestao_em = now()
+   where plano_id = v_pl and acao_id = 'M1-A3';
+  perform pg_temp.como(pg_temp.uid(40));
+  perform public.formacao_marcar((select id from public.formacao_conteudos where codigo = 'A01'), true);
+  perform public.formacao_marcar((select id from public.formacao_conteudos where codigo = 'A02'), null, true);
+  perform pg_temp.como(null);
+
+  -- Lead no perfil com diagnóstico registrado e plano em rascunho
+  r := public.cadastrar_cliente_parceiro(jsonb_build_object('codigo', v_link, 'nome', 'Paulo Henrique', 'email', 'paulo@metalforte.demo',
+    'whatsapp', '(44) 99700-1122', 'empresa', 'Metal Forte', 'cnpj', pg_temp.cnpj(5002), 'cargo', 'Diretor', 'faturamento_faixa', '500k_1m',
+    'vendedores', '6', 'segmento', 'Estruturas metálicas', 'desafio', 'Previsibilidade de vendas', 'autoriza_parceiro', true, 'aceite_privacidade', true));
+  select id into v_lead from public.indicacoes where cadastro_id = (r->>'id')::uuid;
+  update public.indicacoes set responsavel_id = v_mariana, etapa = 'plano', data_reuniao = current_date - 9 where id = v_lead;
+  insert into public.diagnosticos_lead (indicacao_id, roteiro_versao, respostas, matriz, dados, participantes, modalidade, transcricao, realizado_em) values
+    (v_lead, 'demo', jsonb_build_object('0.1', 'Feita. Paulo e a gerente comercial Lívia.', '1.0.1', 'Estruturas metálicas para galpões, clientes do agro e da construção no Paraná.',
+      '1.0.2', 'Paulo decide tudo. Lívia cuida dos 6 vendedores.'), v_matriz,
+     jsonb_build_object('2.1', jsonb_build_object('status', 'recebido', 'nota', 'Planilha de 2023 a 2026.'), '2.2', jsonb_build_object('status', 'pendente', 'nota', '')),
+     'Paulo Henrique (diretor), Lívia Prado (gerente comercial), Mariana Lopes (Wise)', 'online',
+     'Mariana: Como vocês sabem quanto vão vender no mês? Paulo: Sinceramente, a gente só sabe no fim do mês. Lívia: Cada vendedor tem a planilha dele.', current_date - 9);
+  insert into public.planos_empresa (indicacao_id, origem, situacao, conteudo, feito_por, gerado_em, gerado_por, conferencia)
+  values (v_lead, 'consultoria', 'rascunho', jsonb_set(jsonb_set(v_conteudo, '{capa,cliente}', '"Metal Forte"'), '{sumario_executivo,tese}',
+      '"A venda depende de cada vendedor e de planilhas separadas: ninguém vê o funil inteiro, e a previsão do mês só aparece no fim dele."') ||
+      jsonb_build_object('acompanhamento', jsonb_build_array(
+        jsonb_build_object('quando', current_date + 7, 'gatilho', 'prazo de M1-A1', 'acoes_ligadas', jsonb_build_array('M1-A1'), 'mensagem', 'Oi, Paulo e Lívia. A planilha única de vendas já está rodando? Se travou em algum ponto, me contem aqui. Mariana'),
+        jsonb_build_object('quando', current_date + 21, 'gatilho', 'início do mês 2', 'acoes_ligadas', jsonb_build_array('M2-A1'), 'mensagem', 'Oi, pessoal. Começou o mês 2: a primeira reunião semanal com a pauta nova já aconteceu? Mariana'))),
+    'ia', now() - interval '1 day', v_mariana,
+    jsonb_build_object('pode_produzir', true, 'faltando_obrigatorio', jsonb_build_array(), 'dados_ausentes', jsonb_build_array(jsonb_build_object('bloco', '2.2', 'dado', 'Lista de clientes ativos', 'efeito', 'rebaixa a confiança da análise de carteira')), 'perguntas_ao_consultor', jsonb_build_array()));
+
+  -- Lead com plano publicado, grupo de WhatsApp e acompanhamentos
+  r := public.cadastrar_cliente_parceiro(jsonb_build_object('codigo', v_link, 'nome', 'João Ribas', 'email', 'joao@distribuidorario.demo',
+    'whatsapp', '(44) 99655-4433', 'empresa', 'Distribuidora Rio Ivaí', 'cnpj', pg_temp.cnpj(5003), 'cargo', 'Sócio', 'faturamento_faixa', '250k_500k',
+    'vendedores', '4', 'segmento', 'Distribuição de bebidas', 'desafio', 'Carteira parada', 'autoriza_parceiro', true, 'aceite_privacidade', true));
+  select id into v_lead2 from public.indicacoes where cadastro_id = (r->>'id')::uuid;
+  update public.indicacoes set responsavel_id = v_mariana, etapa = 'plano', data_reuniao = current_date - 40 where id = v_lead2;
+  insert into public.whatsapp_grupos (jid, nome, ativo, ativado_em, indicacao_id) values ('120363000000000977@g.us', 'Rio Ivaí e Wise Makers', true, now() - interval '35 days', v_lead2);
+  insert into public.planos_empresa (indicacao_id, origem, situacao, conteudo, feito_por, gerado_em, gerado_por, inicio, fim)
+  values (v_lead2, 'consultoria', 'rascunho', jsonb_set(v_conteudo, '{capa,cliente}', '"Distribuidora Rio Ivaí"') ||
+      jsonb_build_object('sumario_executivo', jsonb_build_object(
+        'tese', 'Cada vendedor vende do seu jeito e ninguém sabe se o mês vai fechar antes do dia 30.',
+        'estagio', 'Reativo',
+        'texto', 'A Distribuidora Rio Ivaí tem carteira boa no interior do Paraná, mas cada vendedor guarda os números na própria planilha e a meta é uma só para o time. Os 3 meses organizam o básico: um registro único das vendas, uma meta por vendedor e uma reunião semanal sobre os números.',
+        'tres_maiores_riscos', jsonb_build_array('Carteira parada sem ninguém perceber', 'Meta sem dono em cada vendedor', 'Saber do resultado só no fim do mês'),
+        'o_que_os_3_meses_resolvem', 'Registro único das vendas, meta por vendedor, reunião semanal e uma lista de clientes parados para reativar.')) ||
+      jsonb_build_object('acompanhamento', jsonb_build_array(
+        jsonb_build_object('quando', current_date - 6, 'gatilho', 'prazo de M1-A1', 'acoes_ligadas', jsonb_build_array('M1-A1'), 'mensagem', 'Oi, João. A planilha de vendas ficou pronta? Se travou em algum ponto, me conte aqui. Mariana'),
+        jsonb_build_object('quando', current_date + 1, 'gatilho', 'prazo de M1-A3', 'acoes_ligadas', jsonb_build_array('M1-A3'), 'mensagem', 'Oi, João. A meta de cada vendedor já foi combinada? A aula Meta por vendedor ajuda nessa conta. Mariana'),
+        jsonb_build_object('quando', current_date + 30, 'gatilho', 'início do mês 2', 'acoes_ligadas', jsonb_build_array('M2-A1'), 'mensagem', 'Oi, pessoal. Começou o mês 2: como foi a primeira reunião semanal? Mariana'))),
+    'ia', now() - interval '25 days', v_mariana, current_date - 20, current_date + 70) returning id into v_pl3;
+  perform public._publicar_plano(v_pl3, v_mariana);
+  v_emp2 := (select parceiro_id from public.planos_empresa where id = v_pl3);
+  update public.acompanhamentos set situacao = 'enviada', enviada_em = now() - interval '5 days', enviada_por = v_mariana where plano_id = v_pl3 and quando < current_date;
+  update public.tarefas set status = 'feito', concluida_em = now() - interval '5 days'
+   where id in (select tarefa_id from public.acompanhamentos where plano_id = v_pl3 and situacao = 'enviada');
+  update public.tarefas_empresa set status = 'feito' where plano_id = v_pl3 and acao_id in ('M1-A1', 'M1-A2');
+  insert into public.convites (email, nome, papel, parceiro_id, is_responsavel_parceiro) values ('joao@distribuidorario.demo', 'João Ribas', 'parceiro', v_emp2, true);
+  insert into auth.users (id, email) values (pg_temp.uid(41), 'joao@distribuidorario.demo');
+end $$;
+
+-- Ferramentas: cálculos salvos e autoavaliações respondidas pela empresa de demonstração
+insert into public.calculos_empresa (perfil_id, parceiro_id, tipo, entradas, resultado, created_at)
+  select 'd0000000-0000-4000-a000-000000000040', parceiro_id, 'receita_base', '{"clientes":820,"inativos":310,"ticket":180,"compras":12,"reativacao":20}'::jsonb, '{"rotulo":"Receita parada na base inativa (12 meses)","valor":"R$ 669.600","numero":669600,"legenda":"310 clientes sem comprar representam 38% da sua base.","metricas":[{"rotulo":"Cenário de reativação escolhido","valor":"R$ 133.920"},{"rotulo":"Receita média por cliente ativo (ano)","valor":"R$ 2.160"},{"rotulo":"Participação da base inativa","valor":"38%"},{"rotulo":"Receita recuperada por mês","valor":"R$ 11.160"}],"cenarios":[{"rotulo":"Conservador","valor":"R$ 66.960"},{"rotulo":"Realista","valor":"R$ 133.920"},{"rotulo":"Agressivo","valor":"R$ 234.360"}],"leitura":"Mais de um terço da sua base parou de comprar. Isso costuma indicar ausência de rotina de recompra e de responsáveis claros pela carteira. É receita que já foi conquistada e está sendo perdida por falta de gestão.","intensidade":0.76}'::jsonb, now() - interval '9 days' from public.perfis where id = 'd0000000-0000-4000-a000-000000000040';
+insert into public.calculos_empresa (perfil_id, parceiro_id, tipo, entradas, resultado, created_at)
+  select 'd0000000-0000-4000-a000-000000000040', parceiro_id, 'meta_capacidade', '{"meta":160000,"ticket":900,"conversao":30,"vendedores":2}'::jsonb, '{"rotulo":"Oportunidades necessárias no mês","valor":"593","numero":593,"legenda":"Para faturar R$ 160.000 com ticket de R$ 900 e 30% de conversão.","metricas":[{"rotulo":"Negócios fechados necessários","valor":"178"},{"rotulo":"Meta por vendedor","valor":"R$ 80.000"},{"rotulo":"Oportunidades por vendedor","valor":"297"},{"rotulo":"Oportunidades por vendedor por semana","valor":"69"}],"cenarios":[{"rotulo":"Conversão 5 p.p. menor","valor":"712"},{"rotulo":"Conversão atual","valor":"593"},{"rotulo":"Conversão 5 p.p. maior","valor":"508"}],"leitura":"O ritmo semanal exigido está acima do que um vendedor consultivo costuma sustentar. Normalmente isso indica meta descolada da capacidade instalada: ou o time aumenta, ou a conversão e o ticket melhoram, ou a meta não será batida.","intensidade":1}'::jsonb, now() - interval '6 days' from public.perfis where id = 'd0000000-0000-4000-a000-000000000040';
+insert into public.calculos_empresa (perfil_id, parceiro_id, tipo, entradas, resultado, created_at)
+  select 'd0000000-0000-4000-a000-000000000040', parceiro_id, 'meta_capacidade', '{"meta":180000,"ticket":950,"conversao":35,"vendedores":2}'::jsonb, '{"rotulo":"Oportunidades necessárias no mês","valor":"542","numero":542,"legenda":"Para faturar R$ 180.000 com ticket de R$ 950 e 35% de conversão.","metricas":[{"rotulo":"Negócios fechados necessários","valor":"190"},{"rotulo":"Meta por vendedor","valor":"R$ 90.000"},{"rotulo":"Oportunidades por vendedor","valor":"271"},{"rotulo":"Oportunidades por vendedor por semana","valor":"63"}],"cenarios":[{"rotulo":"Conversão 5 p.p. menor","valor":"632"},{"rotulo":"Conversão atual","valor":"542"},{"rotulo":"Conversão 5 p.p. maior","valor":"474"}],"leitura":"O ritmo semanal exigido está acima do que um vendedor consultivo costuma sustentar. Normalmente isso indica meta descolada da capacidade instalada: ou o time aumenta, ou a conversão e o ticket melhoram, ou a meta não será batida.","intensidade":1}'::jsonb, now() - interval '2 days' from public.perfis where id = 'd0000000-0000-4000-a000-000000000040';
+insert into public.calculos_empresa (perfil_id, parceiro_id, tipo, entradas, resultado, created_at)
+  select 'd0000000-0000-4000-a000-000000000041', parceiro_id, 'previsibilidade_funil', '{"oportunidades":42,"ticket":38000,"conversao":25,"ciclo":40,"novasSemana":6}'::jsonb, '{"rotulo":"Faturamento projetado em 90 dias","valor":"R$ 1.140.000","numero":1140000,"legenda":"42 oportunidades abertas mais 78 novas com maturação dentro do período.","metricas":[{"rotulo":"Valor total do funil hoje","valor":"R$ 1.596.000"},{"rotulo":"Negócios previstos no período","valor":"30"},{"rotulo":"Média mensal projetada","valor":"R$ 380.000"},{"rotulo":"Ciclo de venda em meses","valor":"1,3"}],"cenarios":[{"rotulo":"Pessimista","valor":"R$ 798.000"},{"rotulo":"Provável","valor":"R$ 1.140.000"},{"rotulo":"Otimista","valor":"R$ 1.482.000"}],"leitura":"A entrada de novas oportunidades sustenta boa parte da projeção, o que é um bom sinal. O próximo passo é reduzir a variação da conversão entre vendedores.","intensidade":0.35}'::jsonb, now() - interval '5 days' from public.perfis where id = 'd0000000-0000-4000-a000-000000000041';
+insert into public.calculos_empresa (perfil_id, parceiro_id, tipo, entradas, resultado, created_at)
+  select 'd0000000-0000-4000-a000-000000000041', parceiro_id, 'dependencia_dono', '{"faturamento":1400000,"participacao":60,"horas":25,"clientes":22,"totalClientes":140}'::jsonb, '{"rotulo":"Receita mensal dependente do dono","valor":"R$ 840.000","numero":840000,"legenda":"Nível de risco: Atenção, com 52% de dependência ponderada.","metricas":[{"rotulo":"Receita anual em risco","valor":"R$ 10.080.000"},{"rotulo":"Horas por mês do dono no comercial","valor":"108"},{"rotulo":"Carteira atendida pelo dono","valor":"16%"},{"rotulo":"Nível de dependência","valor":"Atenção"}],"cenarios":[{"rotulo":"Transferir 25%","valor":"R$ 210.000"},{"rotulo":"Transferir 50%","valor":"R$ 420.000"},{"rotulo":"Transferir 75%","valor":"R$ 630.000"}],"leitura":"A dependência está em um patamar administrável, mas ainda existe concentração relevante. Transferir carteira exige processo documentado antes de transferir pessoas.","intensidade":0.52}'::jsonb, now() - interval '3 days' from public.perfis where id = 'd0000000-0000-4000-a000-000000000041';
+
+-- Respostas de demonstração das autoavaliações rápidas, pontuadas pela própria função do banco
+do $$
+declare r record;
+begin
+  for r in select * from (values
+    ('d0000000-0000-4000-a000-000000000040', 'maturidade-rapida', '{"q1":0,"q2":2,"q3":1,"q4":0}', 30),
+    ('d0000000-0000-4000-a000-000000000040', 'maturidade-rapida', '{"q1":2,"q2":2,"q3":3,"q4":1}', 4),
+    ('d0000000-0000-4000-a000-000000000041', 'planejamento-rapido', '{"p1":2,"p2":1,"p3":0}', 7)
+  ) as t(perfil, slug, resp, dias) loop
+    perform set_config('request.jwt.claims', json_build_object('sub', r.perfil, 'role', 'authenticated')::text, true);
+    perform public.responder_diagnostico_rapido(r.slug, r.resp::jsonb);
+    update public.respostas_diagnostico set created_at = now() - make_interval(days => r.dias)
+     where id = (select id from public.respostas_diagnostico where perfil_id = r.perfil::uuid order by created_at desc limit 1);
+  end loop;
+  perform set_config('request.jwt.claims', '', true);
+end $$;
+
+-- Formação: material com link, texto do playbook, a trilha concluída pelo João com o certificado
+update public.formacao_conteudos set link_url = 'https://docs.google.com/spreadsheets/d/exemplo' where slug = 'planilha-meta';
+update public.formacao_conteudos set corpo = E'Um manual de vendas junta num só lugar o que hoje está na cabeça de cada vendedor.\n\n## O que entra no manual\n\n- Perfil do cliente ideal\n- Etapas da venda e o critério de passagem\n- Objeções mais comuns e como responder\n- Roteiros de primeiro contato e de retorno\n\n## Como usar\n\nRevise o manual a cada trimestre na reunião comercial.' where slug = 'playbook-modelo';
+insert into public.formacao_progresso (perfil_id, conteudo_id, concluido_em, ultimo_acesso)
+select 'd0000000-0000-4000-a000-000000000041', i.conteudo_id, now() - interval '2 days', now() - interval '2 days'
+  from public.formacao_trilha_itens i join public.formacao_trilhas t on t.id = i.trilha_id where t.slug = 'imersao-gestao-comercial'
+on conflict (perfil_id, conteudo_id) do update set concluido_em = excluded.concluido_em;
+insert into public.formacao_certificados (codigo, perfil_id, trilha_id, nome)
+select 'DEMO2026A1', 'd0000000-0000-4000-a000-000000000041', id, 'João Ribas' from public.formacao_trilhas where slug = 'imersao-gestao-comercial'
+on conflict do nothing;
+
+-- Empresas da área do cliente: uma usando (João entrou há 2 dias) e uma parada (Rosa há 20 dias)
+update auth.users set last_sign_in_at = now() - interval '2 days' where id = 'd0000000-0000-4000-a000-000000000041';
+update auth.users set last_sign_in_at = now() - interval '20 days' where id = 'd0000000-0000-4000-a000-000000000040';

@@ -64,3 +64,6 @@ verify_jwt = false
 
 [functions.sugerir-tarefas]
 verify_jwt = false
+
+[functions.gerar-plano]
+verify_jwt = false

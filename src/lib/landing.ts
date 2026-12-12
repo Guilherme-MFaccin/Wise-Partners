@@ -3,6 +3,8 @@
 // Os IDs de medição vêm da configuração do portal; nada é carregado enquanto o administrador não os preencher.
 
 import type { Conteudo, Icp, ResumoCases, Valores } from "@/lib/paginas";
+import type { Marca } from "@/lib/marca";
+import type { Formulario } from "@/lib/hub/formulario";
 
 export const URL_CADASTRO = `${import.meta.env.VITE_SUPABASE_URL ?? "http://localhost:54321"}/functions/v1/cadastro-parceiro`;
 const CHAVE = (import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY ?? import.meta.env.VITE_SUPABASE_ANON_KEY ?? "anon") as string;
@@ -211,9 +213,25 @@ export type PaginaCliente = {
   pixel_meta_id: string | null;
   ga4_id: string | null;
   privacidade_versao: string | null;
+  /** Marca do parceiro que mandou o link (white label, desde 11/12/2026). */
+  marca?: Marca | null;
 } & DadosPagina;
 
-export type RespostaCadastroCliente = { id: string; chave: string; icp: boolean; agenda_url: string | null };
+export type RespostaCadastroCliente = { id: string; chave: string; icp: boolean; caminho?: "lead" | "solo"; agenda_url?: string | null };
+
+// Formulário guiado de quem está fora do perfil da reunião (/c/:codigo/plano)
+export type FormularioCarregado = {
+  empresa: string; nome: string; email: string; segmento: string;
+  formulario: Formulario; passo: number; concluido: boolean; conta: boolean; marca: Marca | null;
+};
+export type ContaCriada = { ok: true; conta: "criada" | "confirmar" | "existente"; email: string };
+
+export const carregarFormulario = (id: string, chave: string) =>
+  enviarCliente<FormularioCarregado>({ acao: "formulario_carregar", id, chave });
+export const salvarFormulario = (id: string, chave: string, passo: number, dados: Partial<Formulario>) =>
+  enviarCliente<{ ok: true }>({ acao: "formulario_salvar", id, chave, passo, dados });
+export const concluirFormulario = (id: string, chave: string, senha: string) =>
+  enviarCliente<ContaCriada>({ acao: "concluir", id, chave, senha });
 
 export async function carregarPaginaCliente(codigo: string): Promise<PaginaCliente> {
   const r = await fetch(`${URL_CLIENTE}?codigo=${encodeURIComponent(codigo)}`, { headers: CABECALHOS });

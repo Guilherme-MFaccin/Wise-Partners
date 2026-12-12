@@ -34,6 +34,8 @@ export type AcessoComunidade = {
   ver_condicoes?: boolean; ofertar?: boolean; indicar?: boolean;
   vinculo_cliente?: "nao_declarado" | "a_confirmar" | "confirmado" | "nao_confirmado" | null; vinculo_motivo?: string | null;
   empresas_grupo?: string[]; pedido_parceria?: string | null;
+  // 11/12/2026: empresa que veio pelo link de um parceiro (antigo Wise Hub) e se já tem plano de ação publicado
+  cliente_hub?: boolean; tem_plano?: boolean;
 };
 export function useAcessoHub() {
   const { perfil } = useAuth();

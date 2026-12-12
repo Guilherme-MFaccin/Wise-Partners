@@ -69,7 +69,7 @@ function VisualBeneficio({ posicao }: { posicao: number }) {
         <p className="w-fit max-w-[85%] rounded-[14px] rounded-bl-[4px] bg-white/5 px-4 py-2.5 text-sm">Gostei da proposta, mas o outro tá mais barato. Consegue um desconto?</p>
         <div className="ml-auto max-w-[85%] rounded-[14px] rounded-br-[4px] border border-white/10 px-4 py-2.5 text-sm text-neutro-300 line-through decoration-neutro-500">Vou ver o que consigo fazer no preço.</div>
         <div className="ml-auto max-w-[85%] rounded-[14px] rounded-br-[4px] border border-menta-500/40 bg-menta-500/10 px-4 py-2.5 text-sm">
-          Melhor: fechando com a gente, o seu time ganha um diagnóstico comercial da Wise Makers, um plano de ação e acesso ao Wise Hub. Sem custo.
+          Melhor: fechando com a gente, o seu time ganha um diagnóstico comercial da Wise Makers, um plano de ação de 3 meses e as aulas e ferramentas no portal. Sem custo.
         </div>
       </div>
     );

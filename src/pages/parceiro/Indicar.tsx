@@ -12,6 +12,7 @@ import { Cabecalho } from "@/components/comum/Cabecalho";
 import { ErroCarga } from "@/components/comum/Estados";
 import { useMeuParceiro } from "@/components/portal/dados";
 import { NovaIndicacaoDialog } from "@/components/portal/NovaIndicacaoDialog";
+import { CorDaMarca } from "@/components/portal/CorDaMarca";
 
 // Indicar (28/11/2026): um botão para copiar o link de afiliado, o logo da empresa e o registro de indicação. Mais nada.
 // Quem entrou pelo link fica em Minhas indicações.
@@ -101,11 +102,13 @@ export default function Indicar() {
               <Button variant="outline" size="sm" disabled={enviando} onClick={() => arquivo.current?.click()}>
                 {enviando ? <Loader2 className="animate-spin" /> : <ImagePlus />}{logoQ.data ? "Trocar" : "Enviar"}
               </Button>
-              <p className="mt-1 text-xs text-muted-foreground">Aparece na sua página da Comunidade. Até 1 MB.</p>
+              <p className="mt-1 text-xs text-muted-foreground">Aparece na sua página da Comunidade e na página e no portal de quem chega pelo seu link. Até 1 MB.</p>
             </div>
           </div>
         </section>
       </div>
+
+      {pid && perfil?.is_responsavel_parceiro && <CorDaMarca parceiroId={pid} nome={nome} logo={logoQ.data ?? null} />}
 
       <NovaIndicacaoDialog aberto={nova} onClose={() => setNova(false)} />
     </div>

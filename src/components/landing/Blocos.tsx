@@ -6,7 +6,7 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/compone
 import { fonteVideo, type FormatoVideo } from "@/lib/landing";
 import { percentualCase, reais, type ResumoCases, type Valores } from "@/lib/paginas";
 
-// Blocos das páginas públicas (parceiros e clientes dos parceiros): prova, vídeo, Wise Hub e campos.
+// Blocos das páginas públicas (parceiros e clientes dos parceiros): prova, vídeo, o que a empresa recebe e campos.
 // Textos, valores de referência e cases vêm do banco (editados em Programa, Páginas); os vídeos de depoimento ficam aqui.
 
 // Logos de clientes da Wise Makers (grade original da apresentação de parceria, recortada e ampliada).
@@ -270,13 +270,13 @@ export function FaixaLogos({ titulo }: { titulo: string }) {
   );
 }
 
-// Quadro de valor do Wise Hub, com a tela do Hub ao lado. Valores de referência vêm do banco (total já somado).
+// Quadro de valor do que a empresa recebe (diagnóstico, plano e portal), com a tela do portal ao lado. Valores de referência vêm do banco (total já somado).
 export function QuadroValorHub({ paraQuem, destaque, vantagens, valores, perfil }: {
   paraQuem: string; destaque?: ReactNode; vantagens: string[]; valores: Valores; perfil: string;
 }) {
   const linhas = [
-    { titulo: "Reunião de diagnóstico e plano de ação", texto: `Cerca de 2 horas, online, com a equipe da Wise Makers, pela Matriz de Governança Comercial 5x5. O plano de ação chega por e-mail em até 2 dias úteis. Para empresas ${perfil}.`, valor: reais(valores.diagnostico) },
-    { titulo: "Wise Hub", texto: "Imersão de mais de 20 horas em quatro módulos, autodiagnóstico, plano de 30, 60 e 90 dias, calculadoras, planilhas e checklists.", valor: reais(valores.hub) },
+    { titulo: "Reunião de diagnóstico e plano de ação", texto: `Cerca de 2 horas, online ou presencial, com a equipe da Wise Makers, pela Matriz de Governança Comercial 5x5. O plano de ação de 3 meses é apresentado numa segunda reunião. Para empresas ${perfil}.`, valor: reais(valores.diagnostico) },
+    { titulo: "Acesso ao portal", texto: "Plano de 3 meses em tarefas, imersão de mais de 20 horas em quatro módulos, calculadoras, planilhas e checklists.", valor: reais(valores.hub) },
   ];
   return (
     <div className="mt-8 grid gap-6 lg:grid-cols-[1.1fr_1fr] lg:items-start lg:gap-10">
@@ -295,8 +295,8 @@ export function QuadroValorHub({ paraQuem, destaque, vantagens, valores, perfil 
         </div>
       </div>
       <div>
-        <img src="/landing/wise-hub.webp" width={1200} height={519} loading="lazy" decoding="async"
-          alt="Tela inicial do Wise Hub com o painel de evolução, o vídeo de boas-vindas e a próxima etapa do Método Wise"
+        <img src="/landing/portal-empresa.webp" width={1200} height={519} loading="lazy" decoding="async"
+          alt="Início da empresa no portal: o mês do plano de 3 meses, as tarefas feitas e as próximas, a autoavaliação e as aulas"
           className="h-auto w-full rounded-[14px] border border-white/10" />
         {vantagens.length > 0 && (
           <ul className="mt-5 grid gap-2 text-sm text-neutro-100 sm:grid-cols-2">

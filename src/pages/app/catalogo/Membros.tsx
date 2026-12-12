@@ -15,7 +15,7 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Textarea } from "@/components/ui/textarea";
-import { FAIXAS_FATURAMENTO } from "@/lib/diagnostico";
+import { rotuloFaixa } from "@/lib/diagnostico";
 import { toastErro } from "@/lib/erros";
 import { data, formatarCnpj, haQuanto, semTravessao, somenteDigitos } from "@/lib/formato";
 import { cn } from "@/lib/utils";
@@ -41,7 +41,7 @@ const VINCULO: Record<Membro["vinculo_cliente"], { rotulo: string; tom: "neutro"
   confirmado: { rotulo: "Cliente confirmado", tom: "menta" }, nao_confirmado: { rotulo: "Cliente não confirmado", tom: "perigo" },
 };
 const FILA_ABERTA = ["fila", "contatado", "reuniao_marcada"];
-const faixa = (v: string | null) => FAIXAS_FATURAMENTO.find((f) => f.valor === v)?.rotulo ?? null;
+const faixa = (v: string | null) => rotuloFaixa(v);
 const pendConfirmar = (m: Membro) => m.vinculo_cliente === "a_confirmar";
 const pendConsultoria = (m: Membro) => m.interesses.includes("conhecer_consultoria") && !m.lead_atendido_em;
 const pendParceria = (m: Membro) => !!m.fila && FILA_ABERTA.includes(m.fila.status);

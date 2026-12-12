@@ -5,6 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { mensagemErroAcesso } from "@/lib/senha";
 import { Logo } from "@/components/comum/Logo";
+import { marcaGuardada, useCoresDaMarca } from "@/lib/marca";
 import { CampoSenha } from "@/components/conta/CamposNovaSenha";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -22,6 +23,9 @@ export default function Entrar() {
   const [senha, setSenha] = useState("");
   const [enviando, setEnviando] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
+  // Quem chegou pelo link de um parceiro vê o login com a logo e a cor dele (guardadas neste navegador)
+  const [marca] = useState(marcaGuardada);
+  useCoresDaMarca(marca?.cor_principal ?? null);
 
   if (!carregando && session && perfil) return <Navigate to={perfil.papel === "parceiro" ? "/parceiro" : "/app"} replace />;
 
@@ -64,8 +68,16 @@ export default function Entrar() {
     <div className="flex min-h-screen items-center justify-center px-4 py-10">
       <div className="w-full max-w-sm">
         <div className="mb-8 text-center">
-          <Logo className="mx-auto h-9" />
-          <p className="mt-2 text-xs font-semibold uppercase tracking-[0.2em] text-menta-400">Wise Partners</p>
+          {marca?.logo_url ? (
+            <div className="flex items-center justify-center gap-3">
+              <img src={marca.logo_url} alt={marca.nome} onError={(e) => { e.currentTarget.style.display = "none"; }} className="h-9 w-auto max-w-[160px] object-contain" />
+              <span className="text-sm text-muted-foreground">com</span>
+              <Logo className="h-7" />
+            </div>
+          ) : <Logo className="mx-auto h-9" />}
+          {/* Parceiro sem logo: o nome dele fica escrito, para a pessoa reconhecer quem a trouxe */}
+          {marca && !marca.logo_url && <p className="mt-3 text-sm text-muted-foreground">em parceria com <span className="font-semibold text-foreground">{marca.nome}</span></p>}
+          <p className="mt-2 text-xs font-semibold uppercase tracking-[0.2em] text-menta-400">{marca ? "Plano de ação" : "Wise Partners"}</p>
         </div>
         <div className="rounded-[20px] border border-white/10 bg-card p-6">
           {modo === "enviado" ? (
@@ -119,8 +131,15 @@ export default function Entrar() {
         </div>
         {/* Quem ainda não tem acesso: a empresa se cadastra pela página do portal e a Wise libera o acesso depois de conferir */}
         <div className="mt-6 space-y-2 text-center text-sm text-muted-foreground">
-          <p>Ainda não tem acesso? <Link to="/parceiros#cadastro" className="font-semibold text-menta-400 underline-offset-4 hover:underline">Cadastre a sua empresa</Link></p>
-          <p>Já se cadastrou? O acesso chega pelo WhatsApp, com uma senha provisória, depois que a Wise confere o cadastro.</p>
+          {marca ? (
+            // Quem chegou pelo link de um parceiro criou a senha no formulário guiado, ou recebe o acesso da Wise depois do diagnóstico
+            <p>Montou o plano no formulário? Entre com o e-mail e a senha que você criou. Fez o diagnóstico com a Wise? O acesso chega pelo WhatsApp.</p>
+          ) : (
+            <>
+              <p>Ainda não tem acesso? <Link to="/parceiros#cadastro" className="font-semibold text-menta-400 underline-offset-4 hover:underline">Cadastre a sua empresa</Link></p>
+              <p>Já se cadastrou? O acesso chega pelo WhatsApp, com uma senha provisória, depois que a Wise confere o cadastro.</p>
+            </>
+          )}
         </div>
       </div>
     </div>
