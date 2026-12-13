@@ -30,14 +30,14 @@ describe("Funil, aprovação e onboarding", () => {
 
   it("onboarding exige contrato assinado e cria tarefas com prazo de 2 dias úteis, contrapartidas e fila do Base Ativa", () =>
     transacao(async (q) => {
-      const p = await novoParceiro(q, "Onboarding SA", { carteira_icp: 70 });
+      const p = await novoParceiro(q, "Onboarding SA", { carteira_icp: 70, nivel: "A", nivel_ajuste_motivo: "Elite por ajuste" });
       await q.sql("insert into public.aprovacoes (parceiro_id, aprovado_por) values ($1, $2)", [p.id, U.diretor]);
       await q.como(U.parcerias);
       const msg = await q.falha("update public.parceiros set etapa = 'onboarding' where id = $1", [p.id]);
       expect(msg).toMatch(/contrato assinado/);
       await q.sql("update public.parceiros set etapa = 'onboarding', data_assinatura = public.hoje() where id = $1", [p.id]);
       const tarefas = await q.sql("select prazo from public.tarefas_onboarding where parceiro_id = $1", [p.id]);
-      expect(tarefas).toHaveLength(7);
+      expect(tarefas).toHaveLength(5);
       const esperado = await q.um("select public.add_dias_uteis(public.hoje(), 2) as d");
       expect(tarefas.every((t) => +t.prazo === +esperado.d)).toBe(true);
       const contra = await q.sql("select nome, periodicidade from public.contrapartidas where parceiro_id = $1", [p.id]);
@@ -67,11 +67,11 @@ describe("Funil, aprovação e onboarding", () => {
 });
 
 describe("Nível e status de atividade", () => {
-  it("sugere Elite a partir de 50, Premium de 15 a 49, Select abaixo de 15", () =>
+  it("toda parceria começa no Select, qualquer que seja a carteira (regra de 13/12/2026)", () =>
     transacao(async (q) => {
-      for (const [carteira, nivel] of [[50, "A"], [49, "B"], [15, "B"], [14, "C"], [0, "C"]] as const) {
+      for (const carteira of [80, 50, 49, 15, 0, null]) {
         const p = await novoParceiro(q, `Nivel ${carteira}`, { carteira_icp: carteira });
-        expect([p.nivel, p.nivel_sugerido]).toEqual([nivel, nivel]);
+        expect([p.nivel, p.nivel_sugerido]).toEqual(["C", "C"]);
       }
     }));
 
@@ -84,7 +84,7 @@ describe("Nível e status de atividade", () => {
       await q.sql("update public.parceiros set nivel = 'A', nivel_ajuste_motivo = 'Carteira confirmada maior' where id = $1", [p.id]);
       await q.sistema();
       const h = await q.um("select valor_anterior, valor_novo, autor_id from public.historico where registro_id = $1 and campo = 'nivel'", [p.id]);
-      expect(h).toEqual({ valor_anterior: "B", valor_novo: "A", autor_id: U.parcerias });
+      expect(h).toEqual({ valor_anterior: "C", valor_novo: "A", autor_id: U.parcerias });
     }));
 
   it("entregas, contrapartidas e ações da Wise seguem o nível: sobe e ganha as do Elite, desce e saem as que não valem", () =>
@@ -103,7 +103,7 @@ describe("Nível e status de atividade", () => {
 
   it("Elite sem contato há 31 dias fica morno; o nível nunca muda; contato devolve a ativo", () =>
     transacao(async (q) => {
-      const p = await novoParceiro(q, "Status SA", { carteira_icp: 80, ultimo_contato: "2000-01-01" });
+      const p = await novoParceiro(q, "Status SA", { carteira_icp: 80, ultimo_contato: "2000-01-01", nivel: "A", nivel_ajuste_motivo: "Elite por ajuste" });
       await q.sql("update public.parceiros set ultimo_contato = public.hoje() - 31 where id = $1", [p.id]);
       let r = await q.um("select status_atividade, nivel from public.parceiros where id = $1", [p.id]);
       expect(r).toEqual({ status_atividade: "morno", nivel: "A" });
@@ -478,7 +478,7 @@ describe("Ficha de apresentação proposta pelo parceiro", () => {
 describe("Base Ativa", () => {
   it("fila com estratégicos à frente; início só por administrador; 2 encontros seguidos não realizados suspendem", () =>
     transacao(async (q) => {
-      const p = await novoParceiro(q, "Fila Dois", { carteira_icp: 60 });
+      const p = await novoParceiro(q, "Fila Dois", { carteira_icp: 60, nivel: "A", nivel_ajuste_motivo: "Elite por ajuste" });
       await q.sql("insert into public.aprovacoes (parceiro_id, aprovado_por) values ($1, $2)", [p.id, U.diretor]);
       await q.sql("update public.parceiros set etapa = 'onboarding', data_assinatura = public.hoje() - 100 where id = $1", [p.id]);
       let fila = await q.sql("select parceiro_id from public.v_fila_base_ativa order by posicao");

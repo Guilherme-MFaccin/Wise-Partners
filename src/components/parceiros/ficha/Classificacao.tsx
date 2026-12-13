@@ -65,11 +65,11 @@ export function Classificacao({ parceiro: p }: { parceiro: Parceiro }) {
   }
 
   return (
-    <Secao titulo="Classificação" descricao="O nível mede potencial (carteira no ICP da Wise) e nunca muda por inatividade.">
+    <Secao titulo="Classificação" descricao="Toda parceria começa no Select e sobe pelo resultado com a Wise. O nível nunca muda por inatividade.">
       <div className="grid gap-4 sm:grid-cols-2">
         <Campo
           rotulo={comercial ? "Clientes da carteira no ICP da Wise" : "Empresas no ICP da Wise (estimativa)"}
-          dica={comercial && sugerido ? <>Nível sugerido: <strong className="text-foreground">{nomeNivel("comercial", sugerido)}</strong></> : comercial ? "Informe a carteira para ver o nível sugerido." : undefined}
+          dica={comercial ? "Conta para o Elite: pelo menos 50 empresas no perfil, informadas pelo parceiro e conferidas pela Wise." : undefined}
         >
           <Input type="number" min={0} inputMode="numeric" value={f.carteira} disabled={!isParcerias}
             onChange={(e) => setF((x) => ({ ...x, carteira: e.target.value }))} />
@@ -86,7 +86,7 @@ export function Classificacao({ parceiro: p }: { parceiro: Parceiro }) {
         </Campo>
         {ajusteManual && (
           <Campo rotulo="Motivo do ajuste manual" obrigatorio className="sm:col-span-2"
-            dica={`O nível sugerido pela carteira é ${nomeNivel("comercial", sugerido)}.`}>
+            dica="Pela regra, o nível vem do aceite dos termos e do resultado com a Wise. Diga por que ajustar.">
             <Textarea rows={2} value={f.motivo} disabled={!isParcerias}
               className={cn(!f.motivo.trim() && "border-warning")}
               onChange={(e) => setF((x) => ({ ...x, motivo: e.target.value }))} />

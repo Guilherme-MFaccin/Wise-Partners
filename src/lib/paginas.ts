@@ -343,11 +343,11 @@ export const PADRAO_PARCEIROS: ConteudoPronto<BlocoParceiros> = {
     niveis: bloco({
       eyebrow: "Níveis do programa",
       titulo: "Quanto mais a parceria cresce, mais a Wise investe na sua base.",
-      texto: "Todo parceiro entra no programa e pode subir de nível com o tempo. A equipe da Wise conversa com você sobre cada passo.",
+      texto: "Toda parceria começa no Select, com o aceite dos termos. O nível sobe sozinho, pelo que acontece com os clientes que você indica para a Wise.",
       itens: [
-        { titulo: "Select", texto: "Seu link, o portal, o treinamento e os 40% da primeira mensalidade de cada cliente que contratar a consultoria." },
-        { titulo: "Premium", texto: "Tudo do Select, e a sua empresa passa a ser recomendada pela Wise aos clientes dela." },
-        { titulo: "Elite", texto: "Tudo do Premium, e uma formação por ano da Wise para a sua base de clientes." },
+        { titulo: "Select", texto: "Começa com o aceite dos termos de serviço: seu link, o portal, o treinamento e a comissão de cada cliente que contratar a consultoria." },
+        { titulo: "Premium", texto: "Quando um cliente indicado por você faz a primeira reunião com a Wise. Tudo do Select, e a Wise passa a indicar a sua empresa aos clientes dela." },
+        { titulo: "Elite", texto: "Quando a Wise fecha contrato com 5 clientes indicados por você e a sua carteira tem pelo menos 50 empresas no perfil. Tudo do Premium, e o programa Base Ativa para a sua base." },
       ],
     }),
     valor: bloco({
@@ -401,7 +401,7 @@ export const PADRAO_PARCEIROS: ConteudoPronto<BlocoParceiros> = {
     { pergunta: "Quais dados dos meus clientes a Wise vê?", resposta: "Só o que o próprio cliente informa no diagnóstico. A Wise nunca recebe a sua lista de clientes, e o resultado individual só é compartilhado com você se o cliente autorizar." },
     { pergunta: "Todo cliente meu faz a reunião de diagnóstico?", resposta: "A reunião com a equipe da Wise é para empresas {perfil_reuniao}. As demais respondem um formulário guiado e recebem no portal o plano de ação de 3 meses, as aulas e as ferramentas." },
     { pergunta: "Como e quando recebo a comissão?", resposta: "Você recebe 6% do mês 1 e do mês 2 da jornada, se o cliente contratar, e 40% da primeira mensalidade do contrato contínuo, a partir do mês 3. Cada comissão sai depois que o pagamento do cliente compensar, para o CNPJ da sua empresa, com nota fiscal. O acesso ao portal não gera comissão." },
-    { pergunta: "O que muda nos níveis Premium e Elite?", resposta: "No Premium, a Wise passa a recomendar a sua empresa aos clientes dela. No Elite, a Wise faz uma formação por ano para a sua base. A equipe conversa com você sobre a subida de nível." },
+    { pergunta: "O que muda nos níveis Premium e Elite?", resposta: "O Premium chega quando um cliente indicado por você faz a primeira reunião com a Wise: a partir daí, a Wise também indica a sua empresa aos clientes dela. O Elite chega quando a Wise fecha contrato com 5 clientes indicados por você e a sua carteira tem pelo menos 50 empresas no perfil da Wise, e dá acesso ao programa Base Ativa. O nível sobe sozinho." },
     { pergunta: "Tem exclusividade ou meta de indicação?", resposta: "Não. Você continua trabalhando com quem quiser e não precisa bater nenhum número." },
     { pergunta: "Posso sair quando quiser?", resposta: "Pode. Basta avisar com 30 dias, sem multa. Comissões já geradas continuam sendo pagas." },
     { pergunta: "Quem é a Wise Makers?", resposta: "Uma consultoria de estrutura e gestão comercial de Maringá, Paraná. Já estruturou o processo comercial de mais de 225 empresas e capacitou mais de 100 times de vendas." },
@@ -521,7 +521,7 @@ export const META_PARCEIROS: MetaBloco<BlocoParceiros>[] = [
     } },
   { chave: "jornada", rotulo: "Jornada da consultoria", descricao: "As etapas depois do diagnóstico, com os preços da proposta comercial pelos marcadores.", ocultavel: true,
     campos: { eyebrow: "Sobretítulo", titulo: "Título", texto: "Texto", nota: "Nota abaixo das etapas" }, listas: { itens: { rotulo: "Etapas", comTexto: true, nomeItem: "etapa" } } },
-  { chave: "niveis", rotulo: "Níveis", descricao: "Select, Premium e Elite, sem critérios de subida.", ocultavel: true,
+  { chave: "niveis", rotulo: "Níveis", descricao: "Select, Premium e Elite, com o que leva a cada um (regra de 13/12/2026).", ocultavel: true,
     campos: { eyebrow: "Sobretítulo", titulo: "Título", texto: "Texto" }, listas: { itens: { rotulo: "Níveis", comTexto: true, nomeItem: "nível" } } },
   { chave: "valor", rotulo: "Portal e valores", descricao: "Quadro com os valores de referência e a tela do portal.", ocultavel: true,
     campos: { eyebrow: "Sobretítulo", titulo: "Título", texto: "Texto", nota: "Frase de destaque" },

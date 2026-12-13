@@ -16,14 +16,14 @@ describe("Sem pacotes", () => {
       expect((await q.sql("select chave from public.textos_email where corpo ilike '%pacote%' or assunto ilike '%pacote%'"))).toEqual([]);
     }));
 
-  it("as entregas, o Wise Hub e as tarefas de onboarding ficam no nível, com o que antes era de cada pacote", () =>
+  it("as entregas e as tarefas de onboarding ficam no nível (regra de 13/12/2026, sem o Wise Hub antigo)", () =>
     transacao(async (q) => {
       await q.sistema();
       const n = await q.sql("select codigo, wise_hub, jsonb_array_length(entregas) e, jsonb_array_length(tarefas_onboarding) t from public.niveis where tipo_parceria = 'comercial' order by codigo");
       expect(n).toEqual([
-        { codigo: "A", wise_hub: true, e: 10, t: 7 },
-        { codigo: "B", wise_hub: true, e: 8, t: 6 },
-        { codigo: "C", wise_hub: false, e: 4, t: 3 },
+        { codigo: "A", wise_hub: false, e: 4, t: 5 },
+        { codigo: "B", wise_hub: false, e: 3, t: 4 },
+        { codigo: "C", wise_hub: false, e: 6, t: 3 },
       ]);
       const r = await q.um("select public.regras_retrato() r");
       expect(r.r.beneficios.map((b: any) => b.nome)).toEqual(["Select", "Premium", "Elite"]);
@@ -36,8 +36,8 @@ describe("Sem pacotes", () => {
       await q.como(U.parceiroA);
       const m = (await q.um("select public.meu_nivel() m")).m;
       expect(m.nivel).toBe("A");
-      expect(m.wise_hub).toBe(true);
-      expect(m.entregas.length).toBe(10);
+      expect(m.entregas.length).toBe(4);
+      expect(m.entregas.join(" ")).toMatch(/Base Ativa/);
       expect(JSON.stringify(m)).not.toMatch(/pacote/i);
     }));
 

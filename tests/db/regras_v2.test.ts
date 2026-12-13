@@ -63,26 +63,22 @@ describe("Scorecard e nível de entrada (Apêndice A)", () => {
     return { s, par, id: p.id as string };
   }
 
-  it("base 60 e qualidade 75%: Elite", () =>
+  it("desde 13/12/2026 o scorecard não muda o nível de entrada: base 60 e qualidade 75% entra no Select", () =>
     transacao(async (q) => {
       const { s, par } = await avaliar(q, 60, notas(true));
       expect(Number(s.nota_qualidade)).toBe(75);
-      expect(s.nivel_entrada_sugerido).toBe("A");
-      expect(par).toEqual({ nivel: "A", nivel_entrada: "A" });
+      expect(s.nivel_entrada_sugerido).toBe("C");
+      expect(par).toEqual({ nivel: "C", nivel_entrada: "C" });
     }));
 
-  it("base 60 e qualidade 37,5%: um nível abaixo (Premium)", () =>
+  it("base 60 e qualidade 37,5% e base 20 e qualidade 87,5% também entram no Select", () =>
     transacao(async (q) => {
-      const { s, par } = await avaliar(q, 60, notas("37"));
-      expect(Number(s.nota_qualidade)).toBe(37.5);
-      expect(par.nivel_entrada).toBe("B");
-    }));
-
-  it("base 20 e qualidade 87,5%: a qualidade não eleva acima da faixa (Premium)", () =>
-    transacao(async (q) => {
-      const { s, par } = await avaliar(q, 20, notas("87"));
-      expect(Number(s.nota_qualidade)).toBe(87.5);
-      expect(par.nivel_entrada).toBe("B");
+      const a = await avaliar(q, 60, notas("37"));
+      expect(Number(a.s.nota_qualidade)).toBe(37.5);
+      expect(a.par.nivel_entrada).toBe("C");
+      const b = await avaliar(q, 20, notas("87"));
+      expect(Number(b.s.nota_qualidade)).toBe(87.5);
+      expect(b.par.nivel_entrada).toBe("C");
     }));
 
   it("base baixa com qualidade baixa fica em Select, nunca abaixo", () =>
@@ -110,17 +106,47 @@ describe("Scorecard e nível de entrada (Apêndice A)", () => {
 });
 
 describe("Nível por resultado (Apêndice B)", () => {
-  it("subida pela regra do FO-19 (22/11/2026): indicação fechada leva a Elite no mesmo dia, com as entregas e contrapartidas do Elite", () =>
+  it("regra de 13/12/2026: primeira reunião de um indicado leva a Premium; 5 contratos e carteira de 50 no perfil levam a Elite", () =>
     transacao(async (q) => {
       await semGatilhos(q, async () => {
-        await q.sql("update public.parceiros set nivel = 'C' where id = $1", [P.C]);
+        await q.sql("update public.parceiros set nivel = 'C', carteira_icp = 10 where id = $1", [P.C]);
+        await q.sql("delete from public.indicacoes where parceiro_id = $1", [P.C]);
       });
-      const id = await indicacao(q, P.C, "Subida SA", { cliente_cnpj: "45.723.174/0001-10", necessidade: "Estruturar o comercial" });
+      const nivel = async () => (await q.um("select nivel from public.parceiros where id = $1", [P.C])).nivel;
+      const id = await indicacao(q, P.C, "Reunião SA", { cliente_cnpj: "45.723.174/0001-10", necessidade: "Estruturar o comercial" });
       await q.sql("select public.validar_indicacao($1, '{\"icp_confirmado\": true}')", [id]);
       await q.sistema();
-      expect((await q.um("select nivel from public.parceiros where id = $1", [P.C])).nivel).toBe("C");
+      expect(await nivel()).toBe("C");
+      // Reunião marcada para depois não conta; no dia em que acontece, o parceiro sobe
+      await q.sql("update public.indicacoes set etapa = 'reuniao', data_reuniao = public.hoje() + 3 where id = $1", [id]);
+      expect(await nivel()).toBe("C");
+      await q.sql("update public.indicacoes set data_reuniao = public.hoje() where id = $1", [id]);
+      expect(await nivel()).toBe("B");
+      expect((await q.um("select count(*)::int n from public.proximos_passos where parceiro_id = $1 and descricao like 'Começar a indicar%'", [P.C])).n).toBe(1);
+      // Indicação para outra empresa do grupo não conta para a Wise
+      const triade = await empresa(q, "triade");
+      await q.como(U.parcerias);
+      const outra = (await q.um("select public.registrar_indicacao($1::jsonb) as id",
+        [JSON.stringify({ parceiro_id: P.C, empresa_grupo_id: triade, cliente_razao_social: "Outra SA" })])).id;
+      await q.sistema();
+      await q.sql("update public.indicacoes set etapa = 'fechada', valor_base = 1000 where id = $1", [outra]);
+      expect((await q.um("select (public.resultado_nivel($1)->>'contratos_wise')::int n", [P.C])).n).toBe(0);
+      // Cinco contratos com a Wise, carteira ainda pequena: continua Premium e o Meu nível diz o que falta
       await q.sql("update public.indicacoes set etapa = 'fechada', valor_base = 5000 where id = $1", [id]);
-      expect((await q.um("select nivel from public.parceiros where id = $1", [P.C])).nivel).toBe("A");
+      for (const k of [2, 3, 4, 5]) {
+        const x = await indicacao(q, P.C, `Contrato ${k} SA`);
+        await q.sistema();
+        await q.sql("update public.indicacoes set etapa = 'fechada', valor_base = 5000 where id = $1", [x]);
+      }
+      expect(await nivel()).toBe("B");
+      const falta = (await q.um("select public.cumpre_nivel($1, 'A') c", [P.C])).c;
+      expect(falta.cumpre).toBe(false);
+      expect(JSON.stringify(falta.grupos.resultado.faltante)).toMatch(/50 empresas no perfil/);
+      // A Wise confere a carteira: 50 no perfil, sobe para Elite, entra na fila do Base Ativa e ganha as contrapartidas do Elite
+      await q.sql("update public.parceiros set carteira_icp = 50 where id = $1", [P.C]);
+      expect(await nivel()).toBe("A");
+      expect((await q.sql("select estado from public.ciclos_base_ativa where parceiro_id = $1", [P.C]))).toEqual([{ estado: "fila" }]);
+      expect((await q.um("select count(*)::int n from public.proximos_passos where parceiro_id = $1 and descricao like 'Conversa de entrada no Base Ativa%'", [P.C])).n).toBe(1);
       expect((await q.um("select count(*)::int n from public.contrapartidas where parceiro_id = $1 and ativa", [P.C])).n).toBe(13);
     }));
 
@@ -129,6 +155,8 @@ describe("Nível por resultado (Apêndice B)", () => {
       await semGatilhos(q, async () => {
         // nível Premium de partida (a regra do FO-19 pode ter subido o parceiro de teste pelos dados iniciais)
         await q.sql("update public.parceiros set data_assinatura = public.hoje() - 300, nivel = 'B' where id = $1", [P.B]);
+        // Sem reunião de indicado com a Wise, o Premium não se sustenta pela regra de 13/12/2026
+        await q.sql("update public.indicacoes set etapa = 'perdida', data_reuniao = null where parceiro_id = $1", [P.B]);
       });
       await q.sql("select public.revisao_trimestral(public.hoje())");
       const r1 = await q.sql("select parceiro_id, resultado from public.revisoes_nivel where parceiro_id in ($1, $2)", [P.A, P.B]);

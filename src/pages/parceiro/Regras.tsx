@@ -1,10 +1,15 @@
+import { Check } from "lucide-react";
 import { Cabecalho } from "@/components/comum/Cabecalho";
-import { Carregando } from "@/components/comum/Estados";
+import { Carregando, ErroCarga } from "@/components/comum/Estados";
 import { SeloNivel } from "@/components/comum/Selos";
 import { useMeuParceiro } from "@/components/portal/dados";
+import { useMeuNivel, type MeuNivel } from "@/components/portal/dadosV2";
+import { nomeNivel } from "@/lib/rotulos";
 
 // Regras do programa (28/11/2026): ficam no código, não no banco. O parceiro vê o próprio nível e as regras, em texto curto.
-// Mudança de regra é feita pela Wise e publicada aqui.
+// Mudança de regra é feita pela Wise e publicada aqui. Regra de níveis de 13/12/2026: Select pelo aceite dos termos,
+// Premium pela primeira reunião de um indicado com a Wise, Elite por 5 contratos com a Wise e carteira de 50 no perfil.
+// O caminho até o próximo nível vem do banco (meu_nivel), com os requisitos vigentes.
 const REGRAS: { titulo: string; itens: string[] }[] = [
   {
     titulo: "Como indicar",
@@ -17,10 +22,10 @@ const REGRAS: { titulo: string; itens: string[] }[] = [
   {
     titulo: "Níveis",
     itens: [
-      "Select: a parceria começa aqui, com o aceite dos termos de serviço.",
-      "Premium: quando um cliente seu, dentro do perfil, faz o diagnóstico com a Wise.",
-      "Elite: quando um cliente trazido por você contrata uma empresa do Grupo Tríade.",
-      "O nível sobe sozinho. Descer de nível é uma decisão da Wise, conversada com você.",
+      "Select: toda parceria começa aqui, com o aceite dos termos de serviço.",
+      "Premium: quando um cliente indicado por você faz a primeira reunião com a Wise. A partir daí, a Wise também indica a sua empresa aos clientes dela.",
+      "Elite: quando a Wise fecha contrato com 5 clientes indicados por você e a sua carteira tem pelo menos 50 empresas no perfil da Wise. O Elite dá acesso ao programa Base Ativa.",
+      "Contam as indicações para a Wise Makers. O nível sobe sozinho; descer de nível é uma decisão da Wise, conversada com você.",
     ],
   },
   {
@@ -29,7 +34,7 @@ const REGRAS: { titulo: string; itens: string[] }[] = [
       "Wise Makers: 6% do mês 1 e do mês 2 da jornada e 40% da primeira mensalidade do contrato contínuo.",
       "Tríade: 40% da primeira parcela. Swallow: 6% do valor do projeto.",
       "A comissão sai depois que o pagamento do cliente compensar, na conta da sua empresa: com nota fiscal no Brasil, com fatura fora do Brasil.",
-      "O diagnóstico gratuito e o Wise Hub não geram comissão.",
+      "O diagnóstico gratuito e o acesso do cliente ao portal Wise Partners não geram comissão.",
     ],
   },
   {
@@ -54,24 +59,95 @@ const REGRAS: { titulo: string; itens: string[] }[] = [
   },
 ];
 
+const cartao = "rounded-[18px] border border-border bg-card p-5";
+
+function Ponto() {
+  return <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-menta-500" aria-hidden />;
+}
+
+function Numero({ rotulo, valor }: { rotulo: string; valor: string }) {
+  return (
+    <div className="flex items-center gap-4 rounded-xl bg-muted/50 px-4 py-3 sm:block sm:p-4">
+      <p className="min-w-12 shrink-0 text-2xl font-semibold tabular-nums leading-tight">{valor}</p>
+      <p className="text-sm leading-snug text-muted-foreground sm:mt-1">{rotulo}</p>
+    </div>
+  );
+}
+
+// Onde o parceiro está e o que falta para o próximo nível, com os números da regra nova
+function Caminho({ m }: { m: MeuNivel }) {
+  const r = m.resultado;
+  const faltante = m.acima ? Object.values(m.acima.grupos).flatMap((g) => g.faltante ?? []) : [];
+  const proximo = m.acima ? nomeNivel("comercial", m.acima.nivel) : null;
+  return (
+    <div className="space-y-4">
+      {r && (
+        <div className="grid gap-3 sm:grid-cols-3">
+          <Numero rotulo="Clientes indicados que já tiveram reunião com a Wise" valor={String(r.reunioes_wise)} />
+          <Numero rotulo="Clientes indicados com contrato fechado com a Wise" valor={String(r.contratos_wise)} />
+          <Numero rotulo="Empresas da sua carteira no perfil da Wise" valor={r.carteira_perfil == null ? "A informar" : String(r.carteira_perfil)} />
+        </div>
+      )}
+      {proximo ? (
+        <div>
+          <h3 className="text-base font-semibold">Para chegar ao {proximo}</h3>
+          {faltante.length > 0 ? (
+            <ul className="mt-2 space-y-2">
+              {faltante.map((f) => <li key={f} className="flex gap-2 text-sm"><Ponto />{f}</li>)}
+            </ul>
+          ) : (
+            <p className="mt-2 flex items-center gap-2 text-sm"><Check className="h-4 w-4 text-menta-500" aria-hidden />
+              Tudo cumprido. A subida aparece aqui em até um dia.</p>
+          )}
+          {m.acima?.nivel === "A" && (
+            <p className="mt-2 text-sm text-muted-foreground">A carteira no perfil é informada por você e conferida pela Wise. Fale com o seu contato na Wise para atualizar.</p>
+          )}
+        </div>
+      ) : (
+        <p className="text-sm">Elite é o nível mais alto do programa e dá acesso ao Base Ativa.</p>
+      )}
+      {!!m.entregas?.length && (
+        <div>
+          <h3 className="text-base font-semibold">O que o seu nível inclui</h3>
+          <ul className="mt-2 space-y-2">
+            {m.entregas.map((e) => <li key={e} className="flex gap-2 text-sm"><Ponto />{e}</li>)}
+          </ul>
+        </div>
+      )}
+    </div>
+  );
+}
+
 export default function Regras() {
   const q = useMeuParceiro();
   const p = q.data;
+  const comercialAssinado = p?.tipo_parceria === "comercial" && !!p.data_assinatura;
+  const n = useMeuNivel();
   return (
     <div className="space-y-6">
-      <Cabecalho titulo="Regras" descricao="Em que nível a sua empresa está, e como funciona o programa?" />
-      <section className="flex flex-wrap items-center gap-3 rounded-[18px] border border-white/10 bg-card p-5">
-        <span className="text-sm text-muted-foreground">Seu nível</span>
-        {q.isLoading ? <Carregando /> : p?.tipo_parceria === "comercial" && p.data_assinatura
-          ? <SeloNivel tipo="comercial" nivel={p.nivel} className="text-sm" />
-          : <span className="text-sm font-semibold">{p?.tipo_parceria === "comercial" ? "Começa com o aceite dos termos de serviço" : "Parceria institucional, sem nível"}</span>}
+      <Cabecalho titulo="Regras" descricao="Em que nível a sua empresa está, o que falta para o próximo e como funciona o programa?" />
+      <section className={cartao} aria-labelledby="seu-nivel">
+        <div className="flex flex-wrap items-center gap-3">
+          <h2 id="seu-nivel" className="text-sm font-normal text-muted-foreground">Seu nível</h2>
+          {q.isLoading ? <Carregando /> : comercialAssinado
+            ? <SeloNivel tipo="comercial" nivel={p!.nivel} className="text-sm" />
+            : <span className="text-sm font-semibold">{p?.tipo_parceria === "comercial" ? "Começa com o aceite dos termos de serviço" : "Parceria institucional, sem nível"}</span>}
+        </div>
+        {q.isError && <div className="mt-4"><ErroCarga erro={q.error} aoTentar={() => q.refetch()} /></div>}
+        {comercialAssinado && (
+          <div className="mt-5">
+            {n.isLoading ? <Carregando texto="Carregando o seu caminho..." />
+              : n.isError ? <ErroCarga erro={n.error} aoTentar={() => n.refetch()} />
+              : n.data ? <Caminho m={n.data} /> : null}
+          </div>
+        )}
       </section>
       <div className="grid gap-4 lg:grid-cols-2">
         {REGRAS.map((r) => (
-          <section key={r.titulo} className="rounded-[18px] border border-white/10 bg-card p-5">
+          <section key={r.titulo} className={cartao}>
             <h2 className="text-lg font-semibold">{r.titulo}</h2>
             <ul className="mt-3 space-y-2">
-              {r.itens.map((i) => <li key={i} className="flex gap-2 text-sm"><span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-menta-500" aria-hidden />{i}</li>)}
+              {r.itens.map((i) => <li key={i} className="flex gap-2 text-sm"><Ponto />{i}</li>)}
             </ul>
           </section>
         ))}

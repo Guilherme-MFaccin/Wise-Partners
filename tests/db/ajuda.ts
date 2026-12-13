@@ -107,7 +107,8 @@ export async function prepararDados() {
     }
 
     // Parceiros: A e B assinados (Elite e Premium), C e E assinados, D sem contrato
-    // Nível pela carteira no ICP: 60 Elite, 20 Premium, 10 Select; o último campo diz se assina
+    // Toda parceria entra no Select (regra de 13/12/2026); Alfa e Beta chegam a Elite e Premium por ajuste manual
+    // registrado, para os testes que dependem desses níveis. O último campo diz se assina
     const parceiros: [string, string, number, boolean][] = [
       [P.A, "Parceiro Alfa", 60, true],
       [P.B, "Parceiro Beta", 20, true],
@@ -117,9 +118,9 @@ export async function prepararDados() {
     ];
     for (const [id, nome, carteira] of parceiros) {
       await c.query(
-        `insert into public.parceiros (id, nome_fantasia, razao_social, cnpj, cidade, uf, tipo_parceria, carteira_icp, responsavel_id, ultimo_contato)
-         values ($1, $2, $2 || ' Ltda', null, 'Maringá', 'PR', 'comercial', $3, $4, current_date)`,
-        [id, nome, carteira, U.parcerias],
+        `insert into public.parceiros (id, nome_fantasia, razao_social, cnpj, cidade, uf, tipo_parceria, carteira_icp, responsavel_id, ultimo_contato, nivel, nivel_ajuste_motivo)
+         values ($1, $2, $2 || ' Ltda', null, 'Maringá', 'PR', 'comercial', $3, $4, current_date, $5, $6)`,
+        [id, nome, carteira, U.parcerias, id === P.A ? "A" : id === P.B ? "B" : "C", id === P.A || id === P.B ? "Nível de teste" : null],
       );
       await c.query("insert into public.parceiro_categorias (parceiro_id, categoria_id, principal) values ($1, $2, true)", [id, erp]);
     }

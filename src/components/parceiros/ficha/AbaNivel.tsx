@@ -76,7 +76,7 @@ export function AbaNivel({ parceiro: p }: { parceiro: Parceiro }) {
       <Secao titulo="Situação do nível">
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <Numero rotulo="Nível atual" valor={<SeloNivel tipo="comercial" nivel={s.nivel} className="text-sm" />} detalhe={nivelInterno(s.nivel)} />
-          <Numero rotulo="Nível de entrada" valor={nivelInterno(s.nivel_entrada)} detalhe="Base no ICP ajustada pelo scorecard" />
+          <Numero rotulo="Nível de entrada" valor={nivelInterno(s.nivel_entrada)} detalhe="Toda parceria começa no Select" />
           <Numero rotulo="Em observação" valor={s.em_observacao_ate ? `Até ${data(s.em_observacao_ate)}` : "Não"}
             detalhe={s.em_observacao_ate ? "Sem cumprir na próxima revisão, gera proposta de rebaixamento" : undefined} />
           <Numero rotulo="Faixa" valor={s.faixa ? rotulo(FAIXAS, s.faixa.faixa) : "Sem faixa"}

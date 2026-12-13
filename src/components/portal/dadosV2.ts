@@ -17,13 +17,11 @@ export type MeuNivel = {
   // O que o nível inclui (os pacotes saíram em 26/11/2026)
   entregas: string[] | null;
   wise_hub: boolean;
+  assinado?: boolean;
   atual: CumpreNivel | null;
   acima: CumpreNivel | null;
-  // Resultado na janela do requisito (180 dias) e no trimestre (migração 0022)
-  resultado?: {
-    janela_dias: number; trimestre: string;
-    qualificadas_janela: number; clientes_janela: number; qualificadas_trimestre: number; clientes_trimestre: number;
-  };
+  // Números da regra de 13/12/2026, desde o início da parceria (só indicações para a Wise Makers)
+  resultado?: { reunioes_wise: number; contratos_wise: number; carteira_perfil: number | null } | null;
 };
 
 export function useMeuNivel() {

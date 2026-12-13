@@ -77,7 +77,7 @@ describe("Pedidos", () => {
 });
 
 describe("Nível que sobe sozinho", () => {
-  it("diagnóstico feito de cliente no perfil leva a Premium; indicação fechada leva a Elite", () =>
+  it("diagnóstico e indicação conferem a regra de 13/12/2026: um indicado que já teve reunião leva a Premium, não a Elite", () =>
     transacao(async (q) => {
       await q.sistema();
       await q.sql(nivel(P.A, "C"));
@@ -85,7 +85,10 @@ describe("Nível que sobe sozinho", () => {
         segmento, desafio, privacidade_versao, icp, caminho, chave) values ('${P.A}', 'Rui', 'r@x.com', '44999990000', 'Cliente', '11222333000181', 'Diretor',
         '250k_500k', 5, 'Indústria', 'Vender', 'v1', true, 'agenda', 'k') returning id`)).id;
       await q.sql(`update public.cadastros_cliente set status = 'diagnostico_feito' where id = '${c}'`);
-      const fechada = (await q.um(`select exists (select 1 from public.indicacoes where parceiro_id = '${P.A}' and sentido = 'parceiro_para_grupo' and etapa = 'fechada') e`)).e;
-      expect((await q.um(`select nivel from public.parceiros where id = '${P.A}'`)).nivel).toBe(fechada ? "A" : "B");
+      // Alfa tem uma indicação fechada com a Wise (reunião feita, um contrato): cumpre o Premium, mas o Elite pede 5 contratos
+      const r = (await q.um(`select public.resultado_nivel('${P.A}') r`)).r;
+      expect(r.reunioes_wise).toBeGreaterThan(0);
+      expect(r.contratos_wise).toBeLessThan(5);
+      expect((await q.um(`select nivel from public.parceiros where id = '${P.A}'`)).nivel).toBe("B");
     }));
 });

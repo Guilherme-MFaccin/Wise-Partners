@@ -4,21 +4,23 @@
 -- Passo 3: 3-marcar.sql.
 -- Exceção pedida pelo patrocinador à regra "dados de demonstração só no seed": as empresas e as contas levam a marca
 -- demonstracao e ficam fora dos números, das listas e das rotinas do time real.
+-- Desde 13/12/2026 toda parceria entra no Select: Elite e Premium de demonstração vêm por ajuste manual com motivo.
 insert into public.parceiros (id, nome_fantasia, razao_social, tipo_parceria, etapa, data_assinatura, carteira_icp, cidade, uf,
-                              origem_tipo, origem_detalhe, cliente_grupo, empresa_grupo_cliente_id, origem, demonstracao)
+                              origem_tipo, origem_detalhe, cliente_grupo, empresa_grupo_cliente_id, origem, demonstracao,
+                              nivel, nivel_ajuste_motivo)
 values
   ('de300000-0000-4000-a000-000000000001', 'Demonstração Parceiro Elite', 'Empresa fictícia para o Ver como', 'comercial', 'parceria_ativa',
-   current_date - 120, 60, 'Maringá', 'PR', 'indicacao_interna', 'Conta de demonstração', false, null, null, true),
+   current_date - 120, 60, 'Maringá', 'PR', 'indicacao_interna', 'Conta de demonstração', false, null, null, true, 'A', 'Conta de demonstração: nível fixo para o Ver como'),
   ('de300000-0000-4000-a000-000000000002', 'Demonstração Parceiro Premium', 'Empresa fictícia para o Ver como', 'comercial', 'parceria_ativa',
-   current_date - 90, 30, 'Maringá', 'PR', 'indicacao_interna', 'Conta de demonstração', false, null, null, true),
+   current_date - 90, 30, 'Maringá', 'PR', 'indicacao_interna', 'Conta de demonstração', false, null, null, true, 'B', 'Conta de demonstração: nível fixo para o Ver como'),
   ('de300000-0000-4000-a000-000000000003', 'Demonstração Parceiro Select', 'Empresa fictícia para o Ver como', 'comercial', 'parceria_ativa',
-   current_date - 60, 8, 'Maringá', 'PR', 'indicacao_interna', 'Conta de demonstração', false, null, null, true),
+   current_date - 60, 8, 'Maringá', 'PR', 'indicacao_interna', 'Conta de demonstração', false, null, null, true, 'C', null),
   ('de300000-0000-4000-a000-000000000004', 'Demonstração Parceiro em entrada', 'Empresa fictícia para o Ver como', 'comercial', 'qualificacao',
-   null, 20, 'Maringá', 'PR', 'indicacao_interna', 'Conta de demonstração', false, null, null, true),
+   null, 20, 'Maringá', 'PR', 'indicacao_interna', 'Conta de demonstração', false, null, null, true, null, null),
   ('de300000-0000-4000-a000-000000000005', 'Demonstração Cliente do Grupo', 'Empresa fictícia para o Ver como', 'cliente', 'qualificacao',
-   null, null, 'Maringá', 'PR', null, 'Conta de demonstração', true, (select id from public.empresas_grupo where codigo = 'wise'), 'cliente_grupo', true),
+   null, null, 'Maringá', 'PR', null, 'Conta de demonstração', true, (select id from public.empresas_grupo where codigo = 'wise'), 'cliente_grupo', true, null, null),
   ('de300000-0000-4000-a000-000000000006', 'Demonstração Empresa da Comunidade', 'Empresa fictícia para o Ver como', 'cliente', 'qualificacao',
-   null, null, 'Maringá', 'PR', null, 'Conta de demonstração', false, null, 'comunidade', true)
+   null, null, 'Maringá', 'PR', null, 'Conta de demonstração', false, null, 'comunidade', true, null, null)
 on conflict (id) do nothing;
 
 insert into public.convites (email, nome, papel, empresa_grupo_id, parceiro_id, is_responsavel_parceiro)

@@ -89,7 +89,7 @@ function AvisoAcesso({ aoPedirParceria }: { aoPedirParceria: () => void }) {
         <Lock className="h-5 w-5 shrink-0 text-neutro-300" aria-hidden />
         <div className="min-w-0 text-sm">
           <p className="font-semibold">As condições abrem no nível Premium</p>
-          <p className="mt-1 text-neutro-300">Sua empresa passa a Premium quando um cliente seu, dentro do perfil, faz o diagnóstico com a Wise. Até lá, você vê as empresas e as ofertas.</p>
+          <p className="mt-1 text-neutro-300">Sua empresa passa a Premium quando um cliente indicado por você faz a primeira reunião com a Wise. Até lá, você vê as empresas e as ofertas.</p>
         </div>
         <Button asChild size="sm" variant="outline" className="sm:ml-auto"><Link to="/parceiro/indicar">Indicar um cliente</Link></Button>
       </section>
