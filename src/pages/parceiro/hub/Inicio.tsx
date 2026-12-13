@@ -13,11 +13,15 @@ import {
   donoDe, mesAtual, useAtualizarTarefa, useAvaliacoes, useDadosEmpresa, useMarcaAtual, usePlanosEmpresa, useResumoEmpresa, useTarefasEmpresa, type Tarefa,
 } from "@/components/hub/empresa/dados";
 import { BotaoConcluir, EsqueletoCartoes, MarcaParceiro, SeloPrazo, SemAcesso, SemPlano } from "@/components/hub/empresa/Partes";
+import { useAcessoHub } from "@/components/catalogo/dados";
+import { useMinhaJornada } from "@/components/hub/jornada/dados";
+import { CartaoJornada } from "@/components/hub/jornada/Jornada";
 
 // Início da empresa cliente (antigo Wise Hub, 11/12/2026).
 // Pergunta da tela: "O que fazer esta semana para vender mais?"
 // Ordem: onde o plano está (mês e tarefas feitas), as próximas tarefas com concluir rápido, o último resultado da Matriz
 // e os atalhos para Aulas e Ferramentas. Sem plano publicado: o estado de preparo (atualiza sozinho) ou o próximo passo.
+// Cliente do parceiro no diagnóstico (13/12/2026): sem plano, o cartão da jornada (passos e dados que faltam) toma o lugar.
 
 function saudacao() {
   const h = Number(new Intl.DateTimeFormat("pt-BR", { hour: "numeric", hour12: false, timeZone: "America/Sao_Paulo" }).format(new Date()));
@@ -29,6 +33,10 @@ export default function Inicio() {
   const dadosQ = useDadosEmpresa();
   const resumoQ = useResumoEmpresa(dadosQ.data?.caminho);
   const marcaQ = useMarcaAtual();
+  // Cliente do parceiro (13/12/2026): com diagnóstico em andamento, o Início abre com os passos e o atalho dos dados
+  const comJornada = !!useAcessoHub().data?.jornada;
+  const jornadaQ = useMinhaJornada(comJornada);
+  const jornada = jornadaQ.data;
   const r = resumoQ.data;
   const nome = perfil?.nome?.split(" ")[0];
   const empresa = r?.empresa ?? dadosQ.data?.nome ?? "a empresa";
@@ -48,7 +56,8 @@ export default function Inicio() {
     return (
       <div className="space-y-6">
         {cabecalho}
-        <SemPlano gerando={r.gerando} caminho={dadosQ.data?.caminho} consultor={dadosQ.data?.consultor?.nome} />
+        {jornada ? <CartaoJornada jornada={jornada} />
+          : <SemPlano gerando={r.gerando} caminho={dadosQ.data?.caminho} consultor={dadosQ.data?.consultor?.nome} />}
         <Atalhos aulasFeitas={r.aulas_feitas} aulasTotal={r.aulas_total} className="lg:grid-cols-2" />
       </div>
     );

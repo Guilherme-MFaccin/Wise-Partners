@@ -252,7 +252,7 @@ export function OportunidadeDialog({ conversa, aberto, onOpenChange }: { convers
     enabled: aberto,
     queryFn: async () => {
       const { data, error } = await supabase.from("indicacoes")
-        .select("id, etapa, cliente:clientes(razao_social), parceiro:parceiros(nome_fantasia)")
+        .select("id, etapa, cliente:clientes(razao_social), parceiro:parceiros!indicacoes_parceiro_id_fkey(nome_fantasia)")
         .eq("sentido", "parceiro_para_grupo").not("etapa", "in", "(fechada,perdida)").order("updated_at", { ascending: false }).limit(300);
       if (error) throw error;
       return (data ?? []) as unknown as OpcaoOportunidade[];

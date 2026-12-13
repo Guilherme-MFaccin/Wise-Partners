@@ -36,8 +36,10 @@ Deno.serve(async (req) => {
       if (diretor || financeiro) return erro("Sem permissão.", 403);
     } else if ((quem.papel === "consultor" || quem.papel === "comercial") && papel === "parceiro" && parceiroId) {
       // Catálogo de parceiros (FO-19): consultores da Wise e a CS da Tríade criam o acesso das empresas clientes do grupo
-      const { data: alvo } = await admin().from("parceiros").select("cliente_grupo").eq("id", parceiroId).maybeSingle();
-      if (!alvo?.cliente_grupo) return erro("O Time do grupo cria acesso só para empresas clientes do grupo.", 403);
+      // Cliente do parceiro (13/12/2026): o time também cria o acesso da empresa indicada por um parceiro, no diagnóstico
+      const { data: alvo } = await admin().from("parceiros").select("cliente_grupo, tipo_parceria, parceiro_origem_id").eq("id", parceiroId).maybeSingle();
+      const clienteDoParceiro = alvo?.tipo_parceria === "cliente" && !!alvo?.parceiro_origem_id;
+      if (!alvo?.cliente_grupo && !clienteDoParceiro) return erro("O Time do grupo cria acesso só para empresas clientes do grupo ou indicadas por um parceiro.", 403);
       if (diretor || financeiro) return erro("Sem permissão.", 403);
     } else {
       // Desde 28/11/2026 a empresa não cria usuários: só a Wise cria acessos (ou a empresa entra pelo formulário da página)

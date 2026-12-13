@@ -74,7 +74,7 @@ export const SELECT_INDICACAO = `
   icp_confirmado, icp_confirmado_por, icp_confirmado_em, necessidade, nota_qualidade, qualificada, prazo_meses, valor_total,
   link_id, acao_wise_id, contrapartida_id, protecao_ate, protecao_expirada, sla, primeiro_contato_em, retorno_parceiro_em,
   parceiro_atualizou_em,
-  parceiro:parceiros(id, nome_fantasia),
+  parceiro:parceiros!indicacoes_parceiro_id_fkey(id, nome_fantasia),
   empresa:empresas_grupo(id, nome, codigo, base_calculo),
   cliente:clientes(id, razao_social, cnpj, contato_nome, email, telefone, consentimento, consentimento_em),
   responsavel:perfis!indicacoes_responsavel_id_fkey(id, nome),

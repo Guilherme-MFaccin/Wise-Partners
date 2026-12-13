@@ -56,7 +56,7 @@ export type Oportunidade = {
 
 const SELECT = `id, sentido, etapa, etapa_desde, nutricao_ate, motivo_perda, dados_ate, devolutiva_em, data, data_reuniao, valor_base, valor_total, prazo_meses, origem,
   necessidade, observacoes, responsavel_id, parceiro_id, cadastro_id, created_at, atualizacao_pendente,
-  parceiro:parceiros(id, nome_fantasia),
+  parceiro:parceiros!indicacoes_parceiro_id_fkey(id, nome_fantasia),
   cliente:clientes(id, razao_social, contato_nome, email, telefone, cnpj),
   responsavel:perfis!indicacoes_responsavel_id_fkey(id, nome),
   ficha:oportunidades_ficha(resumo),

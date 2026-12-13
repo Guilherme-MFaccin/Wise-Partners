@@ -34,6 +34,7 @@ export function useSecoes() {
   const comPlano = empresaHub || !!a?.tem_plano;
   const secoes = filtrarSecoes(SECOES_PARCEIRO, (x: AbaParceiro) => {
     if (x.rfp && !temRfp) return false;
+    if (x.jornada) return empresaHub && !!a?.jornada;
     if (x.livre) return true;
     if (empresaHub && x.to === "/parceiro") return true;
     if (x.plano) return comPlano;

@@ -64,6 +64,7 @@ const PComunicados = lazy(() => import("@/pages/parceiro/Comunicados"));
 
 // 11/12/2026: antigo Wise Hub integrado (área da empresa, formação, ferramentas e as telas da Wise)
 const HPlano = lazy(() => import("@/pages/parceiro/hub/Plano"));
+const HDiagnostico = lazy(() => import("@/pages/parceiro/hub/Diagnostico"));
 const HTarefas = lazy(() => import("@/pages/parceiro/hub/Tarefas"));
 const HMinhaEmpresa = lazy(() => import("@/pages/parceiro/hub/MinhaEmpresa"));
 const HFormacao = lazy(() => import("@/pages/parceiro/hub/Formacao"));
@@ -217,6 +218,7 @@ export default function App() {
                   <Route path="comunicados" element={<PComunicados />} />
                   <Route path="indicacoes" element={<PIndicacoes />} />
                   <Route path="rfp" element={<PRfp />} />
+                  <Route path="diagnostico" element={<HDiagnostico />} />
                   <Route path="plano" element={<HPlano />} />
                   <Route path="tarefas" element={<HTarefas />} />
                   <Route path="empresa" element={<HMinhaEmpresa />} />

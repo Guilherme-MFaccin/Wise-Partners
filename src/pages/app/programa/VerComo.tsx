@@ -24,6 +24,7 @@ type Conta = {
 // Tipos de acesso (28/11/2026, respostas A1 e A2): duas áreas de empresa e o time da Wise.
 // O nível do parceiro e o selo de cliente do grupo aparecem como detalhe de cada conta (não mudam o menu).
 const TIPOS: { id: string; rotulo: string; grupo: Grupo; descricao: string }[] = [
+  { id: "cliente_parceiro", rotulo: "Cliente do parceiro", grupo: "empresas", descricao: "Empresa indicada por um parceiro: diagnóstico, dados pedidos, plano e formação" },
   { id: "empresa", rotulo: "Empresa da comunidade", grupo: "empresas", descricao: "Comunidade e Indicar; cliente do Grupo Tríade tem o selo e as condições" },
   { id: "parceiro", rotulo: "Parceiro", grupo: "parceiros", descricao: "Mesmo menu em qualquer nível; o nível muda o que está liberado" },
   { id: "time", rotulo: "Time do grupo", grupo: "wise", descricao: "Indicações, diagnósticos e consulta aos parceiros" },

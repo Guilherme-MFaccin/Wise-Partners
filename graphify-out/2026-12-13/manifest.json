@@ -42,10 +42,10 @@
     "semantic_hash": "222a79a9879c7cd4d9980533b7639465"
   },
   "scripts/contas-demonstracao/1-empresas.sql": {
-    "mtime": 1795717101.3421,
-    "seen": 1795881291.880967,
-    "ast_hash": "8fff39c9dde391255e63b2a70e0ffcc2",
-    "semantic_hash": "8fff39c9dde391255e63b2a70e0ffcc2"
+    "mtime": 1797174431.2523756,
+    "seen": 1797175066.7281075,
+    "ast_hash": "bc331404d7e736bbe56579ad1a6a47dd",
+    "semantic_hash": ""
   },
   "scripts/contas-demonstracao/3-marcar.sql": {
     "mtime": 1795717101.3441741,
@@ -474,10 +474,10 @@
     "semantic_hash": "0eb2d467e2e49eafe351050127d5e919"
   },
   "src/components/parceiros/ficha/AbaNivel.tsx": {
-    "mtime": 1795718354.7104557,
-    "seen": 1795881291.8810954,
-    "ast_hash": "3e4c46194ace51cd86572ef111b1d0fb",
-    "semantic_hash": "3e4c46194ace51cd86572ef111b1d0fb"
+    "mtime": 1797174725.8138597,
+    "seen": 1797175066.7282987,
+    "ast_hash": "e7e21f5e348e22ae096c9312727dbb8f",
+    "semantic_hash": ""
   },
   "src/components/parceiros/ficha/AbaNossaParceria.tsx": {
     "mtime": 1795975349.5928838,
@@ -510,10 +510,10 @@
     "semantic_hash": ""
   },
   "src/components/parceiros/ficha/Classificacao.tsx": {
-    "mtime": 1795718323.6958878,
-    "seen": 1795881291.881102,
-    "ast_hash": "6b36b9af4b79b3923231a20e7f2f7983",
-    "semantic_hash": "6b36b9af4b79b3923231a20e7f2f7983"
+    "mtime": 1797174725.8145258,
+    "seen": 1797175066.7283049,
+    "ast_hash": "1419ad22f7db440a93df807035d91b4b",
+    "semantic_hash": ""
   },
   "src/components/parceiros/ficha/DadosEmpresa.tsx": {
     "mtime": 1795718354.711127,
@@ -582,9 +582,9 @@
     "semantic_hash": "1d777b99f79dc6dd577845c3554fefa9"
   },
   "src/components/portal/dadosV2.ts": {
-    "mtime": 1796969422.7181668,
-    "seen": 1796983754.6856222,
-    "ast_hash": "985eea7b2fe404e7aa22a62085341cca",
+    "mtime": 1797174679.9710944,
+    "seen": 1797175066.728321,
+    "ast_hash": "07887631da45cce50741031f5ea103cb",
     "semantic_hash": ""
   },
   "src/components/rfp/ConteudoPaginaRfp.tsx": {
@@ -882,9 +882,9 @@
     "semantic_hash": ""
   },
   "src/lib/paginas.ts": {
-    "mtime": 1796969422.7103155,
-    "seen": 1796983754.6857228,
-    "ast_hash": "6802d7af9670656da81e36670422e44d",
+    "mtime": 1797174725.8110335,
+    "seen": 1797175066.7283914,
+    "ast_hash": "5070f8e26619d92dd5668d03e8fc0f69",
     "semantic_hash": ""
   },
   "src/lib/pdf.ts": {
@@ -1086,9 +1086,9 @@
     "semantic_hash": ""
   },
   "src/pages/parceiro/Regras.tsx": {
-    "mtime": 1796673430.54997,
-    "seen": 1796673737.3056643,
-    "ast_hash": "e318d913154dd4121186913705c6039b",
+    "mtime": 1797174914.6619925,
+    "seen": 1797175066.7284462,
+    "ast_hash": "ad33a55b2070acc9383d1aae554ce993",
     "semantic_hash": ""
   },
   "src/pages/parceiro/Trilha.tsx": {
@@ -1098,9 +1098,9 @@
     "semantic_hash": "a9b0597014a845c7f481c8cf93af26b9"
   },
   "src/pages/parceiro/catalogo/Catalogo.tsx": {
-    "mtime": 1796584418.663175,
-    "seen": 1796585413.4342198,
-    "ast_hash": "010f3a4f654179d896d1ecf490b853f4",
+    "mtime": 1797174725.8127475,
+    "seen": 1797175066.7284496,
+    "ast_hash": "c93c34aa116e09cfddbc8c6d63f39380",
     "semantic_hash": ""
   },
   "src/pages/parceiro/catalogo/Pedidos.tsx": {
@@ -1530,15 +1530,15 @@
     "semantic_hash": ""
   },
   "tests/db/ajuda.ts": {
-    "mtime": 1795718210.0276947,
-    "seen": 1795881291.8813055,
-    "ast_hash": "d8c714960337c097c52e59e529521bdf",
-    "semantic_hash": "d8c714960337c097c52e59e529521bdf"
+    "mtime": 1797174393.2246711,
+    "seen": 1797175066.7285903,
+    "ast_hash": "d18a76536bdd81216f758c5d9d5a7dec",
+    "semantic_hash": ""
   },
   "tests/db/catalogo_parceiros.test.ts": {
-    "mtime": 1795975158.0651598,
-    "seen": 1795975404.3049333,
-    "ast_hash": "89efba4d6f34e3279a93f40320843c32",
+    "mtime": 1797174636.2738316,
+    "seen": 1797175066.728595,
+    "ast_hash": "23d289f64dd55263793b21116a205845",
     "semantic_hash": ""
   },
   "tests/db/comunidade.test.ts": {
@@ -1620,15 +1620,15 @@
     "semantic_hash": "88ad174b9bd5d1fea8f45b4eb92fcb28"
   },
   "tests/db/regras.test.ts": {
-    "mtime": 1795975158.06574,
-    "seen": 1795975404.3049471,
-    "ast_hash": "5d098ea0eaee0db91963cec5f926d503",
+    "mtime": 1797174412.1430342,
+    "seen": 1797175066.7286217,
+    "ast_hash": "f4613ba770a9b60a18ec1757bef6bd4f",
     "semantic_hash": ""
   },
   "tests/db/regras_v2.test.ts": {
-    "mtime": 1795891352.190465,
-    "seen": 1795891410.3162534,
-    "ast_hash": "6188e848ca9d43e7dd66a9fec8050b90",
+    "mtime": 1797174570.6197543,
+    "seen": 1797175066.7286232,
+    "ast_hash": "5c78cd4930c2a7f9f865684a77ae7430",
     "semantic_hash": ""
   },
   "tests/db/rls.test.ts": {
@@ -1644,10 +1644,10 @@
     "semantic_hash": "10dce56bb8a094023c86db5739d58eca"
   },
   "tests/db/sem_pacotes.test.ts": {
-    "mtime": 1795718655.1917827,
-    "seen": 1795881291.8813267,
-    "ast_hash": "6cec432a54dba180feb0b5aa5d7f0698",
-    "semantic_hash": "6cec432a54dba180feb0b5aa5d7f0698"
+    "mtime": 1797174418.714141,
+    "seen": 1797175066.728628,
+    "ast_hash": "831d925132cfb1621a5f83f46892f3fa",
+    "semantic_hash": ""
   },
   "tests/db/supabase_shim.sql": {
     "mtime": 1796439447.260225,
@@ -2616,9 +2616,9 @@
     "semantic_hash": ""
   },
   "tests/db/termos_servico.test.ts": {
-    "mtime": 1796673236.6326404,
-    "seen": 1796673737.3057957,
-    "ast_hash": "2f02225b237f0de56ac7df1a7ff0fa71",
+    "mtime": 1797174601.9553628,
+    "seen": 1797175066.728631,
+    "ast_hash": "d24d509262cb6703d03f8207c8b35702",
     "semantic_hash": ""
   },
   "docs/textos-legais/termos-servico-2026-12-07.md": {
@@ -3123,6 +3123,24 @@
     "mtime": 1796984644.7344642,
     "seen": 1797086774.2624326,
     "ast_hash": "399c5bd3940409581c7eee89495ed244",
+    "semantic_hash": ""
+  },
+  "supabase/migrations/20261213000069_niveis_regra_nova.sql": {
+    "mtime": 1797174547.1813724,
+    "seen": 1797175066.7285845,
+    "ast_hash": "b1fcad4672687b32526a80a49c5edd25",
+    "semantic_hash": ""
+  },
+  "supabase/migrations/20261213000070_niveis_texto_premium.sql": {
+    "mtime": 1797174911.4178555,
+    "seen": 1797175066.7285857,
+    "ast_hash": "68e525a8328e928bc8ce110ea83f2610",
+    "semantic_hash": ""
+  },
+  "docs/textos-legais/termos-servico-2026-12-13.md": {
+    "mtime": 1797174227.9020631,
+    "seen": 1797175066.72867,
+    "ast_hash": "ba111e3edf679a535df2f089dcd5bd6e",
     "semantic_hash": ""
   },
   "package-lock.json": {

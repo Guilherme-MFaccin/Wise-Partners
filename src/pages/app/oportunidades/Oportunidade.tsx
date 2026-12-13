@@ -11,6 +11,7 @@ import { Pilula } from "@/components/comum/Selos";
 import { Segmentado } from "@/components/comum/Visoes";
 import { AbaDiagnostico } from "@/components/hub/consultoria/AbaDiagnostico";
 import { AbaPlano } from "@/components/hub/consultoria/AbaPlano";
+import { AbaCliente } from "@/components/hub/jornada/AbaCliente";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
@@ -34,9 +35,10 @@ import { cn } from "@/lib/utils";
 // WhatsApp do cliente e do parceiro, para entrar e seguir a conversa.
 // 11/12/2026 (Hub no portal): nos Leads Wise, as abas Diagnóstico (roteiro, Matriz 5x5, dados recebidos e transcrição) e
 // Plano (geração pela IA, revisão, publicação e mensagens de acompanhamento). O endereço guarda a aba (?aba=plano).
-type AbaLead = "resumo" | "diagnostico" | "plano";
+// 13/12/2026: aba Cliente com a conta do cliente no portal e os dados pedidos
+type AbaLead = "resumo" | "diagnostico" | "plano" | "cliente";
 const ABAS_LEAD: { id: AbaLead; rotulo: string }[] = [
-  { id: "resumo", rotulo: "Resumo" }, { id: "diagnostico", rotulo: "Diagnóstico" }, { id: "plano", rotulo: "Plano" },
+  { id: "resumo", rotulo: "Resumo" }, { id: "diagnostico", rotulo: "Diagnóstico" }, { id: "cliente", rotulo: "Cliente" }, { id: "plano", rotulo: "Plano" },
 ];
 
 export default function Oportunidade() {
@@ -95,6 +97,7 @@ export default function Oportunidade() {
       )}
 
       {aba === "diagnostico" && <AbaDiagnostico indicacaoId={o.id} dataReuniao={o.data_reuniao} grupo={grupoCliente} />}
+      {aba === "cliente" && <AbaCliente indicacaoId={o.id} cliente={cliente} podeEditar={isInterno} />}
       {aba === "plano" && (
         <AbaPlano indicacaoId={o.id} cliente={cliente} grupo={grupoCliente} irParaDiagnostico={() => irPara("diagnostico")}
           aoLigarGrupo={isParcerias ? () => setLigandoGrupo(true) : undefined} />

@@ -17,6 +17,8 @@ import {
   type BlocoRoteiro, type CamposDiagnostico, type ConteudoRoteiro, type DiagnosticoLead, type Modalidade, type StatusDado,
 } from "./dados";
 import { MatrizEditor } from "./Matriz";
+import { Link } from "react-router-dom";
+import { useDadosPedidos, type DadoPedido } from "@/components/hub/jornada/dados";
 import { calcularProgresso } from "./progresso";
 
 // Aba Diagnóstico do lead Wise (11/12/2026): o consultor conduz a reunião de 2 horas pelo roteiro ativo, registra as respostas,
@@ -109,9 +111,18 @@ function Formulario({ indicacaoId, inicial, roteiro, versao, dataReuniao, grupo 
     return () => { window.removeEventListener("beforeunload", avisar); if (Object.keys(pendentes.current).length) gravar(); };
   }, [gravar]);
 
-  const progresso = useMemo(() => calcularProgresso(roteiro, estado), [roteiro, estado]);
+  // Cliente do parceiro (13/12/2026): com lista de dados pedidos no lead, a situação de cada dado vem dela (aba Cliente)
+  const pedidosQ = useDadosPedidos(indicacaoId);
+  const pedidos = useMemo(() => pedidosQ.data ?? [], [pedidosQ.data]);
+  const estadoProg = useMemo(() => !pedidos.length ? estado : {
+    ...estado,
+    dados: Object.fromEntries(pedidos.filter((p) => p.chave).map((p) => [p.chave!, {
+      status: (p.status === "recebido" ? "recebido" : p.status === "nao_tem" ? "nao_tem" : "pendente") as StatusDado,
+    }])),
+  }, [estado, pedidos]);
+  const progresso = useMemo(() => calcularProgresso(roteiro, estadoProg), [roteiro, estadoProg]);
   const [abertos, setAbertos] = useState<Set<string>>(() => {
-    const primeiro = roteiro.blocos.find((b) => !blocoCompleto(b, estado));
+    const primeiro = roteiro.blocos.find((b) => !blocoCompleto(b, estadoProg));
     return new Set(primeiro ? [primeiro.id] : []);
   });
   const alternar = (id: string, abrir?: boolean) => setAbertos((s) => {
@@ -172,7 +183,9 @@ function Formulario({ indicacaoId, inicial, roteiro, versao, dataReuniao, grupo 
             <dl className="space-y-1.5 text-sm">
               <LinhaProgresso rotulo="Perguntas respondidas" valor={`${progresso.respondidas} de ${progresso.perguntas}`} />
               {progresso.temMatriz && <LinhaProgresso rotulo="Matriz 5x5" valor={`${progresso.notas} de ${TOTAL_PERGUNTAS}`} ok={progresso.notas === TOTAL_PERGUNTAS} />}
-              {progresso.itensDados > 0 && <LinhaProgresso rotulo="Dados recebidos" valor={`${progresso.dadosRecebidos} de ${progresso.itensDados}`} />}
+              {pedidos.length > 0
+                ? <LinhaProgresso rotulo="Dados conferidos" valor={`${pedidos.filter((p) => p.status === "recebido" || p.status === "nao_tem").length} de ${pedidos.length}`} />
+                : progresso.itensDados > 0 && <LinhaProgresso rotulo="Dados recebidos" valor={`${progresso.dadosRecebidos} de ${progresso.itensDados}`} />}
               <LinhaProgresso rotulo="Transcrição" valor={estado.transcricao?.trim() ? "Colada" : "Falta"} ok={!!estado.transcricao?.trim()} />
             </dl>
             {progresso.faltando.length > 0 && (
@@ -239,7 +252,8 @@ function Formulario({ indicacaoId, inicial, roteiro, versao, dataReuniao, grupo 
               <MatrizEditor notas={estado.matriz} resultado={resultado}
                 onChange={(k, n) => mudar({ matriz: { ...atual.current.matriz, [k]: n } })} />
             )}
-            {b.tipo === "dados" && (
+            {b.tipo === "dados" && pedidos.length > 0 && <DadosNoPortal pedidos={pedidos} />}
+            {b.tipo === "dados" && !pedidos.length && (
               <DadosRecebidos bloco={b} dados={estado.dados} grupo={grupo}
                 onChange={(id, v) => {
                   const antes = atual.current.dados[id] ?? { status: "pendente" as StatusDado, nota: "" };
@@ -296,6 +310,21 @@ function Bloco({ bloco: b, numero, aberto, onAlternar, children }: {
         </div>
       )}
     </section>
+  );
+}
+
+// Com a lista de dados pedidos (aba Cliente), este bloco só resume e leva para lá
+function DadosNoPortal({ pedidos }: { pedidos: DadoPedido[] }) {
+  const conferir = pedidos.filter((p) => p.status === "enviado" || p.status === "nao_tem").length;
+  const faltam = pedidos.filter((p) => p.status === "pendente" || p.status === "ajustar").length;
+  return (
+    <div className="flex flex-col gap-3 rounded-[10px] bg-muted/60 p-3 text-sm sm:flex-row sm:items-center sm:justify-between">
+      <p className="min-w-0">
+        A lista de dados está na aba Cliente, onde a empresa responde pelo portal.{" "}
+        <span className="text-muted-foreground">{faltam} {faltam === 1 ? "falta" : "faltam"}, {conferir} para conferir.</span>
+      </p>
+      <Button asChild size="sm" variant="outline" className="shrink-0"><Link to="?aba=cliente">Abrir a aba Cliente</Link></Button>
+    </div>
   );
 }
 

@@ -19,7 +19,7 @@ const perguntaSchema = z.object({
 const blocoSchema = z.object({
   id: z.string().min(1, "Todo bloco precisa de id."),
   titulo: z.string().min(1, "Todo bloco precisa de título."),
-  minutos: z.number().int().min(0).optional(),
+  minutos: z.number().int().min(0).nullish().transform((v) => v ?? undefined),
   objetivo: z.string().optional().default(""),
   tipo: z.enum(["perguntas", "matriz", "dados"], { errorMap: () => ({ message: "O tipo do bloco é perguntas, matriz ou dados." }) }),
   perguntas: z.array(perguntaSchema).optional().default([]),

@@ -119,13 +119,18 @@ const textoCatalogo = (c: Awaited<ReturnType<typeof catalogo>>) => c.length
 async function insumosConsultoria(sb: SupabaseClient, indicacaoId: string) {
   const { data: i } = await sb.from("indicacoes").select("*").eq("id", indicacaoId).maybeSingle();
   if (!i) throw new Error("Lead não encontrado.");
-  const [cli, par, cons, diag, cat] = await Promise.all([
+  const [cli, par, cons, diag, cat, ped] = await Promise.all([
     sb.from("clientes").select("razao_social").eq("id", i.cliente_id).maybeSingle(),
     sb.from("parceiros").select("nome_fantasia, categoria_empresa, oferta_valor").eq("id", i.parceiro_id).maybeSingle(),
     i.responsavel_id ? sb.from("perfis").select("nome").eq("id", i.responsavel_id).maybeSingle() : Promise.resolve({ data: null }),
     sb.from("diagnosticos_lead").select("*").eq("indicacao_id", indicacaoId).maybeSingle(),
     catalogo(sb),
+    // Cliente do parceiro (13/12/2026): o que a empresa mandou pelo portal, item por item
+    sb.from("dados_pedidos").select("grupo, titulo, status, resposta, arquivos, comentario_wise").eq("indicacao_id", indicacaoId).order("ordem"),
   ]);
+  const pedidos = ((ped as { data: unknown[] | null }).data ?? []) as {
+    grupo: string | null; titulo: string; status: string; resposta: string | null; arquivos: { nome?: string }[]; comentario_wise: string | null;
+  }[];
   const d = diag.data as Record<string, unknown> | null;
   let roteiro: unknown = null;
   {
@@ -165,6 +170,9 @@ async function insumosConsultoria(sb: SupabaseClient, indicacaoId: string) {
     "",
     "## Insumo 4. Dados e documentos enviados no grupo",
     JSON.stringify(d?.dados ?? {}),
+    pedidos.length ? `Itens pedidos à empresa e o que ela respondeu pelo portal (JSON):\n${JSON.stringify(pedidos.map((p) => ({
+      grupo: p.grupo, item: p.titulo, situacao: p.status, resposta: p.resposta, arquivos: (p.arquivos ?? []).map((a) => a.nome), nota_wise: p.comentario_wise,
+    })))}` : "",
     "",
     "## Insumo 6. Catálogo de aulas (código | título | tema | duração | resumo)",
     textoCatalogo(cat),

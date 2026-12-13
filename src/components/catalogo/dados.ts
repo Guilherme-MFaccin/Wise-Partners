@@ -36,6 +36,8 @@ export type AcessoComunidade = {
   empresas_grupo?: string[]; pedido_parceria?: string | null;
   // 11/12/2026: empresa que veio pelo link de um parceiro (antigo Wise Hub) e se já tem plano de ação publicado
   cliente_hub?: boolean; tem_plano?: boolean;
+  // 13/12/2026: cliente do parceiro com diagnóstico em andamento (aba Diagnóstico)
+  jornada?: boolean;
 };
 export function useAcessoHub() {
   const { perfil } = useAuth();

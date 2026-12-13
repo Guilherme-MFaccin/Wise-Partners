@@ -1,5 +1,5 @@
 import {
-  Award, BarChart3, Building2, ClipboardList, GraduationCap, Store, Handshake, Home, ListChecks, MessageCircle, Send, Settings2, Target, UserPlus, type LucideIcon,
+  Award, BarChart3, Building2, ClipboardCheck, ClipboardList, GraduationCap, Store, Handshake, Home, ListChecks, MessageCircle, Send, Settings2, Target, UserPlus, type LucideIcon,
 } from "lucide-react";
 
 // Arquitetura do portal (v4, 28/11/2026, formulário de simplificação): menos seções, poucas abas, só o que se usa toda semana.
@@ -114,6 +114,8 @@ export function inicioInterno(papeis: string[]) {
 export type AbaParceiro = Aba & {
   responsavel?: boolean; onboarding?: boolean; comercial?: boolean; contador?: "comunicados" | "notificacoes" | "pedidos"; hub?: "ver" | "ofertar" | "pedidos"; membro?: boolean; indicar?: boolean; rfp?: boolean;
   plano?: boolean; empresaHub?: boolean; livre?: boolean;
+  // 13/12/2026: cliente do parceiro com diagnóstico (lead da Wise ligado à empresa)
+  jornada?: boolean;
 };
 export type SecaoParceiro = Omit<SecaoNav, "abas"> & { abas: AbaParceiro[]; rotuloMembro?: string };
 
@@ -121,6 +123,11 @@ export const SECOES_PARCEIRO: SecaoParceiro[] = [
   {
     id: "inicio", rotulo: "Início", icone: Home, descricao: "O que fazer agora",
     abas: [{ to: "/parceiro", rotulo: "Início", exato: true }],
+  },
+  {
+    // 13/12/2026: cliente do parceiro no diagnóstico gratuito (passos e dados pedidos)
+    id: "diagnostico", rotulo: "Diagnóstico", icone: ClipboardCheck, descricao: "Em que passo está o diagnóstico e os dados que a Wise pediu",
+    abas: [{ to: "/parceiro/diagnostico", rotulo: "Diagnóstico", jornada: true }],
   },
   {
     // 11/12/2026: o plano de ação de 3 meses e as tarefas que saem dele (antigo Wise Hub)
@@ -179,7 +186,7 @@ export const SECOES_PARCEIRO: SecaoParceiro[] = [
 // Notificações e comunicados ficam no sino do topo.
 export const ORDEM_MEMBRO = ["plano", "rfp", "catalogo", "oportunidades", "formacao", "empresa"];
 // Empresa que veio pelo link de um parceiro (antigo Wise Hub): plano, formação e a empresa; sem Comunidade nem Indicar
-export const SECOES_EMPRESA_HUB = ["inicio", "plano", "formacao", "empresa", "rfp"];
+export const SECOES_EMPRESA_HUB = ["inicio", "diagnostico", "plano", "formacao", "empresa", "rfp"];
 
 // A aba ativa é a de caminho mais específico que casa com a URL
 export function casaAba(aba: Aba, caminho: string) {

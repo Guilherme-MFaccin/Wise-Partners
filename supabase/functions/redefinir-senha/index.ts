@@ -21,8 +21,15 @@ Deno.serve(async (req) => {
     const { data: alvo } = await sb.from("perfis").select("id, email, papel, parceiro_id").eq("id", perfilId).maybeSingle();
     if (!alvo) return erro("Usuário não encontrado.", 404);
 
+    // Cliente do parceiro (13/12/2026): o time também redefine a senha da empresa indicada por um parceiro
+    let clienteDoParceiro = false;
+    if ((quem.papel === "consultor" || quem.papel === "comercial") && alvo.papel === "parceiro" && alvo.parceiro_id) {
+      const { data: emp } = await sb.from("parceiros").select("tipo_parceria, parceiro_origem_id").eq("id", alvo.parceiro_id).maybeSingle();
+      clienteDoParceiro = emp?.tipo_parceria === "cliente" && !!emp?.parceiro_origem_id;
+    }
     const pode = quem.papel === "admin"
       || (quem.papel === "parcerias" && alvo.papel === "parceiro")
+      || clienteDoParceiro
       || (quem.papel === "parceiro" && quem.is_responsavel_parceiro && alvo.papel === "parceiro" && alvo.parceiro_id === quem.parceiro_id);
     if (!pode) return erro("Sem permissão para redefinir a senha deste usuário.", 403);
 
