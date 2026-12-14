@@ -22,6 +22,8 @@ const blocoSchema = z.object({
   minutos: z.number().int().min(0).nullish().transform((v) => v ?? undefined),
   objetivo: z.string().optional().default(""),
   tipo: z.enum(["perguntas", "matriz", "dados"], { errorMap: () => ({ message: "O tipo do bloco é perguntas, matriz ou dados." }) }),
+  // Roteiro v3 (14/12/2026): um bloco de Matriz por pilar, logo depois da conversa sobre ele. Sem pilar, o bloco traz as 25 afirmações.
+  pilar: z.enum(["identidade", "demanda", "conversao", "expansao", "governanca"], { errorMap: () => ({ message: "O pilar é identidade, demanda, conversao, expansao ou governanca." }) }).optional(),
   perguntas: z.array(perguntaSchema).optional().default([]),
 });
 export const roteiroSchema = z.object({
@@ -54,7 +56,13 @@ export function validarRoteiro(texto: string): { ok: true; roteiro: ConteudoRote
       perguntas.add(p.id);
     }
   }
-  if (r.data.blocos.filter((b) => b.tipo === "matriz").length > 1) erros.push("O roteiro tem mais de um bloco de Matriz.");
+  const matrizes = r.data.blocos.filter((b) => b.tipo === "matriz");
+  if (matrizes.length > 1) {
+    if (matrizes.some((b) => !b.pilar)) erros.push("Com mais de um bloco de Matriz, cada um precisa do seu pilar.");
+    const pilares = matrizes.map((b) => b.pilar).filter(Boolean);
+    if (new Set(pilares).size !== pilares.length) erros.push("Dois blocos de Matriz com o mesmo pilar.");
+    if (pilares.length !== 5) erros.push("Com a Matriz dividida por pilar, os 5 pilares precisam ter o seu bloco.");
+  } else if (matrizes.length === 1 && matrizes[0].pilar) erros.push("Um bloco de Matriz só com um pilar deixa 20 afirmações de fora. Tire o pilar ou crie os 5 blocos.");
   if (/[\u2013\u2014]/.test(texto)) erros.push("O texto tem travessão ou meia-risca. Troque por vírgula, dois-pontos ou ponto.");
   return erros.length ? { ok: false, erros } : { ok: true, roteiro: r.data };
 }
@@ -168,6 +176,8 @@ export type DiagnosticoLead = {
   roteiro_versao: string | null;
   respostas: Record<string, string>;
   matriz: Record<string, number>;
+  // Roteiro v3: a nota que o cliente deu (0 é não sei). A oficial, que vai para o resultado, é a do consultor (matriz).
+  matriz_cliente: Record<string, number>;
   matriz_resultado: import("@/lib/diagnostico").ResultadoMatriz | null;
   dados: Record<string, { status: StatusDado; nota?: string }>;
   participantes: string | null;

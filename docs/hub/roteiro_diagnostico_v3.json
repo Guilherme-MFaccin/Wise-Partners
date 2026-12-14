@@ -1,0 +1,655 @@
+{
+ "versao": "3",
+ "titulo": "Diagnóstico Comercial 360, versão 3",
+ "duracao_min": 120,
+ "blocos": [
+  {
+   "id": "0",
+   "titulo": "Abertura",
+   "minutos": 5,
+   "tipo": "perguntas",
+   "objetivo": "Combinar o que vai acontecer nas 2 horas, pedir o aceite da pesquisa e saber quem está na sala.",
+   "perguntas": [
+    {
+     "id": "0.1",
+     "texto": "Apresentação e objetivo da reunião",
+     "essencial": true,
+     "origem": [],
+     "ajuda": "Diga em uma frase: vamos entender a empresa de ponta a ponta, pelos 5 pilares do comercial, para devolver um retrato com os 3 gargalos que mais travam o crescimento e um plano de 90 dias. Hoje não falamos de preço."
+    },
+    {
+     "id": "0.2",
+     "texto": "Pesquisa: leitura do termo e aceite",
+     "essencial": true,
+     "origem": [
+      "Pesquisa"
+     ],
+     "ajuda": "Leia o termo da pesquisa de iniciação científica em voz alta, sem resumir. Pergunte se aceita participar. Quem não aceita recebe o mesmo diagnóstico, só fica fora da pesquisa.",
+     "nota": "Registre a resposta falada: aceitou ou não aceitou, com o nome de quem respondeu."
+    },
+    {
+     "id": "0.3",
+     "texto": "Gravação e uso das informações",
+     "essencial": false,
+     "origem": [],
+     "ajuda": "Peça licença para gravar e transcrever. Explique que os dados ficam só com a Wise e servem para o diagnóstico."
+    },
+    {
+     "id": "0.4",
+     "texto": "Quem está na reunião",
+     "essencial": false,
+     "origem": [],
+     "ajuda": "Nome, cargo e há quanto tempo está na empresa. Confirme quem decide sobre o comercial e quem decide sobre investimento."
+    }
+   ]
+  },
+  {
+   "id": "1",
+   "titulo": "Empresa e números",
+   "minutos": 15,
+   "tipo": "perguntas",
+   "objetivo": "Uma ficha rápida do porte e do jeito de vender, só com o que um diretor sabe de cabeça. Número preciso não se pede aqui: ele vem depois, pela lista do grupo.",
+   "perguntas": [
+    {
+     "id": "1.1",
+     "texto": "O que a empresa vende, para quem, desde quando e em quais cidades ou regiões",
+     "essencial": true,
+     "origem": [
+      "Hub",
+      "Pesquisa"
+     ]
+    },
+    {
+     "id": "1.2",
+     "texto": "Faturamento médio por mês nos últimos 3 meses e meta do ano",
+     "essencial": true,
+     "origem": [
+      "Hub"
+     ],
+     "ajuda": "Aceite faixa. Anote se ele sabia o número ou estimou: isso já diz muito sobre o pilar Governança."
+    },
+    {
+     "id": "1.3",
+     "texto": "Quantas pessoas vendem hoje",
+     "essencial": true,
+     "origem": [
+      "Hub"
+     ],
+     "ajuda": "Vendedores internos, externos, representantes, pré-vendas (SDR) e quem faz a gestão do time. Se o dono vende, conte também."
+    },
+    {
+     "id": "1.4",
+     "texto": "Por onde a empresa vende",
+     "essencial": true,
+     "origem": [
+      "Hub"
+     ],
+     "ajuda": "Loja, visita, telefone, WhatsApp, site, marketplace, representantes, distribuidores. Pergunte qual canal traz mais faturamento, mesmo que seja uma impressão."
+    },
+    {
+     "id": "1.5",
+     "texto": "Ticket médio e ciclo de venda aproximados",
+     "essencial": false,
+     "origem": [],
+     "ajuda": "Valor de um pedido típico e quanto tempo passa do primeiro contato ao fechamento. Aproximado basta."
+    },
+    {
+     "id": "1.6",
+     "texto": "Produtos que mais vendem e produtos que dão mais margem",
+     "essencial": false,
+     "origem": [
+      "Hub"
+     ],
+     "ajuda": "Se forem diferentes, anote: é pista para Identidade e Conversão."
+    },
+    {
+     "id": "1.7",
+     "texto": "Sazonalidade e capacidade de entrega",
+     "essencial": false,
+     "origem": [
+      "Hub"
+     ],
+     "ajuda": "Meses fortes e fracos. Se as vendas dobrassem amanhã, a operação daria conta?"
+    },
+    {
+     "id": "1.8",
+     "texto": "Sistemas usados hoje",
+     "essencial": true,
+     "origem": [
+      "Hub",
+      "Pesquisa"
+     ],
+     "ajuda": "ERP, CRM, planilha, WhatsApp da empresa ou celular pessoal do vendedor. Só o nome agora; o uso do CRM é medido no bloco de Governança."
+    },
+    {
+     "id": "1.9",
+     "texto": "O que o dono faz no comercial e o que aconteceria com as vendas se ficasse 30 dias fora",
+     "essencial": true,
+     "origem": [
+      "Hub"
+     ]
+    },
+    {
+     "id": "1.10",
+     "texto": "Qual é o maior problema comercial hoje, nas palavras dele",
+     "essencial": true,
+     "origem": [
+      "Hub"
+     ],
+     "ajuda": "Anote a frase literal. Não corrija nem conclua: ela vai ser comparada com o resultado da Matriz na devolutiva."
+    }
+   ]
+  },
+  {
+   "id": "2",
+   "titulo": "Identidade e posicionamento",
+   "minutos": 9,
+   "tipo": "perguntas",
+   "objetivo": "Entender para quem a empresa vende, por que escolhem ela e se o time conta a mesma história.",
+   "perguntas": [
+    {
+     "id": "2.1",
+     "texto": "Me venda a sua empresa em 1 minuto",
+     "essencial": true,
+     "origem": [],
+     "ajuda": "Cronometre. Observe se fala de produto ou de resultado para o cliente, e se cita um diferencial que o concorrente não pode dizer."
+    },
+    {
+     "id": "2.2",
+     "texto": "Quem é o cliente ideal (desejável) e quem é aceitável",
+     "essencial": true,
+     "origem": [],
+     "ajuda": "Peça características concretas: segmento, porte, região, quem decide, por que compra. Se não houver definição escrita, anote."
+    },
+    {
+     "id": "2.3",
+     "texto": "Quem não deveria ser cliente, e quanto tempo o time gasta com esse público",
+     "essencial": true,
+     "origem": []
+    },
+    {
+     "id": "2.4",
+     "texto": "Se eu perguntasse a 3 vendedores quem é o cliente ideal e por que compram de vocês, responderiam igual?",
+     "essencial": false,
+     "origem": [],
+     "ajuda": "Se a resposta for não ou talvez, peça para explicar onde divergem."
+    },
+    {
+     "id": "2.5",
+     "texto": "Quanto do faturamento está nos maiores clientes e de onde vem a margem",
+     "essencial": true,
+     "origem": [
+      "Hub"
+     ],
+     "ajuda": "Estimativa basta: os 5 ou 10 maiores clientes pesam quanto? O número preciso vem pela base de pedidos."
+    },
+    {
+     "id": "2.6",
+     "texto": "Principais concorrentes e por que o cliente escolhe vocês ou eles",
+     "essencial": false,
+     "origem": [
+      "Hub"
+     ]
+    },
+    {
+     "id": "2.7",
+     "texto": "Papel de cada produto ou linha",
+     "essencial": false,
+     "origem": [],
+     "ajuda": "Qual atrai cliente novo, qual dá margem, qual segura o cliente. Se tudo é vendido igual, anote."
+    }
+   ]
+  },
+  {
+   "id": "2.m",
+   "titulo": "Matriz 5x5: Identidade e posicionamento",
+   "minutos": 3,
+   "tipo": "matriz",
+   "pilar": "identidade",
+   "objetivo": "Leia as 5 frases do pilar, uma de cada vez. Marque primeiro a nota do cliente, de 1 a 5, ou Não sei. Para nota 4 ou 5, peça um exemplo concreto (quem faz, onde está, desde quando). Depois marque a sua nota pela evidência que ouviu e viu na conversa: a sua é a oficial e entra no resultado. Não comente a diferença com o cliente agora; ela vai para a devolutiva.",
+   "perguntas": []
+  },
+  {
+   "id": "3",
+   "titulo": "Demanda e aquisição",
+   "minutos": 15,
+   "tipo": "perguntas",
+   "objetivo": "Saber de onde vieram os clientes novos no último ano, com que volume, por quais ações e a que custo. Anote mesmo quando o diretor não souber o detalhe: os relatórios vêm depois.",
+   "perguntas": [
+    {
+     "id": "3.1",
+     "texto": "De onde vieram as vendas do último ano pelos 4 processos",
+     "essencial": true,
+     "origem": [],
+     "ajuda": "Quanto veio de cliente novo que chegou sozinho (inbound), de prospecção ativa (outbound), de indicação e de cliente que já comprava (base). Percentual aproximado."
+    },
+    {
+     "id": "3.2",
+     "texto": "Por quais canais chegam os contatos novos e quantos por mês",
+     "essencial": true,
+     "origem": [
+      "Hub"
+     ],
+     "ajuda": "Site, redes sociais, anúncios, marketplace, feiras, representantes, indicação. Volume aproximado por mês, olhando pelo menos o último ano."
+    },
+    {
+     "id": "3.3",
+     "texto": "Investimento em marketing e ações feitas no último ano",
+     "essencial": true,
+     "origem": [
+      "Hub"
+     ],
+     "ajuda": "Verba por mês (aproximada), campanhas, eventos, agência. O que funcionou e o que parou. Os relatórios de cada canal entram na lista do grupo."
+    },
+    {
+     "id": "3.4",
+     "texto": "Qual canal dá mais retorno e qual é desperdício",
+     "essencial": false,
+     "origem": [],
+     "ajuda": "Classifique com ele em A (traz venda), B (traz contato mas pouca venda) e C (custa e não traz)."
+    },
+    {
+     "id": "3.5",
+     "texto": "Como marketing e comercial conversam",
+     "essencial": false,
+     "origem": [],
+     "ajuda": "Quem define o que é um contato bom, como o contato passa para o vendedor e se o vendedor devolve o que aconteceu."
+    },
+    {
+     "id": "3.6",
+     "texto": "Existe prospecção ativa? Quem faz, para quem, quantas abordagens por semana e com que resultado",
+     "essencial": true,
+     "origem": []
+    },
+    {
+     "id": "3.7",
+     "texto": "Indicação: acontece por acaso ou existe um jeito de pedir?",
+     "essencial": false,
+     "origem": []
+    },
+    {
+     "id": "3.8",
+     "texto": "Algum canal novo foi testado no último ano? Como foi medido?",
+     "essencial": false,
+     "origem": []
+    }
+   ]
+  },
+  {
+   "id": "3.m",
+   "titulo": "Matriz 5x5: Demanda e aquisição",
+   "minutos": 3,
+   "tipo": "matriz",
+   "pilar": "demanda",
+   "objetivo": "Leia as 5 frases do pilar, uma de cada vez. Marque primeiro a nota do cliente, de 1 a 5, ou Não sei. Para nota 4 ou 5, peça um exemplo concreto (quem faz, onde está, desde quando). Depois marque a sua nota pela evidência que ouviu e viu na conversa: a sua é a oficial e entra no resultado. Não comente a diferença com o cliente agora; ela vai para a devolutiva.",
+   "perguntas": []
+  },
+  {
+   "id": "4",
+   "titulo": "Conversão e experiência",
+   "minutos": 15,
+   "tipo": "perguntas",
+   "objetivo": "Investigar como um contato vira venda, etapa por etapa, com exemplos reais. Peça para explicar bem: os prints das propostas e conversas vêm depois.",
+   "perguntas": [
+    {
+     "id": "4.1",
+     "texto": "Quais são as etapas da venda, do primeiro contato ao fechamento",
+     "essencial": true,
+     "origem": [],
+     "ajuda": "Peça para contar uma venda ganha e uma perdida recentes, passo a passo. Onde o cliente costuma travar? Existe critério para passar de uma etapa para outra?"
+    },
+    {
+     "id": "4.2",
+     "texto": "Em quanto tempo o contato novo recebe a primeira resposta, e quantas tentativas o vendedor faz antes de desistir",
+     "essencial": true,
+     "origem": []
+    },
+    {
+     "id": "4.3",
+     "texto": "Como o vendedor sabe se o contato vale a pena",
+     "essencial": true,
+     "origem": [],
+     "ajuda": "Verifique se olha orçamento, quem decide, a necessidade, o prazo e o perfil (BANTp), mesmo sem esse nome."
+    },
+    {
+     "id": "4.4",
+     "texto": "Quais perguntas o vendedor faz para entender o problema do cliente antes de oferecer",
+     "essencial": false,
+     "origem": [],
+     "ajuda": "Situação, problema, impacto e o que o cliente ganha resolvendo (SPIN). Peça exemplos de perguntas reais."
+    },
+    {
+     "id": "4.5",
+     "texto": "Como foram as 3 últimas propostas enviadas",
+     "essencial": true,
+     "origem": [],
+     "ajuda": "Para cada uma: para quem, valor, o que ela continha, como foi apresentada (por escrito, reunião, WhatsApp) e o que aconteceu depois. Os prints entram na lista do grupo."
+    },
+    {
+     "id": "4.6",
+     "texto": "Como funciona o desconto: quem pode dar, até quanto e com que frequência acontece",
+     "essencial": false,
+     "origem": []
+    },
+    {
+     "id": "4.7",
+     "texto": "Quais são as 3 objeções que mais aparecem e o que o vendedor responde",
+     "essencial": true,
+     "origem": []
+    },
+    {
+     "id": "4.8",
+     "texto": "Por que a empresa perde vendas, e isso é registrado em algum lugar",
+     "essencial": false,
+     "origem": []
+    },
+    {
+     "id": "4.9",
+     "texto": "Existe processo, roteiro ou material de venda escrito? Quem usa?",
+     "essencial": false,
+     "origem": []
+    }
+   ]
+  },
+  {
+   "id": "4.m",
+   "titulo": "Matriz 5x5: Conversão e experiência",
+   "minutos": 3,
+   "tipo": "matriz",
+   "pilar": "conversao",
+   "objetivo": "Leia as 5 frases do pilar, uma de cada vez. Marque primeiro a nota do cliente, de 1 a 5, ou Não sei. Para nota 4 ou 5, peça um exemplo concreto (quem faz, onde está, desde quando). Depois marque a sua nota pela evidência que ouviu e viu na conversa: a sua é a oficial e entra no resultado. Não comente a diferença com o cliente agora; ela vai para a devolutiva.",
+   "perguntas": []
+  },
+  {
+   "id": "5",
+   "titulo": "Expansão e retenção",
+   "minutos": 12,
+   "tipo": "perguntas",
+   "objetivo": "Saber se a empresa cuida do cliente depois da venda e vende de novo para ele. RFV e curva ABC saem da base de pedidos enviada depois.",
+   "perguntas": [
+    {
+     "id": "5.1",
+     "texto": "Quantos clientes ativos e inativos existem, e qual é o critério para chamar um cliente de inativo",
+     "essencial": true,
+     "origem": []
+    },
+    {
+     "id": "5.2",
+     "texto": "De quanto em quanto tempo o cliente costuma comprar de novo",
+     "essencial": true,
+     "origem": [],
+     "ajuda": "Ciclo de recompra típico. Se ninguém sabe, anote: o número sai da base de pedidos."
+    },
+    {
+     "id": "5.3",
+     "texto": "O que acontece depois da venda",
+     "essencial": true,
+     "origem": [],
+     "ajuda": "Existe pós-venda, régua de contato, alguém responsável? O que dispara o contato com o cliente?"
+    },
+    {
+     "id": "5.4",
+     "texto": "Existe algum trabalho com clientes inativos? Como foi a última vez?",
+     "essencial": false,
+     "origem": []
+    },
+    {
+     "id": "5.5",
+     "texto": "A carteira é separada por valor ou frequência de compra, e cada grupo recebe atenção diferente?",
+     "essencial": false,
+     "origem": []
+    },
+    {
+     "id": "5.6",
+     "texto": "O que os clientes compram de outros fornecedores e poderiam comprar de vocês",
+     "essencial": false,
+     "origem": []
+    },
+    {
+     "id": "5.7",
+     "texto": "Quantos pedidos de indicação e depoimentos o time faz por mês",
+     "essencial": false,
+     "origem": []
+    }
+   ]
+  },
+  {
+   "id": "5.m",
+   "titulo": "Matriz 5x5: Expansão e retenção",
+   "minutos": 3,
+   "tipo": "matriz",
+   "pilar": "expansao",
+   "objetivo": "Leia as 5 frases do pilar, uma de cada vez. Marque primeiro a nota do cliente, de 1 a 5, ou Não sei. Para nota 4 ou 5, peça um exemplo concreto (quem faz, onde está, desde quando). Depois marque a sua nota pela evidência que ouviu e viu na conversa: a sua é a oficial e entra no resultado. Não comente a diferença com o cliente agora; ela vai para a devolutiva.",
+   "perguntas": []
+  },
+  {
+   "id": "6",
+   "titulo": "Governança e pessoas",
+   "minutos": 22,
+   "tipo": "perguntas",
+   "objetivo": "Entender o time, as metas, os rituais, os números acompanhados e quanto o CRM é usado de fato. As 6 medidas do CRM são mostradas na tela ou por print.",
+   "perguntas": [
+    {
+     "id": "6.1",
+     "texto": "Quadro do time comercial",
+     "essencial": true,
+     "origem": [
+      "Hub"
+     ],
+     "ajuda": "Para cada pessoa: função, tempo de casa, perfil (caçador, fazendeiro, atendente), quanto vende por mês e como é paga (fixo, comissão, prêmio)."
+    },
+    {
+     "id": "6.2",
+     "texto": "Quanto do faturamento vai para o comercial, e o desconto reduz a comissão?",
+     "essencial": false,
+     "origem": []
+    },
+    {
+     "id": "6.3",
+     "texto": "Como a meta é definida e se ela é desdobrada por pessoa, produto ou canal",
+     "essencial": true,
+     "origem": [
+      "Hub"
+     ]
+    },
+    {
+     "id": "6.4",
+     "texto": "Calendário de rituais",
+     "essencial": true,
+     "origem": [],
+     "ajuda": "Reunião diária, semanal, mensal, conversa individual, treino. Para cada um: quem participa, quanto dura e o que se olha. Se não existe, anote."
+    },
+    {
+     "id": "6.5",
+     "texto": "Quais números são olhados toda semana, de onde vêm e quanto se confia neles",
+     "essencial": true,
+     "origem": [
+      "Hub"
+     ]
+    },
+    {
+     "id": "6.6",
+     "texto": "CRM: qual é, quanto custa por mês, quantas licenças pagas e quantas pessoas usam toda semana",
+     "essencial": true,
+     "origem": [
+      "Pesquisa"
+     ]
+    },
+    {
+     "id": "6.7",
+     "texto": "As 6 medidas de uso do CRM, mostradas na tela ou por print",
+     "essencial": true,
+     "origem": [
+      "Pesquisa"
+     ],
+     "ajuda": "1. Licenças pagas e usuários ativos na semana. 2. Percentual dos negócios do último mês registrados no CRM. 3. Campos obrigatórios em uso. 4. Relatórios que o gestor abriu no mês. 5. Automações ativas. 6. Último acesso do gestor. Se não der para mostrar agora, entra na lista do grupo.",
+     "nota": "Sem CRM, registre só a medida 2 como o percentual de vendas registradas em qualquer controle (planilha, caderno)."
+    },
+    {
+     "id": "6.8",
+     "texto": "Quando um vendedor sai, o que fica com a empresa",
+     "essencial": false,
+     "origem": [],
+     "ajuda": "Contatos, histórico de conversas, propostas, carteira. Ou vai tudo no celular dele?"
+    },
+    {
+     "id": "6.9",
+     "texto": "Você recontrataria cada pessoa do time hoje?",
+     "essencial": true,
+     "origem": [],
+     "ajuda": "Pergunte pessoa por pessoa, sem pedir justificativa longa. Anote sim, não ou talvez."
+    },
+    {
+     "id": "6.10",
+     "texto": "Como foram a seleção e os primeiros 90 dias do último vendedor que entrou",
+     "essencial": false,
+     "origem": []
+    },
+    {
+     "id": "6.11",
+     "texto": "Como o time é treinado",
+     "essencial": false,
+     "origem": [],
+     "ajuda": "Simulação de venda (role play), escuta de ligações ou conversas, treino técnico de produto. Com que frequência e quem conduz."
+    }
+   ]
+  },
+  {
+   "id": "6.m",
+   "titulo": "Matriz 5x5: Governança e integração",
+   "minutos": 3,
+   "tipo": "matriz",
+   "pilar": "governanca",
+   "objetivo": "Leia as 5 frases do pilar, uma de cada vez. Marque primeiro a nota do cliente, de 1 a 5, ou Não sei. Para nota 4 ou 5, peça um exemplo concreto (quem faz, onde está, desde quando). Depois marque a sua nota pela evidência que ouviu e viu na conversa: a sua é a oficial e entra no resultado. Não comente a diferença com o cliente agora; ela vai para a devolutiva.",
+   "perguntas": []
+  },
+  {
+   "id": "7",
+   "titulo": "Fechamento",
+   "minutos": 12,
+   "tipo": "perguntas",
+   "objetivo": "Devolver o que ficou claro sem dar nota nem preço, combinar a lista do grupo e marcar a devolutiva.",
+   "perguntas": [
+    {
+     "id": "7.1",
+     "texto": "Devolver 3 pontos que chamaram atenção",
+     "essencial": true,
+     "origem": [],
+     "ajuda": "Fale de fatos ouvidos na reunião, não de notas da Matriz. Nada de preço."
+    },
+    {
+     "id": "7.2",
+     "texto": "Referências do Wise 360",
+     "essencial": false,
+     "origem": [],
+     "ajuda": "Só agora, depois das notas: como empresas parecidas resolveram problemas parecidos."
+    },
+    {
+     "id": "7.3",
+     "texto": "Próximos passos: lista do que enviar no grupo em até 5 dias úteis e devolutiva em até 10 dias",
+     "essencial": true,
+     "origem": [],
+     "ajuda": "Explique que a lista chega no grupo de WhatsApp e que cada item pode ser arquivo, print ou exportação do sistema."
+    },
+    {
+     "id": "7.4",
+     "texto": "Marcar a devolutiva de 60 minutos com o decisor",
+     "essencial": true,
+     "origem": [],
+     "nota": "Data e hora combinadas. O decisor precisa estar presente."
+    },
+    {
+     "id": "7.5",
+     "texto": "Apresentar a jornada da consultoria, sem valores",
+     "essencial": false,
+     "origem": [],
+     "ajuda": "Diagnóstico, devolutiva com plano de 90 dias, e o que vem depois. O preço só aparece na devolutiva."
+    },
+    {
+     "id": "7.6",
+     "texto": "Dúvidas",
+     "essencial": false,
+     "origem": []
+    }
+   ]
+  },
+  {
+   "id": "8",
+   "titulo": "Dados a enviar no grupo",
+   "tipo": "dados",
+   "objetivo": "Lista enviada no grupo de WhatsApp depois da reunião. Cada item é conferido até chegar, por arquivo, print, exportação ou relatório de qualquer sistema (ERP, CRM, plataformas de anúncio, marketplaces).",
+   "perguntas": [
+    {
+     "id": "8.1",
+     "texto": "Vendas mês a mês dos últimos 3 a 5 anos",
+     "essencial": true,
+     "origem": [],
+     "ajuda": "Faturamento por mês. Se der, separado por canal, produto e vendedor."
+    },
+    {
+     "id": "8.2",
+     "texto": "Base de pedidos dos últimos 3 a 5 anos com cliente, valor e data",
+     "essencial": true,
+     "origem": [],
+     "ajuda": "Exportação do ERP. É dela que saem recompra, inativos, RFV e curva ABC."
+    },
+    {
+     "id": "8.3",
+     "texto": "Meta e custo do comercial por pessoa",
+     "essencial": true,
+     "origem": [],
+     "ajuda": "Salário, comissão, prêmios e encargos de cada pessoa do time, e a meta de cada um."
+    },
+    {
+     "id": "8.4",
+     "texto": "Exportação ou prints do CRM com as 6 medidas de uso",
+     "essencial": true,
+     "origem": [
+      "Pesquisa"
+     ],
+     "ajuda": "Licenças e usuários ativos, negócios do último mês, campos obrigatórios, relatórios abertos pelo gestor, automações ativas, último acesso do gestor."
+    },
+    {
+     "id": "8.5",
+     "texto": "Prints das 3 últimas propostas e de conversas reais com clientes, escolhidas ao acaso",
+     "essencial": true,
+     "origem": [],
+     "ajuda": "Conversas de WhatsApp ou e-mail de diferentes vendedores, sem escolher as melhores."
+    },
+    {
+     "id": "8.6",
+     "texto": "Relatórios de marketing do último ano por canal",
+     "essencial": true,
+     "origem": [],
+     "ajuda": "Anúncios (Google, Meta), redes sociais, site, marketplaces: investimento, alcance, contatos gerados e vendas."
+    },
+    {
+     "id": "8.7",
+     "texto": "Registro da prospecção ativa",
+     "essencial": false,
+     "origem": [],
+     "ajuda": "Lista ou relatório das abordagens: para quem, quantas, quantas responderam e quantas viraram reunião."
+    },
+    {
+     "id": "8.8",
+     "texto": "Propostas em aberto e contatos que não viraram venda",
+     "essencial": false,
+     "origem": [],
+     "ajuda": "Com valor, data e o motivo quando houver."
+    },
+    {
+     "id": "8.9",
+     "texto": "Tabela de preços, política comercial e materiais de venda",
+     "essencial": false,
+     "origem": []
+    },
+    {
+     "id": "8.10",
+     "texto": "Capacidade de entrega e estoque",
+     "essencial": false,
+     "origem": []
+    }
+   ]
+  }
+ ]
+}

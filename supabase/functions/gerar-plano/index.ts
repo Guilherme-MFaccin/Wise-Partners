@@ -164,9 +164,12 @@ async function insumosConsultoria(sb: SupabaseClient, indicacaoId: string) {
     `Respostas e anotações por pergunta (JSON):\n${JSON.stringify(d?.respostas ?? {})}`,
     (d?.observacoes as string) ? `Observações do consultor:\n${d!.observacoes}` : "",
     "",
-    "## Insumo 3. Matriz 5x5 (notas de 1 a 5, chave pilar.critério)",
+    "## Insumo 3. Matriz 5x5 (notas oficiais do consultor pela evidência, de 1 a 5, chave pilar.critério)",
     JSON.stringify(d?.matriz ?? {}),
     d?.matriz_resultado ? `Resultado calculado: ${JSON.stringify(d.matriz_resultado)}` : "",
+    Object.keys((d?.matriz_cliente as object) ?? {}).length
+      ? `Nota que o próprio cliente deu (0 = não sei). A diferença para a nota do consultor mostra onde o cliente se vê melhor ou pior do que a evidência:\n${JSON.stringify(d!.matriz_cliente)}`
+      : "",
     "",
     "## Insumo 4. Dados e documentos enviados no grupo",
     JSON.stringify(d?.dados ?? {}),

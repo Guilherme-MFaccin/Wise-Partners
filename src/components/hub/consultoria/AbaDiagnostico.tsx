@@ -10,7 +10,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { mensagemErro } from "@/lib/erros";
 import { data as dataCurta, minutosParaHoras, semTravessao } from "@/lib/formato";
-import { TOTAL_PERGUNTAS, type ResultadoMatriz } from "@/lib/diagnostico";
+import { CRITERIOS, TOTAL_PERGUNTAS, type ResultadoMatriz } from "@/lib/diagnostico";
 import { cn } from "@/lib/utils";
 import {
   gravarDiagnostico, minutosDoRoteiro, useDiagnosticoLead, useRoteiroDoDiagnostico,
@@ -19,12 +19,12 @@ import {
 import { MatrizEditor } from "./Matriz";
 import { Link } from "react-router-dom";
 import { useDadosPedidos, type DadoPedido } from "@/components/hub/jornada/dados";
-import { calcularProgresso } from "./progresso";
+import { calcularProgresso, notasDoPilar } from "./progresso";
 
 // Aba Diagnóstico do lead Wise (11/12/2026): o consultor conduz a reunião de 2 horas pelo roteiro ativo, registra as respostas,
 // a Matriz 5x5, a checagem dos dados recebidos no grupo e a transcrição. Tudo salva sozinho, pouco depois de parar de digitar.
 
-type Estado = Required<Pick<DiagnosticoLead, "respostas" | "matriz" | "dados">> &
+type Estado = Required<Pick<DiagnosticoLead, "respostas" | "matriz" | "matriz_cliente" | "dados">> &
   Pick<DiagnosticoLead, "participantes" | "modalidade" | "transcricao" | "observacoes" | "realizado_em">;
 type Salvamento = "ocioso" | "salvando" | "salvo" | "erro";
 
@@ -58,7 +58,7 @@ function Formulario({ indicacaoId, inicial, roteiro, versao, dataReuniao, grupo 
 }) {
   const qc = useQueryClient();
   const [estado, setEstado] = useState<Estado>(() => ({
-    respostas: inicial?.respostas ?? {}, matriz: inicial?.matriz ?? {}, dados: inicial?.dados ?? {},
+    respostas: inicial?.respostas ?? {}, matriz: inicial?.matriz ?? {}, matriz_cliente: inicial?.matriz_cliente ?? {}, dados: inicial?.dados ?? {},
     participantes: inicial?.participantes ?? null, modalidade: inicial?.modalidade ?? null,
     transcricao: inicial?.transcricao ?? null, observacoes: inicial?.observacoes ?? null, realizado_em: inicial?.realizado_em ?? null,
   }));
@@ -121,6 +121,8 @@ function Formulario({ indicacaoId, inicial, roteiro, versao, dataReuniao, grupo 
     }])),
   }, [estado, pedidos]);
   const progresso = useMemo(() => calcularProgresso(roteiro, estadoProg), [roteiro, estadoProg]);
+  // Roteiro v3: o resultado da Matriz aparece no último bloco de Matriz, depois do quinto pilar
+  const ultimaMatriz = useMemo(() => roteiro.blocos.filter((b) => b.tipo === "matriz").at(-1)?.id, [roteiro]);
   const [abertos, setAbertos] = useState<Set<string>>(() => {
     const primeiro = roteiro.blocos.find((b) => !blocoCompleto(b, estadoProg));
     return new Set(primeiro ? [primeiro.id] : []);
@@ -250,6 +252,10 @@ function Formulario({ indicacaoId, inicial, roteiro, versao, dataReuniao, grupo 
             )}
             {b.tipo === "matriz" && (
               <MatrizEditor notas={estado.matriz} resultado={resultado}
+                pilares={b.pilar ? [b.pilar] : undefined}
+                mostrarResultado={!b.pilar || b.id === ultimaMatriz}
+                notasCliente={b.pilar ? estado.matriz_cliente : undefined}
+                onChangeCliente={b.pilar ? (k, n) => mudar({ matriz_cliente: { ...atual.current.matriz_cliente, [k]: n } }) : undefined}
                 onChange={(k, n) => mudar({ matriz: { ...atual.current.matriz, [k]: n } })} />
             )}
             {b.tipo === "dados" && pedidos.length > 0 && <DadosNoPortal pedidos={pedidos} />}
@@ -289,7 +295,7 @@ function Bloco({ bloco: b, numero, aberto, onAlternar, children }: {
   bloco: BlocoRoteiro; numero: number; aberto: boolean; onAlternar: () => void; children: React.ReactNode;
 }) {
   const essenciais = b.perguntas.filter((p) => p.essencial).length;
-  const tipo = b.tipo === "matriz" ? "Matriz 5x5" : b.tipo === "dados" ? "Dados a receber" : `${b.perguntas.length} ${b.perguntas.length === 1 ? "pergunta" : "perguntas"}`;
+  const tipo = b.tipo === "matriz" ? (b.pilar ? "5 afirmações" : "Matriz 5x5") : b.tipo === "dados" ? "Dados a receber" : `${b.perguntas.length} ${b.perguntas.length === 1 ? "pergunta" : "perguntas"}`;
   return (
     <section id={`bloco-${b.id}`} className={cn(CLASSE_CARD, "scroll-mt-24")} aria-labelledby={`bloco-titulo-${b.id}`}>
       <button type="button" aria-expanded={aberto} aria-controls={`bloco-corpo-${b.id}`} onClick={onAlternar}
@@ -298,7 +304,7 @@ function Bloco({ bloco: b, numero, aberto, onAlternar, children }: {
         <span className="min-w-0 flex-1">
           <span id={`bloco-titulo-${b.id}`} className="block font-semibold leading-snug">{b.titulo}</span>
           <span className="mt-0.5 block text-xs text-muted-foreground">
-            {b.minutos != null ? `${b.minutos} min` : "Depois da reunião"} · {tipo}{essenciais > 0 ? ` · ${essenciais} essencial${essenciais === 1 ? "" : "is"}` : ""}
+            {b.minutos != null ? `${b.minutos} min` : "Depois da reunião"} · {tipo}{essenciais > 0 ? ` · ${essenciais} ${essenciais === 1 ? "essencial" : "essenciais"}` : ""}
           </span>
         </span>
         <ChevronDown className={cn("mt-1 size-4 shrink-0 text-muted-foreground transition-transform duration-200 motion-reduce:transition-none", aberto && "rotate-180")} aria-hidden />
@@ -414,7 +420,7 @@ function contarPalavras(t: string) {
 }
 
 function blocoCompleto(b: BlocoRoteiro, e: Estado) {
-  if (b.tipo === "matriz") return Object.keys(e.matriz).length >= TOTAL_PERGUNTAS;
+  if (b.tipo === "matriz") return b.pilar ? notasDoPilar(e.matriz, b.pilar) >= CRITERIOS.length : Object.keys(e.matriz).length >= TOTAL_PERGUNTAS;
   if (b.tipo === "dados") return b.perguntas.every((p) => (e.dados[p.id]?.status ?? "pendente") !== "pendente");
   return b.perguntas.every((p) => !!e.respostas[p.id]?.trim());
 }

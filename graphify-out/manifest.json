@@ -2772,9 +2772,9 @@
     "semantic_hash": ""
   },
   "src/components/hub/consultoria/AbaDiagnostico.tsx": {
-    "mtime": 1797178774.0402763,
-    "seen": 1797179774.3917844,
-    "ast_hash": "dd1496566479572ce52c9f68c1f364d9",
+    "mtime": 1797259615.598857,
+    "seen": 1797259693.353473,
+    "ast_hash": "e176ab864835b655d4899976d582c51e",
     "semantic_hash": ""
   },
   "src/components/hub/consultoria/AbaPlano.tsx": {
@@ -2802,27 +2802,27 @@
     "semantic_hash": ""
   },
   "src/components/hub/consultoria/GestaoRoteiros.tsx": {
-    "mtime": 1796983596.8580837,
-    "seen": 1796983754.685478,
-    "ast_hash": "05f0c9e60caa4568c2c847ed7c910dcf",
+    "mtime": 1797259455.527416,
+    "seen": 1797259693.3534832,
+    "ast_hash": "eecc569fbff003de057d14c315edc45f",
     "semantic_hash": ""
   },
   "src/components/hub/consultoria/Matriz.tsx": {
-    "mtime": 1796969133.7865138,
-    "seen": 1796983754.6854792,
-    "ast_hash": "54f0d631fd763e15accc6a5981eeca99",
+    "mtime": 1797259609.480794,
+    "seen": 1797259693.353485,
+    "ast_hash": "f1b45e6eb5d9cde1f54f411acd76d01a",
     "semantic_hash": ""
   },
   "src/components/hub/consultoria/dados.ts": {
-    "mtime": 1797179515.617491,
-    "seen": 1797179774.391804,
-    "ast_hash": "ee66852d80a5ee55851c0a460d84d5cf",
+    "mtime": 1797259455.527633,
+    "seen": 1797259693.3534868,
+    "ast_hash": "3692ad49e5c35f4dcb9e2c2408716aa9",
     "semantic_hash": ""
   },
   "src/components/hub/consultoria/progresso.ts": {
-    "mtime": 1796969228.51875,
-    "seen": 1796983754.6854815,
-    "ast_hash": "03d8fee5b8737be5b310521717324d71",
+    "mtime": 1797259455.527633,
+    "seen": 1797259693.3534882,
+    "ast_hash": "4e20264542c5a410622421086ce8592b",
     "semantic_hash": ""
   },
   "src/components/hub/consultoria/regras.ts": {
@@ -3090,9 +3090,9 @@
     "semantic_hash": ""
   },
   "supabase/functions/gerar-plano/index.ts": {
-    "mtime": 1797178457.826489,
-    "seen": 1797179774.3924446,
-    "ast_hash": "49529a0edb506d5623200cc455a58119",
+    "mtime": 1797259455.527854,
+    "seen": 1797259693.3537743,
+    "ast_hash": "b1ced94b7511b1e59c9a6aff9f412eb5",
     "semantic_hash": ""
   },
   "supabase/functions/gerar-plano/regras.ts": {
@@ -3183,6 +3183,18 @@
     "mtime": 1797178433.3321042,
     "seen": 1797179774.3926144,
     "ast_hash": "4c3238b72efcc6e47afa684f9a8766b3",
+    "semantic_hash": ""
+  },
+  "supabase/migrations/20261214000072_matriz_cliente.sql": {
+    "mtime": 1797259286.428268,
+    "seen": 1797259693.3538568,
+    "ast_hash": "551c642a4859a034d1942b7525577a03",
+    "semantic_hash": ""
+  },
+  "tests/unit/roteiroMatriz.test.ts": {
+    "mtime": 1797259426.3620842,
+    "seen": 1797259693.3539069,
+    "ast_hash": "1a988e24bf187c5910f408359377216e",
     "semantic_hash": ""
   },
   "package-lock.json": {

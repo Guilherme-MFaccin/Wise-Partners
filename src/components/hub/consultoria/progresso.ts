@@ -1,4 +1,4 @@
-import { TOTAL_PERGUNTAS } from "@/lib/diagnostico";
+import { CRITERIOS, TOTAL_PERGUNTAS, chaveResposta, nomePilar } from "@/lib/diagnostico";
 import type { ConteudoRoteiro, DiagnosticoLead } from "./dados";
 
 // Conta o que o roteiro pede contra o que já foi registrado (é a mesma conta da conferência da IA, em versão simples)
@@ -9,8 +9,11 @@ export function calcularProgresso(roteiro: ConteudoRoteiro, e: Pick<DiagnosticoL
   for (const b of roteiro.blocos) {
     if (b.tipo === "matriz") {
       temMatriz = true; essenciais++;
-      if (notas >= TOTAL_PERGUNTAS) essenciaisFeitos++;
-      else faltando.push({ id: `matriz-${b.id}`, texto: `Matriz 5x5 (${notas} de ${TOTAL_PERGUNTAS})`, bloco: b.id });
+      // Roteiro v3: com pilar, o bloco fecha com as 5 notas oficiais daquele pilar
+      const feitas = b.pilar ? notasDoPilar(e.matriz, b.pilar) : notas;
+      const total = b.pilar ? CRITERIOS.length : TOTAL_PERGUNTAS;
+      if (feitas >= total) essenciaisFeitos++;
+      else faltando.push({ id: `matriz-${b.id}`, texto: `Matriz 5x5${b.pilar ? `: ${nomePilar(b.pilar)}` : ""} (${feitas} de ${total})`, bloco: b.id });
       continue;
     }
     for (const p of b.perguntas) {
@@ -24,4 +27,8 @@ export function calcularProgresso(roteiro: ConteudoRoteiro, e: Pick<DiagnosticoL
     }
   }
   return { essenciais, essenciaisFeitos, perguntas, respondidas, itensDados, dadosRecebidos, temMatriz, notas, faltando };
+}
+
+export function notasDoPilar(matriz: Record<string, number> | undefined, pilar: string) {
+  return CRITERIOS.filter((c) => { const n = matriz?.[chaveResposta(pilar as never, c.chave)]; return typeof n === "number" && n >= 1 && n <= 5; }).length;
 }

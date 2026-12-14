@@ -10,6 +10,7 @@ import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter,
   AlertDialogHeader, AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import { AFIRMACOES, CRITERIOS, nomePilar } from "@/lib/diagnostico";
 import { data as dataCurta, minutosParaHoras } from "@/lib/formato";
 import { cn } from "@/lib/utils";
 import { minutosDoRoteiro, useAtivarRoteiro, useRoteiros, useSalvarRoteiro, validarRoteiro, type ConteudoRoteiro, type LinhaRoteiro } from "./dados";
@@ -130,11 +131,21 @@ function VisaoRoteiro({ roteiro }: { roteiro: LinhaRoteiro }) {
               <div className="flex flex-wrap items-baseline justify-between gap-x-3">
                 <h3 className="font-semibold">{b.titulo}</h3>
                 <span className="text-xs tabular-nums text-muted-foreground">
-                  {b.minutos != null ? `${b.minutos} min` : "Depois da reunião"} · {b.tipo === "matriz" ? "Matriz 5x5" : b.tipo === "dados" ? "Dados a receber" : "Perguntas"}
+                  {b.minutos != null ? `${b.minutos} min` : "Depois da reunião"} · {b.tipo === "matriz" ? (b.pilar ? `Matriz 5x5, ${nomePilar(b.pilar)}` : "Matriz 5x5") : b.tipo === "dados" ? "Dados a receber" : "Perguntas"}
                 </span>
               </div>
               {b.objetivo && <p className="mt-0.5 text-sm text-muted-foreground">{b.objetivo}</p>}
-              {b.tipo === "matriz" && <p className="mt-2 text-sm text-muted-foreground">As 25 afirmações da Matriz (5 pilares por 5 critérios), nota de 1 a 5.</p>}
+              {b.tipo === "matriz" && !b.pilar && <p className="mt-2 text-sm text-muted-foreground">As 25 afirmações da Matriz (5 pilares por 5 critérios), nota de 1 a 5.</p>}
+              {b.tipo === "matriz" && b.pilar && (
+                <ul className="mt-3 space-y-2 border-t border-white/10 pt-3">
+                  {CRITERIOS.map((c) => (
+                    <li key={c.chave} className="grid grid-cols-[5.5rem_minmax(0,1fr)] gap-2 text-sm">
+                      <span className="text-muted-foreground">{c.nome}</span>
+                      <span className="min-w-0">{AFIRMACOES[b.pilar!][c.chave]}</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
               {b.perguntas.length > 0 && (
                 <ul className="mt-3 space-y-2 border-t border-white/10 pt-3">
                   {b.perguntas.map((p) => (
