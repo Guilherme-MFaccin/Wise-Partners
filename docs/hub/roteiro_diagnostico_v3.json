@@ -218,10 +218,11 @@
    "perguntas": [
     {
      "id": "3.1",
-     "texto": "De onde vieram as vendas do último ano pelos 4 processos",
+     "texto": "De onde vieram as vendas do último ano",
      "essencial": true,
      "origem": [],
-     "ajuda": "Quanto veio de cliente novo que chegou sozinho (inbound), de prospecção ativa (outbound), de indicação e de cliente que já comprava (base). Percentual aproximado."
+     "ajuda": "Liste com ele todas as origens que a empresa tiver, sem lista pronta: cliente que já comprava, contato que chegou sozinho, prospecção, reativação de inativos, indicação, representantes, marketplace, licitação, loja ou o que mais aparecer. Peça um percentual aproximado de cada uma. Depois marque quais a empresa foi buscar e quais só esperou chegar.",
+     "nota": "Origens com o percentual de cada uma e, ao lado, se é ativa (a empresa foi atrás) ou passiva (chegou sozinha). As 4 frentes do vendedor do Wise 360 (reativação, prospecção, atendimento do contato que chega e pós-venda) servem para o consultor ler a resposta, não como categorias para o cliente."
     },
     {
      "id": "3.2",
