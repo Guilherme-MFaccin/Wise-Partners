@@ -15,6 +15,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { ROTULO_ESFORCO, ROTULO_STATUS, type StatusTarefa } from "@/lib/hub/plano";
 import { useRotasHub } from "@/lib/hub/rotas";
 import { semTravessao } from "@/lib/formato";
+import { TRILHA_IMERSAO } from "./RelatorioPlano";
 import {
   useApagarTarefa, useAtualizarTarefa, useCriarTarefa, useGerarSugestao, type MudancaTarefa, type Tarefa,
 } from "./dados";
@@ -119,6 +120,13 @@ export function DetalheTarefa({ t, aberta, aoFechar, donos, temaMes }: {
             </dl>
           )}
 
+          {!t.conteudo && t.aula_codigo === "IMS" && (
+            <Link to={rotas.trilha(TRILHA_IMERSAO)}
+              className="pressionavel flex items-center gap-3 rounded-[10px] border border-white/10 p-3 text-sm hover:bg-white/[0.04] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+              <GraduationCap className="h-5 w-5 shrink-0 text-menta-400" aria-hidden />
+              <span className="min-w-0"><span className="block text-xs text-muted-foreground">Trilha que ajuda nesta tarefa</span><span className="block font-medium">Imersão Wise Makers</span></span>
+            </Link>
+          )}
           {t.conteudo && (
             <Link to={rotas.conteudo(t.conteudo.slug)}
               className="pressionavel flex items-center gap-3 rounded-[10px] border border-white/10 p-3 text-sm hover:bg-white/[0.04] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">

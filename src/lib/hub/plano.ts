@@ -30,29 +30,74 @@ export type MesPlano = {
   ponto_verificacao?: { condicoes?: string[]; se_nao_atingir?: string };
   sinais_alerta?: string[];
   complexidade?: { nivel?: string; motivo?: string };
+  aulas_sem_catalogo?: string;
 };
 
+type Hipotese = { texto: string; confirma?: string };
+type TextoFonte = { texto: string; fonte?: string; hipotese?: boolean };
+
 export type PlanoConteudo = {
-  capa?: { titulo?: string; cliente?: string; parceiro?: string; assinatura?: string; metodologia?: string; inicio_plano?: string; fim_plano?: string };
+  capa?: { titulo?: string; cliente?: string; parceiro?: string; assinatura?: string; metodologia?: string; data_reuniao?: string; data_entrega?: string; inicio_plano?: string; fim_plano?: string };
   como_ler?: string;
   sumario_executivo?: { texto?: string; tese?: string; estagio?: string; tres_maiores_riscos?: string[]; o_que_os_3_meses_resolvem?: string };
-  tese?: { paragrafos?: string[]; dinheiro_na_mesa?: { vazamento: string; calculo?: string; valor?: number | null; unidade?: string; fonte?: string; pendente?: boolean }[] };
-  decisoes_criticas?: { decisao: string; quem_decide?: string; por_que_agora?: string; se_nao_decidir_em_30_dias?: string }[];
-  gargalos?: { tabela?: { sintoma: string; causa_raiz?: string; categoria?: string; confianca?: string; evidencia?: string }[];
-    arvore?: { causas_raiz?: { id: string; texto: string; confianca?: string; hipotese?: boolean }[] } };
-  pilares?: { radar?: { pilar: string; nota: number }[]; frase_do_radar?: string; media?: number | null; estagio?: string; pilar_que_limita?: string;
-    detalhe?: { pilar: string; nota: number; significado?: string; proximo_nivel?: string[]; risco_atual?: string }[] };
-  prioridades?: { ordem: number; titulo: string; o_que_fazer?: string; impacto_esperado?: string; se_nao_fizer?: string; justificativa_da_ordem?: string }[];
+  tese?: {
+    titulo?: string; paragrafos?: string[]; hipoteses?: Hipotese[];
+    motor?: { elo: string; descricao?: string; valor?: number | null; valor_texto?: string; unidade?: string; nota?: string; fonte?: string; status?: string }[];
+    receita_base?: { descricao?: string; valor_texto?: string };
+    motor_rodape?: string;
+    sensibilidade?: { elo: string; efeito_percentual?: number | null; efeito_receita?: number | null; destaque?: boolean }[];
+    sensibilidade_titulo?: string; titulo_grafico_sensibilidade?: string; sensibilidade_leitura?: string;
+    dinheiro_na_mesa_resumo?: string;
+    dinheiro_na_mesa?: { vazamento: string; calculo?: string; valor?: number | null; unidade?: string; fonte?: string; pendente?: boolean }[];
+    capacidade?: string; qualidade_da_receita?: string; referencia_mercado?: string;
+  };
+  decisoes_criticas_resumo?: string;
+  decisoes_criticas?: { decisao: string; quem_decide?: string; por_que_agora?: string; se_nao_decidir_em_30_dias?: string; evidencia?: string; fonte?: string }[];
+  antes_do_recesso?: string[];
+  gargalos?: {
+    resumo?: string; leitura_arvore?: string;
+    tabela?: { sintoma: string; causa_raiz?: string; categoria?: string; confianca?: string; evidencia?: string; fonte?: string }[];
+    arvore?: {
+      sintomas?: { id: string; texto: string }[];
+      causas_intermediarias?: { id: string; texto: string; explica?: string[] }[];
+      causas_raiz?: { id: string; texto: string; categoria?: string; confianca?: string; hipotese?: boolean; explica?: string[] }[];
+    };
+    analise_causas?: { causa_raiz: string; por_que_e_causa?: string; sintomas_que_explica?: string; se_tratar_so_sintomas?: string }[];
+  };
+  dito_x_dados?: {
+    resumo?: string;
+    divergencias?: { tema: string; versao_reuniao?: string; versao_dados?: string; leitura?: string; fontes?: string }[];
+    hipoteses?: Hipotese[];
+    passar_a_medir?: string[]; passar_a_medir_leitura?: string;
+  };
+  pilares?: { escala?: number; radar?: { pilar: string; nota: number }[]; frase_do_radar?: string; media?: number | null; estagio?: string; resumo?: string;
+    pilar_que_limita?: string; por_que_limita?: string;
+    detalhe?: { pilar: string; nota: number; significado?: string; confianca?: string; justificativa?: TextoFonte[]; proximo_nivel?: string[];
+      risco_atual?: string; blocos?: string[]; hipotese?: string | null }[] };
+  prioridades_resumo?: string; prioridades_leitura?: string;
+  prioridades?: { ordem: number; titulo: string; o_que_fazer?: string; causas_raiz?: string[]; impacto?: number; esforco?: number; risco_nao_fazer?: number;
+    quando?: string; impacto_esperado?: string; se_nao_fizer?: string; justificativa_da_ordem?: string }[];
+  arquitetura?: { titulo?: string; colunas?: { nome: string; itens: string[] }[]; dependencias?: { de: string; para: string; motivo?: string }[]; logica?: string };
+  roteiro_resumo?: string;
   roteiro?: MesPlano[];
   depois_do_horizonte?: { frente: string; por_que_depois?: string }[];
-  trilha_aulas?: { ordem: number; codigo?: string; titulo: string; quem_assiste?: string; mes?: number; por_que_agora?: string; entregavel?: string; acao_ligada?: string }[];
+  trilha_resumo?: string;
+  trilha_aulas?: { ordem: number; codigo?: string; titulo: string; pilar?: string; quem_assiste?: string; mes?: number; minutos?: number; por_que_agora?: string; entregavel?: string; acao_ligada?: string }[];
   como_estudar?: string;
-  indicadores?: { tabela?: { indicador: string; formula?: string; linha_base?: number | null; unidade?: string; meta_mes3?: number | null; frequencia?: string; responsavel?: string }[] };
-  rituais?: { nome: string; frequencia?: string; objetivo?: string; pauta?: string[]; duracao_min?: number; participantes?: string[] }[];
-  alertas?: { grupo?: string; risco: string; sinal_alerta?: string; resposta?: string; probabilidade?: string; impacto?: string }[];
-  dados_ausentes?: { tabela?: { dado: string; por_que_importa?: string; onde_buscar?: string }[] };
-  onde_trava?: { frentes?: { frente: string; complexidade?: string; por_que_trava?: string }[]; proximos_passos?: string };
+  trilha_proxima_etapa?: string[];
+  sem_aula_no_catalogo?: string;
+  indicadores?: { resumo?: string; leitura?: string; arvore?: { resultado?: string[]; conversao?: string[]; atividade?: string[] };
+    tabela?: { indicador: string; formula?: string; linha_base?: number | null; linha_base_texto?: string; unidade?: string; fonte_linha_base?: string;
+      meta_mes3?: number | null; meta_mes3_texto?: string; frequencia?: string; fonte_dados?: string; responsavel?: string }[] };
+  rituais_resumo?: string;
+  rituais?: { nome: string; frequencia?: string; objetivo?: string; pauta?: string[]; duracao_min?: number; participantes?: string[]; indicadores?: string[]; entregavel?: string }[];
+  alertas_resumo?: string;
+  alertas?: { grupo?: string; risco: string; evidencia?: string; hipotese?: boolean; sinal_alerta?: string; resposta?: string; probabilidade?: string; impacto?: string }[];
+  dados_ausentes?: { resumo?: string; tabela?: { dado: string; por_que_importa?: string; decisao_comprometida?: string; onde_buscar?: string; prazo_sugerido?: string }[];
+    perguntas_proxima_conversa?: { pilar?: string; pergunta: string }[] };
+  onde_trava?: { resumo?: string; frentes?: { frente: string; mes?: string; complexidade?: string; por_que_trava?: string }[]; proximos_passos?: string };
   acompanhamento?: { quando: string; gatilho?: string; acoes_ligadas?: string[]; mensagem: string }[];
+  anexos?: { fontes?: { insumo: string; detalhe?: string; data?: string }[]; formulas_usadas?: { indicador: string; formula: string }[] };
   resumo_consultor?: { tese?: string; decisoes?: string[]; dados_ausentes_que_mais_pesam?: string[]; pontos_para_a_segunda_reuniao?: string[] };
 };
 

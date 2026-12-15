@@ -1,9 +1,10 @@
 import { lazy, Suspense, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { AlertTriangle, ArrowLeft, Check, ChevronRight, CircleDot, Circle, History, Repeat } from "lucide-react";
+import { AlertTriangle, ArrowLeft, Check, ChevronRight, CircleDot, Circle, History, PlayCircle, Repeat } from "lucide-react";
 import { Cabecalho } from "@/components/comum/Cabecalho";
 import { ErroCarga } from "@/components/comum/Estados";
 import { Pilula } from "@/components/comum/Selos";
+import { Segmentado } from "@/components/comum/Visoes";
 import { useAuth } from "@/hooks/useAuth";
 import { data, moeda } from "@/lib/formato";
 import { ROTULO_ESFORCO, ROTULO_STATUS, type Acao, type MesPlano, type PlanoConteudo } from "@/lib/hub/plano";
@@ -13,6 +14,10 @@ import {
   diaMes, donoDe, mesAtual, useDadosEmpresa, useMarcaAtual, usePlanosEmpresa, useResumoEmpresa, useTarefasEmpresa, type PlanoResumo, type Tarefa,
 } from "@/components/hub/empresa/dados";
 import { EsqueletoCartoes, MarcaParceiro, SeloPrazo, SemAcesso, SemPlano } from "@/components/hub/empresa/Partes";
+import {
+  Alertas, Arquitetura, Cartao, ComoUsar, DadosAusentes, Decisoes, DitoDados, Fontes, Gargalos, OndeTrava, Parcial, PilaresDetalhe, Prioridades,
+  temRelatorio, Tese, TrilhaPlano,
+} from "@/components/hub/empresa/RelatorioPlano";
 
 const RadarPilares = lazy(() => import("@/components/hub/empresa/Graficos").then((m) => ({ default: m.RadarPilares })));
 
@@ -20,11 +25,21 @@ const RadarPilares = lazy(() => import("@/components/hub/empresa/Graficos").then
 // Pergunta da tela: "Para onde a empresa vai nos próximos 3 meses?"
 // Ordem: diagnóstico resumido e o radar por pilar, os objetivos em ordem, os 3 meses em sequência (cada ação com o
 // andamento da tarefa que saiu dela) e os números para acompanhar. Planos antigos (arquivados) só como link de histórico.
+// Plano da consultoria com o relatório completo (15/12/2026): três visões. Plano (o que fazer), Diagnóstico (tese, causas,
+// pilares) e Riscos e dados (alertas, dados que faltam, onde trava). A visão fica no endereço (?ver=), para apresentar.
+
+type Visao = "plano" | "diagnostico" | "riscos";
+const VISOES: { id: Visao; rotulo: string }[] = [
+  { id: "plano", rotulo: "Plano" }, { id: "diagnostico", rotulo: "Diagnóstico" }, { id: "riscos", rotulo: "Riscos" },
+];
 
 export default function Plano() {
   const { perfil } = useAuth();
-  const [params] = useSearchParams();
+  const [params, setParams] = useSearchParams();
   const versao = params.get("versao");
+  const verParam = params.get("ver");
+  const visao: Visao = verParam === "diagnostico" || verParam === "riscos" ? verParam : "plano";
+  const mudarVisao = (v: Visao) => setParams((p) => { const n = new URLSearchParams(p); if (v === "plano") n.delete("ver"); else n.set("ver", v); return n; }, { replace: true });
   const planosQ = usePlanosEmpresa();
   const dadosQ = useDadosEmpresa();
   const resumoQ = useResumoEmpresa(dadosQ.data?.caminho);
@@ -65,11 +80,14 @@ export default function Plano() {
   const c: PlanoConteudo = plano.conteudo ?? {};
   const tarefas = (tarefasQ.data ?? []).filter((t) => t.plano_id === plano.id);
   const atual = plano.situacao === "publicado" ? mesAtual(plano.inicio) : null;
+  const completo = temRelatorio(c);
+  const ver: Visao = completo ? visao : "plano";
 
   return (
     <div className="space-y-6">
       {cabecalho}
       <FaixaPlano plano={plano} />
+      {completo && <Segmentado opcoes={VISOES} valor={ver} onChange={mudarVisao} rotulo="Partes do plano" className="max-w-md" />}
 
       {plano.situacao === "arquivado" && (
         <div role="status" className="flex flex-col gap-3 rounded-[14px] border border-warning/30 bg-warning/10 p-4 text-sm sm:flex-row sm:items-center sm:justify-between">
@@ -78,15 +96,38 @@ export default function Plano() {
         </div>
       )}
 
-      <div className="grid gap-5 lg:grid-cols-12">
-        <Diagnostico c={c} className="lg:col-span-7" />
-        <Maturidade c={c} className="flex flex-col lg:col-span-5" />
-      </div>
-
-      <Objetivos c={c} />
-      <Meses roteiro={c.roteiro ?? []} tarefas={tarefas} atual={atual} carregandoTarefas={tarefasQ.isLoading} />
-      <Indicadores c={c} />
-      <Rotina c={c} />
+      {ver === "plano" && (
+        <>
+          <div className="grid gap-5 lg:grid-cols-12">
+            <Diagnostico c={c} className="lg:col-span-7" />
+            <Maturidade c={c} className="flex flex-col lg:col-span-5" />
+          </div>
+          <Decisoes c={c} />
+          <Prioridades c={c} />
+          <Arquitetura c={c} />
+          <Meses roteiro={c.roteiro ?? []} tarefas={tarefas} atual={atual} carregandoTarefas={tarefasQ.isLoading} resumo={c.roteiro_resumo} />
+          <TrilhaPlano c={c} />
+          <Indicadores c={c} />
+          <Rotina c={c} />
+          {plano.situacao === "publicado" && <ComoUsar />}
+        </>
+      )}
+      {ver === "diagnostico" && (
+        <>
+          <Tese c={c} />
+          <Gargalos c={c} />
+          <DitoDados c={c} />
+          <PilaresDetalhe c={c} />
+        </>
+      )}
+      {ver === "riscos" && (
+        <>
+          <Alertas c={c} />
+          <DadosAusentes c={c} />
+          <OndeTrava c={c} />
+          <Fontes c={c} />
+        </>
+      )}
       {arquivados.filter((p) => p.id !== plano.id).length > 0 && <Historico planos={arquivados.filter((p) => p.id !== plano.id)} />}
     </div>
   );
@@ -102,22 +143,6 @@ function FaixaPlano({ plano }: { plano: PlanoResumo }) {
       {plano.inicio && plano.fim && <span className="tabular-nums">De {data(plano.inicio)} a {data(plano.fim)}</span>}
     </p>
   );
-}
-
-function Cartao({ titulo, id, children, className, acao }: { titulo: string; id: string; children: React.ReactNode; className?: string; acao?: React.ReactNode }) {
-  return (
-    <section aria-labelledby={id} className={cn("sombra-cartao min-w-0 rounded-[14px] border border-white/10 bg-card p-5 sm:p-6", className)}>
-      <div className="mb-4 flex items-start justify-between gap-3">
-        <h2 id={id} className="text-[1.0625rem] font-semibold leading-snug">{titulo}</h2>
-        {acao}
-      </div>
-      {children}
-    </section>
-  );
-}
-
-function Parcial({ children }: { children: React.ReactNode }) {
-  return <p className="rounded-[10px] bg-white/[0.04] px-3 py-2 text-sm text-muted-foreground">{children}</p>;
 }
 
 // ------------------------------------------------------------------ diagnóstico resumido
@@ -158,8 +183,9 @@ function Maturidade({ c, className }: { c: PlanoConteudo; className?: string }) 
   const [verDados, setVerDados] = useState(false);
   const radar = (c.pilares?.radar ?? []).filter((p) => p && typeof p.nota === "number");
   const limita = c.pilares?.pilar_que_limita;
+  const escala = c.pilares?.escala ?? 100;
   const titulo = limita ? `${limita} é o pilar que mais segura as vendas` : "Maturidade por pilar";
-  const resumo = `Radar da maturidade por pilar, de 0 a 100: ${radar.map((p) => `${p.pilar} ${p.nota}`).join(", ")}.`;
+  const resumo = `Radar da maturidade por pilar, de 0 a ${escala}: ${radar.map((p) => `${p.pilar} ${p.nota}`).join(", ")}.`;
   return (
     <Cartao titulo={titulo} id="plano-maturidade" className={className}
       acao={radar.length > 0 ? (
@@ -172,8 +198,8 @@ function Maturidade({ c, className }: { c: PlanoConteudo; className?: string }) 
       {radar.length < 3 ? <Parcial>Este plano não trouxe a nota por pilar.</Parcial>
         : verDados ? (
           <table className="w-full text-sm">
-            <caption className="sr-only">Nota por pilar, de 0 a 100</caption>
-            <thead><tr className="text-left text-xs text-muted-foreground"><th className="pb-2 font-medium">Pilar</th><th className="pb-2 text-right font-medium">Nota (0 a 100)</th></tr></thead>
+            <caption className="sr-only">Nota por pilar, de 0 a {escala}</caption>
+            <thead><tr className="text-left text-xs text-muted-foreground"><th className="pb-2 font-medium">Pilar</th><th className="pb-2 text-right font-medium">Nota (0 a {escala})</th></tr></thead>
             <tbody className="divide-y divide-white/10">
               {radar.map((p) => (
                 <tr key={p.pilar}><td className="py-2">{p.pilar}{p.pilar === limita && <span className="ml-2 text-xs text-warning">mais limita</span>}</td><td className="py-2 text-right font-semibold tabular-nums">{p.nota}</td></tr>
@@ -183,47 +209,32 @@ function Maturidade({ c, className }: { c: PlanoConteudo; className?: string }) 
         ) : (
           <div className="flex flex-1 items-center justify-center">
             <Suspense fallback={<div className="mx-auto aspect-square h-[260px] max-w-[340px] animate-pulse rounded-full bg-muted motion-reduce:animate-none" />}>
-              <RadarPilares dados={radar} resumo={resumo} />
+              <RadarPilares dados={radar} resumo={resumo} max={escala} />
             </Suspense>
           </div>
         )}
-      {c.pilares?.media != null && <p className="mt-2 text-center text-xs text-muted-foreground">Média geral: <span className="font-semibold tabular-nums text-foreground">{c.pilares.media}</span></p>}
-    </Cartao>
-  );
-}
-
-// ------------------------------------------------------------------ objetivos
-function Objetivos({ c }: { c: PlanoConteudo }) {
-  const lista = [...(c.prioridades ?? [])].sort((a, b) => a.ordem - b.ordem);
-  if (!lista.length) return null;
-  return (
-    <Cartao titulo="Objetivos, em ordem de importância" id="plano-objetivos">
-      <ol className="grid gap-3 md:grid-cols-3">
-        {lista.map((p) => (
-          <li key={p.ordem} className="flex gap-3 rounded-[10px] bg-white/[0.03] p-4">
-            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-primary/10 text-sm font-bold tabular-nums text-menta-400" aria-hidden>{p.ordem}</span>
-            <div className="min-w-0">
-              <h3 className="font-semibold leading-snug">{p.titulo}</h3>
-              {p.o_que_fazer && <p className="mt-1 text-sm text-muted-foreground">{p.o_que_fazer}</p>}
-              {p.impacto_esperado && <p className="mt-2 text-sm"><span className="text-muted-foreground">Resultado esperado: </span>{p.impacto_esperado}</p>}
-              {p.se_nao_fizer && <p className="mt-1 text-xs text-muted-foreground">Se não fizer: {p.se_nao_fizer}</p>}
-            </div>
-          </li>
-        ))}
-      </ol>
+      {c.pilares?.media != null && (
+        <p className="mt-2 text-center text-xs text-muted-foreground">
+          Média geral: <span className="font-semibold tabular-nums text-foreground">{c.pilares.media.toLocaleString("pt-BR")}{escala !== 100 ? ` de ${escala}` : ""}</span>
+          {c.pilares.estagio && <>. Estágio: <span className="text-foreground">{c.pilares.estagio}</span></>}
+        </p>
+      )}
     </Cartao>
   );
 }
 
 // ------------------------------------------------------------------ os 3 meses
-function Meses({ roteiro, tarefas, atual, carregandoTarefas }: { roteiro: MesPlano[]; tarefas: Tarefa[]; atual: number | null; carregandoTarefas: boolean }) {
+function Meses({ roteiro, tarefas, atual, carregandoTarefas, resumo }: { roteiro: MesPlano[]; tarefas: Tarefa[]; atual: number | null; carregandoTarefas: boolean; resumo?: string }) {
   const porAcao = useMemo(() => new Map(tarefas.filter((t) => t.acao_id).map((t) => [t.acao_id!, t])), [tarefas]);
   if (!roteiro.length) {
     return <Cartao titulo="Os 3 meses" id="plano-meses"><Parcial>Este plano ainda não tem o roteiro mês a mês. As tarefas continuam na tela Tarefas.</Parcial></Cartao>;
   }
   return (
     <section aria-labelledby="plano-meses" className="space-y-3">
-      <h2 id="plano-meses" className="px-1 text-[1.0625rem] font-semibold">Os 3 meses, um de cada vez</h2>
+      <div className="px-1">
+        <h2 id="plano-meses" className="text-[1.0625rem] font-semibold">Os 3 meses, um de cada vez</h2>
+        {resumo && <p className="mt-1 max-w-[72ch] text-sm leading-relaxed text-muted-foreground">{resumo}</p>}
+      </div>
       <ol className="space-y-4">
         {[...roteiro].sort((a, b) => a.mes - b.mes).map((m) => (
           <Mes key={m.mes} m={m} porAcao={porAcao} agora={atual === m.mes} passado={atual != null && m.mes < atual} carregandoTarefas={carregandoTarefas} />
@@ -251,7 +262,10 @@ function Mes({ m, porAcao, agora, passado, carregandoTarefas }: { m: MesPlano; p
             </p>
           </div>
         </div>
-        {agora && <Pilula tom="menta">Mês atual</Pilula>}
+        <span className="flex flex-wrap gap-1.5">
+          {m.complexidade?.nivel && <Pilula tom={/alta/i.test(m.complexidade.nivel) ? "alerta" : "neutro"}>Complexidade {m.complexidade.nivel.toLowerCase()}</Pilula>}
+          {agora && <Pilula tom="menta">Mês atual</Pilula>}
+        </span>
       </header>
       {m.objetivo_de_negocio && <p className="mt-3 max-w-[68ch] text-[0.9375rem] leading-relaxed"><span className="text-muted-foreground">Foco: </span>{m.objetivo_de_negocio}</p>}
 
@@ -272,6 +286,25 @@ function Mes({ m, porAcao, agora, passado, carregandoTarefas }: { m: MesPlano; p
           {!!m.indicadores_saida?.length && <p><span className="text-muted-foreground">O mês fecha bem quando: </span>{m.indicadores_saida.join("; ")}</p>}
         </div>
       )}
+      {(!!m.ponto_verificacao?.condicoes?.length || !!m.sinais_alerta?.length) && (
+        <div className="mt-4 grid gap-3 text-sm md:grid-cols-2">
+          {!!m.ponto_verificacao?.condicoes?.length && (
+            <div className="rounded-[10px] bg-white/[0.03] p-3">
+              <h4 className="text-xs font-medium text-muted-foreground">Ponto de verificação no fim do mês</h4>
+              <ul className="mt-1.5 space-y-1">{m.ponto_verificacao.condicoes.map((x) => <li key={x} className="flex gap-2"><Check className="mt-0.5 h-4 w-4 shrink-0 text-menta-400" aria-hidden />{x}</li>)}</ul>
+              {m.ponto_verificacao.se_nao_atingir && <p className="mt-2 text-xs text-muted-foreground">Se não atingir: {m.ponto_verificacao.se_nao_atingir}</p>}
+            </div>
+          )}
+          {!!m.sinais_alerta?.length && (
+            <div className="rounded-[10px] bg-white/[0.03] p-3">
+              <h4 className="text-xs font-medium text-muted-foreground">Sinais de alerta</h4>
+              <ul className="mt-1.5 space-y-1">{m.sinais_alerta.map((x) => <li key={x} className="flex gap-2"><AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-warning" aria-hidden />{x}</li>)}</ul>
+            </div>
+          )}
+        </div>
+      )}
+      {m.complexidade?.motivo && <p className="mt-3 text-xs leading-relaxed text-muted-foreground">Complexidade{m.complexidade.nivel ? ` ${m.complexidade.nivel.toLowerCase()}` : ""}: {m.complexidade.motivo}</p>}
+      {m.aulas_sem_catalogo && <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{m.aulas_sem_catalogo}</p>}
     </li>
   );
 }
@@ -294,6 +327,7 @@ function LinhaAcao({ a, t }: { a: Acao; t?: Tarefa }) {
           {t ? <SeloPrazo t={t} /> : a.prazo ? <span className="tabular-nums">Até {diaMes(a.prazo)}</span> : null}
           {dono && <span>{dono}</span>}
           {a.esforco && <span>{ROTULO_ESFORCO[a.esforco]}{a.horas_estimadas ? `, cerca de ${a.horas_estimadas} h` : ""}</span>}
+          {a.aula && <span className="inline-flex items-center gap-1 text-menta-400"><PlayCircle className="h-3.5 w-3.5" aria-hidden />{a.aula === "IMS" ? "Imersão" : `Aula ${a.aula}`}</span>}
           <span className="sr-only">Andamento: {status ? ROTULO_STATUS[status] : "sem tarefa ligada"}</span>
           {status === "fazendo" && <span className="font-medium text-sky-300" aria-hidden>Fazendo</span>}
         </span>
@@ -321,18 +355,32 @@ function valorIndicador(v: number | null | undefined, unidade?: string) {
 }
 
 function Indicadores({ c }: { c: PlanoConteudo }) {
-  const lista = c.indicadores?.tabela ?? [];
+  const lista = (c.indicadores?.tabela ?? []).map((i) => ({
+    ...i, hoje: i.linha_base_texto ?? valorIndicador(i.linha_base, i.unidade), meta: i.meta_mes3_texto ?? valorIndicador(i.meta_mes3, i.unidade),
+  }));
+  const arv = c.indicadores?.arvore;
   if (!lista.length) return null;
   return (
-    <Cartao titulo="Números para acompanhar" id="plano-indicadores">
+    <Cartao titulo="Números para acompanhar" id="plano-indicadores" subtitulo={c.indicadores?.resumo}>
+      {arv && (arv.resultado?.length || arv.conversao?.length || arv.atividade?.length) ? (
+        <div className="mb-5 grid gap-3 md:grid-cols-3">
+          {([["Resultado", arv.resultado], ["Conversão", arv.conversao], ["Atividade", arv.atividade]] as const).map(([r, itens]) => !!itens?.length && (
+            <div key={r} className="min-w-0 rounded-[10px] border border-white/10 p-3">
+              <h3 className="text-xs font-medium text-muted-foreground">{r}</h3>
+              <ul className="mt-1.5 space-y-1 text-sm">{itens.map((x) => <li key={x}>{x}</li>)}</ul>
+            </div>
+          ))}
+        </div>
+      ) : null}
       {/* Celular: um bloco por número. Tela larga: tabela */}
       <ul className="space-y-3 md:hidden">
         {lista.map((i) => (
           <li key={i.indicador} className="rounded-[10px] bg-white/[0.03] p-3">
             <p className="font-semibold">{i.indicador}</p>
+            {i.formula && <p className="mt-0.5 text-xs text-muted-foreground">{i.formula}</p>}
             <dl className="mt-2 grid grid-cols-2 gap-2 text-sm">
-              <div><dt className="text-xs text-muted-foreground">Hoje</dt><dd className="tabular-nums">{valorIndicador(i.linha_base, i.unidade)}</dd></div>
-              <div><dt className="text-xs text-muted-foreground">Meta no mês 3</dt><dd className="font-semibold tabular-nums">{valorIndicador(i.meta_mes3, i.unidade)}</dd></div>
+              <div><dt className="text-xs text-muted-foreground">Hoje</dt><dd className="tabular-nums">{i.hoje}</dd></div>
+              <div><dt className="text-xs text-muted-foreground">Meta no mês 3</dt><dd className="font-semibold tabular-nums">{i.meta}</dd></div>
               {i.frequencia && <div><dt className="text-xs text-muted-foreground">Olhar</dt><dd className="first-letter:uppercase">{i.frequencia}</dd></div>}
               {i.responsavel && <div><dt className="text-xs text-muted-foreground">Quem acompanha</dt><dd>{i.responsavel}</dd></div>}
             </dl>
@@ -350,16 +398,17 @@ function Indicadores({ c }: { c: PlanoConteudo }) {
           <tbody className="divide-y divide-white/10">
             {lista.map((i) => (
               <tr key={i.indicador} className="h-10">
-                <td className="py-2 pr-4 font-medium">{i.indicador}</td>
-                <td className="py-2 text-right tabular-nums text-muted-foreground">{valorIndicador(i.linha_base, i.unidade)}</td>
-                <td className="py-2 text-right font-semibold tabular-nums">{valorIndicador(i.meta_mes3, i.unidade)}</td>
-                <td className="py-2 pl-6 first-letter:uppercase">{i.frequencia ?? ""}</td>
+                <td className="py-2 pr-4"><span className="font-medium">{i.indicador}</span>{i.formula && <span className="block text-xs text-muted-foreground">{i.formula}</span>}</td>
+                <td className="py-2 pl-3 text-right tabular-nums text-muted-foreground">{i.hoje}</td>
+                <td className="py-2 pl-3 text-right font-semibold tabular-nums">{i.meta}</td>
+                <td className="py-2 pl-6 pr-3 first-letter:uppercase">{i.frequencia ?? ""}</td>
                 <td className="py-2">{i.responsavel ?? ""}</td>
               </tr>
             ))}
           </tbody>
         </table>
       </div>
+      {c.indicadores?.leitura && <p className="mt-4 max-w-[72ch] text-sm leading-relaxed text-muted-foreground">{c.indicadores.leitura}</p>}
     </Cartao>
   );
 }
@@ -372,13 +421,16 @@ function Rotina({ c }: { c: PlanoConteudo }) {
   return (
     <div className="grid gap-5 md:grid-cols-2">
       {rituais.length > 0 && (
-        <Cartao titulo="Rotina combinada" id="plano-rotina">
+        <Cartao titulo="Rotina combinada" id="plano-rotina" subtitulo={c.rituais_resumo}>
           <ul className="space-y-3">
             {rituais.map((r) => (
               <li key={r.nome} className="text-sm">
-                <p className="font-semibold">{r.nome}<span className="font-normal text-muted-foreground">{[r.frequencia, r.duracao_min ? `${r.duracao_min} min` : null].filter(Boolean).map((x) => `, ${x}`).join("")}</span></p>
+                <p className="font-semibold">{r.nome}<span className="font-normal text-muted-foreground">{[r.frequencia && r.frequencia.toLowerCase() !== r.nome.toLowerCase() ? r.frequencia : null, r.duracao_min ? `${r.duracao_min} min` : null].filter(Boolean).map((x) => `, ${x}`).join("")}</span></p>
                 {r.objetivo && <p className="mt-0.5 text-muted-foreground">{r.objetivo}</p>}
                 {!!r.pauta?.length && <p className="mt-1">Pauta: {r.pauta.join("; ")}</p>}
+                {!!r.participantes?.length && <p className="mt-1 text-muted-foreground">Quem participa: {r.participantes.join(", ")}</p>}
+                {!!r.indicadores?.length && <p className="mt-1 text-muted-foreground">Números da reunião: {r.indicadores.join(", ")}</p>}
+                {r.entregavel && <p className="mt-1">Sai da reunião: {r.entregavel}</p>}
               </li>
             ))}
           </ul>

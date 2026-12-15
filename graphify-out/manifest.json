@@ -2832,15 +2832,15 @@
     "semantic_hash": ""
   },
   "src/components/hub/empresa/DetalheTarefa.tsx": {
-    "mtime": 1796984010.0439985,
-    "seen": 1796984095.7253036,
-    "ast_hash": "c0cd947967d9aeabdd338ace828613b9",
+    "mtime": 1797366253.7751243,
+    "seen": 1797366270.222745,
+    "ast_hash": "5668443e0eea21459930bc0349c8fdf9",
     "semantic_hash": ""
   },
   "src/components/hub/empresa/Graficos.tsx": {
-    "mtime": 1796969484.2537377,
-    "seen": 1796983754.6854854,
-    "ast_hash": "2a6370845ac01c21181506d029e8b947",
+    "mtime": 1797366253.775228,
+    "seen": 1797366270.2227461,
+    "ast_hash": "87cfa6de37723e2609f1c62b647eb257",
     "semantic_hash": ""
   },
   "src/components/hub/empresa/MatrizDialog.tsx": {
@@ -2982,9 +2982,9 @@
     "semantic_hash": ""
   },
   "src/lib/hub/plano.ts": {
-    "mtime": 1796968379.474469,
-    "seen": 1796983754.6857078,
-    "ast_hash": "e06c776cd757e7bd4142e113de591fe5",
+    "mtime": 1797366253.775228,
+    "seen": 1797366270.223047,
+    "ast_hash": "be8c643c1f640a4fbee4b273880599df",
     "semantic_hash": ""
   },
   "src/lib/hub/rotas.ts": {
@@ -3060,9 +3060,9 @@
     "semantic_hash": ""
   },
   "src/pages/parceiro/hub/Plano.tsx": {
-    "mtime": 1796969484.2505348,
-    "seen": 1796983754.6858902,
-    "ast_hash": "8ea6ea572ebbc137fce5af8e7edba2eb",
+    "mtime": 1797366253.775498,
+    "seen": 1797366270.2231398,
+    "ast_hash": "f7229cda6cc42bfbcbba534c75597ef0",
     "semantic_hash": ""
   },
   "src/pages/parceiro/hub/Tarefas.tsx": {
@@ -3090,9 +3090,9 @@
     "semantic_hash": ""
   },
   "supabase/functions/gerar-plano/index.ts": {
-    "mtime": 1797259455.527854,
-    "seen": 1797259693.3537743,
-    "ast_hash": "b1ced94b7511b1e59c9a6aff9f412eb5",
+    "mtime": 1797366253.7757912,
+    "seen": 1797366270.2231724,
+    "ast_hash": "e6e43fe10e9f770b59dd84b6d8d259c9",
     "semantic_hash": ""
   },
   "supabase/functions/gerar-plano/regras.ts": {
@@ -3195,6 +3195,24 @@
     "mtime": 1797259426.3620842,
     "seen": 1797259693.3539069,
     "ast_hash": "1a988e24bf187c5910f408359377216e",
+    "semantic_hash": ""
+  },
+  "docs/hub/roteiro_diagnostico_v3.json": {
+    "mtime": 1797360600.3323603,
+    "seen": 1797366270.2223713,
+    "ast_hash": "bf785994cd05ca9c1b86f9f592199ef1",
+    "semantic_hash": ""
+  },
+  "src/components/hub/empresa/RelatorioPlano.tsx": {
+    "mtime": 1797366005.1349382,
+    "seen": 1797366270.2227528,
+    "ast_hash": "03d1eca6ac93e60027072539ecd2cd99",
+    "semantic_hash": ""
+  },
+  "supabase/migrations/20261215000073_catalogo_codigos.sql": {
+    "mtime": 1797365375.7563357,
+    "seen": 1797366270.2232695,
+    "ast_hash": "18d9b8fdd31026e594e728a9cc16cfa8",
     "semantic_hash": ""
   },
   "package-lock.json": {

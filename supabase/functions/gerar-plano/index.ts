@@ -63,12 +63,11 @@ function textoDa(r: { content: { type: string }[] }) {
 
 // O radar do prompt da consultoria vem de 0 a 3; a tela mostra de 0 a 100
 function normalizarPlano(c: Record<string, unknown>) {
-  const p = c.pilares as { radar?: { nota: number }[]; detalhe?: { nota: number }[] } | undefined;
+  // A rubrica do prompt é de 0 a 3 (15/12/2026): a nota fica como veio e a escala vai junto, para a tela
+  // mostrar "1 de 3". Plano antigo, sem escala, segue de 0 a 100.
+  const p = c.pilares as { escala?: number; radar?: { nota: number }[] } | undefined;
   const radar = p?.radar ?? [];
-  if (radar.length && radar.every((x) => typeof x.nota === "number" && x.nota <= 3)) {
-    for (const x of radar) x.nota = Math.round((x.nota / 3) * 100);
-    for (const x of p?.detalhe ?? []) if (typeof x.nota === "number" && x.nota <= 3) x.nota = Math.round((x.nota / 3) * 100);
-  }
+  if (p && radar.length && radar.every((x) => typeof x.nota === "number" && x.nota <= 3)) p.escala = 3;
   return c;
 }
 function validarPlano(c: Record<string, unknown>) {
@@ -111,8 +110,10 @@ async function catalogo(sb: SupabaseClient) {
     .eq("publicado", true).not("codigo", "is", null).order("ordem");
   return (data ?? []) as { codigo: string; titulo: string; tema: string | null; minutos: number | null; subtitulo: string | null }[];
 }
+// A Imersão Wise Makers é uma trilha (cinco aulas), com o código IMS; as aulas avulsas têm A01 a A13
+const LINHA_IMERSAO = "| IMS | Imersão Wise Makers (trilha com 5 aulas, base de todo o método) | Todos os pilares | 324 min | Assistir primeiro, pelo time todo |";
 const textoCatalogo = (c: Awaited<ReturnType<typeof catalogo>>) => c.length
-  ? c.map((a) => `| ${a.codigo} | ${a.titulo} | ${a.tema ?? ""} | ${a.minutos ?? ""} min | ${a.subtitulo ?? ""} |`).join("\n")
+  ? [LINHA_IMERSAO, ...c.map((a) => `| ${a.codigo} | ${a.titulo} | ${a.tema ?? ""} | ${a.minutos ?? ""} min | ${a.subtitulo ?? ""} |`)].join("\n")
   : "(catálogo vazio)";
 
 // Insumos da consultoria, montados sempre do mesmo jeito (o cache depende disso)
