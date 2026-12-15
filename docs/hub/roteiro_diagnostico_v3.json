@@ -57,7 +57,8 @@
      "origem": [
       "Hub",
       "Pesquisa"
-     ]
+     ],
+     "ajuda": "Pergunte também se querem crescer em outras regiões ou segmentos, e para onde."
     },
     {
      "id": "1.2",
@@ -119,7 +120,7 @@
       "Hub",
       "Pesquisa"
      ],
-     "ajuda": "ERP, CRM, planilha, WhatsApp da empresa ou celular pessoal do vendedor. Só o nome agora; o uso do CRM é medido no bloco de Governança."
+     "ajuda": "ERP, CRM, planilha, ferramenta de mensagens, WhatsApp da empresa ou celular pessoal do vendedor. Pergunte se o ERP tira relatório de vendas por cliente e por vendedor. Só o nome agora; o uso do CRM é medido no bloco de Governança."
     },
     {
      "id": "1.9",
@@ -159,7 +160,7 @@
      "texto": "Quem é o cliente ideal (desejável) e quem é aceitável",
      "essencial": true,
      "origem": [],
-     "ajuda": "Peça características concretas: segmento, porte, região, quem decide, por que compra. Se não houver definição escrita, anote."
+     "ajuda": "Comece por um caso real: o cliente que mais compra e dá mais lucro. Como ele chegou até vocês e há quanto tempo compra? Depois peça as características em comum: segmento, porte, região, quem decide, por que compra. Se não houver definição escrita, anote."
     },
     {
      "id": "2.3",
@@ -185,7 +186,7 @@
     },
     {
      "id": "2.6",
-     "texto": "Principais concorrentes e por que o cliente escolhe vocês ou eles",
+     "texto": "Principais concorrentes, por que o cliente escolhe vocês ou eles e qual diferencial o vendedor usa na conversa",
      "essencial": false,
      "origem": [
       "Hub"
@@ -301,7 +302,7 @@
     },
     {
      "id": "4.2",
-     "texto": "Em quanto tempo o contato novo recebe a primeira resposta, e quantas tentativas o vendedor faz antes de desistir",
+     "texto": "Em quanto tempo o contato novo recebe a primeira resposta, quem atende e quantas tentativas o vendedor faz antes de desistir",
      "essencial": true,
      "origem": []
     },
@@ -328,27 +329,42 @@
     },
     {
      "id": "4.6",
+     "texto": "Depois que a proposta sai, quantos retornos (follow-ups) o vendedor faz, por qual canal e até quando",
+     "essencial": false,
+     "origem": [],
+     "ajuda": "Peça o caso da última proposta que ficou sem resposta: o que foi feito depois."
+    },
+    {
+     "id": "4.7",
      "texto": "Como funciona o desconto: quem pode dar, até quanto e com que frequência acontece",
      "essencial": false,
      "origem": []
     },
     {
-     "id": "4.7",
+     "id": "4.8",
+     "texto": "Na venda, o vendedor oferece algo a mais: produto complementar, kit, combo ou versão superior?",
+     "essencial": false,
+     "origem": [],
+     "ajuda": "Existe um produto de entrada que abre a porta? O cliente conhece o mix todo? Se a resposta for depende do vendedor, anote."
+    },
+    {
+     "id": "4.9",
      "texto": "Quais são as 3 objeções que mais aparecem e o que o vendedor responde",
      "essencial": true,
      "origem": []
     },
     {
-     "id": "4.8",
+     "id": "4.10",
      "texto": "Por que a empresa perde vendas, e isso é registrado em algum lugar",
      "essencial": false,
      "origem": []
     },
     {
-     "id": "4.9",
+     "id": "4.11",
      "texto": "Existe processo, roteiro ou material de venda escrito? Quem usa?",
      "essencial": false,
-     "origem": []
+     "origem": [],
+     "ajuda": "Peça para mostrar na tela o roteiro, o script ou o material que o vendedor usa."
     }
    ]
   },
@@ -376,38 +392,46 @@
     },
     {
      "id": "5.2",
+     "texto": "Quantos contatos de clientes e ex-clientes vocês têm, e onde estão",
+     "essencial": true,
+     "origem": [],
+     "ajuda": "WhatsApp, e-mail, telefone, ERP, CRM. Esse é o tamanho da base que dá para trabalhar em reativação e recompra."
+    },
+    {
+     "id": "5.3",
      "texto": "De quanto em quanto tempo o cliente costuma comprar de novo",
      "essencial": true,
      "origem": [],
      "ajuda": "Ciclo de recompra típico. Se ninguém sabe, anote: o número sai da base de pedidos."
     },
     {
-     "id": "5.3",
+     "id": "5.4",
      "texto": "O que acontece depois da venda",
      "essencial": true,
      "origem": [],
-     "ajuda": "Existe pós-venda, régua de contato, alguém responsável? O que dispara o contato com o cliente?"
-    },
-    {
-     "id": "5.4",
-     "texto": "Existe algum trabalho com clientes inativos? Como foi a última vez?",
-     "essencial": false,
-     "origem": []
+     "ajuda": "Existe pós-venda, régua de contato, alguém responsável? Alguém fala com o cliente depois da entrega? Medem a satisfação (pesquisa, NPS)? O que dispara o contato com o cliente?"
     },
     {
      "id": "5.5",
-     "texto": "A carteira é separada por valor ou frequência de compra, e cada grupo recebe atenção diferente?",
+     "texto": "Existe algum trabalho com clientes inativos ou com quem pediu orçamento e não comprou? Como foi a última vez e o que aconteceu?",
      "essencial": false,
      "origem": []
     },
     {
      "id": "5.6",
-     "texto": "O que os clientes compram de outros fornecedores e poderiam comprar de vocês",
+     "texto": "A carteira é separada por valor ou frequência de compra, e cada grupo recebe atenção diferente?",
+     "essencial": false,
+     "origem": [],
+     "ajuda": "Por exemplo, condição especial ou grupo exclusivo para os melhores clientes."
+    },
+    {
+     "id": "5.7",
+     "texto": "O cliente conhece o mix todo ou compra sempre a mesma coisa? O que ele compra de outros fornecedores e poderia comprar de vocês?",
      "essencial": false,
      "origem": []
     },
     {
-     "id": "5.7",
+     "id": "5.8",
      "texto": "Quantos pedidos de indicação e depoimentos o time faz por mês",
      "essencial": false,
      "origem": []
@@ -437,16 +461,22 @@
      "origem": [
       "Hub"
      ],
-     "ajuda": "Para cada pessoa: função, tempo de casa, perfil (caçador, fazendeiro, atendente), quanto vende por mês e como é paga (fixo, comissão, prêmio)."
+     "ajuda": "Para cada pessoa: função, vínculo (CLT, PJ ou representante, exclusivo ou não), tempo de casa, perfil (caçador, fazendeiro, atendente), quanto vende por mês e como é paga (fixo, comissão sobre o quê, prêmios e campanhas de incentivo)."
     },
     {
      "id": "6.2",
-     "texto": "Quanto do faturamento vai para o comercial, e o desconto reduz a comissão?",
+     "texto": "Os vendedores têm carteira definida? Por região, segmento ou cliente?",
      "essencial": false,
      "origem": []
     },
     {
      "id": "6.3",
+     "texto": "Quanto do faturamento vai para o comercial, e o desconto reduz a comissão?",
+     "essencial": false,
+     "origem": []
+    },
+    {
+     "id": "6.4",
      "texto": "Como a meta é definida e se ela é desdobrada por pessoa, produto ou canal",
      "essencial": true,
      "origem": [
@@ -454,14 +484,14 @@
      ]
     },
     {
-     "id": "6.4",
+     "id": "6.5",
      "texto": "Calendário de rituais",
      "essencial": true,
      "origem": [],
      "ajuda": "Reunião diária, semanal, mensal, conversa individual, treino. Para cada um: quem participa, quanto dura e o que se olha. Se não existe, anote."
     },
     {
-     "id": "6.5",
+     "id": "6.6",
      "texto": "Quais números são olhados toda semana, de onde vêm e quanto se confia neles",
      "essencial": true,
      "origem": [
@@ -469,7 +499,7 @@
      ]
     },
     {
-     "id": "6.6",
+     "id": "6.7",
      "texto": "CRM: qual é, quanto custa por mês, quantas licenças pagas e quantas pessoas usam toda semana",
      "essencial": true,
      "origem": [
@@ -477,7 +507,7 @@
      ]
     },
     {
-     "id": "6.7",
+     "id": "6.8",
      "texto": "As 6 medidas de uso do CRM, mostradas na tela ou por print",
      "essencial": true,
      "origem": [
@@ -487,31 +517,38 @@
      "nota": "Sem CRM, registre só a medida 2 como o percentual de vendas registradas em qualquer controle (planilha, caderno)."
     },
     {
-     "id": "6.8",
-     "texto": "Quando um vendedor sai, o que fica com a empresa",
+     "id": "6.9",
+     "texto": "Quando um vendedor sai, o que fica com a empresa? E o que hoje só está na cabeça das pessoas, sem registro em lugar nenhum?",
      "essencial": false,
      "origem": [],
-     "ajuda": "Contatos, histórico de conversas, propostas, carteira. Ou vai tudo no celular dele?"
+     "ajuda": "Contatos, histórico de conversas, propostas, carteira, preços combinados. Ou vai tudo no celular dele?"
     },
     {
-     "id": "6.9",
+     "id": "6.10",
      "texto": "Você recontrataria cada pessoa do time hoje?",
      "essencial": true,
      "origem": [],
      "ajuda": "Pergunte pessoa por pessoa, sem pedir justificativa longa. Anote sim, não ou talvez."
     },
     {
-     "id": "6.10",
-     "texto": "Como foram a seleção e os primeiros 90 dias do último vendedor que entrou",
+     "id": "6.11",
+     "texto": "Como foram a seleção e os primeiros 90 dias do último vendedor que entrou, e quanto tempo levou até ele vender sozinho",
      "essencial": false,
      "origem": []
     },
     {
-     "id": "6.11",
+     "id": "6.12",
      "texto": "Como o time é treinado",
      "essencial": false,
      "origem": [],
      "ajuda": "Simulação de venda (role play), escuta de ligações ou conversas, treino técnico de produto. Com que frequência e quem conduz."
+    },
+    {
+     "id": "6.13",
+     "texto": "Quem é o melhor vendedor hoje e o que ele faz de diferente dos outros?",
+     "essencial": false,
+     "origem": [],
+     "ajuda": "O que ele faz pode virar o padrão do time. Anote o comportamento, não só o resultado."
     }
    ]
   },
@@ -633,7 +670,7 @@
     },
     {
      "id": "8.8",
-     "texto": "Propostas em aberto e contatos que não viraram venda",
+     "texto": "Propostas em aberto e contatos que pediram orçamento e não compraram nos últimos 120 dias",
      "essencial": false,
      "origem": [],
      "ajuda": "Com valor, data e o motivo quando houver."
@@ -649,6 +686,13 @@
      "texto": "Capacidade de entrega e estoque",
      "essencial": false,
      "origem": []
+    },
+    {
+     "id": "8.11",
+     "texto": "Teste dos 100 contatos",
+     "essencial": false,
+     "origem": [],
+     "ajuda": "Pegar os últimos 100 contatos de clientes novos no WhatsApp ou no CRM e contar quantos compraram. É a conversão real, sem depender de relatório."
     }
    ]
   }
