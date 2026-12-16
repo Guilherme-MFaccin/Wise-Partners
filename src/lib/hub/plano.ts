@@ -150,7 +150,8 @@ export type TarefaEmpresa = {
   status: StatusTarefa;
   aula_codigo: string | null;
   conteudo_id: string | null;
-  sugestao: { passos: string[]; mensagem?: string | null } | null;
+  // 16/12/2026: escrita pela Wise (origem "wise") ou pela IA; com o trecho da aula a assistir quando houver
+  sugestao: { passos: string[]; mensagem?: string | null; origem?: "wise" | "ia" | null; assistir?: string | null } | null;
   sugestao_em: string | null;
   concluida_em: string | null;
   ordem: number;

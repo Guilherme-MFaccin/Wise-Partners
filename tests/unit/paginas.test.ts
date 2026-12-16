@@ -63,12 +63,16 @@ describe("página do portal (entrada única)", () => {
 });
 
 describe("navegação da área logada", () => {
-  it("quem não é parceiro vê RFP (quando tem), Catálogo e Indicar, com a Comunidade logo depois do RFP", async () => {
-    const { SECOES_PARCEIRO, ORDEM_MEMBRO } = await import("@/lib/navegacao");
-    const doMembro = SECOES_PARCEIRO.filter((s) => s.abas.some((a) => a.membro)).map((s) => s.id);
+  it("quem não é parceiro vê Tarefas e Meu plano (quando tem), RFP (quando tem), Comunidade e Indicar", async () => {
+    const { SECOES_PARCEIRO, ORDEM_MEMBRO, SECOES_EMPRESA_HUB } = await import("@/lib/navegacao");
+    const doMembro = SECOES_PARCEIRO.filter((s) => s.abas.some((a) => a.membro || a.livre)).map((s) => s.id);
     expect(doMembro.sort()).toEqual([...ORDEM_MEMBRO].sort());
-    // 09/12/2026: o cliente com pedido de RFP abre o portal no RFP; sem pedido, a seção some e a Comunidade fica primeiro
-    expect(ORDEM_MEMBRO.slice(0, 2)).toEqual(["rfp", "catalogo"]);
+    // 16/12/2026: com plano, Tarefas e Meu plano vêm primeiro; sem plano, as duas somem e o RFP e a Comunidade abrem a lista
+    expect(ORDEM_MEMBRO.slice(0, 4)).toEqual(["tarefas", "plano", "rfp", "catalogo"]);
+    // 16/12/2026: a empresa que veio pelo link do parceiro vê Início, Tarefas, Formação, Meu plano, Levantamento e Minha empresa
+    expect(SECOES_EMPRESA_HUB.slice(0, 6)).toEqual(["inicio", "tarefas", "formacao", "plano", "diagnostico", "empresa"]);
+    const rotulos = SECOES_PARCEIRO.map((s) => s.rotulo);
+    expect(rotulos).not.toContain("Diagnóstico");
     const indicar = SECOES_PARCEIRO.flatMap((s) => s.abas).filter((a) => a.indicar).map((a) => a.to);
     expect(indicar).toEqual(["/parceiro/indicar", "/parceiro/indicacoes"]);
   });

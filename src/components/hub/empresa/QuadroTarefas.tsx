@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import {
   DndContext, DragOverlay, KeyboardSensor, MouseSensor, TouchSensor, useDraggable, useDroppable, useSensor, useSensors, type DragEndEvent,
 } from "@dnd-kit/core";
-import { Sparkles } from "lucide-react";
+import { PlayCircle, Sparkles } from "lucide-react";
 import { ROTULO_STATUS, type StatusTarefa } from "@/lib/hub/plano";
 import { cn } from "@/lib/utils";
 import { donoDe, type Tarefa } from "./dados";
@@ -32,6 +32,9 @@ export function CartaoTarefa({ t, abrir, mudarStatus, arrastando, compacto }: {
           <span className={cn("text-xs", dono ? "text-muted-foreground" : "text-warning")}>{dono ?? "Sem responsável"}</span>
           {!compacto && t.status === "fazendo" && <span className="text-xs font-medium text-sky-300">Fazendo</span>}
           {!compacto && !t.plano_id && <span className="text-xs text-muted-foreground">Criada pela empresa</span>}
+          {(t.conteudo || t.aula_codigo === "IMS") && (
+            <span className="inline-flex items-center gap-1 text-xs text-muted-foreground"><PlayCircle className="size-3.5 text-menta-400" aria-hidden />Com vídeo</span>
+          )}
           {t.sugestao?.passos?.length && t.status !== "feito" ? <Sparkles className="h-3.5 w-3.5 text-menta-400" aria-label="Tem passo a passo" /> : null}
         </div>
       </div>

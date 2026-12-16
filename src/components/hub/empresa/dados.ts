@@ -86,7 +86,14 @@ const DadosEmpresaZ = z.object({
   desde: z.string().nullable().optional(),
   contato: z.object({ nome: z.string().nullable(), cargo: z.string().nullable(), email: z.string().nullable(), whatsapp: z.string().nullable() }).nullable().optional(),
   origem: z.object({ nome: z.string(), logo_caminho: z.string().nullable() }).nullable().optional(),
-  consultor: z.object({ nome: z.string().nullable(), email: z.string().nullable() }).nullable().optional(),
+  consultor: z.object({ nome: z.string().nullable(), email: z.string().nullable(), telefone: z.string().nullable().optional(), foto_caminho: z.string().nullable().optional() }).nullable().optional(),
+  // 16/12/2026 (migração 74): o site e a ficha que a Wise compilou do diagnóstico, das respostas e do relatório
+  site: z.string().nullable().optional(),
+  ficha: z.object({
+    secoes: z.array(z.object({ titulo: z.string(), itens: z.array(z.object({ rotulo: z.string(), valor: z.string() })) })).default([]),
+    fonte: z.string().nullable().optional(),
+    atualizado_em: z.string().nullable().optional(),
+  }).nullable().optional(),
 });
 export type DadosEmpresa = z.infer<typeof DadosEmpresaZ> & { parcial?: boolean };
 
@@ -131,7 +138,7 @@ export function usePlanosEmpresa() {
 }
 
 // ------------------------------------------------------------------ tarefas
-export type Tarefa = TarefaEmpresa & { notas?: string | null; conteudo?: { slug: string; titulo: string } | null };
+export type Tarefa = TarefaEmpresa & { notas?: string | null; conteudo?: { slug: string; titulo: string; tipo?: string | null; minutos?: number | null } | null };
 
 export function useTarefasEmpresa() {
   const { perfil } = useAuth();
@@ -140,7 +147,7 @@ export function useTarefasEmpresa() {
     enabled: !!perfil?.parceiro_id,
     queryFn: async () => {
       const linhas = ok<any[]>(await supabase.from("tarefas_empresa" as any)
-        .select("*, conteudo:formacao_conteudos(slug, titulo)").eq("parceiro_id", perfil!.parceiro_id!).order("ordem")) as Tarefa[];
+        .select("*, conteudo:formacao_conteudos(slug, titulo, tipo, minutos)").eq("parceiro_id", perfil!.parceiro_id!).order("ordem")) as Tarefa[];
       // Prazo sempre como AAAA-MM-DD (o campo de data e as contas de dias dependem disso)
       return linhas.map((t) => ({ ...t, prazo: t.prazo ? String(t.prazo).slice(0, 10) : null })).sort(ordemTarefas);
     },

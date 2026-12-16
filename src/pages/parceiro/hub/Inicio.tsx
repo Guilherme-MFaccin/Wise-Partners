@@ -1,26 +1,25 @@
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight, Calculator, ChevronRight, GraduationCap, Sparkles } from "lucide-react";
+import { Calculator, ChevronRight, GraduationCap, Sparkles } from "lucide-react";
 import { toast } from "sonner";
 import { Cabecalho } from "@/components/comum/Cabecalho";
 import { ErroCarga } from "@/components/comum/Estados";
 import { useAuth } from "@/hooks/useAuth";
-import { NIVEIS, nomePilar } from "@/lib/diagnostico";
 import { data } from "@/lib/formato";
 import { useRotasHub } from "@/lib/hub/rotas";
 import { cn } from "@/lib/utils";
 import {
-  donoDe, mesAtual, useAtualizarTarefa, useAvaliacoes, useDadosEmpresa, useMarcaAtual, usePlanosEmpresa, useResumoEmpresa, useTarefasEmpresa, type Tarefa,
+  donoDe, mesAtual, useAtualizarTarefa, useDadosEmpresa, useMarcaAtual, usePlanosEmpresa, useResumoEmpresa, useTarefasEmpresa, type Tarefa,
 } from "@/components/hub/empresa/dados";
 import { BotaoConcluir, EsqueletoCartoes, MarcaParceiro, SeloPrazo, SemAcesso, SemPlano } from "@/components/hub/empresa/Partes";
 import { useAcessoHub } from "@/components/catalogo/dados";
-import { useMinhaJornada } from "@/components/hub/jornada/dados";
-import { CartaoJornada } from "@/components/hub/jornada/Jornada";
+import { useMinhaJornada, type Jornada } from "@/components/hub/jornada/dados";
+import { AnelDados, CartaoJornada, progressoDados } from "@/components/hub/jornada/Jornada";
 
 // Início da empresa cliente (antigo Wise Hub, 11/12/2026).
 // Pergunta da tela: "O que fazer esta semana para vender mais?"
-// Ordem: onde o plano está (mês e tarefas feitas), as próximas tarefas com concluir rápido, o último resultado da Matriz
-// e os atalhos para Aulas e Ferramentas. Sem plano publicado: o estado de preparo (atualiza sozinho) ou o próximo passo.
+// Ordem: onde o plano está (mês e tarefas feitas), as próximas tarefas com concluir rápido, os dados que ainda faltam
+// (16/12/2026: a autoavaliação saiu do Início) e os atalhos para Aulas e Ferramentas. Sem plano publicado: o estado de preparo (atualiza sozinho) ou o próximo passo.
 // Cliente do parceiro no diagnóstico (13/12/2026): sem plano, o cartão da jornada (passos e dados que faltam) toma o lugar.
 
 function saudacao() {
@@ -70,7 +69,7 @@ export default function Inicio() {
       <div className="grid gap-5 lg:grid-cols-12">
         <ProximasTarefas className="lg:col-span-8" />
         <div className="space-y-5 lg:col-span-4">
-          <UltimaMatriz />
+          {jornada && <DadosQueFaltam jornada={jornada} />}
           <Atalhos aulasFeitas={r.aulas_feitas} aulasTotal={r.aulas_total} />
         </div>
       </div>
@@ -194,38 +193,21 @@ function ProximasTarefas({ className }: { className?: string }) {
   );
 }
 
-// ------------------------------------------------------------------ último resultado da Matriz 5x5
-function UltimaMatriz() {
-  const avQ = useAvaliacoes();
-  const rotas = useRotasHub();
-  const ultima = avQ.data?.[avQ.data.length - 1];
+// ------------------------------------------------------------------ dados que ainda faltam (16/12/2026)
+// Toma o lugar da autoavaliação: o cliente não precisa responder nada além do que a Wise pediu no levantamento.
+function DadosQueFaltam({ jornada }: { jornada: Jornada }) {
+  const { feitos, faltam, total, pct } = progressoDados(jornada);
+  if (!total || !faltam) return null;
   return (
-    <section aria-labelledby="matriz-titulo" className="sombra-cartao rounded-[14px] border border-white/10 bg-card p-5">
-      <h2 id="matriz-titulo" className="text-xs font-medium text-muted-foreground">Autoavaliação comercial</h2>
-      {avQ.isLoading ? <div className="mt-3 h-16 animate-pulse rounded-[10px] bg-muted motion-reduce:animate-none" />
-        : avQ.error ? <div className="mt-3"><ErroCarga erro={avQ.error} aoTentar={() => avQ.refetch()} /></div>
-        : !ultima ? (
-          <>
-            <p className="mt-2 font-semibold">Ainda sem autoavaliação</p>
-            <p className="mt-1 text-sm text-muted-foreground">São 25 afirmações rápidas que mostram onde o comercial está mais frágil.</p>
-            <Link to={rotas.empresa} className="mt-3 inline-flex items-center gap-1 text-sm font-medium text-menta-400 hover:underline">Responder agora <ArrowRight className="h-4 w-4" aria-hidden /></Link>
-          </>
-        ) : (
-          <>
-            <p className="mt-2 flex items-baseline gap-2">
-              <span className="font-display text-[2.25rem] font-bold leading-none tabular-nums">{ultima.resultado.percentual}%</span>
-              <span className="text-sm font-semibold">{NIVEIS[ultima.resultado.nivel]?.nome ?? ultima.resultado.nivel}</span>
-            </p>
-            <p className="mt-2 text-sm text-muted-foreground">
-              Pilar mais frágil: <span className="font-medium text-foreground">{nomePilar(ultima.resultado.pilar_mais_fragil)}</span>
-            </p>
-            <p className="mt-1 text-xs text-muted-foreground">Respondida em {data(ultima.created_at)}</p>
-            <Link to={rotas.empresa} className="mt-3 inline-flex items-center gap-1 rounded-[4px] text-sm font-medium text-menta-400 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-              Ver a evolução <ArrowRight className="h-4 w-4" aria-hidden />
-            </Link>
-          </>
-        )}
-    </section>
+    <Link to="/parceiro/diagnostico" aria-labelledby="faltam-titulo"
+      className="pressionavel sombra-cartao group flex items-center gap-4 rounded-[14px] border border-warning/50 bg-warning/[0.06] p-5 hover:border-warning focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+      <AnelDados pct={pct} tamanho={64} />
+      <span className="min-w-0 flex-1">
+        <span id="faltam-titulo" className="block font-semibold">Faltam {faltam} {faltam === 1 ? "dado" : "dados"} para a Wise</span>
+        <span className="mt-0.5 block text-sm text-muted-foreground">{feitos} de {total} enviados. Sem eles, o plano continua provisório.</span>
+      </span>
+      <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none" aria-hidden />
+    </Link>
   );
 }
 
@@ -234,7 +216,7 @@ function Atalhos({ aulasFeitas, aulasTotal, className }: { aulasFeitas: number; 
   const rotas = useRotasHub();
   const itens = [
     { to: rotas.aulas, icone: GraduationCap, titulo: "Aulas", detalhe: aulasTotal ? `${aulasFeitas} de ${aulasTotal} aulas concluídas` : "Aulas curtas ligadas ao plano" },
-    { to: rotas.ferramentas, icone: Calculator, titulo: "Ferramentas", detalhe: "Calculadoras e autoavaliações rápidas" },
+    { to: rotas.ferramentas, icone: Calculator, titulo: "Ferramentas", detalhe: "Calculadoras para o dia a dia" },
   ];
   return (
     <nav aria-label="Atalhos" className={cn("grid gap-3 sm:grid-cols-2 lg:grid-cols-1", className)}>

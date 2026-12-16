@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { GraduationCap, Loader2, Sparkles, Trash2 } from "lucide-react";
+import { Loader2, PlayCircle, Sparkles, Trash2 } from "lucide-react";
 import { Segmentado } from "@/components/comum/Visoes";
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger,
@@ -120,33 +120,39 @@ export function DetalheTarefa({ t, aberta, aoFechar, donos, temaMes }: {
             </dl>
           )}
 
-          {!t.conteudo && t.aula_codigo === "IMS" && (
-            <Link to={rotas.trilha(TRILHA_IMERSAO)}
-              className="pressionavel flex items-center gap-3 rounded-[10px] border border-white/10 p-3 text-sm hover:bg-white/[0.04] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-              <GraduationCap className="h-5 w-5 shrink-0 text-menta-400" aria-hidden />
-              <span className="min-w-0"><span className="block text-xs text-muted-foreground">Trilha que ajuda nesta tarefa</span><span className="block font-medium">Imersão Wise Makers</span></span>
-            </Link>
-          )}
-          {t.conteudo && (
-            <Link to={rotas.conteudo(t.conteudo.slug)}
-              className="pressionavel flex items-center gap-3 rounded-[10px] border border-white/10 p-3 text-sm hover:bg-white/[0.04] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-              <GraduationCap className="h-5 w-5 shrink-0 text-menta-400" aria-hidden />
-              <span className="min-w-0"><span className="block text-xs text-muted-foreground">Aula que ajuda nesta tarefa</span><span className="block font-medium">{t.conteudo.titulo}</span></span>
-            </Link>
-          )}
-
+          {/* 16/12/2026: o vídeo que explica a tarefa fica dentro do Como fazer, antes dos passos */}
           <section aria-labelledby="como-fazer" className="rounded-[10px] bg-white/[0.04] p-4" aria-busy={sugerir.isPending}>
             <h3 id="como-fazer" className="flex items-center gap-1.5 text-sm font-semibold"><Sparkles className="h-4 w-4 text-menta-400" aria-hidden />Como fazer</h3>
+            {!t.conteudo && t.aula_codigo === "IMS" && (
+              <Link to={rotas.trilha(TRILHA_IMERSAO)}
+                className="pressionavel mt-3 flex items-center gap-3 rounded-[10px] border border-border bg-card p-3 text-sm hover:border-primary/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+                <PlayCircle className="h-6 w-6 shrink-0 text-menta-400" aria-hidden />
+                <span className="min-w-0"><span className="block text-xs text-muted-foreground">Comece pelos vídeos</span><span className="block font-medium">Imersão Wise Makers</span></span>
+              </Link>
+            )}
+            {t.conteudo && (
+              <Link to={rotas.conteudo(t.conteudo.slug)}
+                className="pressionavel mt-3 flex items-center gap-3 rounded-[10px] border border-border bg-card p-3 text-sm hover:border-primary/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+                <PlayCircle className="h-6 w-6 shrink-0 text-menta-400" aria-hidden />
+                <span className="min-w-0">
+                  <span className="block text-xs text-muted-foreground">Comece pelo vídeo{t.conteudo.minutos ? `, ${t.conteudo.minutos} min` : ""}</span>
+                  <span className="block font-medium">{t.conteudo.titulo}</span>
+                  {t.sugestao?.assistir && <span className="mt-0.5 block text-xs text-muted-foreground">{semTravessao(t.sugestao.assistir)}</span>}
+                </span>
+              </Link>
+            )}
             {t.sugestao?.passos?.length ? (
               <>
-                <ol className="mt-2 list-decimal space-y-1.5 pl-5 text-sm leading-relaxed marker:text-muted-foreground">
+                <ol className="mt-3 list-decimal space-y-1.5 pl-5 text-sm leading-relaxed marker:text-muted-foreground">
                   {t.sugestao.passos.map((p, i) => <li key={i}>{semTravessao(p)}</li>)}
                 </ol>
                 {t.sugestao.mensagem && <p className="mt-2 text-sm text-muted-foreground">{semTravessao(t.sugestao.mensagem)}</p>}
-                <p className="mt-2 text-xs text-muted-foreground">Sugestão escrita pela IA a partir do plano. Ajuste ao jeito da empresa.</p>
+                <p className="mt-2 text-xs text-muted-foreground">
+                  {t.sugestao.origem === "wise" ? "Passo a passo escrito pela Wise para esta tarefa. Dúvidas, fale com o consultor." : "Sugestão escrita pela IA a partir do plano. Ajuste ao jeito da empresa."}
+                </p>
               </>
             ) : (
-              <div className="mt-2 space-y-3">
+              <div className="mt-3 space-y-3">
                 <p className="text-sm text-muted-foreground">Um passo a passo curto, pensado para esta tarefa e para a sua empresa.</p>
                 <Button type="button" variant="secondary" size="sm" disabled={sugerir.isPending} onClick={() => sugerir.mutate(t.id)}>
                   {sugerir.isPending ? <><Loader2 className="animate-spin" />Montando o passo a passo</> : <><Sparkles />Sugerir como fazer</>}

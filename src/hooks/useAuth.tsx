@@ -15,6 +15,7 @@ export type Perfil = {
   is_responsavel_parceiro: boolean;
   ativo: boolean;
   alertas_desativados: string[];
+  foto_caminho?: string | null; // 16/12/2026 (migração 74): foto no bucket logos, pasta perfis/<id>/
 };
 
 type AuthCtx = {

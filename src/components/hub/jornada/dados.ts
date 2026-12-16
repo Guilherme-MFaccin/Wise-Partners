@@ -26,7 +26,7 @@ export type Jornada = {
   passo: 1 | 2 | 3 | 4 | null;
   situacao: "agendar" | "andamento" | "pausa" | "encerrado" | "cliente";
   data_reuniao: string | null; dados_ate: string | null; devolutiva_em: string | null;
-  consultor: { nome: string; email: string | null } | null;
+  consultor: { nome: string; email: string | null; telefone?: string | null; foto_caminho?: string | null } | null;
   parceiro: { nome: string; logo_caminho: string | null } | null;
   grupo: { nome: string | null; convite: string | null } | null;
   dados: { total: number; pendentes: number; ajustar: number; enviados: number; recebidos: number };

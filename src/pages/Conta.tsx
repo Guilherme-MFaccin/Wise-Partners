@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useLocation } from "react-router-dom";
 import { useMutation } from "@tanstack/react-query";
-import { Loader2, Lock, Save } from "lucide-react";
+import { Camera, Loader2, Lock, Save } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
@@ -9,6 +9,7 @@ import { Cabecalho } from "@/components/comum/Cabecalho";
 import { Carregando } from "@/components/comum/Estados";
 import { SeletorAparencia } from "@/components/comum/Aparencia";
 import { TrocarSenha } from "@/components/conta/TrocarSenha";
+import { FotoPessoa } from "@/components/hub/jornada/Consultor";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
@@ -105,6 +106,7 @@ export default function Conta() {
       >
         <section className="space-y-4 rounded-[14px] border border-white/10 bg-card p-4 sm:p-5">
           <h2 className="font-semibold">Dados pessoais</h2>
+          <FotoPerfil />
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-1.5">
               <Label htmlFor="nome" className="text-xs text-muted-foreground">Nome</Label>
@@ -202,5 +204,43 @@ function GrupoAlertas({ titulo, descricao, alertas, obrigatorios, desativados, o
         })}
       </ul>
     </section>
+  );
+}
+
+// Foto de perfil (16/12/2026, migração 74): aparece para as empresas que a pessoa acompanha (Minha empresa, Levantamento).
+// Vai para o bucket público logos, na pasta perfis/<id>/; só a própria pessoa grava ali.
+const LIMITE_FOTO = 5 * 1024 * 1024;
+function FotoPerfil() {
+  const { perfil, recarregarPerfil } = useAuth();
+  const enviar = useMutation({
+    mutationFn: async (arquivo: File) => {
+      if (!arquivo.type.startsWith("image/")) throw new Error("Escolha uma imagem (JPG, PNG ou WebP).");
+      if (arquivo.size > LIMITE_FOTO) throw new Error("A foto passa de 5 MB. Escolha uma menor.");
+      const ext = (arquivo.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "");
+      const caminho = `perfis/${perfil!.id}/${Date.now()}.${ext}`;
+      const up = await supabase.storage.from("logos").upload(caminho, arquivo, { contentType: arquivo.type, upsert: false });
+      if (up.error) throw up.error;
+      const { error } = await supabase.from("perfis").update({ foto_caminho: caminho } as never).eq("id", perfil!.id);
+      if (error) throw error;
+    },
+    onSuccess: async () => { await recarregarPerfil(); toast.success("Foto atualizada."); },
+    onError: toastErro,
+  });
+  if (!perfil) return null;
+  return (
+    <div className="flex items-center gap-4">
+      <FotoPessoa nome={perfil.nome || perfil.email} caminho={perfil.foto_caminho} key={perfil.foto_caminho ?? "sem"} />
+      <div className="min-w-0">
+        <Button type="button" variant="outline" size="sm" asChild disabled={enviar.isPending}>
+          <label className="cursor-pointer">
+            {enviar.isPending ? <Loader2 className="animate-spin motion-reduce:animate-none" aria-hidden /> : <Camera aria-hidden />}
+            {perfil.foto_caminho ? "Trocar a foto" : "Enviar uma foto"}
+            <input type="file" accept="image/jpeg,image/png,image/webp" className="sr-only"
+              onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) enviar.mutate(f); }} />
+          </label>
+        </Button>
+        <p className="mt-1 text-xs text-muted-foreground">Aparece para as empresas que você acompanha. JPG, PNG ou WebP, até 5 MB.</p>
+      </div>
+    </div>
   );
 }

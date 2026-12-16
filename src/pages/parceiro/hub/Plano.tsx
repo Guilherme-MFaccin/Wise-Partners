@@ -14,6 +14,9 @@ import {
   diaMes, donoDe, mesAtual, useDadosEmpresa, useMarcaAtual, usePlanosEmpresa, useResumoEmpresa, useTarefasEmpresa, type PlanoResumo, type Tarefa,
 } from "@/components/hub/empresa/dados";
 import { EsqueletoCartoes, MarcaParceiro, SeloPrazo, SemAcesso, SemPlano } from "@/components/hub/empresa/Partes";
+import { useAcessoHub } from "@/components/catalogo/dados";
+import { useMinhaJornada } from "@/components/hub/jornada/dados";
+import { AnelDados, progressoDados } from "@/components/hub/jornada/Jornada";
 import {
   Alertas, Arquitetura, Cartao, ComoUsar, DadosAusentes, Decisoes, DitoDados, Fontes, Gargalos, OndeTrava, Parcial, PilaresDetalhe, Prioridades,
   temRelatorio, Tese, TrilhaPlano,
@@ -27,6 +30,8 @@ const RadarPilares = lazy(() => import("@/components/hub/empresa/Graficos").then
 // andamento da tarefa que saiu dela) e os números para acompanhar. Planos antigos (arquivados) só como link de histórico.
 // Plano da consultoria com o relatório completo (15/12/2026): três visões. Plano (o que fazer), Diagnóstico (tese, causas,
 // pilares) e Riscos e dados (alertas, dados que faltam, onde trava). A visão fica no endereço (?ver=), para apresentar.
+// 16/12/2026: a visão Plano vai direto ao que fazer (decisões, prioridades, meses); o resumo do diagnóstico e o radar
+// passaram para a visão Diagnóstico. Enquanto faltam dados pedidos no Levantamento, o plano aparece como provisório.
 
 type Visao = "plano" | "diagnostico" | "riscos";
 const VISOES: { id: Visao; rotulo: string }[] = [
@@ -46,6 +51,10 @@ export default function Plano() {
   const marcaQ = useMarcaAtual();
   const tarefasQ = useTarefasEmpresa();
   const rotas = useRotasHub();
+  const comJornada = !!useAcessoHub().data?.jornada;
+  const jornada = useMinhaJornada(comJornada).data;
+  const dadosFaltando = jornada ? progressoDados(jornada) : null;
+  const provisorio = !!dadosFaltando && dadosFaltando.total > 0 && dadosFaltando.faltam > 0;
 
   const publicado = planosQ.data?.publicado ?? null;
   const arquivados = planosQ.data?.arquivados ?? [];
@@ -53,7 +62,7 @@ export default function Plano() {
   const empresa = dadosQ.data?.nome ?? resumoQ.data?.empresa ?? "a empresa";
 
   const cabecalho = (
-    <Cabecalho titulo={plano?.situacao === "arquivado" ? "Plano anterior" : "Plano de 3 meses"}
+    <Cabecalho titulo={plano?.situacao === "arquivado" ? "Plano anterior" : provisorio && plano ? "Plano provisório de 3 meses" : "Plano de 3 meses"}
       descricao={`Para onde ${empresa} vai nos próximos 3 meses?`}
       acoes={<MarcaParceiro marca={marcaQ.data} />} />
   );
@@ -86,7 +95,8 @@ export default function Plano() {
   return (
     <div className="space-y-6">
       {cabecalho}
-      <FaixaPlano plano={plano} />
+      <FaixaPlano plano={plano} provisorio={provisorio && plano.situacao === "publicado"} />
+      {provisorio && plano.situacao === "publicado" && dadosFaltando && <AvisoProvisorio {...dadosFaltando} />}
       {completo && <Segmentado opcoes={VISOES} valor={ver} onChange={mudarVisao} rotulo="Partes do plano" className="max-w-md" />}
 
       {plano.situacao === "arquivado" && (
@@ -98,10 +108,7 @@ export default function Plano() {
 
       {ver === "plano" && (
         <>
-          <div className="grid gap-5 lg:grid-cols-12">
-            <Diagnostico c={c} className="lg:col-span-7" />
-            <Maturidade c={c} className="flex flex-col lg:col-span-5" />
-          </div>
+          {!completo && <ResumoDiagnostico c={c} />}
           <Decisoes c={c} />
           <Prioridades c={c} />
           <Arquitetura c={c} />
@@ -114,6 +121,7 @@ export default function Plano() {
       )}
       {ver === "diagnostico" && (
         <>
+          <ResumoDiagnostico c={c} />
           <Tese c={c} />
           <Gargalos c={c} />
           <DitoDados c={c} />
@@ -133,11 +141,46 @@ export default function Plano() {
   );
 }
 
+// ------------------------------------------------------------------ resumo do diagnóstico e radar (lado a lado)
+function ResumoDiagnostico({ c }: { c: PlanoConteudo }) {
+  return (
+    <div className="grid gap-5 lg:grid-cols-12">
+      <Diagnostico c={c} className="lg:col-span-7" />
+      <Maturidade c={c} className="flex flex-col lg:col-span-5" />
+    </div>
+  );
+}
+
+// ------------------------------------------------------------------ aviso de plano provisório (16/12/2026)
+// Sem os dados pedidos no Levantamento, o plano parte só do que foi contado na conversa.
+function AvisoProvisorio({ feitos, faltam, total, pct }: { feitos: number; faltam: number; total: number; pct: number }) {
+  return (
+    <section aria-labelledby="provisorio-titulo" role="note"
+      className="sombra-cartao flex flex-col gap-4 rounded-[14px] border border-warning/50 bg-warning/[0.06] p-5 sm:flex-row sm:items-center sm:gap-5 sm:p-6">
+      <AnelDados pct={pct} tamanho={72} />
+      <div className="min-w-0 flex-1">
+        <h2 id="provisorio-titulo" className="flex items-center gap-2 text-lg font-semibold leading-tight">
+          <AlertTriangle className="size-5 shrink-0 text-warning" aria-hidden />Plano provisório: faltam {faltam} de {total} dados
+        </h2>
+        <p className="mt-1 max-w-[70ch] text-sm leading-relaxed text-muted-foreground">
+          A Wise recebeu {feitos} dos {total} itens que pediu. Sem os outros, o diagnóstico não fechou com números reais, e este plano parte
+          do que foi contado na conversa. Quando os dados chegarem, a Wise revisa as metas e as prioridades.
+        </p>
+      </div>
+      <Link to="/parceiro/diagnostico"
+        className="inline-flex shrink-0 items-center justify-center gap-1 rounded-[10px] bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+        Mandar os dados<ChevronRight className="size-4" aria-hidden />
+      </Link>
+    </section>
+  );
+}
+
 // ------------------------------------------------------------------ faixa com origem e período
-function FaixaPlano({ plano }: { plano: PlanoResumo }) {
+function FaixaPlano({ plano, provisorio }: { plano: PlanoResumo; provisorio?: boolean }) {
   const origem = plano.origem === "consultoria" ? "Feito com a consultoria da Wise Makers" : plano.feito_por === "regras" ? "Plano inicial, montado a partir das suas respostas" : "Plano inicial, montado pela IA a partir das suas respostas";
   return (
     <p className="flex flex-wrap items-center gap-x-3 gap-y-2 text-sm text-muted-foreground">
+      {provisorio && <Pilula tom="alerta">Provisório</Pilula>}
       <Pilula tom={plano.origem === "consultoria" ? "menta" : "neutro"}>{plano.origem === "consultoria" ? "Consultoria" : "Plano inicial"}</Pilula>
       <span>{origem}</span>
       {plano.inicio && plano.fim && <span className="tabular-nums">De {data(plano.inicio)} a {data(plano.fim)}</span>}

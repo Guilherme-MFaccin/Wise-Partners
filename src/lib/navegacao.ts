@@ -125,17 +125,20 @@ export const SECOES_PARCEIRO: SecaoParceiro[] = [
     abas: [{ to: "/parceiro", rotulo: "Início", exato: true }],
   },
   {
-    // 13/12/2026: cliente do parceiro no diagnóstico gratuito (passos e dados pedidos)
-    id: "diagnostico", rotulo: "Diagnóstico", icone: ClipboardCheck, descricao: "Em que passo está o diagnóstico e os dados que a Wise pediu",
-    abas: [{ to: "/parceiro/diagnostico", rotulo: "Diagnóstico", jornada: true }],
+    // 16/12/2026: Tarefas virou item do menu principal, logo depois do Início
+    id: "tarefas", rotulo: "Tarefas", icone: ListChecks, descricao: "O que fazer em cada semana do plano",
+    abas: [{ to: "/parceiro/tarefas", rotulo: "Tarefas", membro: true, plano: true }],
   },
   {
-    // 11/12/2026: o plano de ação de 3 meses e as tarefas que saem dele (antigo Wise Hub)
-    id: "plano", rotulo: "Meu plano", icone: Target, descricao: "O plano de 3 meses e as tarefas de cada semana",
-    abas: [
-      { to: "/parceiro/plano", rotulo: "Plano", membro: true, plano: true },
-      { to: "/parceiro/tarefas", rotulo: "Tarefas", membro: true, plano: true },
-    ],
+    // 11/12/2026: o plano de ação de 3 meses (antigo Wise Hub); dentro dele, Plano, Diagnóstico e Riscos
+    id: "plano", rotulo: "Meu plano", icone: Target, descricao: "O plano de 3 meses, o porquê de cada decisão e os riscos",
+    abas: [{ to: "/parceiro/plano", rotulo: "Meu plano", membro: true, plano: true }],
+  },
+  {
+    // 13/12/2026: cliente do parceiro no diagnóstico gratuito (passos e dados pedidos). 16/12/2026: vira Levantamento,
+    // para não repetir o nome da visão Diagnóstico dentro de Meu plano
+    id: "diagnostico", rotulo: "Levantamento", icone: ClipboardCheck, descricao: "Os dados que a Wise pediu e em que passo está o trabalho",
+    abas: [{ to: "/parceiro/diagnostico", rotulo: "Levantamento", jornada: true }],
   },
   {
     // 11/12/2026: aulas, Método Wise e ferramentas do antigo Wise Hub, livres para todas as empresas da área logada
@@ -147,7 +150,7 @@ export const SECOES_PARCEIRO: SecaoParceiro[] = [
     ],
   },
   {
-    id: "empresa", rotulo: "Minha empresa", icone: Building2, descricao: "Dados da empresa, autoavaliação e quem trouxe você",
+    id: "empresa", rotulo: "Minha empresa", icone: Building2, descricao: "Dados da empresa, quem acompanha e quem trouxe você",
     abas: [{ to: "/parceiro/empresa", rotulo: "Minha empresa", membro: true, empresaHub: true }],
   },
   {
@@ -184,9 +187,10 @@ export const SECOES_PARCEIRO: SecaoParceiro[] = [
 
 // Ordem para a empresa da comunidade (com ou sem o selo de cliente do grupo): o RFP (quando tem), a Comunidade, depois Indicar.
 // Notificações e comunicados ficam no sino do topo.
-export const ORDEM_MEMBRO = ["plano", "rfp", "catalogo", "oportunidades", "formacao", "empresa"];
-// Empresa que veio pelo link de um parceiro (antigo Wise Hub): plano, formação e a empresa; sem Comunidade nem Indicar
-export const SECOES_EMPRESA_HUB = ["inicio", "diagnostico", "plano", "formacao", "empresa", "rfp"];
+export const ORDEM_MEMBRO = ["tarefas", "plano", "rfp", "catalogo", "oportunidades", "formacao", "empresa"];
+// Empresa que veio pelo link de um parceiro (antigo Wise Hub), na ordem pedida em 16/12/2026: Início, Tarefas, Formação, Meu plano,
+// Levantamento e Minha empresa; sem Comunidade nem Indicar
+export const SECOES_EMPRESA_HUB = ["inicio", "tarefas", "formacao", "plano", "diagnostico", "empresa", "rfp"];
 
 // A aba ativa é a de caminho mais específico que casa com a URL
 export function casaAba(aba: Aba, caminho: string) {
