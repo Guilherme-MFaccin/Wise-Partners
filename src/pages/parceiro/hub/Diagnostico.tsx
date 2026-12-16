@@ -2,7 +2,8 @@ import { Cabecalho } from "@/components/comum/Cabecalho";
 import { ErroCarga } from "@/components/comum/Estados";
 import { useAuth } from "@/hooks/useAuth";
 import { useDadosEmpresa, useMarcaAtual } from "@/components/hub/empresa/dados";
-import { EsqueletoCartoes, MarcaParceiro, SemAcesso } from "@/components/hub/empresa/Partes";
+import { EsqueletoCartoes, SemAcesso } from "@/components/hub/empresa/Partes";
+import { SeloParceria } from "@/components/hub/empresa/Parceria";
 import { useDadosPedidos, useMinhaJornada } from "@/components/hub/jornada/dados";
 import { PassosJornada, QuemAcompanha, fraseDaJornada, progressoDados } from "@/components/hub/jornada/Jornada";
 import { ListaDadosCliente } from "@/components/hub/jornada/ListaDados";
@@ -28,7 +29,7 @@ export default function Diagnostico() {
   const cabecalho = (
     <Cabecalho titulo="Levantamento"
       descricao={`O que a Wise precisa receber de ${empresa}, e em que passo está o trabalho?`}
-      acoes={<MarcaParceiro marca={marcaQ.data} />} />
+      acoes={<SeloParceria marca={marcaQ.data} />} />
   );
 
   if (!perfil?.parceiro_id) return <>{cabecalho}<SemAcesso /></>;

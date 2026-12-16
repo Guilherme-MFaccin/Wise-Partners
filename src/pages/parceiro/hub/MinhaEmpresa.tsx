@@ -7,13 +7,15 @@ import { useAuth } from "@/hooks/useAuth";
 import { rotuloFaixa } from "@/lib/diagnostico";
 import { data, formatarCnpj } from "@/lib/formato";
 import { cn } from "@/lib/utils";
-import { useDadosEmpresa, type DadosEmpresa } from "@/components/hub/empresa/dados";
+import { useDadosEmpresa, useMarcaAtual, type DadosEmpresa } from "@/components/hub/empresa/dados";
+import { CartaoParceria } from "@/components/hub/empresa/Parceria";
 import { EsqueletoCartoes, SemAcesso } from "@/components/hub/empresa/Partes";
 import { CartaoConsultor } from "@/components/hub/jornada/Consultor";
 
 // Minha empresa (antigo Wise Hub, 11/12/2026; refeita em 16/12/2026).
 // Pergunta da tela: "O que a Wise já sabe da empresa, e quem está com vocês?"
-// Ordem: quem acompanha (consultor com foto, e-mail e WhatsApp) e quem trouxe, os dados de cadastro e a ficha que a Wise
+// Ordem: quem acompanha (consultor com foto, e-mail e WhatsApp) e quem trouxe, os dados de cadastro, a parceria (16/12/2026:
+// o que o parceiro que trouxe a empresa faz e por que trabalha com a Wise) e a ficha que a Wise
 // compilou do diagnóstico, das respostas e do relatório (migração 74). A autoavaliação saiu: o cliente não responde nada
 // além do que a Wise pediu no Levantamento.
 // Estados: carregando (esqueleto), erro (tentar de novo), sem permissão (conta sem empresa), parcial (cadastro incompleto
@@ -22,6 +24,7 @@ import { CartaoConsultor } from "@/components/hub/jornada/Consultor";
 export default function MinhaEmpresa() {
   const { perfil } = useAuth();
   const dadosQ = useDadosEmpresa();
+  const marcaQ = useMarcaAtual();
   const d = dadosQ.data;
 
   const cabecalho = <Cabecalho titulo="Minha empresa" descricao={`O que a Wise já sabe de ${d?.nome ?? "a empresa"}, e quem está com vocês?`} />;
@@ -38,6 +41,7 @@ export default function MinhaEmpresa() {
         <QuemEsta d={d} className="lg:col-span-7" />
         <DadosCadastro d={d} className="lg:col-span-5" />
       </div>
+      <CartaoParceria marca={marcaQ.data} detalhado />
       <Ficha d={d} />
     </div>
   );

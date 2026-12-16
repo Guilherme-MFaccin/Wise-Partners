@@ -372,9 +372,9 @@
     "semantic_hash": "d0bfc557788a2fc2097da766bf958100"
   },
   "src/components/layout/ParceiroLayout.tsx": {
-    "mtime": 1797178651.540128,
-    "seen": 1797179774.391905,
-    "ast_hash": "73a204f7d6e4a18ee7c32280244d935d",
+    "mtime": 1797438739.8829637,
+    "seen": 1797439021.0385566,
+    "ast_hash": "6758613a840b7b916256b64ca4a29039",
     "semantic_hash": ""
   },
   "src/components/metas/BlocoMetas.tsx": {
@@ -2832,9 +2832,9 @@
     "semantic_hash": ""
   },
   "src/components/hub/empresa/DetalheTarefa.tsx": {
-    "mtime": 1797433495.1475732,
-    "seen": 1797433908.854395,
-    "ast_hash": "38622b8299e6c9b6270a29190f5f36da",
+    "mtime": 1797438638.4268394,
+    "seen": 1797439021.0384288,
+    "ast_hash": "6ee067e1a3e169e2f3de40764bde0214",
     "semantic_hash": ""
   },
   "src/components/hub/empresa/Graficos.tsx": {
@@ -2850,9 +2850,9 @@
     "semantic_hash": ""
   },
   "src/components/hub/empresa/Partes.tsx": {
-    "mtime": 1796984041.4158163,
-    "seen": 1796984095.7253084,
-    "ast_hash": "c33d9e0872d8f7966d00f5b34e0d0376",
+    "mtime": 1797438731.1572127,
+    "seen": 1797439021.038437,
+    "ast_hash": "0ddceb15027701df7404bae10d6c1d2e",
     "semantic_hash": ""
   },
   "src/components/hub/empresa/QuadroTarefas.tsx": {
@@ -2862,9 +2862,9 @@
     "semantic_hash": ""
   },
   "src/components/hub/empresa/dados.ts": {
-    "mtime": 1797433492.508035,
-    "seen": 1797433908.854406,
-    "ast_hash": "55fb425ca1186b6b0391de26745412c8",
+    "mtime": 1797438712.271951,
+    "seen": 1797439021.0384421,
+    "ast_hash": "ebf425fb2032527f618bfe140b37beaf",
     "semantic_hash": ""
   },
   "src/components/hub/ferramentas/AutoavaliacaoTela.tsx": {
@@ -2964,9 +2964,9 @@
     "semantic_hash": ""
   },
   "src/components/layout/MarcaParceiro.tsx": {
-    "mtime": 1796983768.0750914,
-    "seen": 1796983822.727983,
-    "ast_hash": "20734e3aeb9a44de0bb8efa38166bf16",
+    "mtime": 1797438935.8339713,
+    "seen": 1797439021.0385532,
+    "ast_hash": "47c7d2b60e6ef66a087282f826d4de96",
     "semantic_hash": ""
   },
   "src/components/portal/CorDaMarca.tsx": {
@@ -3036,15 +3036,15 @@
     "semantic_hash": ""
   },
   "src/pages/parceiro/hub/Formacao.tsx": {
-    "mtime": 1796969709.744784,
-    "seen": 1796983754.6858866,
-    "ast_hash": "38662db47ca16695d04d6a65d5f36914",
+    "mtime": 1797438638.428329,
+    "seen": 1797439021.038846,
+    "ast_hash": "bf3ad4e71137aa903eec05a7cb32d1b9",
     "semantic_hash": ""
   },
   "src/pages/parceiro/hub/Inicio.tsx": {
-    "mtime": 1797433062.7883072,
-    "seen": 1797433908.8548357,
-    "ast_hash": "42f1889a17e37c3a4cb1667325ea2a71",
+    "mtime": 1797438935.8292356,
+    "seen": 1797439021.0388472,
+    "ast_hash": "a66378e68f62b696ee59bb9e1c6433b0",
     "semantic_hash": ""
   },
   "src/pages/parceiro/hub/Metodo.tsx": {
@@ -3054,21 +3054,21 @@
     "semantic_hash": ""
   },
   "src/pages/parceiro/hub/MinhaEmpresa.tsx": {
-    "mtime": 1797433821.5961804,
-    "seen": 1797433908.8548384,
-    "ast_hash": "528692adfcdf78f01d28a8f698af291f",
+    "mtime": 1797438724.7821164,
+    "seen": 1797439021.0388498,
+    "ast_hash": "27bb2b4d7288b51b056add548d0e66f6",
     "semantic_hash": ""
   },
   "src/pages/parceiro/hub/Plano.tsx": {
-    "mtime": 1797433142.6792617,
-    "seen": 1797433908.8548393,
-    "ast_hash": "671e4a030b7874a26a78eea5669bc524",
+    "mtime": 1797438712.2747278,
+    "seen": 1797439021.0388508,
+    "ast_hash": "df44510bd39abed170dfa2c492044d00",
     "semantic_hash": ""
   },
   "src/pages/parceiro/hub/Tarefas.tsx": {
-    "mtime": 1796984103.3455715,
-    "seen": 1797086774.2622557,
-    "ast_hash": "e9f28615d35f34e8e6829a20d007542c",
+    "mtime": 1797438616.1398187,
+    "seen": 1797439021.0388517,
+    "ast_hash": "85777ffe61e906628cab6bbbfa39ecf4",
     "semantic_hash": ""
   },
   "src/pages/parceiro/hub/Trilha.tsx": {
@@ -3168,9 +3168,9 @@
     "semantic_hash": ""
   },
   "src/pages/parceiro/hub/Diagnostico.tsx": {
-    "mtime": 1797432995.0189402,
-    "seen": 1797433908.8548307,
-    "ast_hash": "347c5de8372c7f63db6b9d9c0dda294a",
+    "mtime": 1797438712.278734,
+    "seen": 1797439021.038842,
+    "ast_hash": "849bce67723da5a985e708cae28e5cca",
     "semantic_hash": ""
   },
   "supabase/migrations/20261213000071_cliente_parceiro.sql": {
@@ -3204,9 +3204,9 @@
     "semantic_hash": ""
   },
   "src/components/hub/empresa/RelatorioPlano.tsx": {
-    "mtime": 1797366005.1349382,
-    "seen": 1797366270.2227528,
-    "ast_hash": "03d1eca6ac93e60027072539ecd2cd99",
+    "mtime": 1797438638.4277594,
+    "seen": 1797439021.0384405,
+    "ast_hash": "683986c872d4ee3ca16338e622005e50",
     "semantic_hash": ""
   },
   "supabase/migrations/20261215000073_catalogo_codigos.sql": {
@@ -3225,6 +3225,18 @@
     "mtime": 1797433241.792247,
     "seen": 1797433908.8549957,
     "ast_hash": "ddf58f96e828e0a890ab2dac048d0f52",
+    "semantic_hash": ""
+  },
+  "src/components/hub/empresa/Parceria.tsx": {
+    "mtime": 1797438724.7800627,
+    "seen": 1797439021.0384343,
+    "ast_hash": "4dd870f60f854adf31c0ab2233ecd723",
+    "semantic_hash": ""
+  },
+  "supabase/migrations/20261216000075_parceria_na_area_do_cliente.sql": {
+    "mtime": 1797438652.493866,
+    "seen": 1797439021.0390177,
+    "ast_hash": "03e3d47b5f5dc8b621b757a112f71b21",
     "semantic_hash": ""
   },
   "package-lock.json": {

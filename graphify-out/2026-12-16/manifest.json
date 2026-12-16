@@ -792,9 +792,9 @@
     "semantic_hash": "84285bca3f4fa5ff39a3682525e9f348"
   },
   "src/hooks/useAuth.tsx": {
-    "mtime": 1795889430.5759408,
-    "seen": 1795891410.3160634,
-    "ast_hash": "43bae37351db41190e0e8c645d4bc1ae",
+    "mtime": 1797433406.8650858,
+    "seen": 1797433908.85469,
+    "ast_hash": "2cdc95d38386010446c90e05c76f2e80",
     "semantic_hash": ""
   },
   "src/hooks/useNotificacoes.ts": {
@@ -876,9 +876,9 @@
     "semantic_hash": ""
   },
   "src/lib/navegacao.ts": {
-    "mtime": 1797178651.5387697,
-    "seen": 1797179774.3922625,
-    "ast_hash": "26a5d765c3a0230fc79f3365d1a4459b",
+    "mtime": 1797432915.5224347,
+    "seen": 1797433908.8547404,
+    "ast_hash": "00cf50a819e2ea398b77a1b7c248f4c4",
     "semantic_hash": ""
   },
   "src/lib/paginas.ts": {
@@ -924,10 +924,10 @@
     "semantic_hash": "0da263f654e858856022667237989393"
   },
   "src/pages/Conta.tsx": {
-    "mtime": 1795724628.513302,
-    "seen": 1795881291.8811796,
-    "ast_hash": "e9e30ed3e9582610bf4276c5d506da92",
-    "semantic_hash": "e9e30ed3e9582610bf4276c5d506da92"
+    "mtime": 1797433406.8662162,
+    "seen": 1797433908.854755,
+    "ast_hash": "921fda9cda69561ebe677d7e9a8502a6",
+    "semantic_hash": ""
   },
   "src/pages/Entrar.tsx": {
     "mtime": 1796984606.5987277,
@@ -1692,9 +1692,9 @@
     "semantic_hash": "1f64912e363973d74c5b17831b8f9e27"
   },
   "tests/unit/paginas.test.ts": {
-    "mtime": 1796843522.8542967,
-    "seen": 1796843640.9518585,
-    "ast_hash": "16fa6fe303a01090ace665bc0e9258ae",
+    "mtime": 1797432925.8140152,
+    "seen": 1797433908.8550615,
+    "ast_hash": "cdb47e6591b1d6184101e6ee326382e5",
     "semantic_hash": ""
   },
   "tests/unit/senha.test.ts": {
@@ -2832,9 +2832,9 @@
     "semantic_hash": ""
   },
   "src/components/hub/empresa/DetalheTarefa.tsx": {
-    "mtime": 1797366253.7751243,
-    "seen": 1797366270.222745,
-    "ast_hash": "5668443e0eea21459930bc0349c8fdf9",
+    "mtime": 1797433495.1475732,
+    "seen": 1797433908.854395,
+    "ast_hash": "38622b8299e6c9b6270a29190f5f36da",
     "semantic_hash": ""
   },
   "src/components/hub/empresa/Graficos.tsx": {
@@ -2856,15 +2856,15 @@
     "semantic_hash": ""
   },
   "src/components/hub/empresa/QuadroTarefas.tsx": {
-    "mtime": 1796969680.401581,
-    "seen": 1796983754.6854892,
-    "ast_hash": "f802192960158a7fbfb1119a49197087",
+    "mtime": 1797433633.2739222,
+    "seen": 1797433908.8544025,
+    "ast_hash": "0bfa5aea975ac287c264ddf331d36907",
     "semantic_hash": ""
   },
   "src/components/hub/empresa/dados.ts": {
-    "mtime": 1796969734.2425678,
-    "seen": 1796983754.6854906,
-    "ast_hash": "e08f09848f2c787af8e1ab687e5a1fae",
+    "mtime": 1797433492.508035,
+    "seen": 1797433908.854406,
+    "ast_hash": "55fb425ca1186b6b0391de26745412c8",
     "semantic_hash": ""
   },
   "src/components/hub/ferramentas/AutoavaliacaoTela.tsx": {
@@ -2982,9 +2982,9 @@
     "semantic_hash": ""
   },
   "src/lib/hub/plano.ts": {
-    "mtime": 1797366253.775228,
-    "seen": 1797366270.223047,
-    "ast_hash": "be8c643c1f640a4fbee4b273880599df",
+    "mtime": 1797433492.508621,
+    "seen": 1797433908.8547091,
+    "ast_hash": "155d3bb2597a0bc0b68f2bdb64ef2c85",
     "semantic_hash": ""
   },
   "src/lib/hub/rotas.ts": {
@@ -3042,9 +3042,9 @@
     "semantic_hash": ""
   },
   "src/pages/parceiro/hub/Inicio.tsx": {
-    "mtime": 1797178661.2397559,
-    "seen": 1797179774.3923745,
-    "ast_hash": "03bd4824dcb04f67d4b8bfdc1bd40a90",
+    "mtime": 1797433062.7883072,
+    "seen": 1797433908.8548357,
+    "ast_hash": "42f1889a17e37c3a4cb1667325ea2a71",
     "semantic_hash": ""
   },
   "src/pages/parceiro/hub/Metodo.tsx": {
@@ -3054,15 +3054,15 @@
     "semantic_hash": ""
   },
   "src/pages/parceiro/hub/MinhaEmpresa.tsx": {
-    "mtime": 1796983926.658982,
-    "seen": 1796984095.725588,
-    "ast_hash": "63e25ff232f3b9342c68c46a9a22fcde",
+    "mtime": 1797433821.5961804,
+    "seen": 1797433908.8548384,
+    "ast_hash": "528692adfcdf78f01d28a8f698af291f",
     "semantic_hash": ""
   },
   "src/pages/parceiro/hub/Plano.tsx": {
-    "mtime": 1797366253.775498,
-    "seen": 1797366270.2231398,
-    "ast_hash": "f7229cda6cc42bfbcbba534c75597ef0",
+    "mtime": 1797433142.6792617,
+    "seen": 1797433908.8548393,
+    "ast_hash": "671e4a030b7874a26a78eea5669bc524",
     "semantic_hash": ""
   },
   "src/pages/parceiro/hub/Tarefas.tsx": {
@@ -3150,9 +3150,9 @@
     "semantic_hash": ""
   },
   "src/components/hub/jornada/Jornada.tsx": {
-    "mtime": 1797178566.9227233,
-    "seen": 1797179774.391874,
-    "ast_hash": "35b1b8a35061e823c13d2a3cbedd5162",
+    "mtime": 1797433808.8685455,
+    "seen": 1797433908.854439,
+    "ast_hash": "8dff8c8e0c9e6a6ebd488fce30192ec7",
     "semantic_hash": ""
   },
   "src/components/hub/jornada/ListaDados.tsx": {
@@ -3162,15 +3162,15 @@
     "semantic_hash": ""
   },
   "src/components/hub/jornada/dados.ts": {
-    "mtime": 1797178614.7336497,
-    "seen": 1797179774.3918772,
-    "ast_hash": "1b26d275f5019768e7e06398c2af531c",
+    "mtime": 1797433300.0802505,
+    "seen": 1797433908.8544426,
+    "ast_hash": "6aa14d272238d6925c2bf3eb94ffe399",
     "semantic_hash": ""
   },
   "src/pages/parceiro/hub/Diagnostico.tsx": {
-    "mtime": 1797178631.5344229,
-    "seen": 1797179774.3923676,
-    "ast_hash": "2ed876f97733cf4a7976fe64aa7c57ca",
+    "mtime": 1797432995.0189402,
+    "seen": 1797433908.8548307,
+    "ast_hash": "347c5de8372c7f63db6b9d9c0dda294a",
     "semantic_hash": ""
   },
   "supabase/migrations/20261213000071_cliente_parceiro.sql": {
@@ -3213,6 +3213,18 @@
     "mtime": 1797365375.7563357,
     "seen": 1797366270.2232695,
     "ast_hash": "18d9b8fdd31026e594e728a9cc16cfa8",
+    "semantic_hash": ""
+  },
+  "src/components/hub/jornada/Consultor.tsx": {
+    "mtime": 1797433358.5936565,
+    "seen": 1797433908.8544366,
+    "ast_hash": "46c983d1305246b35df110f97de9950a",
+    "semantic_hash": ""
+  },
+  "supabase/migrations/20261216000074_ficha_empresa_consultor.sql": {
+    "mtime": 1797433241.792247,
+    "seen": 1797433908.8549957,
+    "ast_hash": "ddf58f96e828e0a890ab2dac048d0f52",
     "semantic_hash": ""
   },
   "package-lock.json": {

@@ -63,7 +63,12 @@ export function useResumoEmpresa(caminho?: string | null) {
 }
 
 // ------------------------------------------------------------------ marca do parceiro que trouxe a empresa
-export type MarcaAtual = { parceiro_id: string; nome: string; logo_caminho: string | null } | null;
+export type MarcaAtual = {
+  parceiro_id: string; nome: string; logo_caminho: string | null; banner_caminho?: string | null;
+  // Migração 75: o que o parceiro faz (página dele na Comunidade) e o site, para a parceria aparecer na área da empresa
+  site?: string | null; chamada?: string | null; o_que_faz?: string | null; para_quem?: string | null;
+  solucoes?: { titulo: string; descricao?: string | null }[] | null;
+} | null;
 export function useMarcaAtual() {
   const { perfil } = useAuth();
   return useQuery({

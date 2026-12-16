@@ -164,7 +164,13 @@ export function TrilhaPlano({ c }: { c: PlanoConteudo }) {
     return !!(x && prog.get(x.id)?.concluido_em);
   };
   const link = (codigo?: string) => {
-    if (codigo === "IMS") return imersao ? rotas.trilha(imersao.slug) : rotas.aulas;
+    // 16/12/2026: a Imersão não aparece mais como curso para a empresa; o link leva à primeira aula ainda não vista
+    if (codigo === "IMS") {
+      if (rotas.interno && imersao) return rotas.trilha(imersao.slug);
+      const proxima = imersao?.itens.find((i) => !prog.get(i.conteudo_id)?.concluido_em) ?? imersao?.itens[0];
+      const aula = proxima && (conteudosQ.data ?? []).find((x) => x.id === proxima.conteudo_id);
+      return aula ? rotas.conteudo(aula.slug) : rotas.aulas;
+    }
     const x = codigo ? porCodigo.get(codigo) : undefined;
     return x ? rotas.conteudo(x.slug) : null;
   };

@@ -11,7 +11,8 @@ import { cn } from "@/lib/utils";
 import {
   donoDe, mesAtual, useAtualizarTarefa, useDadosEmpresa, useMarcaAtual, usePlanosEmpresa, useResumoEmpresa, useTarefasEmpresa, type Tarefa,
 } from "@/components/hub/empresa/dados";
-import { BotaoConcluir, EsqueletoCartoes, MarcaParceiro, SeloPrazo, SemAcesso, SemPlano } from "@/components/hub/empresa/Partes";
+import { BotaoConcluir, EsqueletoCartoes, SeloPrazo, SemAcesso, SemPlano } from "@/components/hub/empresa/Partes";
+import { CartaoParceria, SeloParceria } from "@/components/hub/empresa/Parceria";
 import { useAcessoHub } from "@/components/catalogo/dados";
 import { useMinhaJornada, type Jornada } from "@/components/hub/jornada/dados";
 import { AnelDados, CartaoJornada, progressoDados } from "@/components/hub/jornada/Jornada";
@@ -43,7 +44,7 @@ export default function Inicio() {
   const cabecalho = (
     <Cabecalho titulo={nome ? `${saudacao()}, ${nome}` : saudacao()}
       descricao={`O que ${empresa} precisa fazer esta semana para vender mais?`}
-      acoes={<MarcaParceiro marca={marcaQ.data} />} />
+      acoes={<SeloParceria marca={marcaQ.data} />} />
   );
 
   if (!perfil?.parceiro_id) return <>{cabecalho}<SemAcesso /></>;
@@ -57,6 +58,7 @@ export default function Inicio() {
         {cabecalho}
         {jornada ? <CartaoJornada jornada={jornada} />
           : <SemPlano gerando={r.gerando} caminho={dadosQ.data?.caminho} consultor={dadosQ.data?.consultor?.nome} />}
+        <CartaoParceria marca={marcaQ.data} />
         <Atalhos aulasFeitas={r.aulas_feitas} aulasTotal={r.aulas_total} className="lg:grid-cols-2" />
       </div>
     );
@@ -67,9 +69,10 @@ export default function Inicio() {
       {cabecalho}
       <Progresso resumo={r} />
       <div className="grid gap-5 lg:grid-cols-12">
-        <ProximasTarefas className="lg:col-span-8" />
+        <ProximasTarefas className="lg:col-span-8 lg:self-start" />
         <div className="space-y-5 lg:col-span-4">
           {jornada && <DadosQueFaltam jornada={jornada} />}
+          <CartaoParceria marca={marcaQ.data} />
           <Atalhos aulasFeitas={r.aulas_feitas} aulasTotal={r.aulas_total} />
         </div>
       </div>

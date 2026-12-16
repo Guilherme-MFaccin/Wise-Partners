@@ -38,7 +38,7 @@ export default function Tarefas() {
   const mudar = useAtualizarTarefa();
   const [criando, setCriando] = useState(false);
 
-  const visao = params.get("visao") === "quadro" ? "quadro" : "lista";
+  const visao = params.get("visao") === "lista" ? "lista" : "quadro";
   const mes = params.get("mes") ?? "todos";
   const status = (params.get("status") as FiltroStatus) || (visao === "quadro" ? "todas" : "abertas");
   const dono = params.get("dono") ?? "todos";
@@ -127,8 +127,8 @@ export default function Tarefas() {
           </Select>
         </div>
         <Segmentado rotulo="Visão" className="w-full md:w-56" valor={visao}
-          opcoes={[{ id: "lista", rotulo: "Lista" }, { id: "quadro", rotulo: "Quadro" }]}
-          onChange={(v) => definir({ visao: v === "lista" ? null : v, status: null })} />
+          opcoes={[{ id: "quadro", rotulo: "Quadro" }, { id: "lista", rotulo: "Lista" }]}
+          onChange={(v) => definir({ visao: v === "quadro" ? null : v, status: null })} />
       </div>
 
       {visao === "lista" && (
@@ -145,8 +145,8 @@ export default function Tarefas() {
 
       {visiveis.length === 0 ? (
         <section className="rounded-[14px] border border-dashed border-white/15 p-8 text-center">
-          <p className="font-semibold">{status === "abertas" && !filtrando ? "Tudo feito por aqui" : "Nenhuma tarefa com esses filtros"}</p>
-          <p className="mt-1 text-sm text-muted-foreground">{status === "abertas" && !filtrando ? "Todas as tarefas estão concluídas." : "Mude o mês, o responsável ou o andamento."}</p>
+          <p className="font-semibold">{!filtrando ? (visao === "lista" ? "Tudo feito por aqui" : "Nenhuma tarefa ainda") : "Nenhuma tarefa com esses filtros"}</p>
+          <p className="mt-1 text-sm text-muted-foreground">{!filtrando ? (visao === "lista" ? "Todas as tarefas estão concluídas." : "As tarefas do plano aparecem aqui quando ele for publicado.") : "Mude o mês, o responsável ou o andamento."}</p>
           {filtrando && <Button variant="outline" size="sm" className="mt-4" onClick={() => definir({ mes: null, dono: null, status: null })}>Limpar filtros</Button>}
         </section>
       ) : visao === "quadro" ? (

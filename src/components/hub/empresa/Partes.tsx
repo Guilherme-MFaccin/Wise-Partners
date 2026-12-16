@@ -1,12 +1,11 @@
 import { CalendarDays, Check, Hourglass, Lock, MessagesSquare } from "lucide-react";
 import { Link } from "react-router-dom";
-import { AvatarEmpresa } from "@/components/catalogo/Componentes";
 import { Pilula } from "@/components/comum/Selos";
 import { Button } from "@/components/ui/button";
 import { hojeISO } from "@/lib/formato";
 import { ROTULO_STATUS, type StatusTarefa } from "@/lib/hub/plano";
 import { cn } from "@/lib/utils";
-import { diaMes, diasAte, type MarcaAtual, type Tarefa } from "./dados";
+import { diaMes, diasAte, type Tarefa } from "./dados";
 
 // Peças pequenas da área da empresa (11/12/2026): concluir com um toque, prazo, andamento, a marca do parceiro e os
 // estados de quando o plano ainda não está publicado.
@@ -47,17 +46,6 @@ export function SeloPrazo({ t, className }: { t: Pick<Tarefa, "prazo" | "status"
 const TOM_STATUS = { a_fazer: "neutro", fazendo: "info", feito: "menta" } as const;
 export function SeloAndamento({ status }: { status: StatusTarefa }) {
   return <Pilula tom={TOM_STATUS[status]}>{ROTULO_STATUS[status]}</Pilula>;
-}
-
-/** Marca do parceiro que trouxe a empresa, discreta: logo pequena e o nome */
-export function MarcaParceiro({ marca, className }: { marca: MarcaAtual | undefined; className?: string }) {
-  if (!marca) return null;
-  return (
-    <span className={cn("inline-flex min-w-0 items-center gap-2 rounded-full border border-white/10 bg-card py-1 pl-1 pr-3 text-xs text-muted-foreground", className)}>
-      <AvatarEmpresa nome={marca.nome} caminho={marca.logo_caminho} tamanho="xs" className="rounded-full" />
-      <span className="truncate">Wise Makers em parceria com <span className="font-semibold text-foreground">{marca.nome}</span></span>
-    </span>
-  );
 }
 
 /** Plano ainda não publicado: sendo preparado (gerando) ou consultoria em andamento */

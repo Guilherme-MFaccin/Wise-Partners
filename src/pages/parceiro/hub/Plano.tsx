@@ -13,7 +13,8 @@ import { cn } from "@/lib/utils";
 import {
   diaMes, donoDe, mesAtual, useDadosEmpresa, useMarcaAtual, usePlanosEmpresa, useResumoEmpresa, useTarefasEmpresa, type PlanoResumo, type Tarefa,
 } from "@/components/hub/empresa/dados";
-import { EsqueletoCartoes, MarcaParceiro, SeloPrazo, SemAcesso, SemPlano } from "@/components/hub/empresa/Partes";
+import { EsqueletoCartoes, SeloPrazo, SemAcesso, SemPlano } from "@/components/hub/empresa/Partes";
+import { SeloParceria } from "@/components/hub/empresa/Parceria";
 import { useAcessoHub } from "@/components/catalogo/dados";
 import { useMinhaJornada } from "@/components/hub/jornada/dados";
 import { AnelDados, progressoDados } from "@/components/hub/jornada/Jornada";
@@ -64,7 +65,7 @@ export default function Plano() {
   const cabecalho = (
     <Cabecalho titulo={plano?.situacao === "arquivado" ? "Plano anterior" : provisorio && plano ? "Plano provisório de 3 meses" : "Plano de 3 meses"}
       descricao={`Para onde ${empresa} vai nos próximos 3 meses?`}
-      acoes={<MarcaParceiro marca={marcaQ.data} />} />
+      acoes={<SeloParceria marca={marcaQ.data} />} />
   );
 
   if (!perfil?.parceiro_id) return <>{cabecalho}<SemAcesso /></>;

@@ -16,6 +16,7 @@ import { ROTULO_ESFORCO, ROTULO_STATUS, type StatusTarefa } from "@/lib/hub/plan
 import { useRotasHub } from "@/lib/hub/rotas";
 import { semTravessao } from "@/lib/formato";
 import { TRILHA_IMERSAO } from "./RelatorioPlano";
+import { useConteudos, useTrilhas } from "@/components/hub/formacao/dados";
 import {
   useApagarTarefa, useAtualizarTarefa, useCriarTarefa, useGerarSugestao, type MudancaTarefa, type Tarefa,
 } from "./dados";
@@ -123,13 +124,7 @@ export function DetalheTarefa({ t, aberta, aoFechar, donos, temaMes }: {
           {/* 16/12/2026: o vídeo que explica a tarefa fica dentro do Como fazer, antes dos passos */}
           <section aria-labelledby="como-fazer" className="rounded-[10px] bg-white/[0.04] p-4" aria-busy={sugerir.isPending}>
             <h3 id="como-fazer" className="flex items-center gap-1.5 text-sm font-semibold"><Sparkles className="h-4 w-4 text-menta-400" aria-hidden />Como fazer</h3>
-            {!t.conteudo && t.aula_codigo === "IMS" && (
-              <Link to={rotas.trilha(TRILHA_IMERSAO)}
-                className="pressionavel mt-3 flex items-center gap-3 rounded-[10px] border border-border bg-card p-3 text-sm hover:border-primary/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-                <PlayCircle className="h-6 w-6 shrink-0 text-menta-400" aria-hidden />
-                <span className="min-w-0"><span className="block text-xs text-muted-foreground">Comece pelos vídeos</span><span className="block font-medium">Imersão Wise Makers</span></span>
-              </Link>
-            )}
+            {!t.conteudo && t.aula_codigo === "IMS" && <AulasImersao />}
             {t.conteudo && (
               <Link to={rotas.conteudo(t.conteudo.slug)}
                 className="pressionavel mt-3 flex items-center gap-3 rounded-[10px] border border-border bg-card p-3 text-sm hover:border-primary/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
@@ -260,5 +255,40 @@ export function NovaTarefaDialog({ aberto, aoFechar, mesInicial }: { aberto: boo
         </form>
       </DialogContent>
     </Dialog>
+  );
+}
+
+// 16/12/2026: a Imersão saiu da Formação como curso; a tarefa dela mostra as aulas, uma por uma, na biblioteca
+function AulasImersao() {
+  const rotas = useRotasHub();
+  const trilhasQ = useTrilhas();
+  const conteudosQ = useConteudos();
+  const porId = new Map((conteudosQ.data ?? []).map((c) => [c.id, c]));
+  const aulas = ((trilhasQ.data ?? []).find((x) => x.slug === TRILHA_IMERSAO)?.itens ?? [])
+    .map((i) => porId.get(i.conteudo_id)).filter((c): c is NonNullable<typeof c> => !!c);
+  if (!aulas.length) {
+    return (
+      <Link to={rotas.aulas} className="pressionavel mt-3 flex items-center gap-3 rounded-[10px] border border-border bg-card p-3 text-sm hover:border-primary/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+        <PlayCircle className="h-6 w-6 shrink-0 text-menta-400" aria-hidden />
+        <span className="min-w-0"><span className="block text-xs text-muted-foreground">Comece pelos vídeos</span><span className="block font-medium">Aulas da Formação</span></span>
+      </Link>
+    );
+  }
+  return (
+    <div className="mt-3">
+      <p className="text-xs text-muted-foreground">Comece pelos vídeos, nesta ordem</p>
+      <ol className="mt-2 divide-y divide-border overflow-hidden rounded-[10px] border border-border bg-card">
+        {aulas.map((c, i) => (
+          <li key={c.id}>
+            <Link to={rotas.conteudo(c.slug)} className="flex items-center gap-3 p-3 text-sm hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring">
+              <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary/10 text-xs font-semibold tabular-nums text-menta-400" aria-hidden>{i + 1}</span>
+              <span className="min-w-0 flex-1 font-medium leading-snug">{c.titulo.replace(/^Treinamento:\s*/, "")}</span>
+              {c.minutos ? <span className="shrink-0 text-xs tabular-nums text-muted-foreground">{c.minutos} min</span> : null}
+              <PlayCircle className="h-5 w-5 shrink-0 text-menta-400" aria-hidden />
+            </Link>
+          </li>
+        ))}
+      </ol>
+    </div>
   );
 }

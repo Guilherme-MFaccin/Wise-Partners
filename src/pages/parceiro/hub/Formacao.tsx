@@ -21,7 +21,7 @@ function normalizar(t: string) {
   return t.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 }
 
-// Biblioteca da Formação (antigo Wise Hub): continuar de onde parou, trilhas e o catálogo com busca e filtros.
+// Biblioteca da Formação (antigo Wise Hub): continuar de onde parou, trilhas (só para o time da Wise) e o catálogo com busca e filtros.
 // A mesma tela serve à empresa (/parceiro/formacao) e ao time da Wise (/app/formacao/aulas).
 export default function Formacao() {
   const r = useRotasHub();
@@ -113,7 +113,8 @@ export default function Formacao() {
         </Secao>
       )}
 
-      {(trilhasQ.isLoading || trilhas.length > 0 || trilhasQ.error) && (
+      {/* 16/12/2026: na área da empresa e do parceiro a Formação mostra só as aulas; trilhas ficam para o time da Wise */}
+      {r.interno && (trilhasQ.isLoading || trilhas.length > 0 || trilhasQ.error) && (
         <Secao titulo="Trilhas" detalhe="Sequências com certificado ao final">
           {trilhasQ.error ? <ErroCarga erro={trilhasQ.error} aoTentar={() => trilhasQ.refetch()} />
             : trilhasQ.isLoading ? <div className="h-32 animate-pulse rounded-[14px] bg-muted" aria-busy="true" aria-label="Carregando trilhas" />

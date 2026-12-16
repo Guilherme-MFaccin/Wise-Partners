@@ -118,14 +118,14 @@ export function ParceiroLayout() {
               <SheetTrigger asChild><Button variant="ghost" size="icon" aria-label="Menu"><Menu /></Button></SheetTrigger>
               <SheetContent side="left" className="flex w-72 flex-col gap-4 bg-neutro-900 p-4">
                 <SheetTitle className="sr-only">Menu</SheetTitle>
-                <LogoMarca marca={marca} className="shrink-0" />
+                <LogoMarca marca={marca} />
                 <div className="-mx-1 min-h-0 flex-1 overflow-y-auto px-1">
                   <Navegacao onNavegar={() => setMenu(false)} />
                 </div>
                 {rodape}
               </SheetContent>
             </Sheet>
-            <LogoMarca marca={marca} className="h-6" />
+            <LogoMarca marca={marca} />
           </div>
           <PainelAvisos comunicados={ehMembroSemParceria ? undefined : "/parceiro/comunicados"} />
         </header>

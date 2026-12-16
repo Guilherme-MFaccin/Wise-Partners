@@ -39,15 +39,25 @@ export function useMarcaDoPortal(): Marca | null {
   return marca;
 }
 
-/** Logo do parceiro com a da Wise ao lado; sem marca de parceiro, só a da Wise. */
+/**
+ * Logo do parceiro com a da Wise (16/12/2026: parceria em evidência). Logo quadrada (só o símbolo) ganha o nome do
+ * parceiro ao lado; logo larga já traz o nome. Embaixo, "em parceria com" e a logo da Wise. Sem marca de parceiro, só a da Wise.
+ */
 export function LogoMarca({ marca, className }: { marca: Marca | null; className?: string }) {
   const [falhou, setFalhou] = useState<string | null>(null);
+  const [larga, setLarga] = useState(false);
   if (!marca?.logo_url || falhou === marca.logo_url) return <Logo className={className} />;
   return (
-    <span className="flex min-w-0 items-center gap-2">
-      <img src={marca.logo_url} alt={marca.nome} onError={() => setFalhou(marca.logo_url)} className={cn("h-7 w-auto max-w-[120px] shrink object-contain", className)} />
-      <span className="shrink-0 text-xs text-muted-foreground">com</span>
-      <Logo className={cn("h-5", className && "h-5")} />
+    <span className={cn("flex min-w-0 items-center gap-2.5", className)}>
+      <img src={marca.logo_url} alt={larga ? marca.nome : ""} onError={() => setFalhou(marca.logo_url)}
+        onLoad={(e) => setLarga(e.currentTarget.naturalWidth / Math.max(1, e.currentTarget.naturalHeight) > 1.6)}
+        className={cn("shrink-0 object-contain", larga ? "h-8 w-auto max-w-[130px]" : "h-9 w-9 rounded-[9px] bg-puro")} />
+      <span className="min-w-0 leading-tight">
+        {!larga && <span className="block truncate text-[0.9375rem] font-semibold text-foreground">{marca.nome}</span>}
+        <span className="mt-0.5 flex items-center gap-1 whitespace-nowrap text-[0.6875rem] text-muted-foreground">
+          em parceria com <Logo className="h-4" />
+        </span>
+      </span>
     </span>
   );
 }
