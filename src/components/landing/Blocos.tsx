@@ -137,13 +137,19 @@ function carregarApiYT(): Promise<ApiYT> {
   return apiYT;
 }
 
+// Capas próprias para vídeos do YouTube (17/12/2026): no formato do vídeo, sem a legenda que o quadro automático do YouTube traz.
+// Se o vídeo da página mudar, volta a capa do YouTube até ter uma capa nova aqui.
+const CAPAS_YOUTUBE: Record<string, string> = {
+  VuiajIahb24: "/landing/capa-video-parceiros.webp",
+};
+
 function VideoYoutube({ id, quadro }: { id: string; quadro: string }) {
   const caixa = useRef<HTMLDivElement>(null);
   const estadoAtual = useRef("capa");
   const player = useRef<PlayerYT | null>(null);
   const [estado, setEstado] = useState<"capa" | "carregando" | "tocando" | "pausado">("capa");
   const [livre, setLivre] = useState(false); // se o navegador não deixar começar sozinho, libera o toque no próprio player
-  const [capa, setCapa] = useState(`https://i.ytimg.com/vi/${id}/maxresdefault.jpg`);
+  const [capa, setCapa] = useState(CAPAS_YOUTUBE[id] ?? `https://i.ytimg.com/vi/${id}/maxresdefault.jpg`);
 
   useEffect(() => { estadoAtual.current = estado; }, [estado]);
   useEffect(() => () => player.current?.destroy(), []);
@@ -184,7 +190,7 @@ function VideoYoutube({ id, quadro }: { id: string; quadro: string }) {
       )}
       {coberto && (
         <button type="button" onClick={assistir} aria-label="Assistir ao vídeo" className="group absolute inset-0 cursor-pointer">
-          <img src={capa} alt="" onError={() => setCapa(`https://i.ytimg.com/vi/${id}/hqdefault.jpg`)} decoding="async"
+          <img src={capa} alt="" width={1920} height={1080} onError={() => setCapa(`https://i.ytimg.com/vi/${id}/hqdefault.jpg`)} decoding="async"
             className="absolute inset-0 h-full w-full object-cover" />
           <span className="absolute inset-0 bg-black/10 transition-colors group-hover:bg-black/20" aria-hidden />
           <span className="absolute left-1/2 top-1/2 flex h-16 w-16 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-menta-500 text-primary-foreground shadow-lg transition-transform duration-150 ease-out group-hover:scale-105 motion-reduce:transition-none sm:h-20 sm:w-20" aria-hidden>
