@@ -31,7 +31,7 @@ const REGRAS: { titulo: string; itens: string[] }[] = [
   {
     titulo: "Comissão",
     itens: [
-      "Wise Makers: 6% do mês 1 e do mês 2 da jornada e 40% da primeira mensalidade do contrato contínuo.",
+      "Wise Makers: 6% do projeto de escopo fechado (1 ou 2 meses) e 40% da primeira mensalidade do projeto contínuo.",
       "Tríade: 40% da primeira parcela. Swallow: 6% do valor do projeto.",
       "A comissão sai depois que o pagamento do cliente compensar, na conta da sua empresa: com nota fiscal no Brasil, com fatura fora do Brasil.",
       "O diagnóstico gratuito e o acesso do cliente ao portal Wise Partners não geram comissão.",

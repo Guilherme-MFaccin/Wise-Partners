@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { ArrowUpRight, Check, Play } from "lucide-react";
+import { ArrowUpRight, Check, Pause, Play } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
@@ -190,7 +190,7 @@ function VideoYoutube({ id, quadro }: { id: string; quadro: string }) {
       )}
       {coberto && (
         <button type="button" onClick={assistir} aria-label="Assistir ao vídeo" className="group absolute inset-0 cursor-pointer">
-          <img src={capa} alt="" width={1920} height={1080} onError={() => setCapa(`https://i.ytimg.com/vi/${id}/hqdefault.jpg`)} decoding="async"
+          <img src={capa} alt="" width={1920} height={1080} onError={() => setCapa(`https://i.ytimg.com/vi/${id}/hqdefault.jpg`)} decoding="async" {...{ fetchpriority: "high" }}
             className="absolute inset-0 h-full w-full object-cover" />
           <span className="absolute inset-0 bg-black/10 transition-colors group-hover:bg-black/20" aria-hidden />
           <span className="absolute left-1/2 top-1/2 flex h-16 w-16 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-menta-500 text-primary-foreground shadow-lg transition-transform duration-150 ease-out group-hover:scale-105 motion-reduce:transition-none sm:h-20 sm:w-20" aria-hidden>
@@ -253,13 +253,15 @@ export function Campo({ id, rotulo, opcional, erro, children }: { id: string; ro
   );
 }
 
-// Faixa de logos logo abaixo do topo: carrossel contínuo, pausa ao passar o mouse.
-// Com "reduzir movimento" ligado, vira uma faixa parada que rola com o dedo.
+// Faixa de logos logo abaixo do topo: carrossel contínuo, pausa ao passar o mouse e por um botão discreto (a escolha fica guardada).
+// Com "reduzir movimento" ligado, vira uma faixa parada que rola com o dedo. A primeira cópia carrega já: está na primeira dobra.
 export function FaixaLogos({ titulo }: { titulo: string }) {
+  const [pausada, setPausada] = useState(() => { try { return localStorage.getItem("wp_logos_pausadas") === "1"; } catch { return false; } });
+  const alternar = () => setPausada((p) => { try { localStorage.setItem("wp_logos_pausadas", p ? "0" : "1"); } catch { /* só nesta visita */ } return !p; });
   // Espaço como padding de cada item (e não gap): as duas cópias ficam com a mesma largura e o loop não dá salto
   const item = (n: number, nome: string, copia: boolean) => (
     <li key={`${copia ? "c" : "o"}${n}`} className={`shrink-0 pr-4 sm:pr-5 ${copia ? "motion-reduce:hidden" : ""}`} aria-hidden={copia || undefined}>
-      <img src={`/landing/cliente-${String(n).padStart(2, "0")}.webp`} alt={copia ? "" : nome} width={424} height={424} loading="lazy" decoding="async"
+      <img src={`/landing/cliente-${String(n).padStart(2, "0")}.webp`} alt={copia ? "" : nome} width={424} height={424} loading={copia ? "lazy" : "eager"} decoding="async"
         className="h-24 w-24 rounded-[14px] sm:h-28 sm:w-28" />
     </li>
   );
@@ -267,10 +269,17 @@ export function FaixaLogos({ titulo }: { titulo: string }) {
     <section aria-labelledby="clientes-titulo" className="w-full pb-14 lg:pb-20">
       <h2 id="clientes-titulo" className="mx-auto max-w-6xl px-4 text-center text-sm font-medium text-neutro-300 sm:px-6">{titulo}</h2>
       <div className="group mt-6 overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_6%,black_94%,transparent)] motion-reduce:overflow-x-auto">
-        <ul className="flex w-max animate-marquee group-hover:[animation-play-state:paused] motion-reduce:animate-none motion-reduce:pl-4">
+        <ul className={`flex w-max animate-marquee group-hover:[animation-play-state:paused] motion-reduce:animate-none motion-reduce:pl-4 ${pausada ? "[animation-play-state:paused]" : ""}`}>
           {CLIENTES.map(([n, nome]) => item(n, nome, false))}
           {CLIENTES.map(([n, nome]) => item(n, nome, true))}
         </ul>
+      </div>
+      <div className="mx-auto mt-2 flex max-w-6xl justify-end px-4 motion-reduce:hidden sm:px-6">
+        <button type="button" onClick={alternar} aria-pressed={pausada}
+          className="inline-flex min-h-11 items-center gap-1.5 rounded-full px-3 text-xs text-neutro-300 transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+          {pausada ? <Play className="h-3.5 w-3.5" aria-hidden /> : <Pause className="h-3.5 w-3.5" aria-hidden />}
+          {pausada ? "Retomar os logos" : "Pausar os logos"}
+        </button>
       </div>
     </section>
   );

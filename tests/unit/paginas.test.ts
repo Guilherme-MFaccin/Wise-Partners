@@ -1,7 +1,7 @@
 // Conteúdo editável das páginas públicas: padrão do código + o que o portal salvou, marcadores e textos sem travessão.
 import { describe, expect, it } from "vitest";
 import {
-  BLOCOS_CLIENTE, BLOCOS_PARCEIROS, META_CLIENTE, META_PARCEIROS, PADRAO_CLIENTE, PADRAO_PARCEIROS, compactarConteudo, montarConteudo, perfilReuniao,
+  BLOCOS_CLIENTE, BLOCOS_PARCEIROS, META_CLIENTE, PADRAO_CLIENTE, PADRAO_PARCEIROS, compactarConteudo, montarConteudo, perfilReuniao,
   preencher, reais, resolverDados, temTravessao,
 } from "@/lib/paginas";
 
@@ -9,10 +9,10 @@ describe("paginas", () => {
   it("conteúdo vazio usa o padrão e o salvo substitui só o que mudou", () => {
     expect(montarConteudo(PADRAO_PARCEIROS, {})).toEqual(PADRAO_PARCEIROS);
     expect(montarConteudo(PADRAO_PARCEIROS, null)).toEqual(PADRAO_PARCEIROS);
-    const c = montarConteudo(PADRAO_PARCEIROS, { secoes: { topo: { titulo: "Novo", texto: "  " }, cases: { visivel: false } }, perguntas: [{ pergunta: "P?", resposta: "R." }] });
+    const c = montarConteudo(PADRAO_PARCEIROS, { secoes: { topo: { titulo: "Novo", texto: "  " }, resultados: { visivel: false } }, perguntas: [{ pergunta: "P?", resposta: "R." }] });
     expect(c.secoes.topo.titulo).toBe("Novo");
     expect(c.secoes.topo.texto).toBe(PADRAO_PARCEIROS.secoes.topo.texto);
-    expect(c.secoes.cases.visivel).toBe(false);
+    expect(c.secoes.resultados.visivel).toBe(false);
     expect(c.perguntas).toEqual([{ pergunta: "P?", resposta: "R." }]);
   });
 
@@ -28,7 +28,9 @@ describe("paginas", () => {
   });
 
   it("gera o texto do perfil da reunião a partir da configuração", () => {
-    expect(perfilReuniao({ min_vendedores: 3, faturamento_min: "250k_500k" })).toBe("a partir de 3 vendedores e R$ 250 mil de faturamento por mês");
+    expect(perfilReuniao({ min_vendedores: 2, faturamento_min: "300k_500k" })).toBe("a partir de 2 vendedores e R$\u00a0300 mil de faturamento por mês");
+    // Faixa antiga, fora da lista atual: fica só o número de vendedores
+    expect(perfilReuniao({ min_vendedores: 3, faturamento_min: "250k_500k" })).toBe("a partir de 3 vendedores");
     expect(perfilReuniao({ min_vendedores: 1, faturamento_min: null })).toBe("a partir de 1 vendedor");
     expect(perfilReuniao({ min_vendedores: 5, faturamento_min: "1m_5m" })).toBe("a partir de 5 vendedores e R$ 1 milhão de faturamento por mês");
   });
@@ -47,16 +49,15 @@ describe("paginas", () => {
     }
   });
 
-  it("o editor descreve todos os blocos das duas páginas", () => {
-    expect(META_PARCEIROS.map((m) => m.chave)).toEqual([...BLOCOS_PARCEIROS]);
+  it("o editor descreve todos os blocos da página do cliente", () => {
     expect(META_CLIENTE.map((m) => m.chave)).toEqual([...BLOCOS_CLIENTE]);
   });
 });
 
 describe("página do portal (entrada única)", () => {
-  it("todo bloco tem descrição no editor, os blocos da comunidade existem e nenhum texto tem travessão", () => {
-    expect(META_PARCEIROS.map((m) => m.chave).sort()).toEqual([...BLOCOS_PARCEIROS].sort());
-    for (const b of ["caminhos", "grupo", "catalogo", "acessos"] as const) expect(PADRAO_PARCEIROS.secoes[b].titulo).not.toBe("");
+  it("os blocos da página de parceiros existem, têm título e nenhum texto tem travessão", () => {
+    expect(Object.keys(PADRAO_PARCEIROS.secoes).sort()).toEqual([...BLOCOS_PARCEIROS].sort());
+    for (const b of ["para_quem", "como_funciona", "grupo", "catalogo", "jornada", "resultados"] as const) expect(PADRAO_PARCEIROS.secoes[b].titulo).not.toBe("");
     expect(temTravessao(PADRAO_PARCEIROS)).toBe(false);
     expect(compactarConteudo(PADRAO_PARCEIROS, PADRAO_PARCEIROS)).toEqual({});
   });

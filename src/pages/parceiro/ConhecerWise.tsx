@@ -23,10 +23,10 @@ const RECEBE = [
   { titulo: "Plano de ação para 6 meses", texto: "O que priorizar, quem faz e como medir. Chega por e-mail em até 2 dias úteis." },
   { titulo: "Acesso ao Wise Hub", texto: "Imersão de mais de 20 horas em quatro módulos, treinamentos curtos, calculadoras, planilhas e checklists." },
 ];
-const PERFIL = ["Tem dois ou mais vendedores", "Fatura a partir de R$ 250 mil por mês", "Precisa estruturar o comercial (metas, funil, rotina)", "Vende produto, não só serviço", "Não é varejo de ticket baixo e giro alto"];
+const PERFIL = ["Tem dois ou mais vendedores", "Fatura a partir de R$ 300 mil por mês", "Precisa estruturar o comercial (metas, funil, rotina)", "Vende produto, não só serviço", "Não é varejo de ticket baixo e giro alto"];
 const CASES = [["Florart's Decor", "+89%"], ["Maringá Portas", "+44%"], ["Fusion Alumínios", "+26%"], ["Protectpool", "+21%"]] as const;
 
-type Jornada = { diagnostico: number; preco_mes1: number; preco_mes1_tabela: number; preco_mes2: number; preco_continuidade: number; pct_pontual: number | null; pct_continuo: number };
+type Jornada = { diagnostico: number; preco_mes1: number; preco_mes1_tabela: number; preco_mes2: number; preco_continuidade: number; preco_semanal?: number; pct_pontual: number | null; pct_continuo: number };
 
 // Jornada da consultoria (proposta comercial de 26/11/2026), com os preços e a comissão vindos do banco
 function JornadaComPrecos({ indicar }: { indicar: boolean }) {
@@ -46,14 +46,14 @@ function JornadaComPrecos({ indicar }: { indicar: boolean }) {
   const pct = (v: number | null) => `${Number(v ?? 0).toLocaleString("pt-BR")}%`;
   const etapas = [
     { n: 0, titulo: "Diagnóstico gratuito", texto: `Reunião de cerca de 2 horas, plano para 6 meses e Wise Hub. Valor de referência ${moeda(j.diagnostico)}, sem custo.`, ganho: null },
-    { n: 1, titulo: "Mês 1: acompanhamento guiado", texto: `4 encontros semanais de 2 horas: ferramentas, equipe treinada e perspectiva de 12 meses. ${moeda(j.preco_mes1)} em vez de ${moeda(j.preco_mes1_tabela)}.`, ganho: pct(j.pct_pontual) },
-    { n: 2, titulo: "Mês 2: Plano de Tração", texto: `Mais 4 encontros: metas, comissão e bônus, playbook e reativação da base. Mais ${moeda(j.preco_mes2)}.`, ganho: pct(j.pct_pontual) },
-    { n: 3, titulo: "Do mês 3 em diante: continuidade", texto: `2 encontros por mês, de 3 a 4 horas: indicadores, gestão do time, aquisição e retenção. ${moeda(j.preco_continuidade)} por mês.`, ganho: `${pct(j.pct_continuo)} da 1ª mensalidade` },
+    { n: 1, titulo: "Projeto de 1 mês", texto: `Escopo fechado, 4 sessões semanais: ferramentas, equipe treinada e perspectiva de 12 meses. ${moeda(j.preco_mes1)}.`, ganho: pct(j.pct_pontual) },
+    { n: 2, titulo: "Projeto de 2 meses", texto: `Escopo fechado, 8 sessões: soma metas, comissão e bônus, playbook e reativação da base. ${moeda(j.preco_mes2)} pelos 2 meses.`, ganho: pct(j.pct_pontual) },
+    { n: 3, titulo: "Projeto contínuo", texto: `Desde o primeiro mês: reuniões quinzenais por ${moeda(j.preco_continuidade)} ou semanais por ${moeda(j.preco_semanal ?? 7500)} por mês.`, ganho: `${pct(j.pct_continuo)} da 1ª mensalidade` },
   ];
   return (
     <section aria-labelledby="jornada" className="space-y-3">
       <h2 id="jornada" className="text-lg font-semibold">Se a empresa indicada quiser ir além</h2>
-      <p className="max-w-[68ch] text-sm text-neutro-300">O diagnóstico não obriga a nada. Quem chega pelo seu link tem condição especial no mês 1, e ao fim de cada etapa decide se segue com a Wise.</p>
+      <p className="max-w-[68ch] text-sm text-neutro-300">O diagnóstico não obriga a nada. Depois dele, a empresa escolhe um projeto de escopo fechado, de 1 ou 2 meses, ou o projeto contínuo, que pode começar já no primeiro mês.</p>
       <ol className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
         {etapas.map((e) => (
           <li key={e.n} className={`flex min-w-0 flex-col rounded-[14px] border p-5 ${e.n === 0 ? "border-dashed border-menta-500/50" : "border-white/10 bg-card"}`}>

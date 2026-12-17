@@ -150,8 +150,8 @@ function Item({ rotulo: r, children, largo }: { rotulo: string; children: ReactN
 }
 
 // Preço do mês avulso (tabela de 09/12/2026): sugere o valor; o closer ajusta se for o pacote de 2 meses ou outra condição
-const PRECO_MES_PADRAO = 7997;
-const PRECO_DOIS_MESES = 14397; // pacote de 2 meses avulsos, com 10% de desconto
+const PRECO_MES_PADRAO = 8000; // projeto de escopo fechado de 1 mês
+const PRECO_DOIS_MESES = 14000; // projeto de escopo fechado de 2 meses
 const sugestaoPontual = (meses: number) => (meses === 2 ? PRECO_DOIS_MESES : PRECO_MES_PADRAO * meses);
 
 type Andamento = {
@@ -248,14 +248,14 @@ function FormAndamento({ i }: { i: Indicacao }) {
         </Campo>
         {i.empresa?.codigo === "wise" && (
           <div className="grid gap-3 rounded-[10px] border border-white/10 p-3 sm:col-span-2 sm:grid-cols-3">
-            <p className="text-xs text-neutro-300 sm:col-span-3">Venda pontual (mês 1, ou mês 1 e mês 2 da jornada): comissão de 6% ao parceiro e 1,5% ao gerente.</p>
+            <p className="text-xs text-neutro-300 sm:col-span-3">Venda pontual (projeto de escopo fechado de 1 ou 2 meses): comissão de 6% ao parceiro e 1,5% ao gerente.</p>
             <Campo rotulo="Meses vendidos">
               <Select value={f.meses_pontuais} onValueChange={(v) => setF((x) => ({ ...x, meses_pontuais: v, valor_pontual: v === "0" ? "" : x.valor_pontual || String(sugestaoPontual(Number(v))) }))}>
                 <SelectTrigger><SelectValue /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="0">Nenhum</SelectItem>
-                  <SelectItem value="1">Mês 1 (acompanhamento guiado)</SelectItem>
-                  <SelectItem value="2">Mês 1 e mês 2 (Plano de Tração)</SelectItem>
+                  <SelectItem value="1">Projeto de 1 mês</SelectItem>
+                  <SelectItem value="2">Projeto de 2 meses</SelectItem>
                 </SelectContent>
               </Select>
             </Campo>
@@ -265,7 +265,7 @@ function FormAndamento({ i }: { i: Indicacao }) {
             <Campo rotulo="Compensação da venda pontual">
               <Input type="date" value={f.data_compensacao_pontual} disabled={f.meses_pontuais === "0"} onChange={(e) => set("data_compensacao_pontual", e.target.value)} />
             </Campo>
-            <p className="text-xs text-neutro-300 sm:col-span-3">Contrato contínuo (plano mensal a partir do mês 3): informe abaixo a primeira mensalidade. Comissão de 40% ao parceiro e 10% ao gerente.</p>
+            <p className="text-xs text-neutro-300 sm:col-span-3">Projeto contínuo (quinzenal ou semanal, desde o primeiro mês): informe abaixo a primeira mensalidade. Comissão de 40% ao parceiro e 10% ao gerente.</p>
           </div>
         )}
         <Campo rotulo={rotuloValorBase(i.empresa)}>

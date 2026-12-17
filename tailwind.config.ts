@@ -70,6 +70,8 @@ export default {
         },
         // Branco literal, para texto sobre foto, vídeo ou cor sólida que não muda com o tema
         puro: "#ffffff",
+        // Marcas do Grupo Tríade, só como detalhe de fundo nos cartões das empresas (src/index.css)
+        grupo: { triade: "rgb(var(--grupo-triade) / <alpha-value>)", swallow: "rgb(var(--grupo-swallow) / <alpha-value>)" },
         nivel: { elite: "#111827", dourado: "#D97706", premium: "#1E3A8A", select: "#365314" },
       },
       borderRadius: { lg: "var(--radius)", md: "calc(var(--radius) - 4px)", sm: "calc(var(--radius) - 6px)" },

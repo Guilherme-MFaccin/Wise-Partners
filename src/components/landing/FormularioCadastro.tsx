@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { useMemo, useRef, useState, type FocusEvent, type FormEvent, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { ArrowLeft, ArrowRight, CheckCircle2, Loader2 } from "lucide-react";
 import { Campo } from "@/components/landing/Blocos";
@@ -73,6 +73,10 @@ export function FormularioCadastro({ empresasGrupo, categorias, botao, aoEnviado
   const [f, setF] = useState<Form>(() => ({ ...VAZIO, interesses: interessesIniciais ?? [] }));
   const [etapa, setEtapa] = useState(0);
   const [tocado, setTocado] = useState<Record<number, boolean>>({});
+  // Campos que a pessoa já deixou: o erro aparece ao sair do campo, nunca enquanto digita
+  const [visitados, setVisitados] = useState<Set<string>>(() => new Set());
+  // Um aviso só, educado, para leitores de tela quando a etapa não passa
+  const [aviso, setAviso] = useState("");
   const [enviando, setEnviando] = useState(false);
   const [falha, setFalha] = useState<string | null>(null);
   const [pronto, setPronto] = useState<{ whatsapp: string; perfil: string } | null>(null);
@@ -111,7 +115,18 @@ export function FormularioCadastro({ empresasGrupo, categorias, botao, aoEnviado
       aceites: !(f.aceite_uso && f.aceite_privacidade) ? "Marque as duas caixas para continuar." : "",
     },
   };
-  const erro = (n: number, k: string) => (tocado[n] ? erros[n][k] : "");
+  const erro = (n: number, k: string) => (tocado[n] || visitados.has(k) ? erros[n][k] : "");
+  const CAMPO_DO_ID: Record<string, string> = { categoria: "categoria_id" };
+  const aoSairDoCampo = (e: FocusEvent<HTMLFormElement>) => {
+    const alvo = e.target as HTMLElement;
+    if (alvo.tagName !== "INPUT" || !alvo.id) return;
+    const k = CAMPO_DO_ID[alvo.id] ?? alvo.id;
+    setVisitados((v) => (v.has(k) ? v : new Set(v).add(k)));
+  };
+  const anunciar = (n: number) => {
+    const q = Object.values(erros[n]).filter(Boolean).length;
+    setAviso(q === 1 ? "Falta corrigir 1 campo nesta etapa." : `Faltam corrigir ${q} campos nesta etapa.`);
+  };
   const etapaValida = (n: number) => Object.values(erros[n]).every((e) => !e);
 
   function focarErro() {
@@ -126,7 +141,8 @@ export function FormularioCadastro({ empresasGrupo, categorias, botao, aoEnviado
   }
   function avancar() {
     setTocado((t) => ({ ...t, [etapa]: true }));
-    if (!etapaValida(etapa)) return focarErro();
+    if (!etapaValida(etapa)) { anunciar(etapa); return focarErro(); }
+    setAviso("");
     irPara(etapa + 1);
   }
 
@@ -135,7 +151,8 @@ export function FormularioCadastro({ empresasGrupo, categorias, botao, aoEnviado
     if (etapa < 2) return avancar();
     setTocado((t) => ({ ...t, 2: true }));
     setFalha(null);
-    if (!etapaValida(2)) return focarErro();
+    if (!etapaValida(2)) { anunciar(2); return focarErro(); }
+    setAviso("");
     if (enviando) return;
     setEnviando(true);
     const email = f.email.trim().toLowerCase();
@@ -192,7 +209,9 @@ export function FormularioCadastro({ empresasGrupo, categorias, botao, aoEnviado
   return (
     <div ref={topo} className="scroll-mt-24">
       <Etapas atual={etapa} />
-        <form id="form-comunidade" onSubmit={enviar} noValidate className="mt-8 space-y-5">
+        <p aria-live="polite" className="sr-only">{aviso}</p>
+        <form id="form-comunidade" onSubmit={enviar} onBlur={aoSairDoCampo} noValidate
+          className="mt-8 space-y-5 [&_button[role=combobox]]:h-11 [&_input:not([type=checkbox])]:h-11 md:[&_button[role=combobox]]:text-base md:[&_input]:text-base">
           <input type="text" name="website" value={f.website} onChange={(e) => set("website", e.target.value)} tabIndex={-1} autoComplete="off" aria-hidden className="hidden" />
 
           {etapa === 0 && (
@@ -200,7 +219,7 @@ export function FormularioCadastro({ empresasGrupo, categorias, botao, aoEnviado
               <legend ref={legenda} tabIndex={-1} className="text-lg font-semibold focus:outline-none">Sua empresa</legend>
               <div className="grid gap-5 sm:grid-cols-2">
                 <Campo id="cnpj" rotulo="CNPJ" erro={erro(0, "cnpj")}>
-                  <Input id="cnpj" inputMode="numeric" value={f.cnpj} onChange={(e) => set("cnpj", mascaraCnpj(e.target.value))} aria-invalid={!!erro(0, "cnpj")} aria-describedby={erro(0, "cnpj") ? "cnpj-erro" : undefined} />
+                  <Input id="cnpj" inputMode="numeric" autoComplete="off" value={f.cnpj} onChange={(e) => set("cnpj", mascaraCnpj(e.target.value))} aria-invalid={!!erro(0, "cnpj")} aria-describedby={erro(0, "cnpj") ? "cnpj-erro" : undefined} />
                 </Campo>
                 <Campo id="empresa" rotulo="Nome da empresa" erro={erro(0, "empresa")}>
                   <Input id="empresa" autoComplete="organization" value={f.empresa} onChange={(e) => set("empresa", e.target.value)} aria-invalid={!!erro(0, "empresa")} aria-describedby={erro(0, "empresa") ? "empresa-erro" : undefined} />
@@ -253,7 +272,7 @@ export function FormularioCadastro({ empresasGrupo, categorias, botao, aoEnviado
                     </label>
                   ))}
                 </RadioGroup>
-                {erro(1, "cliente") && <p id="cliente-erro" role="alert" className="text-xs text-destructive">{erro(1, "cliente")}</p>}
+                {erro(1, "cliente") && <p id="cliente-erro" className="text-xs text-destructive">{erro(1, "cliente")}</p>}
               </div>
               {f.cliente === "sim" && (
                 <fieldset className="space-y-2">
@@ -265,7 +284,7 @@ export function FormularioCadastro({ empresasGrupo, categorias, botao, aoEnviado
                     ))}
                   </div>
                   {!grupo.length && <p className="text-sm text-neutro-300">A lista não carregou. Tente de novo pelo aviso acima.</p>}
-                  {erro(1, "empresas_grupo") && <p id="grupo-erro" role="alert" className="text-xs text-destructive">{erro(1, "empresas_grupo")}</p>}
+                  {erro(1, "empresas_grupo") && <p id="grupo-erro" className="text-xs text-destructive">{erro(1, "empresas_grupo")}</p>}
                   <p className="text-xs text-neutro-300">A Wise confirma o vínculo em até 2 dias úteis antes de liberar as condições do catálogo.</p>
                 </fieldset>
               )}
@@ -277,9 +296,9 @@ export function FormularioCadastro({ empresasGrupo, categorias, botao, aoEnviado
                       invalido={n === 0 && !!erro(1, "interesses")} descrito={erro(1, "interesses") ? "interesses-erro" : undefined}>{i.rotulo}</Opcao>
                   ))}
                 </div>
-                {erro(1, "interesses") && <p id="interesses-erro" role="alert" className="text-xs text-destructive">{erro(1, "interesses")}</p>}
+                {erro(1, "interesses") && <p id="interesses-erro" className="text-xs text-destructive">{erro(1, "interesses")}</p>}
                 {querOferecer && f.cliente !== "sim" && !querParceria && (
-                  <p className="text-xs text-neutro-300">Oferecer no catálogo é para clientes do grupo e parceiros Elite. A Wise conversa com você sobre o caminho.</p>
+                  <p className="text-xs text-neutro-300">Oferecer no catálogo é para clientes do grupo e parceiros. A Wise conversa com você sobre o caminho.</p>
                 )}
               </fieldset>
               {(querParceria || querOferecer) && (
@@ -307,7 +326,7 @@ export function FormularioCadastro({ empresasGrupo, categorias, botao, aoEnviado
                       aria-invalid={!!erro(1, "aceite_termo_parceiro")} aria-describedby={erro(1, "aceite_termo_parceiro") ? "termo-parceiro-erro" : undefined} />
                     <span>Li e aceito o <Link to="/parceiros/termo" target="_blank" className="text-menta-300 underline underline-offset-2">termo de adesão do programa<span className="sr-only"> (abre em outra aba)</span></Link>. A entrada como parceiro acontece depois da conversa com a Wise.</span>
                   </label>
-                  {erro(1, "aceite_termo_parceiro") && <p id="termo-parceiro-erro" role="alert" className="text-xs text-destructive">{erro(1, "aceite_termo_parceiro")}</p>}
+                  {erro(1, "aceite_termo_parceiro") && <p id="termo-parceiro-erro" className="text-xs text-destructive">{erro(1, "aceite_termo_parceiro")}</p>}
                 </div>
               )}
               <Campo id="como_conheceu" rotulo="Como conheceu a comunidade" opcional>
@@ -333,7 +352,7 @@ export function FormularioCadastro({ empresasGrupo, categorias, botao, aoEnviado
                   <Input id="email" type="email" autoComplete="email" value={f.email} onChange={(e) => set("email", e.target.value)} aria-invalid={!!erro(2, "email")} aria-describedby={erro(2, "email") ? "email-erro" : undefined} />
                 </Campo>
                 <Campo id="whatsapp" rotulo="WhatsApp" erro={erro(2, "whatsapp")}>
-                  <Input id="whatsapp" type="tel" autoComplete="tel" value={f.whatsapp} onChange={(e) => set("whatsapp", mascaraTelefone(e.target.value))} aria-invalid={!!erro(2, "whatsapp")} aria-describedby={erro(2, "whatsapp") ? "whatsapp-erro" : undefined} />
+                  <Input id="whatsapp" type="tel" inputMode="tel" autoComplete="tel-national" value={f.whatsapp} onChange={(e) => set("whatsapp", mascaraTelefone(e.target.value))} aria-invalid={!!erro(2, "whatsapp")} aria-describedby={erro(2, "whatsapp") ? "whatsapp-erro" : undefined} />
                 </Campo>
               </div>
               {destinos.length > 0 && (
@@ -353,7 +372,7 @@ export function FormularioCadastro({ empresasGrupo, categorias, botao, aoEnviado
                   <Checkbox checked={f.aceite_privacidade} onCheckedChange={(v) => set("aceite_privacidade", v === true)} className="mt-0.5 rounded-[4px] border-white/60" aria-invalid={!!erro(2, "aceites") && !f.aceite_privacidade} aria-describedby={erro(2, "aceites") ? "aceites-erro" : undefined} />
                   <span>Concordo com a <Link to="/parceiros/privacidade" target="_blank" className="text-menta-300 underline underline-offset-2">política de privacidade<span className="sr-only"> (abre em outra aba)</span></Link>.</span>
                 </label>
-                {erro(2, "aceites") && <p id="aceites-erro" role="alert" className="text-xs text-destructive">{erro(2, "aceites")}</p>}
+                {erro(2, "aceites") && <p id="aceites-erro" className="text-xs text-destructive">{erro(2, "aceites")}</p>}
               </div>
             </fieldset>
           )}

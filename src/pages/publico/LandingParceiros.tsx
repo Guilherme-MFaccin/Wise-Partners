@@ -1,25 +1,25 @@
-import { useEffect, useMemo } from "react";
-import { cn } from "@/lib/utils";
-import { useRolou } from "@/hooks/useRolou";
+import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
-import { BadgePercent, CheckCircle2, HeartHandshake, LogIn, Repeat, Send, Sparkles, Store } from "lucide-react";
-import { CartaoEmpresaGrupo, NumerosCatalogo, QuadroAcessos } from "@/components/landing/Comunidade";
+import { ArrowDown, LogIn, MessageCircle, ShieldCheck, Unlock, Wallet } from "lucide-react";
 import { FormularioCadastro } from "@/components/landing/FormularioCadastro";
 import { Logo } from "@/components/comum/Logo";
-import { SeloNivel } from "@/components/comum/Selos";
-import { FaixaEvento, FaixaLogos, QuadroCases, QuadroValorHub, Secao, SecaoDepoimentos, Video } from "@/components/landing/Blocos";
-import { BarraFixa, EsqueletoPagina, Faixa, JornadaConsultoria, ListaPerguntas, PaginaAviso, PassosNumerados, TabelaComparacao, Topo, useBarraFixa, useCabecalhoPagina } from "@/components/landing/Secoes";
+import { FaixaLogos, Video } from "@/components/landing/Blocos";
+import { BarraFixa, EsqueletoPagina, ListaPerguntas, PaginaAviso, useBarraFixa, useCabecalhoPagina } from "@/components/landing/Secoes";
+import {
+  Aurora, AvisoConsentimento, Beneficios, Bloco, BotaoPausa, CabecalhoSecao, CartoesGrupo, CartoesPublico, CatalogoAreas, DoisCaminhos,
+  FOTOS_BENEFICIO, FOTOS_PUBLICO, FaixaEvento, FaixaResultados, Incluido, JornadaPaga, Numeros, lerConsentimento, useAuroraPausada, useCabecalhoRecolhe,
+} from "@/components/landing/Parceiros";
 import { Button } from "@/components/ui/button";
 import { capturarOrigem, carregarConfig, iniciarMedicao, type ConfigLanding } from "@/lib/landing";
 import { useMedicaoPagina } from "@/lib/medicao";
 import { PADRAO_CRM_ERP, PADRAO_PARCEIROS, montarConteudo, resolverDados } from "@/lib/paginas";
+import { cn } from "@/lib/utils";
 
-// Página do portal Wise Partners (/parceiros), a entrada única de qualquer empresa (26/11/2026): clientes do Grupo Tríade,
-// quem quer ser parceiro e quem quer conhecer o ecossistema. Pergunta que a página responde: "O que a minha empresa ganha no
-// Wise Partners, e como eu entro?"
-// Textos, seções, perguntas, valores e cases vêm do portal (Programa, Páginas); o padrão está em src/lib/paginas.ts.
-// Um cadastro só: entra na fila, a Wise confere e libera o acesso (parceiro, depois da conversa de entrada de 45 minutos).
+// Página de parceiros (/parceiros), refeita em 17/12/2026 a partir das 33 respostas do formulário de decisões.
+// Pergunta que a página responde: "O que a minha empresa ganha sendo parceira da Wise, e como eu entro?"
+// Ordem do vídeo: topo, números, para quem é, como funciona, benefícios, o que recebe, jornada, resultados, grupo,
+// catálogo, evento, perguntas e cadastro. Textos em src/lib/paginas.ts; valores e perfil da reunião vêm do banco.
 
 // Última configuração recebida, guardada no navegador (só o que a página pública já mostra)
 const CHAVE_CFG = "wp_cfg_landing";
@@ -41,76 +41,20 @@ async function carregarConfigGuardando(): Promise<ConfigLanding> {
   return cfg;
 }
 
-const ICONES_BENEFICIO = [Repeat, Sparkles, BadgePercent];
-// Selo do nível quando o título do item é o nome do nível
-const CODIGO_NIVEL: Record<string, string> = { Select: "C", Premium: "B", Elite: "A" };
-
-// Desenhos dos benefícios, na ordem dos itens: interface ilustrativa, sem números inventados
-function VisualBeneficio({ posicao }: { posicao: number }) {
-  if (posicao === 0) {
-    const etapas = ["Cliente compra de você", "Faz o diagnóstico comercial", "Segue o plano de ação", "Vende mais, com processo", "Continua com você"];
-    return (
-      <ol className="rounded-[14px] border border-white/10 bg-card p-5" aria-hidden>
-        {etapas.map((e, i) => (
-          <li key={e} className="relative flex items-center gap-3 pb-4 last:pb-0">
-            {i < etapas.length - 1 && <span className="absolute left-[11px] top-6 h-[calc(100%-12px)] w-px bg-white/10" />}
-            <span className={`relative flex h-6 w-6 shrink-0 items-center justify-center rounded-full border text-xs font-bold ${i === etapas.length - 1 ? "border-menta-500 bg-menta-500 text-primary-foreground" : "border-white/20 text-neutro-300"}`}>
-              {i === etapas.length - 1 ? <HeartHandshake className="h-3.5 w-3.5" /> : i + 1}
-            </span>
-            <span className={`text-sm ${i === etapas.length - 1 ? "font-semibold" : "text-neutro-100"}`}>{e}</span>
-          </li>
-        ))}
-      </ol>
-    );
-  }
-  if (posicao === 1) {
-    return (
-      <div className="space-y-3 rounded-[14px] border border-white/10 bg-card p-5" aria-hidden>
-        <p className="w-fit max-w-[85%] rounded-[14px] rounded-bl-[4px] bg-white/5 px-4 py-2.5 text-sm">Gostei da proposta, mas o outro tá mais barato. Consegue um desconto?</p>
-        <div className="ml-auto max-w-[85%] rounded-[14px] rounded-br-[4px] border border-white/10 px-4 py-2.5 text-sm text-neutro-300 line-through decoration-neutro-500">Vou ver o que consigo fazer no preço.</div>
-        <div className="ml-auto max-w-[85%] rounded-[14px] rounded-br-[4px] border border-menta-500/40 bg-menta-500/10 px-4 py-2.5 text-sm">
-          Melhor: fechando com a gente, o seu time ganha um diagnóstico comercial da Wise Makers, um plano de ação de 3 meses e as aulas e ferramentas no portal. Sem custo.
-        </div>
-      </div>
-    );
-  }
-  if (posicao === 2) {
-    const passos = ["Cliente entra pelo seu link", "Faz o diagnóstico gratuito", "Contrata a jornada da Wise"];
-    return (
-      <div className="rounded-[14px] border border-white/10 bg-card p-5" aria-hidden>
-        <ul className="space-y-2">
-          {passos.map((p) => (
-            <li key={p} className="flex items-center gap-2 text-sm text-neutro-100"><CheckCircle2 className="h-4 w-4 shrink-0 text-neutro-300" />{p}</li>
-          ))}
-        </ul>
-        <div className="mt-4 grid grid-cols-2 gap-3">
-          <div className="rounded-[10px] border border-white/10 bg-background/40 px-4 py-3">
-            <p className="text-[28px] font-bold leading-none tabular-nums">6%</p>
-            <p className="mt-1 text-sm">do mês 1 e do mês 2 da jornada</p>
-          </div>
-          <div className="rounded-[10px] border border-menta-500/40 bg-menta-500/10 px-4 py-3">
-            <p className="text-[28px] font-bold leading-none tabular-nums text-menta-400">40%</p>
-            <p className="mt-1 text-sm">da primeira mensalidade do contrato contínuo</p>
-          </div>
-        </div>
-        <p className="mt-2 text-xs text-neutro-300">Pago ao CNPJ da sua empresa, com nota fiscal.</p>
-      </div>
-    );
-  }
-  return null;
-}
-
 // Campanhas com endereço próprio (28/11/2026): a página geral fica em /parceiros; cada campanha tem o seu caminho e o seu texto.
 const CAMPANHAS = {
   "crm-erp": { pagina: "parceiros-crm-erp", padrao: PADRAO_CRM_ERP, titulo: "Wise Partners | Consultoria comercial incluída no seu CRM ou ERP", interesses: ["ser_parceiro"] },
 } as const;
 export type CampanhaParceiros = keyof typeof CAMPANHAS;
 
+const ICONES_CADASTRO = [Wallet, Unlock, MessageCircle];
+
 export default function LandingParceiros({ campanha }: { campanha?: CampanhaParceiros }) {
-  const rolou = useRolou();
-  const origem = useMemo(() => capturarOrigem(), []);
+  const { rolou, escondido } = useCabecalhoRecolhe();
+  const aurora = useAuroraPausada();
+  useMemo(() => capturarOrigem(), []);
   const c = campanha ? CAMPANHAS[campanha] : null;
-  useCabecalhoPagina(c?.titulo ?? "Wise Partners | Ecossistema de negócios do Grupo Tríade");
+  useCabecalhoPagina(c?.titulo ?? "Wise Partners | Programa de parceiros da Wise Makers");
   const contarClique = useMedicaoPagina(c?.pagina ?? "parceiros");
 
   const { data: cfg, isLoading, isError, refetch } = useQuery<ConfigLanding>({
@@ -120,19 +64,17 @@ export default function LandingParceiros({ campanha }: { campanha?: CampanhaParc
   });
 
   const { valores, cases, vars } = useMemo(() => resolverDados(cfg), [cfg]);
-  // A página geral ainda respeita o que foi salvo no portal antes de 28/11; a campanha usa só o texto do código
   const conteudo = useMemo(() => (c ? montarConteudo(c.padrao, null, vars) : montarConteudo(PADRAO_PARCEIROS, cfg?.conteudo, vars)), [c, cfg?.conteudo, vars]);
   const s = conteudo.secoes;
-  // A entrada é sempre pessoal (P-21 a P-23): cadastro na fila, WhatsApp, conversa de entrada e só então o acesso
   const foraDoAr = !!cfg && !cfg.publicada;
   const carregandoTudo = isLoading && !cfg;
   const { ctaTopo, formRef, fimRef, visivel: barraVisivel } = useBarraFixa(!carregandoTudo && !foraDoAr);
 
+  // Pixel do Meta e GA4 só depois de "Aceitar" no aviso de cookies
+  const [medir, setMedir] = useState(() => lerConsentimento() === "aceito");
   useEffect(() => {
-    if (cfg?.publicada) iniciarMedicao(cfg);
-  }, [cfg]);
-
-  const perguntas = conteudo.perguntas;
+    if (medir && cfg?.publicada) iniciarMedicao(cfg);
+  }, [medir, cfg]);
 
   const irParaCadastro = () => { contarClique(); rolarParaCadastro(); };
   const rolarParaCadastro = () => formRef.current?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
@@ -150,12 +92,17 @@ export default function LandingParceiros({ campanha }: { campanha?: CampanhaParc
     );
   }
 
-  const fixoTexto = s.topo.botao || "Cadastrar minha empresa";
+  const fixoTexto = s.topo.botao || "Quero ser parceiro";
   const grupo = cfg?.empresas_grupo ?? [];
+  const avisoCliente = s.topo.itens[0];
+  const botaoCadastro = <Button size="lg" onClick={irParaCadastro} className="h-12 px-6 text-base">{fixoTexto}</Button>;
 
   return (
-    <div className="min-h-screen overflow-x-clip bg-background text-foreground">
-      <header className={cn("material-barra sticky top-0 z-20 border-b transition-colors duration-200", rolou ? "borda-material" : "border-transparent")}>
+    <div className="relative min-h-screen overflow-x-clip bg-background text-foreground">
+      <Aurora pausada={aurora.pausada} />
+
+      <header className={cn("material-barra sticky top-0 z-20 border-b transition-[transform,border-color] duration-200 ease-out motion-reduce:transition-none",
+        rolou ? "borda-material" : "border-transparent", escondido && "max-sm:-translate-y-full")}>
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
           <span className="flex min-w-0 items-center gap-3">
             <Logo className="h-7 shrink-0" />
@@ -168,218 +115,164 @@ export default function LandingParceiros({ campanha }: { campanha?: CampanhaParc
         </div>
       </header>
 
-      <main>
-        <Topo eyebrow={s.topo.eyebrow} titulo={s.topo.titulo} texto={s.topo.texto} botao={s.topo.botao} nota={s.topo.nota}
-          ctaRef={ctaTopo} aoClicar={irParaCadastro}
-          video={<Video url={cfg?.video_url ?? null} formato={cfg?.video_formato} carregando={!cfg && !isError} />} />
+      <main className="relative z-[1]">
+        {/* 1. Topo: a oferta do parceiro primeiro, o vídeo ao lado e, logo abaixo, o caminho de quem já é cliente do grupo */}
+        <section className="mx-auto grid w-full max-w-6xl gap-8 px-4 pb-10 pt-10 sm:px-6 lg:grid-cols-[1.15fr_1fr] lg:gap-x-12 lg:pb-14 lg:pt-16">
+          <div className="min-w-0 lg:self-center">
+            {s.topo.eyebrow && <p className="text-xs font-semibold uppercase tracking-[0.12em] text-menta-400">{s.topo.eyebrow}</p>}
+            <h1 className="mt-3 text-balance break-words font-display text-[36px] font-extrabold leading-[1.06] sm:text-[50px]">{s.topo.titulo}</h1>
+            {s.topo.texto && <p className="mt-5 max-w-[52ch] text-base text-neutro-100 sm:text-lg">{s.topo.texto}</p>}
+            <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
+              <Button ref={ctaTopo} size="lg" onClick={irParaCadastro} className="h-12 px-6 text-base">{fixoTexto}</Button>
+              {s.topo.nota && <p className="text-sm text-neutro-300">{s.topo.nota}</p>}
+            </div>
+            {avisoCliente && (
+              <a href="#como-funciona" className="group mt-8 flex max-w-[52ch] items-start gap-3 rounded-[14px] border border-white/10 bg-card/60 p-4 transition-colors hover:border-white/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+                <ArrowDown className="mt-0.5 h-4 w-4 shrink-0 text-menta-400 transition-transform duration-200 group-hover:translate-y-0.5 motion-reduce:transition-none" aria-hidden />
+                <span className="text-sm"><span className="font-semibold">{avisoCliente.titulo}</span> <span className="text-neutro-300">{avisoCliente.texto}</span></span>
+              </a>
+            )}
+          </div>
+          <div className="w-full min-w-0 sm:max-w-[560px] lg:max-w-none lg:self-center">
+            <Video url={cfg?.video_url ?? null} formato={cfg?.video_formato} carregando={!cfg && !isError} />
+          </div>
+        </section>
 
+        {/* 2. Números e logos */}
+        {s.numeros.visivel && <Numeros numero={s.numeros.titulo} texto={s.numeros.texto} />}
         {s.logos.visivel && <FaixaLogos titulo={s.logos.titulo} />}
 
-        {s.caminhos.visivel && (
-          <Secao eyebrow={s.caminhos.eyebrow} titulo={s.caminhos.titulo}>
-            <ul className="grid gap-4 md:grid-cols-2">
-              {s.caminhos.itens.map((x, i) => {
-                const Icone = i === 0 ? Store : Send;
-                return (
-                  <li key={`${i}-${x.titulo}`} className="min-w-0 rounded-[14px] border border-white/10 bg-card p-6">
-                    <Icone className="h-6 w-6 text-menta-400" aria-hidden />
-                    <p className="mt-3 break-words text-[22px] font-semibold leading-snug">{x.titulo}</p>
-                    {x.texto && <p className="mt-2 text-neutro-100">{x.texto}</p>}
-                  </li>
-                );
-              })}
-            </ul>
-          </Secao>
-        )}
-
-        {s.grupo.visivel && grupo.length > 0 && (
-          <Faixa>
-            <Secao eyebrow={s.grupo.eyebrow} titulo={s.grupo.titulo} texto={s.grupo.texto}>
-              <ul className="grid gap-4 md:grid-cols-3">{grupo.map((e) => <CartaoEmpresaGrupo key={e.id} e={e} />)}</ul>
-            </Secao>
-          </Faixa>
-        )}
-
+        {/* 3. Para quem é */}
         {s.para_quem.visivel && (
-          <Faixa>
-            <Secao eyebrow={s.para_quem.eyebrow} titulo={s.para_quem.titulo} texto={s.para_quem.texto}>
-              <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                {s.para_quem.itens.map((x, i) => (
-                  <li key={`${i}-${x.titulo}`} className="min-w-0 rounded-[14px] border border-white/10 bg-card p-5">
-                    <p className="break-words font-semibold">{x.titulo}</p>
-                    {x.texto && <p className="mt-2 text-sm text-neutro-300">{x.texto}</p>}
-                  </li>
-                ))}
-              </ul>
-            </Secao>
-          </Faixa>
+          <Bloco id="para-quem" rotulo="para-quem-titulo">
+            <CabecalhoSecao id="para-quem-titulo" eyebrow={s.para_quem.eyebrow} titulo={s.para_quem.titulo} texto={s.para_quem.texto} />
+            <CartoesPublico itens={s.para_quem.itens} fotos={FOTOS_PUBLICO} />
+          </Bloco>
         )}
 
+        {/* 4. Como funciona: dois caminhos */}
         {s.como_funciona.visivel && (
-          <Secao eyebrow={s.como_funciona.eyebrow} titulo={s.como_funciona.titulo}>
-            <PassosNumerados itens={s.como_funciona.itens} />
-          </Secao>
+          <Bloco id="como-funciona" rotulo="como-funciona-titulo" className="scroll-mt-16">
+            <CabecalhoSecao id="como-funciona-titulo" eyebrow={s.como_funciona.eyebrow} titulo={s.como_funciona.titulo} texto={s.como_funciona.texto} />
+            <DoisCaminhos parceiro={s.como_funciona.itens} grupo={s.como_funciona.itens_grupo} />
+          </Bloco>
         )}
 
-        {s.catalogo.visivel && (
-          <Faixa>
-            <Secao eyebrow={s.catalogo.eyebrow} titulo={s.catalogo.titulo} texto={s.catalogo.texto}>
-              <NumerosCatalogo resumo={cfg?.resumo} nota={s.catalogo.nota} />
-            </Secao>
-          </Faixa>
-        )}
-
-        {s.acessos.visivel && (
-          <Secao eyebrow={s.acessos.eyebrow} titulo={s.acessos.titulo} texto={s.acessos.texto}>
-            <QuadroAcessos />
-          </Secao>
-        )}
-
+        {/* 5. Benefícios */}
         {s.beneficios.visivel && (
-          <Faixa>
-            <Secao eyebrow={s.beneficios.eyebrow} titulo={s.beneficios.titulo}>
-              <div className="space-y-12 sm:space-y-16">
-                {s.beneficios.itens.map((b, i) => {
-                  const Icone = ICONES_BENEFICIO[i] ?? Sparkles;
+          <Bloco rotulo="beneficios-titulo">
+            <CabecalhoSecao id="beneficios-titulo" eyebrow={s.beneficios.eyebrow} titulo={s.beneficios.titulo} texto={s.beneficios.texto} />
+            <Beneficios itens={s.beneficios.itens} fotos={FOTOS_BENEFICIO} />
+          </Bloco>
+        )}
+
+        {/* 6. O que cada um recebe, com o recibo */}
+        {s.incluido.visivel && (
+          <Bloco rotulo="incluido-titulo">
+            <CabecalhoSecao id="incluido-titulo" eyebrow={s.incluido.eyebrow} titulo={s.incluido.titulo} texto={s.incluido.texto} />
+            <Incluido cliente={s.incluido.itens} parceiro={s.incluido.itens_parceiro} valores={valores} frase={s.incluido.nota} />
+          </Bloco>
+        )}
+
+        {/* 7. Jornada paga e a comissão em cada formato */}
+        {s.jornada.visivel && (
+          <Bloco rotulo="jornada-titulo">
+            <CabecalhoSecao id="jornada-titulo" eyebrow={s.jornada.eyebrow} titulo={s.jornada.titulo} texto={s.jornada.texto} centro />
+            <JornadaPaga itens={s.jornada.itens} valores={valores} nota={s.jornada.nota} />
+          </Bloco>
+        )}
+
+        {/* 8. Resultados */}
+        {s.resultados.visivel && (
+          <Bloco rotulo="resultados-titulo">
+            <CabecalhoSecao id="resultados-titulo" eyebrow={s.resultados.eyebrow} titulo={s.resultados.titulo} texto={s.resultados.texto} />
+            <FaixaResultados cases={cases} />
+            {s.resultados.nota && <p className="mt-4 text-sm text-neutro-300">{s.resultados.nota}</p>}
+          </Bloco>
+        )}
+
+        {/* 9. Empresas do grupo */}
+        {s.grupo.visivel && grupo.length > 0 && (
+          <Bloco rotulo="grupo-titulo">
+            <CabecalhoSecao id="grupo-titulo" eyebrow={s.grupo.eyebrow} titulo={s.grupo.titulo} texto={s.grupo.texto} />
+            <CartoesGrupo empresas={grupo} />
+          </Bloco>
+        )}
+
+        {/* 10. Catálogo */}
+        {s.catalogo.visivel && (
+          <Bloco rotulo="catalogo-titulo">
+            <CabecalhoSecao id="catalogo-titulo" eyebrow={s.catalogo.eyebrow} titulo={s.catalogo.titulo} texto={s.catalogo.texto} />
+            <CatalogoAreas resumo={cfg?.resumo} nota={s.catalogo.nota} />
+          </Bloco>
+        )}
+
+        {/* 11. Evento */}
+        {s.evento.visivel && <FaixaEvento titulo={s.evento.titulo} texto={s.evento.texto} acao={botaoCadastro} />}
+
+        {/* 12. Perguntas */}
+        {s.perguntas.visivel && conteudo.perguntas.length > 0 && (
+          <Bloco rotulo="perguntas-titulo">
+            <CabecalhoSecao id="perguntas-titulo" eyebrow={s.perguntas.eyebrow} titulo={s.perguntas.titulo} />
+            <div className="mt-10"><ListaPerguntas perguntas={conteudo.perguntas} /></div>
+          </Bloco>
+        )}
+
+        {/* 13. Cadastro: promessas à esquerda (fixas ao rolar), formulário à direita */}
+        <div ref={formRef} id="cadastro" className="scroll-mt-16 border-t border-white/10">
+          <section aria-labelledby="cadastro-titulo" className="mx-auto grid w-full max-w-6xl gap-8 px-4 py-16 sm:px-6 sm:py-24 lg:grid-cols-[1fr_1.35fr] lg:gap-12">
+            <div className="min-w-0 lg:sticky lg:top-24 lg:self-start">
+              {s.cadastro.eyebrow && <p className="text-xs font-semibold uppercase tracking-[0.12em] text-menta-400">{s.cadastro.eyebrow}</p>}
+              <h2 id="cadastro-titulo" className="mt-2 text-balance break-words font-display text-[28px] font-extrabold leading-tight sm:text-[36px]">{s.cadastro.titulo}</h2>
+              {s.cadastro.texto && <p className="mt-4 max-w-[52ch] text-neutro-100">{s.cadastro.texto}</p>}
+              {/* Celular: as promessas numa linha curta acima do formulário */}
+              <ul className="mt-5 flex flex-wrap gap-2 lg:hidden">
+                {s.cadastro.itens.map((t, i) => {
+                  const Icone = ICONES_CADASTRO[i] ?? ShieldCheck;
+                  return <li key={`${i}-${t.titulo}`} className="inline-flex items-center gap-1.5 rounded-full border border-white/10 px-3 py-1.5 text-xs text-neutro-100"><Icone className="h-3.5 w-3.5 text-menta-400" aria-hidden />{t.titulo}</li>;
+                })}
+              </ul>
+              <ul className="mt-8 hidden space-y-6 lg:block">
+                {s.cadastro.itens.map((t, i) => {
+                  const Icone = ICONES_CADASTRO[i] ?? ShieldCheck;
                   return (
-                    <div key={`${i}-${b.titulo}`} className="grid items-center gap-6 md:grid-cols-2 md:gap-12">
-                      <div className={`min-w-0 ${i % 2 === 1 ? "md:order-2" : ""}`}>
-                        <Icone className="h-6 w-6 text-menta-400" aria-hidden />
-                        <h3 className="mt-3 break-words text-[22px] font-semibold leading-snug sm:text-[28px]">{b.titulo}</h3>
-                        {b.texto && <p className="mt-3 max-w-[56ch] text-neutro-100">{b.texto}</p>}
-                      </div>
-                      {i < 3 && <div className={i % 2 === 1 ? "md:order-1" : ""}><VisualBeneficio posicao={i} /></div>}
-                    </div>
+                    <li key={`${i}-${t.titulo}`} className="flex items-start gap-4">
+                      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-menta-500/40 bg-menta-500/10"><Icone className="h-5 w-5 text-menta-400" aria-hidden /></span>
+                      <span><span className="block font-semibold">{t.titulo}</span>{t.texto && <span className="mt-0.5 block text-sm text-neutro-300">{t.texto}</span>}</span>
+                    </li>
                   );
                 })}
-              </div>
-            </Secao>
-          </Faixa>
-        )}
-
-        {s.faixa_meio.visivel && (
-          <FaixaEvento titulo={s.faixa_meio.titulo} texto={s.faixa_meio.texto} botao={s.faixa_meio.botao || fixoTexto} aoClicar={irParaCadastro} nota={s.faixa_meio.nota} />
-        )}
-
-        {s.incluido.visivel && (
-          <Secao eyebrow={s.incluido.eyebrow} titulo={s.incluido.titulo}>
-            <div className="grid gap-4 lg:grid-cols-2">
-              {([["Seu cliente recebe", s.incluido.itens], ["Você recebe", s.incluido.itens_parceiro]] as const).map(([t, lista]) => (
-                <div key={t} className="rounded-[14px] border border-white/10 bg-card p-6">
-                  <h3 className="text-lg font-semibold">{t}</h3>
-                  <ul className="mt-4 space-y-4">
-                    {lista.map((x, i) => (
-                      <li key={`${i}-${x.titulo}`} className="flex items-start gap-3">
-                        <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-menta-400" aria-hidden />
-                        <span className="min-w-0"><span className="block break-words font-semibold">{x.titulo}</span>{x.texto && <span className="text-sm text-neutro-300">{x.texto}</span>}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              ))}
-            </div>
-            {s.incluido.texto && <p className="mt-4 text-sm text-neutro-300">{s.incluido.texto}</p>}
-          </Secao>
-        )}
-
-        {s.jornada.visivel && (
-          <Secao eyebrow={s.jornada.eyebrow} titulo={s.jornada.titulo} texto={s.jornada.texto}>
-            <JornadaConsultoria itens={s.jornada.itens} nota={s.jornada.nota} />
-          </Secao>
-        )}
-
-        {s.niveis.visivel && (
-          <Faixa>
-            <Secao eyebrow={s.niveis.eyebrow} titulo={s.niveis.titulo} texto={s.niveis.texto}>
-              <ol className="grid gap-4 md:grid-cols-3">
-                {s.niveis.itens.map((n, i) => (
-                  <li key={`${i}-${n.titulo}`} className="min-w-0 rounded-[14px] border border-white/10 bg-card p-5">
-                    {CODIGO_NIVEL[n.titulo]
-                      ? <SeloNivel tipo="comercial" nivel={CODIGO_NIVEL[n.titulo]} className="text-sm" />
-                      : <p className="font-semibold">{n.titulo}</p>}
-                    {n.texto && <p className="mt-3 text-sm text-neutro-100">{n.texto}</p>}
-                  </li>
-                ))}
-              </ol>
-            </Secao>
-          </Faixa>
-        )}
-
-        {s.valor.visivel && (
-          <Secao eyebrow={s.valor.eyebrow} titulo={s.valor.titulo} texto={s.valor.texto}>
-            <QuadroValorHub paraQuem="Pro seu cliente" valores={valores} perfil={vars.perfil_reuniao}
-              vantagens={s.valor.itens.map((v) => v.titulo)} destaque={s.valor.nota || undefined} />
-          </Secao>
-        )}
-
-        {s.cases.visivel && cases.itens.length > 0 && (
-          <div className="border-t border-white/10">
-            <Secao eyebrow={s.cases.eyebrow} titulo={s.cases.titulo} texto={s.cases.texto}>
-              <QuadroCases cases={cases} nota={s.cases.nota} />
-            </Secao>
-          </div>
-        )}
-
-        {s.depoimentos.visivel && <SecaoDepoimentos eyebrow={s.depoimentos.eyebrow} titulo={s.depoimentos.titulo} />}
-
-        {s.comparacao.visivel && (
-          <Faixa>
-            <Secao eyebrow={s.comparacao.eyebrow} titulo={s.comparacao.titulo}>
-              <TabelaComparacao legenda="Comparação entre vender sem o programa e vender com a consultoria incluída do Wise Partners"
-                colunas={["Sem o programa", "Com o Wise Partners"]} marcas={[false, true]} linhas={s.comparacao.itens}
-                custo={{ rotulo: "Custo a mais pra você", valores: ["Nenhum", "Nenhum"] }} />
-            </Secao>
-          </Faixa>
-        )}
-
-        {s.perguntas.visivel && perguntas.length > 0 && (
-          <Secao eyebrow={s.perguntas.eyebrow} titulo={s.perguntas.titulo}>
-            <ListaPerguntas perguntas={perguntas} />
-          </Secao>
-        )}
-
-        {/* Fechamento: frase, cadastro e garantias */}
-        <div ref={formRef} id="cadastro" className="scroll-mt-16 border-t border-white/10">
-          <section className="mx-auto w-full max-w-6xl px-4 py-14 sm:px-6 sm:py-20">
-            {s.cadastro.eyebrow && <p className="text-xs font-semibold uppercase tracking-[0.12em] text-menta-400">{s.cadastro.eyebrow}</p>}
-            <h2 className="mt-2 max-w-3xl text-balance break-words font-display text-[28px] font-extrabold leading-tight sm:text-[36px]">{s.cadastro.titulo}</h2>
-            <p className="mt-4 max-w-[62ch] text-neutro-100">{s.cadastro.texto}</p>
-            <div className="mt-8 grid gap-8 lg:grid-cols-[1fr_1.4fr] lg:items-start">
-              <ul className="space-y-3 text-sm text-neutro-100 lg:pt-2">
-                {s.cadastro.itens.map((t, i) => (
-                  <li key={`${i}-${t.titulo}`} className="flex items-start gap-2"><CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-menta-400" aria-hidden />{t.titulo}</li>
-                ))}
               </ul>
-              <div className="min-w-0 rounded-[14px] border border-white/10 bg-card p-5 sm:p-6">
-                {isError && !cfg ? (
-                  <div className="space-y-3 text-sm" role="alert">
-                    <p className="font-semibold">Não conseguimos abrir o cadastro agora.</p>
-                    <p className="text-neutro-300">Pode ser a conexão. Tente de novo em instantes.</p>
-                    <Button variant="outline" onClick={() => refetch()}>Tentar de novo</Button>
-                  </div>
-                ) : (
-                  <FormularioCadastro empresasGrupo={grupo} categorias={cfg?.categorias ?? []} botao={s.cadastro.botao}
-                    pagina={c?.pagina ?? "parceiros"} interessesIniciais={c ? [...c.interesses] : undefined} />
-                )}
-              </div>
             </div>
-
+            <div className="min-w-0 rounded-[18px] border border-white/10 bg-card p-5 sm:p-7">
+              {isError && !cfg ? (
+                <div className="space-y-3 text-sm" role="alert">
+                  <p className="font-semibold">Não conseguimos abrir o cadastro agora.</p>
+                  <p className="text-neutro-300">Pode ser a conexão. Tente de novo em instantes.</p>
+                  <Button variant="outline" onClick={() => refetch()}>Tentar de novo</Button>
+                </div>
+              ) : (
+                <FormularioCadastro empresasGrupo={grupo} categorias={cfg?.categorias ?? []} botao={s.cadastro.botao}
+                  pagina={c?.pagina ?? "parceiros"} interessesIniciais={c ? [...c.interesses] : undefined} />
+              )}
+            </div>
           </section>
         </div>
       </main>
 
-      <footer ref={fimRef} className="border-t border-white/10">
+      <footer ref={fimRef} className="relative z-[1] border-t border-white/10 pb-20 sm:pb-0">
         <div className="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-6 text-xs text-neutro-300 sm:flex-row sm:items-center sm:justify-between sm:px-6">
-          <p>Wise Partners · Wise Makers, empresa do Grupo Tríade · Maringá, Paraná</p>
-          <nav className="flex flex-wrap gap-x-4 gap-y-2" aria-label="Documentos">
-            <Link to="/comunidade/termo" className="hover:text-foreground">Termo de uso</Link>
-            <Link to="/parceiros/termo" className="hover:text-foreground">Termos de serviço</Link>
-            <Link to="/parceiros/privacidade" className="hover:text-foreground">Política de privacidade</Link>
-            <Link to="/login" className="hover:text-foreground">Entrar no portal</Link>
+          <p>Wise Partners, programa da Wise Makers, empresa do Grupo Tríade. Maringá, Paraná.</p>
+          <nav className="flex flex-wrap items-center gap-x-4 gap-y-1" aria-label="Documentos">
+            <Link to="/comunidade/termo" className="inline-flex min-h-11 items-center hover:text-foreground">Termo de uso</Link>
+            <Link to="/parceiros/termo" className="inline-flex min-h-11 items-center hover:text-foreground">Termos de serviço</Link>
+            <Link to="/parceiros/privacidade" className="inline-flex min-h-11 items-center hover:text-foreground">Política de privacidade</Link>
+            <BotaoPausa pausado={aurora.pausada} aoAlternar={aurora.alternar} rotulo="o fundo animado" className="-ml-3 motion-reduce:hidden" />
           </nav>
         </div>
       </footer>
 
+      <AvisoConsentimento ativo={!!cfg?.publicada && !!(cfg.pixel_meta_id || cfg.ga4_id)} aoAceitar={() => setMedir(true)} />
       <BarraFixa visivel={barraVisivel} texto={fixoTexto} aoClicar={irParaCadastro} />
     </div>
   );

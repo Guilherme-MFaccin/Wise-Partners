@@ -1,48 +1,48 @@
 # Graph Report - wise-partners  (2026-12-17)
 
 ## Corpus Check
-- 538 files · ~684,850 words
+- 541 files · ~688,109 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 12 file(s) not represented in the graph (top: (none) 4, .bat 3, .command 2)
 
 ## Summary
-- 4904 nodes · 20106 edges · 179 communities (146 shown, 33 thin omitted)
-- Extraction: 98% EXTRACTED · 2% INFERRED · 0% AMBIGUOUS · INFERRED: 408 edges (avg confidence: 0.85)
+- 4947 nodes · 20209 edges · 178 communities (142 shown, 36 thin omitted)
+- Extraction: 98% EXTRACTED · 2% INFERRED · 0% AMBIGUOUS · INFERRED: 409 edges (avg confidence: 0.85)
 - Token cost: 751,460 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `c3920688`
+- Built from commit: `10a60b66`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
 ## Community Hubs (Navigation)
 - react
-- FilaParceiros.tsx
+- ListaParceiros.tsx
 - FormularioCadastro.tsx
 - Resultados.tsx
-- 20261023000004_regras.sql
+- data
 - WhatsAppEmpresa.tsx
 - useAuth
-- Cabecalho
+- useAuth
 - tarefas/Visoes.tsx
 - consultoria/dados.ts
 - public.parceiros
 - Testes e ajuda
 - Button
 - Rotas do App
-- QuadroOportunidades.tsx
+- QuadroRfp.tsx
 - public.perfis
 - AceitarTermos.tsx
 - public.contrapartidas
 - tema.ts
 - Pedido.tsx
 - 20261106000024_landing_clientes.sql
-- empresa/dados.ts
+- lib/formato.ts
 - AbaDiagnostico.tsx
-- AutoavaliacaoTela.tsx
+- semTravessao
 - RegistroContatoDialog
 - package.json
-- oportunidades/dados.ts
+- Oportunidade.tsx
 - public
 - LandingParceiros.tsx
 - Diagnóstico de UX por tela
@@ -50,26 +50,26 @@
 - Campos do editor de páginas
 - ok
 - Ferramentas de desenvolvimento
-- useAuth
+- SelectContent
 - gestao/formato.ts
 - formulario.ts
 - index.mjs
-- cn
+- ParceiroLayout.tsx
 - formacao/dados.ts
 - Briefing técnico da v1
 - gerar-plano/index.ts
 - Playbook do programa
-- public.indicacoes
+- 20261023000004_regras.sql
 - relatorio-semanal/index.ts
 - 20261024000015_gestao_resultado.sql
-- landing/Blocos.tsx
+- PlayerYT
 - Detalhe.tsx
 - termos-servico-2026-12-13.md
 - cadastro-parceiro/index.ts
 - Plano.tsx
 - whatsapp-robo/index.ts
 - Configuração do TypeScript (app)
-- toastErro
+- Pilula
 - public.pedidos_rfp
 - catalogo/dados.ts
 - leitura.ts
@@ -88,11 +88,11 @@
 - ai-gateway/index.ts
 - catalogo/dados.ts
 - Deploy e dados de demonstração
-- useAuth
+- Rfp.tsx
 - Configuração do TypeScript (node)
 - Regras de interface do CLAUDE.md
 - Níveis e ICP (instruções)
-- ConhecerWise.tsx
+- ErroCarga
 - Configuração do TypeScript (base)
 - Sistema de design e tokens
 - Tarefas da v1 e alertas
@@ -105,7 +105,7 @@
 - termos-servico-2026-12-07.md
 - Scripts do package.json
 - app/Tarefas.tsx
-- Campanhas.tsx
+- AbaOnboarding.tsx
 - diagnostico.ts
 - Indicação protegida (RPC)
 - Resultado do canal e custos (RPC)
@@ -113,7 +113,7 @@
 - Servidores MCP
 - toastErro
 - chart.tsx
-- Pilula
+- app/Comunicados.tsx
 - badge.tsx
 - API do banco e migrações v2
 - Cruzamento e banco local
@@ -129,8 +129,8 @@
 - oggOpus.ts
 - Script de testes do banco
 - Bolha.tsx
-- MinhaEmpresa.tsx
-- calculadoras.ts
+- cn
+- AutoavaliacaoTela.tsx
 - 3. Módulos
 - Documentos internos
 - Robô do WhatsApp do Portal Wise Partners
@@ -140,47 +140,45 @@
 - readai-webhook/index.ts
 - tailwindcss
 - Wise Hub: inventário para trazer ao portal
-- CalculadoraTela.tsx
-- Comissoes.tsx
-- public.empresas_grupo
+- 20261024000010_custos_esforco.sql
+- rotulos.ts
+- public.categorias
 - 20261211000068_hub_integrado.sql
-- Ferramentas.tsx
+- ok
 - mensagens/dados.ts
 - ajustes_20261206b.sql
 - ajustes_20261206.sql
 - niveis_etapas_20261206.sql
-- Estado
+- Organizar.tsx
 - DocumentoPdf
 - dadosV2.ts
-- ContratoPadrao.tsx
-- Leitor.tsx
+- FilaParceiros.tsx
+- react-router-dom
 - 20261128000041_paginas_campanhas.sql
 - PorEmpresa.tsx
-- vite
+- FormularioCadastro.tsx
 - seed_demo.sql
-- oportunidades/Funil.tsx
+- public.cumpre_nivel
 - AuthCtx
 - GestaoRoteiros.tsx
-- 20261130000046_base_ativa_proposta_indicacoes_resultados.sql
-- TrocarSenha.tsx
-- portal/dados.ts
-- EditarFicha
-- Regras.tsx
-- parceiro/Inicio.tsx
-- parceiro/Capacitacao.tsx
-- Segmentado
-- Oportunidade
-- roteiroMatriz.test.ts
-- ModeloProcessos.tsx
+- 20261024000012_onboarding_capacitacao.sql
+- Conversas.tsx
+- fotoPadrao.ts
+- 20261120000029_paginas_editaveis.sql
+- Carregando
+- InicioInterno
+- Redirecionar.tsx
+- FaixaVerComo
+- AuthProvider
 
 ## God Nodes (most connected - your core abstractions)
-1. `cn()` - 436 edges
+1. `cn()` - 444 edges
 2. `Button` - 400 edges
 3. `public.parceiros` - 286 edges
 4. `toastErro()` - 280 edges
 5. `useAuth()` - 219 edges
-6. `react` - 200 edges
-7. `lucide-react` - 187 edges
+6. `react` - 201 edges
+7. `lucide-react` - 188 edges
 8. `Input` - 180 edges
 9. `public.perfis` - 174 edges
 10. `ErroCarga()` - 173 edges
@@ -214,167 +212,167 @@
 - **Ciclo de vida do nivel do parceiro** — specs_002_evolucao_metodo_octo_spec_scorecard_entrada, specs_002_evolucao_metodo_octo_spec_nivel_por_resultado, specs_002_evolucao_metodo_octo_spec_revisao_trimestral, specs_002_evolucao_metodo_octo_spec_rebaixamento_nunca_automatico, specs_002_evolucao_metodo_octo_spec_desligamento [INFERRED 0.85]
 - **Telas que abrem como lista ou grade sem as camadas de painel (heroi, apoio, grafico, acao)** — docs_ux_diagnostico_partes_a1_painel_parceiros_ficha_painel_sem_hierarquia, docs_ux_diagnostico_partes_a1_painel_parceiros_ficha_funil_sem_grafico, docs_ux_diagnostico_partes_a2_indicacoes_comissoes_baseativa_atividades_config_indicacoes_sem_camadas, docs_ux_diagnostico_partes_a2_indicacoes_comissoes_baseativa_atividades_config_atividades_sem_graficos, docs_ux_diagnostico_partes_a1_painel_parceiros_ficha_cinco_camadas_wise_dashboards [INFERRED 0.85]
 
-## Communities (179 total, 33 thin omitted)
+## Communities (178 total, 36 thin omitted)
 
 ### Community 0 - "react"
-Cohesion: 0.06
-Nodes (99): lucide-react, react, sonner, @tanstack/react-query, Ciclo, Encontro, MOTIVOS_NAO_REALIZADO, Situacao (+91 more)
+Cohesion: 0.07
+Nodes (75): lucide-react, react, sonner, @supabase/supabase-js, @tanstack/react-query, Ciclo, ItemFila, Proposta (+67 more)
 
-### Community 1 - "FilaParceiros.tsx"
-Cohesion: 0.09
-Nodes (43): ListaCertificados(), Cadastro, copiar(), data(), FilaParceiros(), abrirAprovacao(), INTERESSE, linkWhats() (+35 more)
+### Community 1 - "ListaParceiros.tsx"
+Cohesion: 0.14
+Nodes (27): copiar(), data(), FilaParceiros(), abrirAprovacao(), mudar(), linkWhats(), perfilDe(), primeiroNome() (+19 more)
 
 ### Community 2 - "FormularioCadastro.tsx"
-Cohesion: 0.08
-Nodes (37): Campo(), Etapas(), FormularioCadastro(), avancar(), enviar(), focarErro(), irPara(), Opcao() (+29 more)
+Cohesion: 0.06
+Nodes (36): LINHAS_ACESSO, Marca(), PERFIS_ACESSO, QuadroAcessos(), CABECALHOS, capturarOrigem(), CHAVE, CHAVES_ORIGEM (+28 more)
 
 ### Community 3 - "Resultados.tsx"
 Cohesion: 0.13
 Nodes (23): moedaCurta(), numeroCurto(), Etapa, Funil(), HEROI, Indicador, Interacao(), intervalo() (+15 more)
 
-### Community 4 - "20261023000004_regras.sql"
-Cohesion: 0.06
-Nodes (40): campos_categoria_chave, public.campos_categoria, public.parceiro_campos, public.calcular_status(), public.is_etapa_perda(), public.nivel_sugerido(), public.notificar_parceiro(), public.parceiro_assinado() (+32 more)
+### Community 4 - "data"
+Cohesion: 0.07
+Nodes (72): SeloStatus(), GrupoAtalho, Item(), abrirArquivo(), Categoria, etapaPerda(), nomePerfil(), ParceiroCategoria (+64 more)
 
 ### Community 5 - "WhatsAppEmpresa.tsx"
 Cohesion: 0.15
-Nodes (27): BotaoSecao(), casaBusca(), emGrupos(), ListaLateral(), NavegacaoSecoes(), normalizarBusca(), ordenarSecoes(), Secao (+19 more)
+Nodes (26): BotaoSecao(), casaBusca(), emGrupos(), ListaLateral(), NavegacaoSecoes(), normalizarBusca(), ordenarSecoes(), Secao (+18 more)
 
 ### Community 6 - "useAuth"
 Cohesion: 0.14
-Nodes (23): Certificado, HORAS_NOVA_TENTATIVA, liberaNovaTentativaEm(), Modulo, Pergunta, Progresso, Tentativa, Trilha (+15 more)
+Nodes (29): baixarCertificadoPdf(), Certificado, HORAS_NOVA_TENTATIVA, liberaNovaTentativaEm(), Modulo, Pergunta, Progresso, Tentativa (+21 more)
 
-### Community 7 - "Cabecalho"
-Cohesion: 0.13
-Nodes (40): Cabecalho(), mesAtual(), ordemTarefas(), useAtualizarTarefa(), useDadosEmpresa(), useMarcaAtual(), usePlanosEmpresa(), useResumoEmpresa() (+32 more)
+### Community 7 - "useAuth"
+Cohesion: 0.07
+Nodes (69): Avaliacao, DadosEmpresaZ, diasAte(), donoDe(), mesAtual(), MESES, MudancaTarefa, NovaTarefa (+61 more)
 
 ### Community 8 - "tarefas/Visoes.tsx"
-Cohesion: 0.19
-Nodes (19): aberta(), diasAte(), iniciais(), rotuloPrioridade(), rotuloStatus(), Arrastavel(), Avatar(), Bandeira() (+11 more)
+Cohesion: 0.14
+Nodes (24): aberta(), diasAte(), iniciais(), Pessoa, PRIORIDADES, rotuloPrioridade(), rotuloStatus(), Tarefa (+16 more)
 
 ### Community 9 - "consultoria/dados.ts"
 Cohesion: 0.09
-Nodes (24): AbaPlano(), Gerando(), BlocoRoteiro, blocoSchema, CamposDiagnostico, chamarGerarPlano(), ChavePrompt, CHAVES_PROMPT (+16 more)
+Nodes (33): AbaPlano(), ConferenciaCard(), Gerando(), Publicado(), Rascunho(), BlocoRoteiro, blocoSchema, CamposDiagnostico (+25 more)
 
 ### Community 10 - "public.parceiros"
-Cohesion: 0.04
-Nodes (101): public.catalogo_contrapartidas, public.niveis, public.pacotes, ciclo_ativo_por_parceiro, parceiros_cnpj_unico, public.base_ativa_encontros, public.ciclos_base_ativa, public.contratos_gerados (+93 more)
+Cohesion: 0.03
+Nodes (108): public.catalogo_contrapartidas, public.niveis, public.pacotes, ciclo_ativo_por_parceiro, parceiros_cnpj_unico, public.ciclos_base_ativa, public.parceiros, public.parceiros_instrumento (+100 more)
 
 ### Community 11 - "Testes e ajuda"
 Cohesion: 0.06
 Nodes (59): vitest, copiar(), P, pool, prepararDados(), Q, transacao(), U (+51 more)
 
 ### Community 12 - "Button"
-Cohesion: 0.06
-Nodes (154): EventoFinalDialog(), FilaItem(), AdicionarBaseAtiva(), PublicarDialog(), ModuloDialog(), nomeDoCaminho(), PerguntaDialog(), TrilhaDialog() (+146 more)
+Cohesion: 0.09
+Nodes (85): CicloCard(), EventoFinalDialog(), FilaItem(), AdicionarBaseAtiva(), PropostasBaseAtiva(), usePropostasBaseAtiva(), PublicarDialog(), PerguntaDialog() (+77 more)
 
 ### Community 13 - "Rotas do App"
-Cohesion: 0.05
-Nodes (65): App(), BaseAtiva, Capacitacao, Certificado, ClientesGrupo, Comissoes, Comunicados, Conta (+57 more)
+Cohesion: 0.06
+Nodes (65): App(), BaseAtiva, Campanhas, Capacitacao, Certificado, ClientesGrupo, Comissoes, Comunicados (+57 more)
 
-### Community 14 - "QuadroOportunidades.tsx"
+### Community 14 - "QuadroRfp.tsx"
 Cohesion: 0.14
-Nodes (18): useGruposDasEmpresas(), diasNaEtapa(), Etapa, ETAPAS_ABERTAS_DO_FUNIL, Funil, FUNIL_DO_SENTIDO, NOME_ETAPA, Oportunidade (+10 more)
+Nodes (32): useGruposDasEmpresas(), diasNaEtapaRfp(), EtapaRfp, ETAPAS_RFP, ETAPAS_RFP_ABERTAS, nomeCliente(), tarefasAbertasRfp(), tituloPedido() (+24 more)
 
 ### Community 15 - "public.perfis"
-Cohesion: 0.03
-Nodes (86): public.config(), public.config_int(), public.configuracoes, public.feriados, public.is_admin(), public.is_consultor(), public.is_dia_util(), public.is_diretor() (+78 more)
+Cohesion: 0.04
+Nodes (61): public.config(), public.config_int(), public.feriados, public.is_admin(), public.is_consultor(), public.is_dia_util(), public.is_diretor(), public.is_financeiro() (+53 more)
 
 ### Community 16 - "AceitarTermos.tsx"
-Cohesion: 0.19
+Cohesion: 0.20
 Nodes (18): TextoLegal(), AceitarTermos(), aceitarAgora(), ContratoAnterior(), baixar(), RegistroAceite(), AceiteTermos, CHAVE_TERMOS (+10 more)
 
 ### Community 17 - "public.contrapartidas"
-Cohesion: 0.06
-Nodes (81): public.etapas_funil, public.tipos_atividade, public.atividades, public.comprovacoes, public.contrapartidas, public.pontos_contato, public.propostas_ficha, public.proximos_passos (+73 more)
+Cohesion: 0.07
+Nodes (86): public.configuracoes, public.empresas_grupo, public.etapas_funil, public.tipos_atividade, public.atividades, public.comprovacoes, public.contrapartidas, public.documentos (+78 more)
 
 ### Community 18 - "tema.ts"
 Cohesion: 0.21
 Nodes (14): OPCOES, SeletorAparencia(), Toaster(), ToasterProps, aplicarTema(), areaComTema(), definirPreferencia(), lerPreferencia() (+6 more)
 
 ### Community 19 - "Pedido.tsx"
-Cohesion: 0.06
-Nodes (60): AJUDA_ETAPA_RFP, Andamento, ContatoCliente, DadosParticipante, EmpresaOpcao, EtapaRfp, ETAPAS_RFP, ETAPAS_RFP_ABERTAS (+52 more)
+Cohesion: 0.08
+Nodes (41): AJUDA_ETAPA_RFP, Andamento, ContatoCliente, DadosParticipante, EmpresaOpcao, HistoricoRfp, MarcoAndamento, NOME_ETAPA_RFP (+33 more)
 
 ### Community 20 - "20261106000024_landing_clientes.sql"
-Cohesion: 0.13
-Nodes (13): public.definir_acesso_usuario_parceiro(), public.abrir_desligamento_inadequacao(), public.cadastrar_cliente_parceiro(), public.config_landing_cliente, public.definir_logo_parceiro(), public.garantir_link_cliente(), public.links_cliente, public.registrar_diagnostico_cliente() (+5 more)
+Cohesion: 0.11
+Nodes (14): public.definir_acesso_usuario_parceiro(), public.abrir_desligamento_inadequacao(), public.cadastrar_cliente_parceiro(), public.config_landing_cliente, public.definir_logo_parceiro(), public.garantir_link_cliente(), public.links_cliente, public.registrar_diagnostico_cliente() (+6 more)
 
-### Community 21 - "empresa/dados.ts"
+### Community 21 - "lib/formato.ts"
 Cohesion: 0.09
-Nodes (35): Avaliacao, DadosEmpresa, DadosEmpresaZ, diaMes(), diasAte(), donoDe(), MESES, MudancaTarefa (+27 more)
+Nodes (46): ComissaoItem(), Dado(), ESTADOS_TODOS, estadosPermitidosFinanceiro(), ROTULO_PARCELA, SELECT_COMISSAO, SeloEstado(), AtualizacaoPendente() (+38 more)
 
 ### Community 22 - "AbaDiagnostico.tsx"
-Cohesion: 0.19
-Nodes (19): AbaDiagnostico(), Bloco(), blocoCompleto(), contarPalavras(), DadosNoPortal(), DadosRecebidos(), Estado, EstadoSalvamento() (+11 more)
-
-### Community 23 - "AutoavaliacaoTela.tsx"
 Cohesion: 0.14
-Nodes (20): AutoavaliacaoTela(), Fluxo(), Moldura(), Perguntas(), ResultadoCartao(), tomNivel(), Visto, calculadoraPorTipo() (+12 more)
+Nodes (21): AbaDiagnostico(), Bloco(), blocoCompleto(), contarPalavras(), DadosNoPortal(), DadosRecebidos(), Estado, EstadoSalvamento() (+13 more)
+
+### Community 23 - "semTravessao"
+Cohesion: 0.18
+Nodes (25): enviar(), Autoavaliacao, AutoavaliacaoDialog(), Destino, EtapaDialog(), CartaoTrilhaGestao(), ordenarRestante(), TrilhaDialog() (+17 more)
 
 ### Community 24 - "RegistroContatoDialog"
-Cohesion: 0.15
-Nodes (18): ACEITOS_IA, ehDocx(), ehTexto(), ImportarArquivo(), LeituraContato, lerContatoComIA(), Lista(), RespostaLeitura (+10 more)
+Cohesion: 0.16
+Nodes (20): ACEITOS_IA, ehDocx(), ehTexto(), ImportarArquivo(), LeituraContato, lerContatoComIA(), Lista(), RespostaLeitura (+12 more)
 
 ### Community 25 - "package.json"
 Cohesion: 0.04
-Nodes (68): dependencies, class-variance-authority@^0.7.1, clsx@^2.1.1, cmdk@^1.1.1, date-fns@^4.4.0, @dnd-kit/core@6.3.1, docxtemplater@^3.71.1, lucide-react@^1.61.0 (+60 more)
+Nodes (67): dependencies, clsx@^2.1.1, cmdk@^1.1.1, date-fns@^4.4.0, @dnd-kit/core@6.3.1, docxtemplater@^3.71.1, lucide-react@^1.61.0, ogg-opus-decoder@^1.7.5 (+59 more)
 
-### Community 26 - "oportunidades/dados.ts"
-Cohesion: 0.10
-Nodes (21): Anexo, CadastroLink, ConversaLigada, DatasLead, ETAPAS_DO_FUNIL, ETAPAS_TODAS, Ficha, FichaRegistro (+13 more)
+### Community 26 - "Oportunidade.tsx"
+Cohesion: 0.06
+Nodes (65): avisosAcompanhamento(), MAX_MENSAGENS, MIN_MENSAGENS, GrupoDoLeadDialog(), Anexo, CadastroLink, clienteEsperando(), ConversaLigada (+57 more)
 
 ### Community 27 - "public"
-Cohesion: 0.05
-Nodes (83): public.comissoes, public.notificacoes, public.sincronizar_comissoes(), public.chamar_rotina(), public.config_num(), public._planilha_custos(), public.registrar_atividade_auto(), public.relatorio_semanal_v2() (+75 more)
+Cohesion: 0.04
+Nodes (95): public.convites, public.aprovacoes, public.contatos, public.parceiro_contatos, public.registrar_indicacao(), public.trg_ciclo_base_ativa(), public.chamar_rotina(), public.config_num() (+87 more)
 
 ### Community 28 - "LandingParceiros.tsx"
-Cohesion: 0.11
-Nodes (34): FaixaEvento(), FaixaLogos(), QuadroCases(), QuadroValorHub(), Secao(), SecaoDepoimentos(), CartaoEmpresaGrupo(), LINHAS_ACESSO (+26 more)
+Cohesion: 0.06
+Nodes (68): ApiYT, CAPA_VIDEO, CAPAS_YOUTUBE, CartaoDepoimento(), CASOS, Depoimento, DEPOIMENTOS, FaixaEvento() (+60 more)
 
 ### Community 29 - "Diagnóstico de UX por tela"
 Cohesion: 0.06
 Nodes (14): A1 Avaliacao de design: Painel, Parceiros e Ficha do parceiro, Botao flutuante Registrar contato cobre conteudo no celular, Cinco camadas de painel (skill wise-dashboards), Metodo: heuristicas de Nielsen, carga cognitiva e personas (Impeccable critique A), A2 Avaliacao A: Indicacoes, Comissoes, Base Ativa, Atividades e Configuracoes, Problemas comuns C1 a C8 (kit nao usado, estados genericos, rotulos, color-scheme, botao flutuante, URL, calculo no componente), A3 Portal do parceiro (Inicio, Indicacoes) e pagina publica de RFP, Persona: dono da empresa parceira no celular (Casey, Jordan, Sam, Riley) (+6 more)
 
 ### Community 30 - "Mensagens.tsx"
-Cohesion: 0.10
-Nodes (32): Item, SeloRobo(), situacaoRobo(), useConversas(), useMensagensDoGrupo(), useModoRapido(), useNomesDoTime(), usePedirHistorico() (+24 more)
+Cohesion: 0.09
+Nodes (41): Item, SeloRobo(), Convite(), CriarGrupoDialog(), useEmpresa(), useFotoPadrao(), linkAssinado(), situacaoRobo() (+33 more)
 
 ### Community 31 - "Campos do editor de páginas"
-Cohesion: 0.06
-Nodes (38): FAIXAS_FATURAMENTO, Bloco, BlocoCliente, BlocoParceiros, BlocoPronto, BLOCOS_CLIENTE, BLOCOS_PARCEIROS, CampoLista (+30 more)
+Cohesion: 0.07
+Nodes (36): Bloco, BlocoCliente, BlocoParceiros, BlocoPronto, BLOCOS_CLIENTE, BLOCOS_PARCEIROS, CampoLista, CAMPOS_LISTA (+28 more)
 
 ### Community 32 - "ok"
-Cohesion: 0.12
-Nodes (33): useAvaliacoes(), useAutoavaliacoesGestao(), Contagem(), DadosDoLead(), AcessoClienteLead, agrupar(), ArquivoPedido, BUCKET_DADOS (+25 more)
+Cohesion: 0.13
+Nodes (33): AbaCliente(), AcessoPortal(), Contagem(), DadosDoLead(), AcessoClienteLead, agrupar(), ArquivoPedido, BUCKET_DADOS (+25 more)
 
 ### Community 33 - "Ferramentas de desenvolvimento"
-Cohesion: 0.06
-Nodes (36): devDependencies, autoprefixer@^10.6.1, eslint@^9.39.5, @eslint/js@^9.39.5, eslint-plugin-react-hooks@^5.2.0, eslint-plugin-react-refresh@^0.5.7, globals@^17.13.0, jsdom@^29.1.1 (+28 more)
+Cohesion: 0.05
+Nodes (40): devDependencies, autoprefixer@^10.6.1, eslint@^9.39.5, @eslint/js@^9.39.5, eslint-plugin-react-hooks@^5.2.0, eslint-plugin-react-refresh@^0.5.7, globals@^17.13.0, jsdom@^29.1.1 (+32 more)
 
-### Community 34 - "useAuth"
-Cohesion: 0.06
-Nodes (77): PropostasBaseAtiva(), usePropostasBaseAtiva(), abrirArquivoTrilha(), BUCKET_TRILHAS, Certificado, lista(), Modulo, Pergunta (+69 more)
+### Community 34 - "SelectContent"
+Cohesion: 0.08
+Nodes (55): Encontro, EncontroLinha(), MOTIVOS_NAO_REALIZADO, Situacao, situacaoDe(), SituacaoSelo(), abrirArquivoTrilha(), BUCKET_TRILHAS (+47 more)
 
 ### Community 35 - "gestao/formato.ts"
 Cohesion: 0.06
-Nodes (54): PessoaInterna, rotuloTrimestre(), trimestreDe(), trimestresProximos(), useConfiguracao(), usePessoasInternas(), CHAVES_LISTA, COLUNAS_CSV (+46 more)
+Nodes (55): rotuloTrimestre(), CHAVES_LISTA, COLUNAS_CSV, dias(), exportarPlanilhaCsv(), horas(), LinhaPlanilha, meses() (+47 more)
 
 ### Community 36 - "formulario.ts"
 Cohesion: 0.08
-Nodes (36): Logo(), EsqueletoPagina(), PaginaAviso(), Bloco, Campo, Check, Formulario, Passo (+28 more)
+Nodes (34): CampoCliente(), EsqueletoPagina(), PaginaAviso(), Topo(), useCabecalhoPagina(), Bloco, Campo, Check (+26 more)
 
 ### Community 37 - "index.mjs"
 Cohesion: 0.05
 Nodes (70): baixar(), conteudoDaMidia(), dadosArquivo(), ehGrupo(), ehParticular(), executar(), jidDaConversa(), jidDoNumero() (+62 more)
 
-### Community 38 - "cn"
+### Community 38 - "ParceiroLayout.tsx"
 Cohesion: 0.05
-Nodes (67): CartaoEmpresa(), CartaoOferta(), Condicao(), FichaEmpresa(), FiltroCategorias(), local(), usePedidosAbertos(), PainelAvisos() (+59 more)
+Nodes (75): CartaoEmpresa(), CartaoOferta(), Condicao(), FichaEmpresa(), local(), usePedidosAbertos(), PainelAvisos(), CadastroCompleto (+67 more)
 
 ### Community 39 - "formacao/dados.ts"
 Cohesion: 0.07
-Nodes (78): react-router-dom, Chips(), AulasImersao(), TrilhaPlano(), BUCKET_FORMACAO, caminhoNoBucket(), CertificadoFormacao, Conteudo (+70 more)
+Nodes (77): Vazio(), AulasImersao(), BUCKET_FORMACAO, caminhoNoBucket(), CertificadoFormacao, Conteudo, duracao(), ehSemPermissao() (+69 more)
 
 ### Community 40 - "Briefing técnico da v1"
 Cohesion: 0.13
@@ -388,9 +386,9 @@ Nodes (28): catalogo(), chamar(), Cliente, Conf, conferir(), dataBr(), emSegundo
 Cohesion: 0.13
 Nodes (23): Capacidade 12 horas por mes, Dois pilares prateleira RFP e Base Ativa, Pacotes C B A (instrucoes), Atribuicao de lead primeiro contato registrado, Base Ativa 12 semanas 6 encontros, Capacidade e agenda de terca, Carteira atual e classificacao preliminar, Certificados e materiais (+15 more)
 
-### Community 43 - "public.indicacoes"
+### Community 43 - "20261023000004_regras.sql"
 Cohesion: 0.04
-Nodes (76): public.criterios_icp, public.clientes, public.eventos_rfp, public.indicacoes, public.paginas_rfp, public.pedido_rfp_opcoes, t_upd, public.confirmar_atualizacao_indicacao() (+68 more)
+Nodes (61): public.criterios_icp, public.base_ativa_encontros, on_auth_user_created, public.atualizar_estado_comissao(), public.calcular_status(), public.confirmar_atualizacao_indicacao(), public.is_etapa_perda(), public.nivel_sugerido() (+53 more)
 
 ### Community 44 - "relatorio-semanal/index.ts"
 Cohesion: 0.19
@@ -398,15 +396,15 @@ Nodes (19): TABELAS, PAPEIS, BENEF, GRUPOS, enviarEmail(), layoutEmail(), listaH
 
 ### Community 45 - "20261024000015_gestao_resultado.sql"
 Cohesion: 0.07
-Nodes (36): public.atualizar_estado_comissao(), public.concluir_acao_wise(), public.trg_comprovacao_prazo(), public.avaliacoes_maturidade, public.comunicado_leituras, public.comunicados, public.definir_fase(), public.enviar_comunicado() (+28 more)
+Nodes (33): public.avaliacoes_maturidade, public.comunicado_leituras, public.comunicados, public.definir_fase(), public.enviar_comunicado(), public.enviar_pesquisa_trimestral(), public.fase_programa, public.marcar_comunicado_lido() (+25 more)
 
-### Community 46 - "landing/Blocos.tsx"
-Cohesion: 0.10
-Nodes (20): ApiYT, CAPA_VIDEO, CAPAS_YOUTUBE, carregarApiYT(), CartaoDepoimento(), CASOS, CLIENTES, Depoimento (+12 more)
+### Community 46 - "PlayerYT"
+Cohesion: 0.20
+Nodes (5): carregarApiYT(), PlayerYT, semLegenda(), VideoYoutube(), assistir()
 
 ### Community 47 - "Detalhe.tsx"
-Cohesion: 0.16
-Nodes (21): Comentario, FAIXAS_PRAZO, GRUPOS_REGRA, ItemChecklist, Pessoa, Prioridade, PRIORIDADES, Status (+13 more)
+Cohesion: 0.15
+Nodes (24): CapaEmpresa(), Comentario, FAIXAS_PRAZO, GRUPOS_REGRA, ItemChecklist, Prioridade, Status, STATUS (+16 more)
 
 ### Community 48 - "termos-servico-2026-12-13.md"
 Cohesion: 0.11
@@ -417,8 +415,8 @@ Cohesion: 0.12
 Nodes (26): enviar(), lista(), SEM_CACHE, texto(), eventoMeta(), SEM_CACHE, sha256(), texto() (+18 more)
 
 ### Community 50 - "Plano.tsx"
-Cohesion: 0.10
-Nodes (41): PlanoResumo, Alertas(), Arquitetura(), BarrasSensibilidade, Bloco(), Cartao(), ComoUsar(), DadosAusentes() (+33 more)
+Cohesion: 0.12
+Nodes (45): diaMes(), PlanoResumo, Alertas(), Arquitetura(), BarrasSensibilidade, Bloco(), Cartao(), ComoUsar() (+37 more)
 
 ### Community 51 - "whatsapp-robo/index.ts"
 Cohesion: 0.18
@@ -428,17 +426,17 @@ Nodes (9): arquivoDaFoto(), Corpo, EXT, Grupo, limpo(), Membro, Mensagem, Midia 
 Cohesion: 0.10
 Nodes (20): compilerOptions, allowImportingTsExtensions, baseUrl, isolatedModules, jsx, lib, module, moduleDetection (+12 more)
 
-### Community 53 - "toastErro"
-Cohesion: 0.05
-Nodes (60): CicloCard(), EncontroLinha(), situacaoDe(), SituacaoSelo(), contatoDoPedido(), useApagarOferta(), useMarcarPedido(), confirmarAprovacao() (+52 more)
+### Community 53 - "Pilula"
+Cohesion: 0.20
+Nodes (15): Tentativa, useProgressoTrilha(), GrupoParceiro, Pessoa, ProgressoTrilha(), contatoDoPedido(), useMarcarPedido(), usePedidos() (+7 more)
 
 ### Community 54 - "public.pedidos_rfp"
-Cohesion: 0.11
-Nodes (28): public.pedidos_rfp, public.pode_gerir_pedido(), pedidos_rfp_cliente, pedidos_rfp_etapa, public.rfp_da_empresa(), public.rfp_do_portal(), public.rfp_historico, public.rfp_participantes (+20 more)
+Cohesion: 0.08
+Nodes (39): public.eventos_rfp, public.paginas_rfp, public.pedido_rfp_opcoes, public.pedidos_rfp, t_upd, public.assinados_na_categoria(), public.meus_rfps(), public.pode_gerir_pedido() (+31 more)
 
 ### Community 55 - "catalogo/dados.ts"
-Cohesion: 0.11
-Nodes (18): PParceiroComunidade, AcessoComunidade, ESTADOS_OFERTA, NivelComunidade, Oferta, OfertaCatalogo, OfertaPerfil, Pedido (+10 more)
+Cohesion: 0.13
+Nodes (20): EmpresaCatalogo, VAZIA, AcessoComunidade, ESTADOS_OFERTA, NivelComunidade, Oferta, OfertaCatalogo, OfertaPerfil (+12 more)
 
 ### Community 56 - "leitura.ts"
 Cohesion: 0.08
@@ -453,20 +451,20 @@ Cohesion: 0.15
 Nodes (5): q(), slug(), js(), lit(), main()
 
 ### Community 59 - "BotaoGrupo.tsx"
-Cohesion: 0.13
-Nodes (27): BotaoGrupo(), ConteudoGrupoDoLead(), CriarGrupoLead(), LeadDoGrupo, LigarConversa(), linkConversa(), numeroBR(), useAposLigar() (+19 more)
+Cohesion: 0.15
+Nodes (20): BotaoGrupo(), ConteudoGrupoDoLead(), CriarGrupoLead(), LeadDoGrupo, LigarConversa(), linkConversa(), numeroBR(), useAposLigar() (+12 more)
 
 ### Community 60 - "Empresas.tsx"
-Cohesion: 0.23
-Nodes (13): EmpresaArea, useEmpresasArea(), atividadeDe(), Empresas(), Linha(), ORDEM_USO, Origem, ORIGEM_ROTULO (+5 more)
+Cohesion: 0.13
+Nodes (23): Chips(), EmpresaArea, useEmpresasArea(), useCadastrosForaDoFunil(), useFunil(), useLevarAoFunil(), atividadeDe(), Empresas() (+15 more)
 
 ### Community 61 - "Instruções do projeto e contratos"
 Cohesion: 0.16
 Nodes (12): Geracao de contratos docxtemplater e PDF, Abordagem e mensagens, Comissao 40 por cento primeira mensalidade, Entregas tipicas por parceiro, Identidade visual verde menta, Papel do assistente do programa por parceiro, Funil Wise Partners etapas e campos, Mensagens padrao e regras de abordagem (+4 more)
 
 ### Community 62 - "LandingCliente.tsx"
-Cohesion: 0.13
-Nodes (35): Cabeca(), CAIXA, CampoCliente(), Citacao(), Depoimentos(), Fala, FALAS, FALAS_MOMENTO (+27 more)
+Cohesion: 0.11
+Nodes (37): CLIENTES, QuadroValorHub(), Cabeca(), CAIXA, Citacao(), Depoimentos(), Fala, FALAS (+29 more)
 
 ### Community 63 - "Constituição e princípios"
 Cohesion: 0.18
@@ -497,16 +495,16 @@ Cohesion: 0.18
 Nodes (8): Anexo, chamarProvedor(), curto, ESQUEMAS, PAPEIS, Pedido, Tarefa, textoDoPdf()
 
 ### Community 70 - "catalogo/dados.ts"
-Cohesion: 0.14
-Nodes (23): PCatalogo, ParceiroComunidade, useAcessoHub(), useComunidadeParceiros(), useMapaCategorias(), Fato(), PaginaEmpresa(), Secao() (+15 more)
+Cohesion: 0.15
+Nodes (21): ParceiroComunidade, useAcessoHub(), useComunidadeParceiros(), useMapaCategorias(), Fato(), PaginaEmpresa(), Secao(), SeloNivelComunidade() (+13 more)
 
 ### Community 71 - "Deploy e dados de demonstração"
 Cohesion: 0.22
 Nodes (13): Dados de demonstracao so por seed_demo.sql (excecao: contas Ver como), Deploy provisorio e historico de publicacoes, Beneficios por nivel (migracao 40, fim da hierarquia de pacotes), Contas de demonstracao do Ver como (marca demonstracao, migracao 39), Proposta comercial: comissao da Wise por tipo de venda (pontual 6%, continuo 40%), Infraestrutura: Supabase (banco, auth, functions) e Netlify (site estatico), Comissao de 40% da primeira mensalidade, sem repasse minimo, Arquitetura de informacao do portal (+5 more)
 
-### Community 72 - "useAuth"
-Cohesion: 0.09
-Nodes (33): AvisoSenhaProvisoria(), foiAdiada(), AbasDaSecao(), AppLayout(), BarraUsuario(), BotaoRegistro(), Estrutura(), Navegacao() (+25 more)
+### Community 72 - "Rfp.tsx"
+Cohesion: 0.15
+Nodes (25): PedidoDoCliente, SituacaoParticipante, ChaveMarco, diaMes(), diaMesHora(), ENCERRADAS, EstadoMarco, Marco (+17 more)
 
 ### Community 73 - "Configuração do TypeScript (node)"
 Cohesion: 0.15
@@ -520,9 +518,9 @@ Nodes (12): CLAUDE.md (instrucoes do projeto), Kit de componentes e vitrine (src
 Cohesion: 0.27
 Nodes (11): ICP da Wise Makers (instrucoes), Niveis Elite Premium Select (instrucoes), Status de atividade por nivel, Parceiro estrategico, Regua da Parceria Comercial Elite Premium Select, Resgate escalonado, Status de atividade, ICP da Wise Makers (+3 more)
 
-### Community 76 - "ConhecerWise.tsx"
-Cohesion: 0.17
-Nodes (13): Formacao, PConhecer, AulasWise(), Modulo, useAulasWise(), Formacao(), CASES, ConhecerWise() (+5 more)
+### Community 76 - "ErroCarga"
+Cohesion: 0.06
+Nodes (58): useComunidadeParceiro(), useMinhaPagina(), AulasWise(), Modulo, useAulasWise(), Cabecalho(), ErroCarga(), useTermosVigentes() (+50 more)
 
 ### Community 77 - "Configuração do TypeScript (base)"
 Cohesion: 0.17
@@ -557,8 +555,8 @@ Cohesion: 0.20
 Nodes (7): acoes_wise separada de contrapartidas, Tabela atividades_custo (custo fora de atividades), Correcao de seguranca de config() e config_int, Plano de acoes conjuntas nos dois sentidos, Catalogo de atividades por esforco (Apendice N), Custo-hora (remuneracao / 220 x fator de encargos), Custos do canal e esforco por atividade
 
 ### Community 85 - "certificado.ts"
-Cohesion: 0.13
-Nodes (20): baixarCertificado(), BORDA, buscar(), CINZA, DadosCertificado, desenhar(), ESCURO, FontesCertificado (+12 more)
+Cohesion: 0.08
+Nodes (32): pdf-lib@^1.17.1, @pdf-lib/fontkit@^1.1.1, pdf-lib, @pdf-lib/fontkit, baixarCertificado(), BORDA, buscar(), CINZA (+24 more)
 
 ### Community 86 - "termos-servico-2026-12-07.md"
 Cohesion: 0.11
@@ -569,16 +567,16 @@ Cohesion: 0.22
 Nodes (9): scripts, build, build:dev, dev, lint, preview, test, test:db (+1 more)
 
 ### Community 88 - "app/Tarefas.tsx"
-Cohesion: 0.14
-Nodes (17): faixaPrazo(), useAtualizarTarefa(), usePessoas(), useTarefas(), Calendario(), Grupo, Agrupar, AGRUPAR (+9 more)
+Cohesion: 0.16
+Nodes (14): faixaPrazo(), usePessoas(), useTarefas(), Calendario(), Agrupar, AGRUPAR, BlocoFiltro(), Filtros (+6 more)
 
-### Community 89 - "Campanhas.tsx"
-Cohesion: 0.26
-Nodes (13): Campanhas, Anuncio, BotaoCopiar(), Campanhas(), CartaoPagina(), fracao(), num(), Numero() (+5 more)
+### Community 89 - "AbaOnboarding.tsx"
+Cohesion: 0.12
+Nodes (20): ComunicadoDialog(), Form, Grupo(), inicial(), Opcao(), nomeNivelRecorte(), isAssinado(), Contato (+12 more)
 
 ### Community 90 - "diagnostico.ts"
-Cohesion: 0.19
-Nodes (20): Barras(), MatrizEditor(), Notas(), ResultadoMatrizCard(), valida(), useReavaliar(), MatrizDialog(), AFIRMACOES (+12 more)
+Cohesion: 0.23
+Nodes (18): Barras(), MatrizEditor(), Notas(), ResultadoMatrizCard(), valida(), AFIRMACOES, ChaveCriterio, ChavePilar (+10 more)
 
 ### Community 91 - "Indicação protegida (RPC)"
 Cohesion: 0.36
@@ -597,20 +595,20 @@ Cohesion: 0.38
 Nodes (6): npx, chrome-devtools, context7, playwright, @playwright/mcp, @upstash/context7-mcp
 
 ### Community 95 - "toastErro"
-Cohesion: 0.03
-Nodes (202): CampoDef, CampoValor(), valorCampoTexto(), SeloStatus(), Item(), QualidadeSla(), Item(), abrirArquivo() (+194 more)
+Cohesion: 0.05
+Nodes (113): CampoDef, CampoValor(), valorCampoTexto(), calcularNivelSugerido(), CFG, invalidarParceiro(), leInterno(), lista() (+105 more)
 
 ### Community 96 - "chart.tsx"
 Cohesion: 0.14
 Nodes (22): recharts@^2.15.4, recharts, BarrasSensibilidade(), configLinha, configRadar, configSensibilidade, LinhaEvolucao(), RadarPilares() (+14 more)
 
-### Community 97 - "Pilula"
-Cohesion: 0.09
-Nodes (70): enviar(), Pilula(), useComunicados(), ConferenciaCard(), Publicado(), Rascunho(), Acompanhamentos(), useEnviarAcompanhamento() (+62 more)
+### Community 97 - "app/Comunicados.tsx"
+Cohesion: 0.14
+Nodes (39): ListaCertificados(), useComunicados(), Acompanhamentos(), useAcompanhamentos(), useEnviarAcompanhamento(), usePularAcompanhamento(), useSalvarTextoAcompanhamento(), ItemWise() (+31 more)
 
 ### Community 98 - "badge.tsx"
-Cohesion: 0.67
-Nodes (3): Badge(), BadgeProps, badgeVariants
+Cohesion: 0.40
+Nodes (5): class-variance-authority@^0.7.1, class-variance-authority, Badge(), BadgeProps, badgeVariants
 
 ### Community 99 - "API do banco e migrações v2"
 Cohesion: 0.33
@@ -641,32 +639,32 @@ Cohesion: 0.50
 Nodes (5): painel_v2(), sugerir_fase(), painel_pessoal() (RPC), Carteira e metas por pessoa, Fase do programa (experimentacao, tracao, crescimento, otimizacao), Painel por etapa da jornada e indicadores, Pesquisa trimestral de satisfacao e NPS
 
 ### Community 107 - "rfp/dados.ts"
-Cohesion: 0.06
-Nodes (35): Bloco(), BlocoConsultor(), CartaoParceiro(), ConteudoPaginaRfp(), Categoria, EventoRfp, OpcaoComNome, SituacaoCategoria (+27 more)
+Cohesion: 0.08
+Nodes (31): Logo(), Bloco(), BlocoConsultor(), CartaoParceiro(), ConteudoPaginaRfp(), AVISO_PADRAO, BlocoPublico, CAMPOS_FICHA (+23 more)
 
 ### Community 108 - "20261204000052_whatsapp_grupos_wise_partners.sql"
 Cohesion: 0.50
 Nodes (3): public._parceiro_do_grupo(), public.trg_whatsapp_grupo_auto(), t_whatsapp_grupo_auto
 
 ### Community 109 - "contrato.ts"
-Cohesion: 0.09
-Nodes (36): carregarModelo(), doPortal(), ModeloCarregado, Bloco, Campo, CAMPOS_QUADRO, camposVisiveis(), cx() (+28 more)
+Cohesion: 0.11
+Nodes (25): Bloco, Campo, CAMPOS_QUADRO, camposVisiveis(), cx(), DadosQuadro, dataBr(), decodificar() (+17 more)
 
 ### Community 110 - "oggOpus.ts"
-Cohesion: 0.15
-Nodes (20): RFC-6716, Compositor(), formatoGravacao(), prepararAudio(), useGravador(), LIMITE_ARQUIVO, SituacaoRobo, tipoDoArquivo() (+12 more)
+Cohesion: 0.26
+Nodes (11): RFC-6716, amostrasOpus(), cabecalhoOpus(), CONTEINERES, crcOgg(), ID, lerVint(), lerWebm() (+3 more)
 
 ### Community 112 - "Bolha.tsx"
 Cohesion: 0.20
 Nodes (20): ehOgg(), EXT, linkBaixar(), metade(), nomeArquivo(), oggParaWav(), tocaOgg(), wav() (+12 more)
 
-### Community 113 - "MinhaEmpresa.tsx"
-Cohesion: 0.14
-Nodes (23): AvatarEmpresa(), CapaEmpresa(), MarcaAtual, CartaoParceria(), DuplaDeLogos(), hrefSite(), CartaoConsultor(), ConsultorContato (+15 more)
+### Community 113 - "cn"
+Cohesion: 0.11
+Nodes (35): AvatarEmpresa(), FiltroCategorias(), DadosEmpresa, MarcaAtual, CartaoParceria(), DuplaDeLogos(), hrefSite(), CartaoConsultor() (+27 more)
 
-### Community 114 - "calculadoras.ts"
-Cohesion: 0.10
-Nodes (23): Calculadora, CALCULADORAS, Campo, capacidadeProspeccao, Cenario, custoImprodutividade, dependenciaDono, dinheiro() (+15 more)
+### Community 114 - "AutoavaliacaoTela.tsx"
+Cohesion: 0.06
+Nodes (71): AutoavaliacaoTela(), Fluxo(), Moldura(), Perguntas(), ResultadoCartao(), tomNivel(), Visto, Calculadora (+63 more)
 
 ### Community 115 - "3. Módulos"
 Cohesion: 0.10
@@ -677,16 +675,16 @@ Cohesion: 0.33
 Nodes (5): Atualizar o robô, Desligar ou trocar de número, Instalar (uma vez), No dia a dia, Robô do WhatsApp do Portal Wise Partners
 
 ### Community 131 - "EditorPlano.tsx"
-Cohesion: 0.38
-Nodes (13): Alterar, BotaoRemover(), Campo(), EditorPlano(), LinhaAcao(), ListaTextos(), MensagensRascunho(), Mes() (+5 more)
+Cohesion: 0.20
+Nodes (23): AbaContrato(), baixarDoStorage(), ContratoAssinado(), anexar(), dadosIniciais(), Quadro(), gerar(), salvarQuadro() (+15 more)
 
 ### Community 132 - "gerar-plano/regras.ts"
 Cohesion: 0.18
 Nodes (16): ACOES, AULA, brl(), Check, diaUtil(), F, iso(), Modelo (+8 more)
 
 ### Community 133 - "marca.ts"
-Cohesion: 0.16
-Nodes (20): MarcaAtual, useMarcaDoPortal(), salvar(), ajustar(), aplicarCores(), BRANCO, canais(), contraste() (+12 more)
+Cohesion: 0.20
+Nodes (16): ajustar(), aplicarCores(), BRANCO, canais(), contraste(), corValida(), hexParaRgb(), hsl() (+8 more)
 
 ### Community 134 - "readai-webhook/index.ts"
 Cohesion: 0.31
@@ -700,105 +698,89 @@ Nodes (6): tailwindcss-animate@^1.0.7, tailwindcss@^3.4.19, @tailwindcss/typogra
 Cohesion: 0.14
 Nodes (13): Calculadoras, Conteúdos (aulas, cases, materiais e ferramentas), Curso: Imersão Wise Makers, Diagnóstico de maturidade comercial, Diagnósticos, Insights Rápidos (26 vídeos do Instagram), Iscas (páginas de captura), Links de acesso e atendimento (+5 more)
 
-### Community 138 - "CalculadoraTela.tsx"
-Cohesion: 0.27
-Nodes (14): entradasPadrao(), entradasSalvas(), resultadoParaSalvar(), CalculadoraTela(), gravar(), reabrir(), HistoricoCalculos(), useSalvarCalculo() (+6 more)
+### Community 138 - "20261024000010_custos_esforco.sql"
+Cohesion: 0.13
+Nodes (18): public.config_int(), public.custo_hora_em(), public.custos_diretos, public.custos_diretos_expandidos(), public.remuneracoes, public.trg_atividade_custo(), public.trg_atividade_custo_depois(), public.trg_perfil_remuneracao() (+10 more)
 
-### Community 139 - "Comissoes.tsx"
-Cohesion: 0.08
-Nodes (45): ComissaoItem(), Dado(), Comissao, ESTADOS_TODOS, estadosPermitidosFinanceiro(), ROTULO_PARCELA, SELECT_COMISSAO, somar() (+37 more)
+### Community 139 - "rotulos.ts"
+Cohesion: 0.05
+Nodes (48): Comunicado, Leitura, Recorte, recorteVazio(), resumoRecorte(), TIPOS_COMUNICADO, useLeituras(), Filtro (+40 more)
 
-### Community 140 - "public.empresas_grupo"
-Cohesion: 0.07
-Nodes (57): public.categorias, public.convites, public.empresas_grupo, parceiro_uma_principal, public.aprovacoes, public.contatos, public.parceiro_categorias, public.parceiro_contatos (+49 more)
+### Community 140 - "public.categorias"
+Cohesion: 0.09
+Nodes (31): campos_categoria_chave, public.campos_categoria, public.categorias, parceiro_uma_principal, public.parceiro_campos, public.parceiro_categorias, public.revisar_proposta_ficha(), public.rfp_candidatos() (+23 more)
 
 ### Community 141 - "20261211000068_hub_integrado.sql"
 Cohesion: 0.03
-Nodes (98): public.quadros_identificacao, public.cadastros_cliente, contratos_aceites_parceiro, public.contrato_aceitar(), public.contrato_do_parceiro(), public._contrato_montar(), public.contrato_salvar_dados(), public.contratos_aceites (+90 more)
+Nodes (119): public.indicacoes, public.cadastros_cliente, public.sincronizar_tarefas(), public.tarefa_comentarios, public.tarefas, public.tarefas_sync, public.trg_tarefa(), t_tarefa (+111 more)
 
-### Community 142 - "Ferramentas.tsx"
-Cohesion: 0.23
-Nodes (14): CalculoSalvo, RespostaSalva, textoNota(), useAutoavaliacoes(), useCalculos(), useEscopo(), useRespostas(), EsqueletoCartoes() (+6 more)
+### Community 142 - "ok"
+Cohesion: 0.12
+Nodes (19): PessoaInterna, trimestreDe(), trimestresProximos(), useConfiguracao(), usePessoasInternas(), useAvaliacoes(), useReavaliar(), useAutoavaliacoesGestao() (+11 more)
 
 ### Community 143 - "mensagens/dados.ts"
-Cohesion: 0.10
-Nodes (24): ConvidarContatos(), ContatoConvite, ConversaDaEmpresa, Encontrada, Envio, GrupoMensagens, guardarFotoGerada(), linkAssinado() (+16 more)
+Cohesion: 0.11
+Nodes (26): Compositor(), formatoGravacao(), prepararAudio(), useGravador(), ConvidarContatos(), ContatoConvite, Envio, GrupoMensagens (+18 more)
 
-### Community 150 - "Estado"
-Cohesion: 0.40
-Nodes (5): qrcode@^1.5.4, qrcode, CodigoQr(), Estado(), recente()
+### Community 150 - "Organizar.tsx"
+Cohesion: 0.17
+Nodes (21): Conversa, Encontrada, telefone(), useAposOrganizar(), useLigarEncontrada(), useLigarOportunidade(), useMarcar(), useParticipantes() (+13 more)
 
 ### Community 154 - "dadosV2.ts"
-Cohesion: 0.11
-Nodes (17): ACAO_MARCOS, AcaoWise, CumpreNivel, DESCRICAO_MARCOS, GrupoNivel, Leitura, Marco, MarcoConfig (+9 more)
+Cohesion: 0.10
+Nodes (18): AbaOnboarding(), ACAO_MARCOS, AcaoWise, CumpreNivel, DESCRICAO_MARCOS, GrupoNivel, Leitura, Marco (+10 more)
 
-### Community 155 - "ContratoPadrao.tsx"
-Cohesion: 0.15
-Nodes (12): pdf-lib@^1.17.1, @pdf-lib/fontkit@^1.1.1, pdf-lib, @pdf-lib/fontkit, A4, buscar(), CINZA, ESCURO (+4 more)
+### Community 155 - "FilaParceiros.tsx"
+Cohesion: 0.14
+Nodes (17): Cadastro, confirmarAprovacao(), INTERESSE, Modo, NA_FILA, Perfil, senhaProvisoria(), SITUACAO (+9 more)
 
-### Community 156 - "Leitor.tsx"
-Cohesion: 0.41
-Nodes (11): ancora(), ComMarcadores(), ehTitulo(), inicioDoCorpo(), LeitorContrato(), limpar(), nomeClausula(), Paragrafo() (+3 more)
+### Community 156 - "react-router-dom"
+Cohesion: 0.14
+Nodes (27): react-router-dom, Segmentado(), Visoes(), ancora(), ComMarcadores(), ehTitulo(), inicioDoCorpo(), LeitorContrato() (+19 more)
 
 ### Community 157 - "20261128000041_paginas_campanhas.sql"
 Cohesion: 0.57
 Nodes (7): public.atualizar_visita(), public.entrar_fila_pagina(), public.metricas_campanhas(), public.metricas_paginas(), public.paginas_publicas, public.registrar_visita(), public.visitas_pagina
 
 ### Community 158 - "PorEmpresa.tsx"
-Cohesion: 0.21
-Nodes (14): ContatoDaEmpresa, Conversa, EmpresaMensagens, useEmpresasMensagens(), FotoGrupo(), iniciais(), Empresa(), Linha() (+6 more)
+Cohesion: 0.23
+Nodes (13): ContatoDaEmpresa, EmpresaMensagens, useEmpresasMensagens(), FotoGrupo(), iniciais(), Empresa(), Linha(), ListaEmpresas() (+5 more)
 
-### Community 159 - "vite"
-Cohesion: 0.29
-Nodes (4): vite@^5.4.21, @vitejs/plugin-react-swc@^3.11.0, vite, @vitejs/plugin-react-swc
+### Community 159 - "FormularioCadastro.tsx"
+Cohesion: 0.18
+Nodes (15): Campo(), COMO_CONHECEU, ETAPAS, Etapas(), Form, FormularioCadastro(), avancar(), enviar() (+7 more)
 
-### Community 162 - "oportunidades/Funil.tsx"
-Cohesion: 0.26
-Nodes (12): clienteEsperando(), SENTIDO_DO_FUNIL, tarefasAbertas(), useCadastrosForaDoFunil(), useFunil(), useLevarAoFunil(), ColunaCadastros(), Filtro (+4 more)
+### Community 162 - "public.cumpre_nivel"
+Cohesion: 0.22
+Nodes (6): public.cumpre_nivel(), public.resultado_nivel(), public.trg_parceiros_carteira_nivel(), public.verificar_subida_nivel(), t_parceiros_carteira_nivel, public.cumpre_nivel()
 
 ### Community 165 - "GestaoRoteiros.tsx"
-Cohesion: 0.33
-Nodes (11): minutosDoRoteiro(), useAtivarRoteiro(), useRoteiros(), useSalvarRoteiro(), validarRoteiro(), Edicao, EditorJson(), GestaoRoteiros() (+3 more)
+Cohesion: 0.18
+Nodes (16): minutosDoRoteiro(), useAtivarRoteiro(), useRoteiros(), useSalvarRoteiro(), validarRoteiro(), Edicao, EditorJson(), GestaoRoteiros() (+8 more)
 
-### Community 166 - "20261130000046_base_ativa_proposta_indicacoes_resultados.sql"
-Cohesion: 0.33
-Nodes (5): ciclo_ativo_por_parceiro, public.trg_ciclo_proposta(), public.trg_reuniao_diagnostico(), t_ciclo_proposta, t_reuniao_diagnostico
+### Community 166 - "20261024000012_onboarding_capacitacao.sql"
+Cohesion: 0.08
+Nodes (32): public.certificados, public.concluir_modulo(), public.corrigir_teste(), public.pessoas_certificadas(), public.publicar_trilha(), public.responsavel_certificado(), public.trg_perfil_certificados(), public.trg_trilha_parceiro() (+24 more)
 
-### Community 167 - "TrocarSenha.tsx"
-Cohesion: 0.24
-Nodes (16): JanelaNovaSenha(), salvar(), CampoSenha(), CamposNovaSenha(), FormTrocarSenha(), salvar(), TrocarSenha(), definirManterConectado() (+8 more)
+### Community 167 - "Conversas.tsx"
+Cohesion: 0.36
+Nodes (11): ConversaPendente, haQuanto(), Conversas(), participantesDe(), Pendente, Pendentes(), ReadAi(), Solicitacoes() (+3 more)
 
-### Community 169 - "portal/dados.ts"
-Cohesion: 0.17
-Nodes (7): CAMPOS_META_CONTRAPARTIDA, MetaDaContrapartida, Contrapartida, MeuParceiro, MeuRfp, useMeusRfps(), useMinhasContrapartidas()
+### Community 169 - "fotoPadrao.ts"
+Cohesion: 0.53
+Nodes (5): carregar(), gerarFotoPadrao(), iniciaisDe(), MARCA, retangulo()
 
-### Community 170 - "EditarFicha"
-Cohesion: 0.22
-Nodes (11): linhas(), partes(), useFicha(), useSalvarFicha(), Bloco(), EditarFicha(), gravar(), FichaCliente() (+3 more)
+### Community 170 - "20261120000029_paginas_editaveis.sql"
+Cohesion: 0.83
+Nodes (3): public.cases_resultado, public.resumo_cases(), t_upd
 
-### Community 171 - "Regras.tsx"
-Cohesion: 0.44
-Nodes (9): SeloNivel(), useMeuParceiro(), useMeuNivel(), nomeNivel(), Caminho(), Numero(), Ponto(), REGRAS (+1 more)
+### Community 171 - "Carregando"
+Cohesion: 0.15
+Nodes (25): Carregando(), CORES_NIVEL, SeloNivel(), Tom, TOM_ESTADO, TOM_STATUS, TONS, useMeuParceiro() (+17 more)
 
-### Community 172 - "parceiro/Inicio.tsx"
-Cohesion: 0.38
-Nodes (9): useTermosParceiro(), useEtapasOnboarding(), useTemRfp(), Contador(), Info(), Inicio(), InicioEmpresa, InicioParceiro() (+1 more)
-
-### Community 173 - "parceiro/Capacitacao.tsx"
-Cohesion: 0.57
-Nodes (7): baixarCertificadoPdf(), useProgresso(), useTrilhas(), Capacitacao(), CartaoTrilha(), Equipe(), ListaCertificados()
-
-### Community 175 - "Segmentado"
-Cohesion: 0.43
-Nodes (5): Segmentado(), usePrompts(), GestaoPrompts(), Aba, Roteiro()
-
-### Community 176 - "Oportunidade"
-Cohesion: 0.38
-Nodes (7): GrupoDoLeadDialog(), gruposDoLead(), useConversasDaOportunidade(), useOportunidade(), ConversasOportunidade(), Linha(), Oportunidade()
-
-### Community 178 - "ModeloProcessos.tsx"
-Cohesion: 0.50
-Nodes (4): ModeloProcessos, Documento, ModeloProcessos(), paginaCompleta()
+### Community 172 - "InicioInterno"
+Cohesion: 0.67
+Nodes (3): InicioInterno(), Tarefas, inicioInterno()
 
 ## Ambiguous Edges - Review These
 - `Fluxo de desligamento (inatividade e inadequacao)` → `Protecao da indicacao por 180 dias`  [AMBIGUOUS]
@@ -806,24 +788,24 @@ Nodes (4): ModeloProcessos, Documento, ModeloProcessos(), paginaCompleta()
 
 ## Knowledge Gaps
 - **60 isolated node(s):** `RFC-6716`, `DATABASE_URL`, `@playwright/mcp`, `@upstash/context7-mcp`, `Fluxo do parceiro no cruzamento (aceite, extrairDaPlanilha, Edge Function)` (+55 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 1115 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **33 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 1130 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **36 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `Button` connect `Button` to `react`, `FilaParceiros.tsx`, `FormularioCadastro.tsx`, `EditorPlano.tsx`, `WhatsAppEmpresa.tsx`, `useAuth`, `Cabecalho`, `tarefas/Visoes.tsx`, `consultoria/dados.ts`, `CalculadoraTela.tsx`, `Comissoes.tsx`, `Rotas do App`, `QuadroOportunidades.tsx`, `mensagens/dados.ts`, `AceitarTermos.tsx`, `empresa/dados.ts`, `AbaDiagnostico.tsx`, `AutoavaliacaoTela.tsx`, `RegistroContatoDialog`, `LandingParceiros.tsx`, `Mensagens.tsx`, `PorEmpresa.tsx`, `ok`, `useAuth`, `oportunidades/Funil.tsx`, `formulario.ts`, `GestaoRoteiros.tsx`, `cn`, `TrocarSenha.tsx`, `formacao/dados.ts`, `EditarFicha`, `parceiro/Inicio.tsx`, `parceiro/Capacitacao.tsx`, `landing/Blocos.tsx`, `Detalhe.tsx`, `Oportunidade`, `toastErro`, `BotaoGrupo.tsx`, `LandingCliente.tsx`, `catalogo/dados.ts`, `useAuth`, `ConhecerWise.tsx`, `app/Tarefas.tsx`, `Campanhas.tsx`, `diagnostico.ts`, `toastErro`, `Pilula`, `rfp/dados.ts`, `contrato.ts`, `oggOpus.ts`, `MinhaEmpresa.tsx`?**
-  _High betweenness centrality (0.065) - this node is a cross-community bridge._
+- **Why does `Button` connect `Button` to `react`, `ListaParceiros.tsx`, `EditorPlano.tsx`, `data`, `WhatsAppEmpresa.tsx`, `useAuth`, `useAuth`, `tarefas/Visoes.tsx`, `consultoria/dados.ts`, `rotulos.ts`, `QuadroRfp.tsx`, `mensagens/dados.ts`, `AceitarTermos.tsx`, `Pedido.tsx`, `lib/formato.ts`, `AbaDiagnostico.tsx`, `semTravessao`, `RegistroContatoDialog`, `Organizar.tsx`, `Oportunidade.tsx`, `FilaParceiros.tsx`, `LandingParceiros.tsx`, `dadosV2.ts`, `Mensagens.tsx`, `FormularioCadastro.tsx`, `ok`, `PorEmpresa.tsx`, `SelectContent`, `react-router-dom`, `formulario.ts`, `GestaoRoteiros.tsx`, `ParceiroLayout.tsx`, `formacao/dados.ts`, `Conversas.tsx`, `Carregando`, `FaixaVerComo`, `Detalhe.tsx`, `Pilula`, `catalogo/dados.ts`, `BotaoGrupo.tsx`, `Empresas.tsx`, `LandingCliente.tsx`, `catalogo/dados.ts`, `ErroCarga`, `app/Tarefas.tsx`, `AbaOnboarding.tsx`, `diagnostico.ts`, `toastErro`, `app/Comunicados.tsx`, `rfp/dados.ts`, `cn`, `AutoavaliacaoTela.tsx`?**
+  _High betweenness centrality (0.072) - this node is a cross-community bridge._
 - **Are the 97 inferred relationships involving `toastErro()` (e.g. with `CicloCard()` and `EventoFinalDialog()`) actually correct?**
   _`toastErro()` has 97 INFERRED edges - model-reasoned connections that need verification._
 - **What connects `RFC-6716`, `DATABASE_URL`, `@playwright/mcp` to the rest of the system?**
   _60 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `react` be split into smaller, more focused modules?**
-  _Cohesion score 0.06028541594152454 - nodes in this community are weakly interconnected._
-- **Why does `cn()` connect `cn` to `react`, `FilaParceiros.tsx`, `FormularioCadastro.tsx`, `EditorPlano.tsx`, `Resultados.tsx`, `WhatsAppEmpresa.tsx`, `marca.ts`, `Cabecalho`, `tarefas/Visoes.tsx`, `consultoria/dados.ts`, `CalculadoraTela.tsx`, `Comissoes.tsx`, `Button`, `QuadroOportunidades.tsx`, `AceitarTermos.tsx`, `tema.ts`, `Pedido.tsx`, `empresa/dados.ts`, `AbaDiagnostico.tsx`, `AutoavaliacaoTela.tsx`, `Estado`, `Leitor.tsx`, `LandingParceiros.tsx`, `PorEmpresa.tsx`, `Mensagens.tsx`, `ok`, `useAuth`, `gestao/formato.ts`, `formulario.ts`, `GestaoRoteiros.tsx`, `formacao/dados.ts`, `EditarFicha`, `Regras.tsx`, `Segmentado`, `Oportunidade`, `Plano.tsx`, `toastErro`, `BotaoGrupo.tsx`, `Empresas.tsx`, `LandingCliente.tsx`, `catalogo/dados.ts`, `useAuth`, `app/Tarefas.tsx`, `Campanhas.tsx`, `diagnostico.ts`, `toastErro`, `chart.tsx`, `Pilula`, `badge.tsx`, `Bolha.tsx`, `MinhaEmpresa.tsx`, `calculadoras.ts`?**
-  _High betweenness centrality (0.063) - this node is a cross-community bridge._
-- **Should `FilaParceiros.tsx` be split into smaller, more focused modules?**
-  _Cohesion score 0.09351432880844646 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.07004470938897168 - nodes in this community are weakly interconnected._
+- **Why does `cn()` connect `cn` to `react`, `ListaParceiros.tsx`, `EditorPlano.tsx`, `data`, `WhatsAppEmpresa.tsx`, `Resultados.tsx`, `useAuth`, `tarefas/Visoes.tsx`, `consultoria/dados.ts`, `rotulos.ts`, `Button`, `QuadroRfp.tsx`, `AceitarTermos.tsx`, `tema.ts`, `Pedido.tsx`, `lib/formato.ts`, `AbaDiagnostico.tsx`, `semTravessao`, `Organizar.tsx`, `RegistroContatoDialog`, `Oportunidade.tsx`, `dadosV2.ts`, `react-router-dom`, `LandingParceiros.tsx`, `PorEmpresa.tsx`, `FormularioCadastro.tsx`, `ok`, `Mensagens.tsx`, `SelectContent`, `gestao/formato.ts`, `FilaParceiros.tsx`, `GestaoRoteiros.tsx`, `ParceiroLayout.tsx`, `formacao/dados.ts`, `Conversas.tsx`, `formulario.ts`, `Carregando`, `Detalhe.tsx`, `Plano.tsx`, `Pilula`, `catalogo/dados.ts`, `BotaoGrupo.tsx`, `Empresas.tsx`, `LandingCliente.tsx`, `catalogo/dados.ts`, `Rfp.tsx`, `ErroCarga`, `app/Tarefas.tsx`, `AbaOnboarding.tsx`, `diagnostico.ts`, `toastErro`, `chart.tsx`, `app/Comunicados.tsx`, `badge.tsx`, `rfp/dados.ts`, `Bolha.tsx`, `AutoavaliacaoTela.tsx`?**
+  _High betweenness centrality (0.061) - this node is a cross-community bridge._
+- **Should `ListaParceiros.tsx` be split into smaller, more focused modules?**
+  _Cohesion score 0.1425287356321839 - nodes in this community are weakly interconnected._
 
 ### Low-confidence Hints
 _AMBIGUOUS edges — the extractor was unsure. Verify before acting on these._

@@ -15,7 +15,7 @@ export type LinkPergunta = { tipo: "site" | "instagram" | "youtube" | "whatsapp"
 export type Pergunta = { pergunta: string; resposta: string; links?: LinkPergunta[] };
 export const CAMPOS_TEXTO = ["eyebrow", "titulo", "texto", "botao", "nota"] as const;
 export type CampoTexto = (typeof CAMPOS_TEXTO)[number];
-export const CAMPOS_LISTA = ["itens", "itens_parceiro"] as const;
+export const CAMPOS_LISTA = ["itens", "itens_parceiro", "itens_grupo"] as const;
 export type CampoLista = (typeof CAMPOS_LISTA)[number];
 
 export type Bloco = { visivel?: boolean } & Partial<Record<CampoTexto, string>> & Partial<Record<CampoLista, Item[]>>;
@@ -46,11 +46,12 @@ export type Icp = { min_vendedores: number; faturamento_min: string | null };
 export type CaseResultado = { empresa: string; segmento: string; crescimento: number; periodo: string };
 export type ResumoCases = { itens: CaseResultado[]; quantidade: number; media: number | null };
 
-export const VALORES_PADRAO: Valores = { diagnostico: 2000, hub: 3000, total: 5000, preco_mes1: 4997, preco_mes1_tabela: 7000, preco_mes2: 4997, preco_continuidade: 3997,
-  // Regras: o avulso de 1 mês custa mais que a contínua de 4 encontros; 2 meses avulsos têm 10% sobre dois meses avulsos
-  // e nunca ficam abaixo de 2 meses da contínua de 4 encontros (14.397 contra 13.994)
-  preco_continuidade_4: 6997, preco_avulso_1m: 7997, preco_avulso_2m: 14397 };
-export const ICP_PADRAO: Icp = { min_vendedores: 3, faturamento_min: "250k_500k" };
+// Oferta de 17/12/2026: projeto de escopo fechado de 1 mês (4 sessões) ou de 2 meses, e projeto contínuo desde o primeiro mês,
+// quinzenal ou semanal. preco_mes1 e preco_avulso_1m são o projeto de 1 mês; preco_mes2 e preco_avulso_2m, o de 2 meses (total);
+// preco_continuidade é o contínuo quinzenal e preco_continuidade_4, o semanal.
+export const VALORES_PADRAO: Valores = { diagnostico: 2000, hub: 3000, total: 5000, preco_mes1: 8000, preco_mes1_tabela: 8000, preco_mes2: 14000, preco_continuidade: 4500,
+  preco_continuidade_4: 7500, preco_avulso_1m: 8000, preco_avulso_2m: 14000 };
+export const ICP_PADRAO: Icp = { min_vendedores: 2, faturamento_min: "300k_500k" };
 
 // Reserva só para o intervalo em que o site já foi publicado e as funções públicas ainda não devolvem os cases.
 // A fonte é a tabela cases_resultado, editada em Programa, Páginas, Cases. Só cases B2B: Chamego e Totonho saíram em 26/11/2026.
@@ -83,7 +84,8 @@ export function percentualCase(v: number) {
 
 // Faturamento mínimo do perfil, a partir da faixa configurada ("250k_500k" vira "R$ 250 mil")
 const PISO_FAIXA: Record<string, string> = {
-  ate_100k: "", "100k_250k": `R$${NBSP}100 mil`, ate_130k: "", "130k_250k": `R$${NBSP}130 mil`, "250k_500k": `R$${NBSP}250 mil`, "500k_1m": `R$${NBSP}500 mil`,
+  ate_100k: "", "100k_250k": `R$${NBSP}100 mil`, ate_130k: "", "130k_250k": `R$${NBSP}130 mil`, ate_150k: "", "150k_300k": `R$${NBSP}150 mil`,
+  "250k_500k": `R$${NBSP}250 mil`, "300k_500k": `R$${NBSP}300 mil`, "500k_1m": `R$${NBSP}500 mil`,
   "1m_5m": `R$${NBSP}1 milhão`, acima_5m: `R$${NBSP}5 milhões`,
 };
 
@@ -109,20 +111,37 @@ export const MARCADORES: { chave: string; descricao: string }[] = [
   { chave: "perfil_reuniao", descricao: "perfil para a reunião, gerado do ICP" },
   { chave: "media_cases", descricao: "média de crescimento dos cases" },
   { chave: "qtd_cases", descricao: "número de cases ativos" },
-  { chave: "preco_mes1", descricao: "mês 1 da jornada, com a condição especial" },
-  { chave: "preco_mes1_tabela", descricao: "mês 1 da jornada, preço de tabela" },
-  { chave: "preco_mes2", descricao: "mês 2 da jornada (Plano de Tração)" },
-  { chave: "preco_continuidade", descricao: "consultoria contínua, 2 encontros por mês" },
-  { chave: "preco_continuidade_4", descricao: "consultoria contínua, 4 encontros por mês" },
-  { chave: "preco_avulso_1m", descricao: "consultoria avulsa de 1 mês, 4 encontros" },
-  { chave: "preco_avulso_2m", descricao: "consultoria avulsa de 2 meses, 8 encontros" },
-  { chave: "avulso_2m_sem_desconto", descricao: "dois meses avulsos sem o desconto" },
-  { chave: "avulso_2m_por_mes", descricao: "pacote de 2 meses avulsos dividido por mês" },
-  { chave: "economia_continuidade_4", descricao: "quanto a contínua de 4 encontros sai mais barata por mês que o avulso" },
-  { chave: "economia_continuidade", descricao: "quanto a contínua de 2 encontros sai mais barata por mês que o avulso" },
+  { chave: "preco_mes1", descricao: "projeto de escopo fechado de 1 mês" },
+  { chave: "preco_mes1_tabela", descricao: "projeto de 1 mês, preço de tabela" },
+  { chave: "preco_mes2", descricao: "projeto de escopo fechado de 2 meses (total)" },
+  { chave: "preco_continuidade", descricao: "projeto contínuo quinzenal, por mês" },
+  { chave: "preco_continuidade_4", descricao: "projeto contínuo semanal, por mês" },
+  { chave: "preco_avulso_1m", descricao: "projeto de escopo fechado de 1 mês, 4 sessões" },
+  { chave: "preco_avulso_2m", descricao: "projeto de escopo fechado de 2 meses, 8 sessões" },
+  { chave: "comissao_1m", descricao: "comissão do parceiro no projeto de 1 mês (6%)" },
+  { chave: "comissao_2m", descricao: "comissão do parceiro no projeto de 2 meses (6%)" },
+  { chave: "comissao_quinzenal", descricao: "comissão do parceiro no contínuo quinzenal (40% da 1ª mensalidade)" },
+  { chave: "comissao_semanal", descricao: "comissão do parceiro no contínuo semanal (40% da 1ª mensalidade)" },
+  { chave: "avulso_2m_sem_desconto", descricao: "dois projetos de 1 mês somados" },
+  { chave: "avulso_2m_por_mes", descricao: "projeto de 2 meses dividido por mês" },
+  { chave: "economia_continuidade_4", descricao: "quanto o contínuo semanal sai mais barato por mês que o projeto de 1 mês" },
+  { chave: "economia_continuidade", descricao: "quanto o contínuo quinzenal sai mais barato por mês que o projeto de 1 mês" },
 ];
 
 export type Variaveis = Record<string, string>;
+
+// Comissão da Wise Makers ao parceiro (Regras): 6% da venda pontual (escopo fechado) e 40% da primeira mensalidade do contínuo
+export const PCT_PONTUAL = 6;
+export const PCT_CONTINUO = 40;
+function comissoes(v: Valores): Variaveis {
+  const pct = (x: number | undefined, d: number, p: number) => reais(Math.round((x ?? d) * p) / 100);
+  return {
+    comissao_1m: pct(v.preco_mes1, VALORES_PADRAO.preco_mes1!, PCT_PONTUAL),
+    comissao_2m: pct(v.preco_mes2, VALORES_PADRAO.preco_mes2!, PCT_PONTUAL),
+    comissao_quinzenal: pct(v.preco_continuidade, VALORES_PADRAO.preco_continuidade!, PCT_CONTINUO),
+    comissao_semanal: pct(v.preco_continuidade_4, VALORES_PADRAO.preco_continuidade_4!, PCT_CONTINUO),
+  };
+}
 
 export function variaveis(valores: Valores, icp: Icp, cases: ResumoCases): Variaveis {
   return {
@@ -142,6 +161,7 @@ export function variaveis(valores: Valores, icp: Icp, cases: ResumoCases): Varia
     avulso_2m_sem_desconto: reais(2 * (valores.preco_avulso_1m ?? VALORES_PADRAO.preco_avulso_1m!)),
     avulso_2m_por_mes: reais(Math.round((valores.preco_avulso_2m ?? VALORES_PADRAO.preco_avulso_2m!) / 2)),
     economia_continuidade_4: reais((valores.preco_avulso_1m ?? VALORES_PADRAO.preco_avulso_1m!) - (valores.preco_continuidade_4 ?? VALORES_PADRAO.preco_continuidade_4!)),
+    ...comissoes(valores),
     economia_continuidade: reais((valores.preco_avulso_1m ?? VALORES_PADRAO.preco_avulso_1m!) - (valores.preco_continuidade ?? VALORES_PADRAO.preco_continuidade!)),
   };
 }
@@ -225,7 +245,7 @@ function bloco(c: Partial<Record<CampoTexto, string>> & Partial<Record<CampoList
   return {
     visivel,
     eyebrow: c.eyebrow ?? "", titulo: c.titulo ?? "", texto: c.texto ?? "", botao: c.botao ?? "", nota: c.nota ?? "",
-    itens: c.itens ?? [], itens_parceiro: c.itens_parceiro ?? [],
+    itens: c.itens ?? [], itens_parceiro: c.itens_parceiro ?? [], itens_grupo: c.itens_grupo ?? [],
   };
 }
 const so = (...titulos: string[]): Item[] => titulos.map((titulo) => ({ titulo, texto: "" }));
@@ -235,309 +255,227 @@ const so = (...titulos: string[]): Item[] => titulos.map((titulo) => ({ titulo, 
 // parceiro e quem quer conhecer o ecossistema usam o mesmo cadastro; a Wise confere cada um e libera o acesso.
 // ---------------------------------------------------------------------------
 export const BLOCOS_PARCEIROS = [
-  "topo", "logos", "caminhos", "grupo", "para_quem", "como_funciona", "catalogo", "acessos", "beneficios", "faixa_meio", "incluido", "jornada", "niveis", "valor", "cases", "depoimentos",
-  "comparacao", "perguntas", "cadastro",
+  "topo", "numeros", "logos", "para_quem", "como_funciona", "beneficios", "incluido", "jornada", "resultados", "grupo", "catalogo",
+  "evento", "perguntas", "cadastro",
 ] as const;
 export type BlocoParceiros = (typeof BLOCOS_PARCEIROS)[number];
 
+// 17/12/2026 (formulário de decisões da página, 33 respostas): a ordem segue o vídeo. Topo com a oferta de parceria e a comunidade
+// logo abaixo; números; para quem é (cartões que viram); como funciona em dois caminhos; três benefícios; o que cada um recebe,
+// com o recibo; a jornada paga com a comissão; resultados em vídeo; as empresas do grupo; o catálogo; o evento; perguntas; cadastro.
+// Saíram: caminhos (virou aba), acessos, níveis e comparação. Os níveis continuam só dentro do portal.
 export const PADRAO_PARCEIROS: ConteudoPronto<BlocoParceiros> = {
   secoes: {
     topo: bloco({
-      eyebrow: "Wise Partners · ecossistema do Grupo Tríade",
-      titulo: "Mais negócios para a sua empresa dentro do ecossistema do Grupo Tríade.",
-      texto: "No Wise Partners, a sua empresa contrata serviços de outras empresas do ecossistema com condições especiais e apresenta os próprios produtos e serviços no catálogo. Se quiser, também oferece à sua base um diagnóstico comercial que vale {valor_total}, sem custo, e ganha comissão quando o cliente segue com a Wise.",
-      botao: "Cadastrar minha empresa",
-      nota: "Cadastro em 3 minutos. A Wise confere e libera o seu acesso.",
+      eyebrow: "Wise Partners, do Grupo Tríade",
+      titulo: "Dê aos seus clientes um diagnóstico comercial que vale {valor_total}.",
+      texto: "A Wise Makers faz a reunião, entrega a direção para 6 meses e coloca os 3 primeiros em tarefas no Wise Hub, o portal da Wise. Sem custo para você nem para o cliente, e com comissão quando ele segue com a Wise.",
+      botao: "Quero ser parceiro",
+      nota: "Cadastro em 3 minutos.",
+      itens: [{ titulo: "Cliente do Grupo Tríade?", texto: "O mesmo cadastro abre a comunidade, com condições especiais entre as empresas do catálogo." }],
     }),
-    caminhos: bloco({
-      eyebrow: "Dois jeitos de participar",
-      titulo: "Faça negócio na comunidade, leve a consultoria à sua base, ou os dois.",
-      itens: [
-        { titulo: "Comunidade Wise Partners", texto: "Contrate produtos e serviços das empresas do ecossistema com condições só para membros, e publique as ofertas da sua empresa para os outros membros. Para clientes do Grupo Tríade e parceiros." },
-        { titulo: "Programa de parceria", texto: "Ofereça aos seus clientes o diagnóstico comercial da Wise Makers, sem custo para ninguém, e receba 6% das vendas de 1 ou 2 meses e 40% da primeira mensalidade de quem seguir com a consultoria contínua." },
-      ],
+    numeros: bloco({
+      titulo: "+225",
+      texto: "empresas com o comercial estruturado pela Wise Makers. É esse método que chega aos seus clientes.",
     }),
-    grupo: bloco({
-      eyebrow: "Quem está por trás",
-      titulo: "As empresas do Grupo Tríade, num ecossistema só.",
-      texto: "O Wise Partners reúne quem já compra das empresas do grupo e quem vende junto com elas.",
-    }),
-    catalogo: bloco({
-      eyebrow: "Catálogo de parceiros",
-      titulo: "Condições especiais que só aparecem para quem é membro.",
-      texto: "Cada oferta traz o que a empresa faz, para quem serve e uma condição exclusiva. Você pede pelo portal, recebe um protocolo e a empresa fala com você. Se a sua empresa é cliente do grupo, ela também publica as próprias ofertas.",
-      nota: "As condições aparecem depois do login, para clientes do Grupo Tríade e parceiros Premium e Elite.",
-    }),
-    acessos: bloco({
-      eyebrow: "O que cada empresa acessa",
-      titulo: "O acesso segue a relação da sua empresa com o grupo.",
-      texto: "Cliente do grupo não precisa vender a consultoria para aproveitar o portal: o catálogo, as condições e a vitrine para os seus produtos já valem a entrada.",
-    }),
-    logos: bloco({ titulo: "Empresas que estruturaram o comercial com a Wise Makers" }),
+    logos: bloco({ titulo: "Empresas que confiaram no Grupo Tríade" }),
     para_quem: bloco({
       eyebrow: "Para quem é",
-      titulo: "Para qualquer empresa que faz negócio com outras empresas.",
-      texto: "Indústrias, fornecedores de serviço, empresas de tecnologia e entidades, de qualquer tamanho. O portal reúne empresas de mais de 30 categorias.",
+      titulo: "Para quem atende empresas e quer cuidar melhor da própria base.",
+      texto: "Toque em cada cartão para ver o que muda. A reunião de diagnóstico é para clientes {perfil_reuniao}.",
       itens: [
-        { titulo: "Clientes do Grupo Tríade", texto: "Contratam do ecossistema com condições especiais, publicam as próprias ofertas e indicam a consultoria da Wise Makers, se quiserem." },
-        { titulo: "Sistemas, serviços e indústria", texto: "ERP, CRM, contabilidade, jurídico, RH, SST, manutenção, automação e tudo o que uma empresa compra de outra." },
-        { titulo: "Entidades e instituições", texto: "Federações, Sistema S, associações, sindicatos patronais, universidades e parques tecnológicos." },
-        { titulo: "Quem quer ser parceiro", texto: "Empresas com base de clientes que querem oferecer a consultoria da Wise Makers e ganhar com isso." },
+        { titulo: "Sistemas de gestão", destaque: "ERP, CRM e software para empresas", texto: "Cliente que estrutura o comercial usa mais o sistema e renova. O diagnóstico vira argumento na venda e na renovação." },
+        { titulo: "Serviços para empresas", destaque: "Contabilidade, jurídico, RH e marketing", texto: "Quem atende empresas todo mês ganha um motivo concreto para falar com a base, além da cobrança." },
+        { titulo: "Indústrias e distribuidores", destaque: "Com rede de revendas e representantes", texto: "Revenda que vende com processo compra mais de você. O diagnóstico chega à rede sem custo." },
+        { titulo: "Entidades empresariais", destaque: "Associações, federações e sindicatos patronais", texto: "Um benefício concreto para os associados, que reforça o valor de estar na entidade." },
       ],
     }),
     como_funciona: bloco({
       eyebrow: "Como funciona",
-      titulo: "Três passos até usar o portal.",
+      titulo: "Um cadastro só, dois caminhos.",
       itens: [
-        { titulo: "Cadastre a sua empresa", texto: "Leva uns 3 minutos. Conte quem é a empresa, a relação dela com o Grupo Tríade e o que ela quer no portal." },
-        { titulo: "A Wise confere e libera o acesso", texto: "Cliente do grupo: a Wise confirma o vínculo e manda o acesso pelo WhatsApp. Quem quer ser parceiro: antes, uma conversa de entrada de 45 minutos." },
-        { titulo: "Use o portal", texto: "Peça condições no catálogo, publique as suas ofertas e, se for parceiro ou cliente, indique a consultoria com o seu link." },
+        { titulo: "Cadastre a sua empresa", destaque: "3 minutos", texto: "Conte quem é a empresa e quantos clientes ela atende. A equipe da Wise fala com você pelo WhatsApp em até 24 horas úteis." },
+        { titulo: "Conversa de entrada", destaque: "45 minutos", texto: "A Wise conhece a sua base e combina com você como oferecer o diagnóstico." },
+        { titulo: "Wise Hub e o seu link", destaque: "No mesmo dia", texto: "Você recebe o acesso ao Wise Hub, o treinamento curto e o link exclusivo. Quem entra por ele fica registrado como seu." },
+      ],
+      itens_grupo: [
+        { titulo: "Cadastre a sua empresa", destaque: "3 minutos", texto: "Marque de qual empresa do grupo você é cliente e o que quer na comunidade." },
+        { titulo: "A Wise confirma o vínculo", destaque: "Até 2 dias úteis", texto: "Confirmado, o acesso chega pelo WhatsApp. A primeira tela é a comunidade." },
+        { titulo: "Use o catálogo", destaque: "Quando quiser", texto: "Contrate das outras empresas com condições especiais e publique as ofertas da sua. Indicar a consultoria é opcional." },
       ],
     }),
     beneficios: bloco({
-      eyebrow: "Para quem quer ser parceiro",
+      eyebrow: "Por que ser parceiro",
       titulo: "Um benefício que retém, diferencia e ainda gera receita.",
       itens: [
         { titulo: "Retenha quem já compra de você", texto: "Cliente que estrutura o comercial vende mais e tem mais um motivo pra continuar com quem ajudou. A consultoria vira parte do relacionamento, sem custo pra você." },
-        { titulo: "Diferencie a sua oferta", texto: "Na hora de fechar, em vez de baixar o preço, você inclui um diagnóstico comercial e o plano de ação no portal. O cliente leva mais, e você protege ticket e margem." },
-        { titulo: "Ganhe em cada etapa que o cliente contratar", texto: "Quando um cliente que chegou pelo seu link segue com a Wise, você recebe 6% do mês 1 e do mês 2 da jornada e 40% da primeira mensalidade do contrato contínuo, pago ao CNPJ da sua empresa. O acesso ao portal não gera comissão." },
+        { titulo: "Diferencie a sua oferta", texto: "Na hora de fechar, em vez de baixar o preço, você inclui um diagnóstico comercial e a direção para 6 meses. O cliente leva mais, e você protege ticket e margem." },
+        { titulo: "Ganhe quando o cliente segue com a Wise", texto: "Você recebe 6% dos projetos de escopo fechado e 40% da primeira mensalidade do projeto contínuo, pago ao CNPJ da sua empresa, com nota fiscal. O diagnóstico e o Wise Hub não geram comissão." },
       ],
-    }),
-    faixa_meio: bloco({
-      titulo: "Mais de 225 empresas com o comercial estruturado pela Wise Makers.",
-      texto: "Agora esse método pode chegar aos seus clientes pelas suas mãos, sem custo.",
-      botao: "Cadastrar minha empresa",
-      nota: "Sem custo · Sem exclusividade · Sai quando quiser",
     }),
     incluido: bloco({
-      eyebrow: "Programa de parceria: o que está incluído",
+      eyebrow: "O que está incluído",
       titulo: "Sem letra miúda: o que o seu cliente recebe e o que você recebe.",
-      texto: "Vale pra toda a sua base de hoje e pra cada cliente novo. O formulário guiado é aberto a qualquer cliente seu.",
+      nota: "Em vez de desconto, você entrega {valor_total} em método.",
       itens: [
-        { titulo: "Reunião de diagnóstico com a Wise", texto: "Cerca de 2 horas, online, pela Matriz de Governança Comercial 5x5. Para empresas {perfil_reuniao}." },
-        { titulo: "Plano de ação de 3 meses", texto: "O que priorizar nos próximos 3 meses, quem faz e os indicadores pra acompanhar, apresentado numa segunda reunião." },
-        { titulo: "Acesso ao portal", texto: "O plano em tarefas, a imersão de mais de 20 horas, aulas curtas, calculadoras, planilhas e checklists." },
-        { titulo: "Formulário guiado", texto: "Para as empresas abaixo do perfil da reunião: o plano de ação de 3 meses sai no portal, com as aulas e as ferramentas." },
+        { titulo: "Reunião de diagnóstico", texto: "Cerca de 2 horas, online, com a equipe da Wise Makers, pela Matriz de Governança Comercial 5x5. Para empresas {perfil_reuniao}." },
+        { titulo: "Direção para 6 meses", texto: "O que priorizar, quem faz e como medir. Os 3 primeiros meses viram tarefas com prazo e dono." },
+        { titulo: "Wise Hub", texto: "O portal da Wise: o plano em tarefas, a imersão de mais de 20 horas, aulas curtas, calculadoras, planilhas e checklists." },
+        { titulo: "Formulário guiado", texto: "Para quem está abaixo do perfil da reunião: o plano sai no Wise Hub, com as aulas e as ferramentas." },
       ],
       itens_parceiro: [
-        { titulo: "Conversa de entrada com a Wise", texto: "45 minutos pra conhecer a sua base e combinar como oferecer a consultoria." },
-        { titulo: "Acesso ao portal Wise Partners", texto: "Tudo do programa num lugar só: seu link, treinamento e acompanhamento." },
+        { titulo: "Conversa de entrada", texto: "45 minutos com a Wise para conhecer a sua base e combinar a oferta." },
         { titulo: "Seu link exclusivo", texto: "Cada cliente que entra por ele fica registrado como seu." },
-        { titulo: "Treinamento curto", texto: "Como apresentar a consultoria na venda, na renovação e no relacionamento com a base." },
-        { titulo: "Acompanhamento no portal", texto: "Quem entrou pelo seu link e em que pé está." },
-        { titulo: "Comissão em cada etapa", texto: "6% do mês 1 e do mês 2 e 40% da primeira mensalidade do contrato contínuo, quando um cliente seu segue com a Wise. Pago ao CNPJ da sua empresa, com nota fiscal." },
+        { titulo: "Wise Hub do parceiro", texto: "Quem entrou pelo seu link, em que pé está e quanto você tem a receber." },
+        { titulo: "Treinamento curto", texto: "Como apresentar a consultoria na venda, na renovação e no relacionamento." },
+        { titulo: "Comissão", texto: "6% dos projetos de escopo fechado e 40% da primeira mensalidade do contínuo, pagos ao CNPJ da sua empresa." },
+        { titulo: "Sem custo e sem meta", texto: "Sem mensalidade, sem exclusividade. Sai quando quiser, avisando com 30 dias." },
       ],
     }),
     jornada: bloco({
       eyebrow: "Se o seu cliente quiser ir além",
-      titulo: "Depois do diagnóstico, a jornada da Wise. Você ganha em cada etapa.",
-      texto: "O diagnóstico é gratuito e não obriga a nada. Se o cliente quiser seguir com a Wise, ele tem uma condição especial por ter chegado pelo seu link. Você recebe 6% do mês 1 e do mês 2 e 40% da primeira mensalidade do contrato contínuo.",
+      titulo: "Depois do diagnóstico, ele escolhe o formato. Você ganha nos dois.",
+      texto: "O diagnóstico não obriga a nada. Para colocar o plano em prática com a Wise, o cliente contrata um projeto com começo e fim ou o acompanhamento contínuo, que pode começar já no primeiro mês.",
       itens: [
-        { titulo: "Diagnóstico gratuito", texto: "Reunião de cerca de 2 horas, plano de ação de 3 meses e acesso ao portal. Valor de referência {valor_total}, sem custo." },
-        { titulo: "Mês 1: acompanhamento guiado", texto: "4 encontros semanais de 2 horas para estruturar as ferramentas, treinar a equipe dentro do plano e abrir a perspectiva de 12 meses. {preco_mes1} em vez de {preco_mes1_tabela}." },
-        { titulo: "Mês 2: Plano de Tração", texto: "Mais 4 encontros de 2 horas: metas por vendedor, comissão e bônus, playbook do time e campanha de reativação da base. Mais {preco_mes2}." },
-        { titulo: "Do mês 3 em diante: continuidade", texto: "Plano mensal com 2 encontros por mês, de 3 a 4 horas: leitura dos indicadores, gestão do time, aquisição e retenção. {preco_continuidade} por mês." },
+        {
+          titulo: "Projeto de escopo fechado", destaque: "Você recebe 6% do projeto",
+          texto: "Sessões semanais com a equipe da Wise para estruturar ferramentas, treinar o time e deixar a operação rodando.",
+          planos: [
+            { titulo: "1 mês, 4 sessões", preco: "{preco_mes1}", unidade: "pelo projeto", ganho: "{comissao_1m}" },
+            { titulo: "2 meses, 8 sessões", preco: "{preco_mes2}", unidade: "pelo projeto", ganho: "{comissao_2m}" },
+          ],
+        },
+        {
+          titulo: "Projeto contínuo", destaque: "Você recebe 40% da primeira mensalidade",
+          texto: "A Wise entra na rotina do comercial todo mês: indicadores, gestão do time, aquisição e retenção.",
+          planos: [
+            { titulo: "Reuniões quinzenais", preco: "{preco_continuidade}", unidade: "por mês", ganho: "{comissao_quinzenal}" },
+            { titulo: "Reuniões semanais", preco: "{preco_continuidade_4}", unidade: "por mês", ganho: "{comissao_semanal}" },
+          ],
+        },
       ],
-      nota: "Ao fim de cada etapa, o cliente decide: seguir sozinho ou com a Wise.",
+      nota: "A comissão sai depois que o pagamento do cliente compensar.",
     }),
-    niveis: bloco({
-      eyebrow: "Níveis do programa",
-      titulo: "Quanto mais a parceria cresce, mais a Wise investe na sua base.",
-      texto: "Toda parceria começa no Select, com o aceite dos termos. O nível sobe sozinho, pelo que acontece com os clientes que você indica para a Wise.",
-      itens: [
-        { titulo: "Select", texto: "Começa com o aceite dos termos de serviço: seu link, o portal, o treinamento e a comissão de cada cliente que contratar a consultoria." },
-        { titulo: "Premium", texto: "Quando um cliente indicado por você faz a primeira reunião com a Wise. Tudo do Select, e a Wise passa a indicar a sua empresa aos clientes dela." },
-        { titulo: "Elite", texto: "Quando a Wise fecha contrato com 5 clientes indicados por você e a sua carteira tem pelo menos 50 empresas no perfil. Tudo do Premium, e o programa Base Ativa para a sua base." },
-      ],
-    }),
-    valor: bloco({
-      eyebrow: "Portal da empresa",
-      titulo: "O que o seu cliente recebe vale {valor_total}. Pra ele, sai de graça.",
-      texto: "Não é área de curso. É onde o seu cliente diagnostica a operação, monta o plano e estrutura o comercial, com o método aplicado em mais de 225 empresas.",
-      nota: "Na próxima negociação, em vez de dar desconto, você entrega {valor_total} em método.",
-      itens: so("Sem cartão e sem instalação", "Plano de ação de 3 meses", "No navegador ou no celular", "Aulas com cases reais"),
-    }),
-    cases: bloco({
+    resultados: bloco({
       eyebrow: "Resultados",
       titulo: "Quem aplicou o método mostra o resultado.",
-      texto: "Empresas que estruturaram o comercial com a Wise Makers. É esse método que chega ao seu cliente.",
-      nota: "Cada case compara os meses de trabalho com a Wise com os mesmos meses do ano anterior.",
+      texto: "Empresas que estruturaram o comercial com a Wise Makers. Toque no vídeo para ouvir de quem viveu o processo.",
+      nota: "Cada número compara os meses de trabalho com a Wise com os mesmos meses do ano anterior.",
     }),
-    depoimentos: bloco({
-      eyebrow: "Depoimentos",
-      titulo: "Em vídeo, quem viveu o processo.",
+    grupo: bloco({
+      eyebrow: "Quem está por trás",
+      titulo: "As empresas do Grupo Tríade, num ecossistema só.",
+      texto: "O Wise Partners reúne quem compra das empresas do grupo e quem vende junto com elas.",
     }),
-    comparacao: bloco({
-      eyebrow: "Lado a lado",
-      titulo: "Vender só o que você já vende, ou vender com consultoria incluída.",
-      itens: so(
-        "Argumento na negociação além do preço",
-        "Diagnóstico comercial pro cliente",
-        "Plano de ação pro cliente",
-        "Formação e ferramentas de gestão comercial no portal",
-        "Motivo pra falar com o cliente além da cobrança",
-        "Comissão quando o cliente contrata a Wise",
-      ),
+    catalogo: bloco({
+      eyebrow: "Comunidade",
+      titulo: "Condições especiais que só aparecem para quem é membro.",
+      texto: "Cada oferta traz o que a empresa faz, para quem serve e uma condição exclusiva. Você pede pelo portal e a empresa fala com você.",
+      nota: "As condições aparecem depois do login, para clientes do Grupo Tríade e parceiros.",
+    }),
+    evento: bloco({
+      titulo: "Mais de 225 empresas com o comercial estruturado pela Wise Makers.",
+      texto: "Agora esse método chega aos seus clientes pelas suas mãos, sem custo.",
+      botao: "Quero ser parceiro",
     }),
     perguntas: bloco({ eyebrow: "Perguntas frequentes", titulo: "O que todo parceiro pergunta antes de entrar." }),
     cadastro: bloco({
       eyebrow: "Cadastro",
       titulo: "Cadastre a sua empresa no Wise Partners.",
-      texto: "Um cadastro só, para qualquer empresa. A Wise confere cada cadastro e fala com você pelo WhatsApp em até 24 horas úteis.",
+      texto: "Um cadastro só, para parceiros e clientes do grupo.",
       botao: "Enviar cadastro",
-      itens: so("Sem custo para entrar", "Ofertas validadas pela Wise", "Sem exclusividade", "Seu contato só vai para quem você pedir"),
+      itens: [
+        { titulo: "Sem custo para entrar", texto: "Sem mensalidade nem taxa, para você e para o seu cliente." },
+        { titulo: "Sem exclusividade nem meta", texto: "Você continua trabalhando com quem quiser." },
+        { titulo: "Resposta pelo WhatsApp", texto: "A equipe da Wise fala com você em até 24 horas úteis." },
+      ],
     }),
   },
   perguntas: [
     { pergunta: "Quanto custa?", resposta: "Nada. Não tem mensalidade, taxa nem custo pra você ou pro seu cliente." },
+    { pergunta: "Por que é de graça? Qual é o porém?", resposta: "A Wise Makers ganha quando um cliente seu, depois do diagnóstico, decide colocar o plano em prática com a Wise, num projeto de escopo fechado ou no contínuo. Isso só acontece se ele quiser. Pra você, o programa é um benefício para a sua base, sem custo." },
+    { pergunta: "O que o meu cliente pode contratar depois do diagnóstico?", resposta: "Um projeto de escopo fechado, de 1 mês com 4 sessões ({preco_mes1}) ou de 2 meses com 8 sessões ({preco_mes2}), ou o projeto contínuo, desde o primeiro mês: reuniões quinzenais por {preco_continuidade} ou semanais por {preco_continuidade_4} por mês." },
+    { pergunta: "Como e quando recebo a comissão?", resposta: "Você recebe 6% do projeto de escopo fechado e 40% da primeira mensalidade do projeto contínuo. Cada comissão sai depois que o pagamento do cliente compensar, para o CNPJ da sua empresa, com nota fiscal. O diagnóstico e o Wise Hub não geram comissão." },
+    { pergunta: "Todo cliente meu faz a reunião de diagnóstico?", resposta: "A reunião com a equipe da Wise é para empresas {perfil_reuniao}. As demais respondem um formulário guiado e recebem o plano no Wise Hub, com as aulas e as ferramentas." },
+    { pergunta: "O que é o Wise Hub?", resposta: "O portal da Wise Makers. O seu cliente encontra ali o plano em tarefas, as aulas e as ferramentas. Você acompanha quem entrou pelo seu link e em que pé está." },
     { pergunta: "Sou cliente do Grupo Tríade. Preciso vender a consultoria da Wise?", resposta: "Não. O cliente do grupo aproveita o catálogo: contrata das outras empresas com condições especiais e publica os próprios produtos e serviços. Indicar a consultoria é opcional." },
-    { pergunta: "Quem pode usar as condições do catálogo?", resposta: "Os clientes das empresas do Grupo Tríade e os parceiros Premium e Elite. As outras empresas cadastradas veem as empresas e as ofertas, sem as condições." },
     { pergunta: "O que acontece depois do cadastro?", resposta: "A Wise confere quem é a empresa. Cliente do grupo recebe o acesso pelo WhatsApp depois da confirmação do vínculo. Quem quer ser parceiro faz antes uma conversa de entrada de 45 minutos." },
-    { pergunta: "Por que é de graça? Qual é o porém?", resposta: "A Wise Makers ganha quando um cliente seu, depois do diagnóstico, decide seguir com a jornada da Wise: o mês 1 guiado, o Plano de Tração ou o plano mensal. Isso só acontece se ele quiser. Pra você, o programa é um benefício para a sua base, sem custo." },
-    { pergunta: "O que o meu cliente pode contratar depois do diagnóstico?", resposta: "Se quiser ir além, o mês 1 de acompanhamento guiado, com 4 encontros semanais, por {preco_mes1} em vez de {preco_mes1_tabela}; o mês 2, o Plano de Tração, por mais {preco_mes2}; e, do mês 3 em diante, o plano mensal de {preco_continuidade}. Ao fim de cada etapa, ele decide se segue." },
-    { pergunta: "Minha empresa não vende software. Posso entrar?", resposta: "Pode. O programa é pra qualquer empresa que vende para empresas com time comercial: sistemas, serviços, indústria, consultorias e também entidades, como federações, associações, sindicatos patronais e universidades." },
-    { pergunta: "A Wise vai vender outra coisa pro meu cliente?", resposta: "O diagnóstico não é apresentação de vendas. A conversa comercial só acontece se o cliente pedir, e a Wise não vende o que você vende. Se ele contratar a consultoria, você recebe a comissão." },
-    { pergunta: "Vai dar trabalho pro meu time?", resposta: "Depois da conversa de entrada, o trabalho é mandar o seu link, com a sua mensagem. O treinamento e o acompanhamento ficam no portal." },
+    { pergunta: "Minha empresa não vende software. Posso entrar?", resposta: "Pode. O programa é pra qualquer empresa que atende outras empresas: sistemas, serviços, indústria, distribuição e também entidades, como federações, associações e sindicatos patronais." },
+    { pergunta: "A Wise vai vender outra coisa pro meu cliente?", resposta: "O diagnóstico não é apresentação de vendas. A conversa comercial só acontece se o cliente pedir, e a Wise não vende o que você vende." },
+    { pergunta: "Vai dar trabalho pro meu time?", resposta: "Depois da conversa de entrada, o trabalho é mandar o seu link, com a sua mensagem. O treinamento e o acompanhamento ficam no Wise Hub." },
     { pergunta: "Quais dados dos meus clientes a Wise vê?", resposta: "Só o que o próprio cliente informa no diagnóstico. A Wise nunca recebe a sua lista de clientes, e o resultado individual só é compartilhado com você se o cliente autorizar." },
-    { pergunta: "Todo cliente meu faz a reunião de diagnóstico?", resposta: "A reunião com a equipe da Wise é para empresas {perfil_reuniao}. As demais respondem um formulário guiado e recebem no portal o plano de ação de 3 meses, as aulas e as ferramentas." },
-    { pergunta: "Como e quando recebo a comissão?", resposta: "Você recebe 6% do mês 1 e do mês 2 da jornada, se o cliente contratar, e 40% da primeira mensalidade do contrato contínuo, a partir do mês 3. Cada comissão sai depois que o pagamento do cliente compensar, para o CNPJ da sua empresa, com nota fiscal. O acesso ao portal não gera comissão." },
-    { pergunta: "O que muda nos níveis Premium e Elite?", resposta: "O Premium chega quando um cliente indicado por você faz a primeira reunião com a Wise: a partir daí, a Wise também indica a sua empresa aos clientes dela. O Elite chega quando a Wise fecha contrato com 5 clientes indicados por você e a sua carteira tem pelo menos 50 empresas no perfil da Wise, e dá acesso ao programa Base Ativa. O nível sobe sozinho." },
-    { pergunta: "Tem exclusividade ou meta de indicação?", resposta: "Não. Você continua trabalhando com quem quiser e não precisa bater nenhum número." },
-    { pergunta: "Posso sair quando quiser?", resposta: "Pode. Basta avisar com 30 dias, sem multa. Comissões já geradas continuam sendo pagas." },
-    { pergunta: "Quem é a Wise Makers?", resposta: "Uma consultoria de estrutura e gestão comercial de Maringá, Paraná. Já estruturou o processo comercial de mais de 225 empresas e capacitou mais de 100 times de vendas." },
-    { pergunta: "Quando eu começo?", resposta: "Em até 24 horas úteis depois do cadastro, a equipe da Wise fala com você pelo WhatsApp. Cliente do grupo recebe o acesso logo depois da confirmação; quem quer ser parceiro, depois da conversa de entrada." },
-  ],
-};
-
-// Campanha de parceiros CRM e ERP (/parceiros/crm-erp, 28/11/2026): mesma estrutura da página geral, com a conversa de quem
-// vende software de gestão. O conteúdo fica só no código: mudanças de texto são feitas pelo Claude, não pelo portal (P1).
-const SECOES_FORA_CRM_ERP = new Set<BlocoParceiros>(["caminhos", "grupo", "catalogo", "acessos"]);
-export const PADRAO_CRM_ERP: ConteudoPronto<BlocoParceiros> = {
-  secoes: {
-    ...(Object.fromEntries(Object.entries(PADRAO_PARCEIROS.secoes).map(([k, b]) => [k, { ...b, visivel: b.visivel && !SECOES_FORA_CRM_ERP.has(k as BlocoParceiros) }])) as Record<BlocoParceiros, BlocoPronto>),
-    topo: bloco({
-      eyebrow: "Wise Partners · para empresas de CRM e ERP",
-      titulo: "Seu sistema com consultoria comercial incluída, sem custo.",
-      texto: "Ofereça aos seus clientes um diagnóstico comercial da Wise Makers que vale {valor_total}. Quem estrutura o comercial usa mais o sistema, renova com você e para de pedir desconto. E você ganha comissão quando o cliente segue com a Wise.",
-      botao: "Quero ser parceiro",
-      nota: "Cadastro em 2 minutos. A gente fala com você pelo WhatsApp.",
-    }),
-    para_quem: bloco({
-      eyebrow: "Para quem é",
-      titulo: "Para empresas que vendem CRM, ERP e sistemas de gestão para outras empresas.",
-      texto: "Do time de vendas ao sucesso do cliente: a consultoria entra na venda, na implantação e na renovação.",
-      itens: [
-        { titulo: "CRM e força de vendas", texto: "Cliente com funil, metas e rotina definidos usa o CRM todo dia, e não só para cadastrar contato." },
-        { titulo: "ERP e gestão", texto: "Quem organiza o comercial alimenta o ERP com pedido, previsão e meta, e enxerga valor no sistema inteiro." },
-        { titulo: "Revendas e canais", texto: "Um argumento a mais para a revenda fechar sem baixar preço e acompanhar a base depois da venda." },
-        { titulo: "Sucesso do cliente", texto: "Um motivo concreto para falar com quem usa pouco, antes da renovação." },
-      ],
-    }),
-    como_funciona: bloco({
-      eyebrow: "Como funciona",
-      titulo: "Três passos, e o seu software passa a vir com consultoria.",
-      itens: [
-        { titulo: "Cadastre a sua empresa", texto: "Leva uns 2 minutos. Depois, a equipe da Wise fala com você pelo WhatsApp em até 24 horas úteis." },
-        { titulo: "Conversa de entrada de 45 minutos", texto: "A Wise conhece a sua base e combina com você como oferecer o diagnóstico. Em seguida, você recebe o acesso ao portal e o seu link." },
-        { titulo: "Mande o link para a sua base", texto: "Para os clientes de hoje e para cada cliente novo. Quem entrou por ele e em que pé está, você acompanha no portal." },
-      ],
-    }),
-    beneficios: bloco({
-      eyebrow: "O que muda para o seu software",
-      titulo: "Você para de disputar preço e começa a entregar resultado.",
-      itens: [
-        { titulo: "Cliente que usa o sistema renova", texto: "Com processo, o time inteiro do cliente passa a trabalhar dentro do sistema. Quem vê resultado no seu software tem motivo para continuar com você." },
-        { titulo: "Argumento na negociação além do preço", texto: "Na negociação apertada, em vez de baixar o preço, você inclui um diagnóstico comercial e o plano de ação no portal. O cliente leva mais, e você protege ticket e margem." },
-        { titulo: "Receita a mais, sem esforço do seu time", texto: "Quando um cliente que chegou pelo seu link segue com a Wise, você recebe 6% do mês 1 e do mês 2 da jornada e 40% da primeira mensalidade do contrato contínuo, pago ao CNPJ da sua empresa." },
-      ],
-    }),
-    faixa_meio: bloco({
-      titulo: "Mais de 225 empresas com o comercial estruturado pela Wise Makers.",
-      texto: "Agora esse método chega aos clientes do seu sistema pelas suas mãos, sem custo.",
-      botao: "Quero ser parceiro",
-      nota: "Sem custo · Sem exclusividade · Sai quando quiser",
-    }),
-    comparacao: bloco({
-      eyebrow: "Lado a lado",
-      titulo: "Vender só o sistema, ou vender o sistema com consultoria incluída.",
-      itens: so(
-        "Argumento na negociação além do preço",
-        "Diagnóstico de maturidade comercial para o cliente",
-        "Plano de ação para o cliente",
-        "Formação e ferramentas de gestão comercial no portal",
-        "Motivo para o seu time falar com quem usa pouco",
-        "Comissão quando o cliente contrata a Wise",
-      ),
-    }),
-    perguntas: bloco({ eyebrow: "Perguntas frequentes", titulo: "O que toda empresa de software pergunta antes de entrar." }),
-    cadastro: bloco({
-      eyebrow: "Cadastro",
-      titulo: "Cadastre a sua empresa no programa de parceria.",
-      texto: "A Wise confere cada cadastro e fala com você pelo WhatsApp em até 24 horas úteis para marcar a conversa de entrada.",
-      botao: "Enviar cadastro",
-      itens: so("Sem custo para você e para o seu cliente", "Sem exclusividade nem meta", "Seu link exclusivo no portal", "Sai quando quiser, avisando com 30 dias"),
-    }),
-  },
-  perguntas: [
-    { pergunta: "Quanto custa?", resposta: "Nada. Não tem mensalidade, taxa nem custo para você ou para o seu cliente." },
-    { pergunta: "Por que é de graça? Qual é o porém?", resposta: "A Wise Makers ganha quando um cliente seu, depois do diagnóstico, decide seguir com a jornada da Wise. Isso só acontece se ele quiser. Para você, o programa é argumento de venda e retenção, sem custo." },
-    { pergunta: "A Wise vai vender outra coisa para o meu cliente?", resposta: "O diagnóstico não é apresentação de vendas. A conversa comercial só acontece se o cliente pedir, e a Wise Makers não vende software. Se ele contratar a consultoria, você recebe comissão." },
-    { pergunta: "A Wise concorre com o meu time de implantação ou de sucesso do cliente?", resposta: "Não. A Wise trata o processo comercial do cliente: meta, funil, rotina e time. Implantação, suporte e uso do seu sistema continuam com você. Na prática, o cliente chega mais preparado para usar o seu software." },
-    { pergunta: "Vai dar trabalho para o meu time?", resposta: "Depois da conversa de entrada, o trabalho é mandar o seu link. A mensagem pronta, o treinamento e o acompanhamento ficam no portal." },
-    { pergunta: "Quais dados dos meus clientes a Wise vê?", resposta: "Só o que o próprio cliente informa no diagnóstico. A Wise nunca recebe a sua lista de clientes, e o resultado individual só é compartilhado com você se o cliente autorizar." },
-    { pergunta: "Todo cliente meu faz a reunião de diagnóstico?", resposta: "A reunião com a equipe da Wise é para empresas {perfil_reuniao}. As demais respondem um formulário guiado e recebem no portal o plano de ação de 3 meses, as aulas e as ferramentas." },
-    { pergunta: "Como e quando recebo a comissão?", resposta: "Você recebe 6% do mês 1 e do mês 2 da jornada, se o cliente contratar, e 40% da primeira mensalidade do contrato contínuo. Cada comissão sai depois que o pagamento do cliente compensar, para o CNPJ da sua empresa, com nota fiscal. O acesso ao portal não gera comissão." },
     { pergunta: "Tem exclusividade ou meta de indicação?", resposta: "Não. Você continua trabalhando com quem quiser e não precisa bater nenhum número." },
     { pergunta: "Posso sair quando quiser?", resposta: "Pode. Basta avisar com 30 dias, sem multa. Comissões já geradas continuam sendo pagas." },
     { pergunta: "Quem é a Wise Makers?", resposta: "Uma consultoria de estrutura e gestão comercial de Maringá, Paraná, do Grupo Tríade. Já estruturou o processo comercial de mais de 225 empresas e capacitou mais de 100 times de vendas." },
   ],
 };
 
-export const META_PARCEIROS: MetaBloco<BlocoParceiros>[] = [
-  { chave: "topo", rotulo: "Topo", descricao: "Promessa, vídeo e o primeiro botão.", ocultavel: false,
-    campos: { eyebrow: "Sobretítulo", titulo: "Título", texto: "Texto", botao: "Botão", nota: "Nota ao lado do botão" } },
-  { chave: "logos", rotulo: "Faixa de logos", descricao: "Logos de clientes da Wise Makers, logo abaixo do topo.", ocultavel: true, campos: { titulo: "Título" } },
-  { chave: "caminhos", rotulo: "Dois jeitos de participar", descricao: "Comunidade e programa de parceria, lado a lado.", ocultavel: true,
-    campos: { eyebrow: "Sobretítulo", titulo: "Título" }, listas: { itens: { rotulo: "Caminhos", comTexto: true, nomeItem: "caminho" } } },
-  { chave: "grupo", rotulo: "Empresas do Grupo Tríade", descricao: "As empresas do grupo vêm do cadastro de empresas do grupo, com a descrição de cada uma.", ocultavel: true,
-    campos: { eyebrow: "Sobretítulo", titulo: "Título", texto: "Texto" } },
-  { chave: "para_quem", rotulo: "Para quem é", descricao: "Os perfis de empresa que entram no portal.", ocultavel: true,
-    campos: { eyebrow: "Sobretítulo", titulo: "Título", texto: "Texto" }, listas: { itens: { rotulo: "Áreas", comTexto: true, nomeItem: "área" } } },
-  { chave: "como_funciona", rotulo: "Como funciona", descricao: "Os passos do cadastro ao uso do portal.", ocultavel: true,
-    campos: { eyebrow: "Sobretítulo", titulo: "Título" }, listas: { itens: { rotulo: "Passos", comTexto: true, nomeItem: "passo" } } },
-  { chave: "catalogo", rotulo: "Catálogo de parceiros", descricao: "Números do catálogo e categorias com ofertas, calculados pelo banco.", ocultavel: true,
-    campos: { eyebrow: "Sobretítulo", titulo: "Título", texto: "Texto", nota: "Nota sobre as condições" } },
-  { chave: "acessos", rotulo: "O que cada empresa acessa", descricao: "Tabela de acessos por vínculo. As linhas e as marcas seguem as regras do portal e não são editáveis.", ocultavel: true,
-    campos: { eyebrow: "Sobretítulo", titulo: "Título", texto: "Texto" } },
-  { chave: "beneficios", rotulo: "Benefícios", descricao: "Três benefícios, cada um com um desenho ao lado (o desenho segue a ordem).", ocultavel: true,
-    campos: { eyebrow: "Sobretítulo", titulo: "Título" }, listas: { itens: { rotulo: "Benefícios", comTexto: true, nomeItem: "benefício" } } },
-  { chave: "faixa_meio", rotulo: "Chamada do meio", descricao: "Foto do evento, número de prova e botão.", ocultavel: true,
-    campos: { titulo: "Título", texto: "Texto", botao: "Botão", nota: "Nota abaixo do botão" } },
-  { chave: "incluido", rotulo: "O que está incluído", descricao: "O que o cliente recebe e o que o parceiro recebe.", ocultavel: true,
-    campos: { eyebrow: "Sobretítulo", titulo: "Título", texto: "Nota abaixo das listas" },
-    listas: {
-      itens: { rotulo: "O seu cliente recebe", comTexto: true, nomeItem: "entrega" },
-      itens_parceiro: { rotulo: "Você recebe", comTexto: true, nomeItem: "entrega" },
-    } },
-  { chave: "jornada", rotulo: "Jornada da consultoria", descricao: "As etapas depois do diagnóstico, com os preços da proposta comercial pelos marcadores.", ocultavel: true,
-    campos: { eyebrow: "Sobretítulo", titulo: "Título", texto: "Texto", nota: "Nota abaixo das etapas" }, listas: { itens: { rotulo: "Etapas", comTexto: true, nomeItem: "etapa" } } },
-  { chave: "niveis", rotulo: "Níveis", descricao: "Select, Premium e Elite, com o que leva a cada um (regra de 13/12/2026).", ocultavel: true,
-    campos: { eyebrow: "Sobretítulo", titulo: "Título", texto: "Texto" }, listas: { itens: { rotulo: "Níveis", comTexto: true, nomeItem: "nível" } } },
-  { chave: "valor", rotulo: "Portal e valores", descricao: "Quadro com os valores de referência e a tela do portal.", ocultavel: true,
-    campos: { eyebrow: "Sobretítulo", titulo: "Título", texto: "Texto", nota: "Frase de destaque" },
-    listas: { itens: { rotulo: "Vantagens", comTexto: false, nomeItem: "vantagem" } } },
-  { chave: "cases", rotulo: "Cases de resultado", descricao: "Os cases ativos da aba Cases, com a média calculada pelo banco.", ocultavel: true,
-    campos: { eyebrow: "Sobretítulo", titulo: "Título", texto: "Texto", nota: "Como o crescimento é medido" } },
-  { chave: "depoimentos", rotulo: "Depoimentos em vídeo", descricao: "Os vídeos de clientes e a citação.", ocultavel: true,
-    campos: { eyebrow: "Sobretítulo", titulo: "Título" } },
-  { chave: "comparacao", rotulo: "Comparação", descricao: "Tabela: sem o programa e com o Wise Partners.", ocultavel: true,
-    campos: { eyebrow: "Sobretítulo", titulo: "Título" }, listas: { itens: { rotulo: "Linhas da tabela", comTexto: false, nomeItem: "linha" } } },
-  { chave: "perguntas", rotulo: "Perguntas frequentes", descricao: "Título da seção. As perguntas ficam no quadro abaixo.", ocultavel: true,
-    campos: { eyebrow: "Sobretítulo", titulo: "Título" } },
-  { chave: "cadastro", rotulo: "Cadastro", descricao: "O formulário único, para qualquer empresa, e as garantias.", ocultavel: false,
-    campos: { eyebrow: "Sobretítulo", titulo: "Título", texto: "Texto", botao: "Botão de envio" },
-    listas: { itens: { rotulo: "Garantias", comTexto: false, nomeItem: "garantia" } } },
-];
+// Campanha de parceiros CRM e ERP (/parceiros/crm-erp, 28/11/2026): mesma estrutura da página geral, com a conversa de quem
+// vende software de gestão. Sem o caminho do cliente do grupo, as empresas do grupo e o catálogo.
+const SECOES_FORA_CRM_ERP = new Set<BlocoParceiros>(["grupo", "catalogo"]);
+export const PADRAO_CRM_ERP: ConteudoPronto<BlocoParceiros> = {
+  secoes: {
+    ...(Object.fromEntries(Object.entries(PADRAO_PARCEIROS.secoes).map(([k, b]) => [k, { ...b, visivel: b.visivel && !SECOES_FORA_CRM_ERP.has(k as BlocoParceiros) }])) as Record<BlocoParceiros, BlocoPronto>),
+    topo: bloco({
+      eyebrow: "Wise Partners, para empresas de CRM e ERP",
+      titulo: "Seu sistema com consultoria comercial incluída, que vale {valor_total}.",
+      texto: "A Wise Makers faz o diagnóstico com o seu cliente, entrega a direção para 6 meses e coloca os 3 primeiros em tarefas no Wise Hub, o portal da Wise. Quem estrutura o comercial usa mais o sistema, renova e para de pedir desconto.",
+      botao: "Quero ser parceiro",
+      nota: "Cadastro em 3 minutos.",
+    }),
+    para_quem: bloco({
+      eyebrow: "Para quem é",
+      titulo: "Para quem vende CRM, ERP e sistemas de gestão para empresas.",
+      texto: "Toque em cada cartão para ver o que muda. A reunião de diagnóstico é para clientes {perfil_reuniao}.",
+      itens: [
+        { titulo: "CRM e força de vendas", destaque: "Funil, metas e rotina no sistema", texto: "Cliente com funil, metas e rotina definidos usa o CRM todo dia, e não só para cadastrar contato." },
+        { titulo: "ERP e gestão", destaque: "Pedido, previsão e meta", texto: "Quem organiza o comercial alimenta o ERP com pedido, previsão e meta, e enxerga valor no sistema inteiro." },
+        { titulo: "Revendas e canais", destaque: "Quem vende o seu sistema", texto: "Um argumento a mais para a revenda fechar sem baixar preço e acompanhar a base depois da venda." },
+        { titulo: "Sucesso do cliente", destaque: "Quem cuida da base", texto: "Um motivo concreto para falar com quem usa pouco, antes da renovação." },
+      ],
+    }),
+    como_funciona: bloco({
+      eyebrow: "Como funciona",
+      titulo: "Três passos, e o seu software passa a vir com consultoria.",
+      itens: PADRAO_PARCEIROS.secoes.como_funciona.itens,
+    }),
+    beneficios: bloco({
+      eyebrow: "O que muda para o seu software",
+      titulo: "Você para de disputar preço e começa a entregar resultado.",
+      itens: [
+        { titulo: "Cliente que usa o sistema renova", texto: "Com processo, o time inteiro do cliente passa a trabalhar dentro do sistema. Quem vê resultado no seu software tem motivo para continuar com você." },
+        { titulo: "Argumento na negociação além do preço", texto: "Na negociação apertada, em vez de baixar o preço, você inclui um diagnóstico comercial e a direção para 6 meses. O cliente leva mais, e você protege ticket e margem." },
+        { titulo: "Receita a mais, sem esforço do seu time", texto: "Quando um cliente que chegou pelo seu link segue com a Wise, você recebe 6% do projeto de escopo fechado e 40% da primeira mensalidade do projeto contínuo, pago ao CNPJ da sua empresa." },
+      ],
+    }),
+    evento: bloco({
+      titulo: "Mais de 225 empresas com o comercial estruturado pela Wise Makers.",
+      texto: "Agora esse método chega aos clientes do seu sistema pelas suas mãos, sem custo.",
+      botao: "Quero ser parceiro",
+    }),
+    perguntas: bloco({ eyebrow: "Perguntas frequentes", titulo: "O que toda empresa de software pergunta antes de entrar." }),
+    cadastro: bloco({
+      eyebrow: "Cadastro",
+      titulo: "Cadastre a sua empresa no programa de parceria.",
+      texto: "A Wise confere cada cadastro e marca com você a conversa de entrada.",
+      botao: "Enviar cadastro",
+      itens: PADRAO_PARCEIROS.secoes.cadastro.itens,
+    }),
+  },
+  perguntas: [
+    { pergunta: "Quanto custa?", resposta: "Nada. Não tem mensalidade, taxa nem custo para você ou para o seu cliente." },
+    { pergunta: "Por que é de graça? Qual é o porém?", resposta: "A Wise Makers ganha quando um cliente seu, depois do diagnóstico, decide colocar o plano em prática com a Wise. Isso só acontece se ele quiser. Para você, o programa é argumento de venda e retenção, sem custo." },
+    { pergunta: "A Wise vai vender outra coisa para o meu cliente?", resposta: "O diagnóstico não é apresentação de vendas. A conversa comercial só acontece se o cliente pedir, e a Wise Makers não vende software." },
+    { pergunta: "A Wise concorre com o meu time de implantação ou de sucesso do cliente?", resposta: "Não. A Wise trata o processo comercial do cliente: meta, funil, rotina e time. Implantação, suporte e uso do seu sistema continuam com você. Na prática, o cliente chega mais preparado para usar o seu software." },
+    { pergunta: "Vai dar trabalho para o meu time?", resposta: "Depois da conversa de entrada, o trabalho é mandar o seu link. A mensagem pronta, o treinamento e o acompanhamento ficam no Wise Hub." },
+    { pergunta: "Quais dados dos meus clientes a Wise vê?", resposta: "Só o que o próprio cliente informa no diagnóstico. A Wise nunca recebe a sua lista de clientes, e o resultado individual só é compartilhado com você se o cliente autorizar." },
+    { pergunta: "Todo cliente meu faz a reunião de diagnóstico?", resposta: "A reunião com a equipe da Wise é para empresas {perfil_reuniao}. As demais respondem um formulário guiado e recebem o plano no Wise Hub, com as aulas e as ferramentas." },
+    { pergunta: "Como e quando recebo a comissão?", resposta: "Você recebe 6% do projeto de escopo fechado e 40% da primeira mensalidade do projeto contínuo. Cada comissão sai depois que o pagamento do cliente compensar, para o CNPJ da sua empresa, com nota fiscal. O diagnóstico e o Wise Hub não geram comissão." },
+    { pergunta: "Tem exclusividade ou meta de indicação?", resposta: "Não. Você continua trabalhando com quem quiser e não precisa bater nenhum número." },
+    { pergunta: "Posso sair quando quiser?", resposta: "Pode. Basta avisar com 30 dias, sem multa. Comissões já geradas continuam sendo pagas." },
+    { pergunta: "Quem é a Wise Makers?", resposta: "Uma consultoria de estrutura e gestão comercial de Maringá, Paraná, do Grupo Tríade. Já estruturou o processo comercial de mais de 225 empresas e capacitou mais de 100 times de vendas." },
+  ],
+};
 
 // ---------------------------------------------------------------------------
 // Página do cliente do parceiro (/c/:codigo): igual para todos, sem citar parceiro
@@ -613,33 +551,33 @@ export const PADRAO_CLIENTE: ConteudoPronto<BlocoCliente> = {
     jornada: bloco({
       eyebrow: "Depois do diagnóstico",
       titulo: "Quer seguir com a Wise? Compare os formatos.",
-      texto: "O diagnóstico não obriga a nada. Se quiser ajuda pra colocar o plano em prática, quanto mais tempo a Wise fica junto, menos você paga por mês.",
-      botao: "Ou fique com a Wise todo mês, pagando bem menos por isso",
+      texto: "O diagnóstico não obriga a nada. Se quiser ajuda pra colocar o plano em prática, escolha um projeto com começo e fim ou a Wise junto todo mês, desde o primeiro.",
+      botao: "Ou fique com a Wise todo mês, desde o primeiro",
       itens: [
         {
           titulo: "2 meses",
-          destaque: "Consultoria avulsa",
+          destaque: "Escopo fechado",
           texto: "Dois meses fechados: o primeiro pra estruturar, o segundo pra colocar o time pra vender com regra clara.",
           preco: "{preco_avulso_2m}",
           unidade: "pelos 2 meses",
-          condicao: "Equivale a {avulso_2m_por_mes} por mês, com 10% de desconto sobre dois meses avulsos.",
-          pontos: ["8 encontros semanais de 2 horas", "Metas por vendedor, comissão e bônus", "Playbook do time e reativação da base"],
+          condicao: "Equivale a {avulso_2m_por_mes} por mês, contra {avulso_2m_sem_desconto} em dois projetos de 1 mês.",
+          pontos: ["8 sessões semanais", "Metas por vendedor, comissão e bônus", "Playbook do time e reativação da base"],
         },
         {
           titulo: "1 mês",
-          destaque: "Consultoria avulsa",
+          destaque: "Escopo fechado",
           texto: "Um mês fechado pra tirar o plano do papel com a equipe da Wise do lado.",
           preco: "{preco_avulso_1m}",
           unidade: "pelo mês",
-          pontos: ["4 encontros semanais de 2 horas", "Ferramentas estruturadas e equipe treinada", "Perspectiva dos próximos 12 meses"],
+          pontos: ["4 sessões semanais", "Ferramentas estruturadas e equipe treinada", "Perspectiva dos próximos 12 meses"],
         },
         {
-          titulo: "Consultoria contínua",
-          destaque: "O formato mais vantajoso",
-          texto: "A Wise entra na rotina do seu comercial todo mês e acompanha o plano até virar resultado. Você escolhe o ritmo dos encontros.",
+          titulo: "Projeto contínuo",
+          destaque: "Desde o primeiro mês",
+          texto: "A Wise entra na rotina do seu comercial todo mês e acompanha o plano até virar resultado. Você escolhe o ritmo das reuniões.",
           planos: [
-            { titulo: "4 encontros por mês, um por semana", preco: "{preco_continuidade_4}", unidade: "por mês", ganho: "{economia_continuidade_4} a menos por mês que o avulso, com os mesmos 4 encontros" },
-            { titulo: "2 encontros por mês, de 3 a 4 horas", preco: "{preco_continuidade}", unidade: "por mês", ganho: "{economia_continuidade} a menos por mês que o avulso" },
+            { titulo: "Reuniões semanais", preco: "{preco_continuidade_4}", unidade: "por mês", ganho: "{economia_continuidade_4} a menos por mês que o projeto de 1 mês, com as mesmas 4 sessões" },
+            { titulo: "Reuniões quinzenais", preco: "{preco_continuidade}", unidade: "por mês", ganho: "{economia_continuidade} a menos por mês que o projeto de 1 mês" },
           ],
           pontos: [
             "Leitura dos indicadores comerciais do mês",
@@ -710,7 +648,7 @@ export const PADRAO_CLIENTE: ConteudoPronto<BlocoCliente> = {
     { pergunta: "Serve pra minha empresa?", resposta: "Serve pra qualquer empresa com time comercial. Para empresas {perfil_reuniao}, o diagnóstico é numa reunião online com a equipe da Wise. Nos outros casos, você responde um formulário guiado e recebe o plano de ação de 3 meses no portal." },
     { pergunta: "Quanto tempo leva?", resposta: "O cadastro leva uns 2 minutos. A reunião de diagnóstico dura cerca de 2 horas, online ou presencial, no horário combinado pelo WhatsApp. O plano de ação é apresentado numa segunda reunião. Quem está fora do perfil da reunião responde o formulário guiado em uns 20 minutos." },
     { pergunta: "É curso? Vou ter que assistir 20 horas?", resposta: "Não. Primeiro vem o diagnóstico e o plano. O portal tem o Método Wise, as aulas de mais de 20 horas e as ferramentas, e você usa o que fizer sentido, no seu ritmo." },
-    { pergunta: "Depois vão me cobrar alguma coisa?", resposta: "Não. O diagnóstico com o plano de ação de 3 meses (valor de referência {valor_diagnostico}) e o acesso ao portal ({valor_hub}) não têm custo e não pedem cartão. Se quiser seguir com a Wise, você escolhe o formato: a consultoria contínua, a partir de {preco_continuidade} por mês, ou um período avulso de 1 mês ({preco_avulso_1m}) ou de 2 meses ({preco_avulso_2m}). Só se você quiser." },
+    { pergunta: "Depois vão me cobrar alguma coisa?", resposta: "Não. O diagnóstico com o plano de ação de 3 meses (valor de referência {valor_diagnostico}) e o acesso ao portal ({valor_hub}) não têm custo e não pedem cartão. Se quiser seguir com a Wise, você escolhe o formato: o projeto contínuo, a partir de {preco_continuidade} por mês, ou um projeto de escopo fechado de 1 mês ({preco_avulso_1m}) ou de 2 meses ({preco_avulso_2m}). Só se você quiser." },
     {
       pergunta: "Quem é a Wise Makers?",
       resposta: "Uma consultoria de estrutura e gestão comercial de Maringá, Paraná. Já estruturou o processo comercial de mais de 225 empresas, capacitou mais de 100 times de vendas e fez mais de 5.000 reuniões de estruturação comercial. Conheça mais ou fale direto com a gente:",

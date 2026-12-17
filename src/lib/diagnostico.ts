@@ -88,17 +88,20 @@ export type ResultadoMatriz = {
 };
 
 export const FAIXAS_FATURAMENTO = [
-  // 11/12/2026: o perfil para a reunião de diagnóstico começa em R$ 130 mil por mês (média dos últimos 3 meses)
-  { valor: "ate_130k", rotulo: "Até R$ 130 mil" },
-  { valor: "130k_250k", rotulo: "De R$ 130 mil a R$ 250 mil" },
-  { valor: "250k_500k", rotulo: "De R$ 250 mil a R$ 500 mil" },
+  // 17/12/2026: o perfil para a reunião de diagnóstico começa em R$ 300 mil por mês (média dos últimos 3 meses)
+  { valor: "ate_150k", rotulo: "Até R$ 150 mil" },
+  { valor: "150k_300k", rotulo: "De R$ 150 mil a R$ 300 mil" },
+  { valor: "300k_500k", rotulo: "De R$ 300 mil a R$ 500 mil" },
   { valor: "500k_1m", rotulo: "De R$ 500 mil a R$ 1 milhão" },
   { valor: "1m_5m", rotulo: "De R$ 1 milhão a R$ 5 milhões" },
   { valor: "acima_5m", rotulo: "Acima de R$ 5 milhões" },
 ] as const;
 
-// Faixas antigas (cadastros anteriores a 11/12/2026), só para mostrar
-const FAIXAS_ANTIGAS: Record<string, string> = { ate_100k: "Até R$ 100 mil", "100k_250k": "De R$ 100 mil a R$ 250 mil" };
+// Faixas antigas (cadastros anteriores a 17/12/2026), só para mostrar
+const FAIXAS_ANTIGAS: Record<string, string> = {
+  ate_100k: "Até R$ 100 mil", "100k_250k": "De R$ 100 mil a R$ 250 mil",
+  ate_130k: "Até R$ 130 mil", "130k_250k": "De R$ 130 mil a R$ 250 mil", "250k_500k": "De R$ 250 mil a R$ 500 mil",
+};
 export const rotuloFaixa = (v: string | null | undefined) =>
   !v ? null : FAIXAS_FATURAMENTO.find((f) => f.valor === v)?.rotulo ?? FAIXAS_ANTIGAS[v] ?? v;
 

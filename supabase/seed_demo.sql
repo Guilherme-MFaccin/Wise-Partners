@@ -566,7 +566,7 @@ insert into public.cadastros_cliente (parceiro_id, nome, email, whatsapp, empres
   autoriza_parceiro, privacidade_versao, icp, caminho, status, chave, created_at, reuniao_em, plano_enviado_em, consultor_id) values
   ('d0000000-0000-4000-a000-000000001008', 'Marcos Teixeira', 'marcos@moveissul.demo', '44992220001', 'Móveis Sul Planejados', pg_temp.cnpj(9201), 'Diretor', '500k_1m', 8, 'Indústria moveleira', 'O time não segue processo e a meta sai no achismo', true, 'demo', true, 'agenda', 'cadastrado', 'demo1', now() - interval '3 days', null, null, null),
   ('d0000000-0000-4000-a000-000000001012', 'Helena Costa', 'helena@embalaforte.demo', '44992220002', 'Embala Forte', pg_temp.cnpj(9202), 'Sócia', '1m_5m', 14, 'Embalagens', 'Vendedores sem rotina de prospecção', true, 'demo', true, 'agenda', 'reuniao_agendada', 'demo2', now() - interval '4 days', now() + interval '2 days', null, pg_temp.uid(3)),
-  ('d0000000-0000-4000-a000-000000001009', 'Otávio Rocha', 'otavio@metalnorte.demo', '44992220003', 'Metal Norte', pg_temp.cnpj(9203), 'Gerente comercial', '250k_500k', 5, 'Metalurgia', 'Muita proposta e pouco fechamento', false, 'demo', true, 'agenda', 'reuniao_feita', 'demo3', now() - interval '9 days', now() - interval '3 days', null, pg_temp.uid(3)),
+  ('d0000000-0000-4000-a000-000000001009', 'Otávio Rocha', 'otavio@metalnorte.demo', '44992220003', 'Metal Norte', pg_temp.cnpj(9203), 'Gerente comercial', '300k_500k', 5, 'Metalurgia', 'Muita proposta e pouco fechamento', false, 'demo', true, 'agenda', 'reuniao_feita', 'demo3', now() - interval '9 days', now() - interval '3 days', null, pg_temp.uid(3)),
   ('d0000000-0000-4000-a000-000000001008', 'Lívia Nunes', 'livia@grafprint.demo', '44992220004', 'Graf Print', pg_temp.cnpj(9204), 'Diretora', '500k_1m', 6, 'Gráfica', 'Clientes antigos comprando menos', true, 'demo', true, 'agenda', 'diagnostico_feito', 'demo4', now() - interval '20 days', now() - interval '14 days', now() - interval '12 days', pg_temp.uid(1)),
   ('d0000000-0000-4000-a000-000000001012', 'Caio Mendes', 'caio@docecasa.demo', '44992220005', 'Doce Casa', pg_temp.cnpj(9205), 'Proprietário', '100k_250k', 2, 'Alimentos', 'Depende de mim para vender', false, 'demo', false, 'autodiagnostico', 'cadastrado', 'demo5', now() - interval '1 day', null, null, null);
 update public.cadastros_cliente set diagnostico_em = now() - interval '1 day' where chave = 'demo5';
@@ -629,7 +629,7 @@ begin
   r := public.entrar_fila_landing(jsonb_build_object(
     'nome', 'Lívia Rocha', 'cargo', 'Sócia', 'email', 'livia@rotalog.demo', 'whatsapp', '44991230003',
     'empresa', 'Rota Log Sistemas', 'cnpj', pg_temp.cnpj(9403), 'cidade', 'Curitiba', 'uf', 'PR', 'segmento', 'Software de gestão de frotas',
-    'faturamento', '250k_500k', 'vendedores', '3', 'categoria_id', v_cat, 'clientes_ativos', '150', 'aceite_termo', true,
+    'faturamento', '300k_500k', 'vendedores', '3', 'categoria_id', v_cat, 'clientes_ativos', '150', 'aceite_termo', true,
     'interesses', jsonb_build_array('ser_parceiro', 'oferecer'), 'como_conheceu', 'Redes sociais', 'aceite_uso', true, 'aceite_privacidade', true));
   update public.cadastros_landing set created_at = now() - interval '3 hours' where id = (r->>'cadastro_id')::uuid;
 
@@ -1061,7 +1061,7 @@ begin
   -- Empresa fora do perfil: cadastro, formulário guiado, conta e plano publicado
   v_link := public.garantir_link_cliente(v_lit);
   r := public.cadastrar_cliente_parceiro(jsonb_build_object('codigo', v_link, 'nome', 'Rosa Andrade', 'email', 'rosa@padariaestrela.demo',
-    'whatsapp', '(44) 99811-2233', 'empresa', 'Padaria Estrela', 'cnpj', pg_temp.cnpj(5001), 'cargo', 'Sócia', 'faturamento_faixa', 'ate_130k',
+    'whatsapp', '(44) 99811-2233', 'empresa', 'Padaria Estrela', 'cnpj', pg_temp.cnpj(5001), 'cargo', 'Sócia', 'faturamento_faixa', 'ate_150k',
     'vendedores', '2', 'segmento', 'Padaria e confeitaria', 'desafio', 'Vender encomendas para empresas', 'autoriza_parceiro', true, 'aceite_privacidade', true));
   v_cad := (r->>'id')::uuid; v_chave := r->>'chave';
   perform public.formulario_cliente_salvar(v_cad, v_chave, 9, jsonb_build_object(
@@ -1151,7 +1151,7 @@ begin
 
   -- Lead com plano publicado, grupo de WhatsApp e acompanhamentos
   r := public.cadastrar_cliente_parceiro(jsonb_build_object('codigo', v_link, 'nome', 'João Ribas', 'email', 'joao@distribuidorario.demo',
-    'whatsapp', '(44) 99655-4433', 'empresa', 'Distribuidora Rio Ivaí', 'cnpj', pg_temp.cnpj(5003), 'cargo', 'Sócio', 'faturamento_faixa', '250k_500k',
+    'whatsapp', '(44) 99655-4433', 'empresa', 'Distribuidora Rio Ivaí', 'cnpj', pg_temp.cnpj(5003), 'cargo', 'Sócio', 'faturamento_faixa', '300k_500k',
     'vendedores', '4', 'segmento', 'Distribuição de bebidas', 'desafio', 'Carteira parada', 'autoriza_parceiro', true, 'aceite_privacidade', true));
   select id into v_lead2 from public.indicacoes where cadastro_id = (r->>'id')::uuid;
   update public.indicacoes set responsavel_id = v_mariana, etapa = 'plano', data_reuniao = current_date - 40 where id = v_lead2;

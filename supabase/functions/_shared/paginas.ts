@@ -17,12 +17,12 @@ export function valores(c: ConfigCliente) {
   const hub = Number(c?.valor_hub ?? 3000);
   return {
     diagnostico, hub, total: diagnostico + hub,
-    preco_mes1: Number(c?.preco_mes1 ?? 4997), preco_mes1_tabela: Number(c?.preco_mes1_tabela ?? 7000),
-    preco_mes2: Number(c?.preco_mes2 ?? 4997), preco_continuidade: Number(c?.preco_continuidade ?? 3997),
+    preco_mes1: Number(c?.preco_mes1 ?? 8000), preco_mes1_tabela: Number(c?.preco_mes1_tabela ?? 8000),
+    preco_mes2: Number(c?.preco_mes2 ?? 14000), preco_continuidade: Number(c?.preco_continuidade ?? 4500),
   };
 }
 
-// O texto do perfil ("a partir de 3 vendedores e R$ 250 mil de faturamento por mês") é montado na página
+// O texto do perfil ("a partir de 2 vendedores e R$ 300 mil de faturamento por mês") é montado na página
 export function icp(c: ConfigCliente) {
-  return { min_vendedores: c?.icp_min_vendedores ?? 3, faturamento_min: c?.icp_faturamento_min ?? null };
+  return { min_vendedores: c?.icp_min_vendedores ?? 2, faturamento_min: c?.icp_faturamento_min ?? null };
 }

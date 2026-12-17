@@ -13,7 +13,12 @@ export const CABECALHOS = { apikey: CHAVE, Authorization: `Bearer ${CHAVE}` };
 // Comunidade Wise Partners (/comunidade e /comunidade/cadastro)
 export const URL_COMUNIDADE = `${import.meta.env.VITE_SUPABASE_URL ?? "http://localhost:54321"}/functions/v1/cadastro-comunidade`;
 export type EmpresaGrupo = { id: string; codigo: string; nome: string; site: string | null; descricao: string | null };
-export type ResumoComunidade = { ofertas: number; empresas_ofertando: number; membros: number; categorias: string[] };
+export type ResumoComunidade = {
+  ofertas: number; empresas_ofertando: number; membros: number; categorias: string[];
+  // 17/12/2026: empresas por área e as marcas que autorizaram aparecer na página (migração 77)
+  areas?: { area: string; empresas: number }[];
+  marcas?: { nome: string; logo: string; area: string }[];
+};
 export type ConfigComunidade = {
   publicada: boolean; video_url: string | null; video_formato?: FormatoVideo;
   termo_uso_versao?: string; privacidade_versao?: string | null; termo_parceiro_versao?: string | null;
@@ -113,7 +118,8 @@ declare global {
   }
 }
 
-// Carrega o pixel do Meta e o GA4 só quando há ID configurado, uma vez por página.
+// Carrega o pixel do Meta e o GA4 só quando há ID configurado, uma vez por página, com prioridade baixa.
+// Na página de parceiros, só depois de "Aceitar" no aviso de cookies (17/12/2026).
 export function iniciarMedicao(cfg: Pick<ConfigLanding, "pixel_meta_id" | "ga4_id">) {
   if (cfg.pixel_meta_id && !window.fbq) {
     const fbq: any = function (...args: unknown[]) {
@@ -129,6 +135,7 @@ export function iniciarMedicao(cfg: Pick<ConfigLanding, "pixel_meta_id" | "ga4_i
     const s = document.createElement("script");
     s.async = true;
     s.src = "https://connect.facebook.net/en_US/fbevents.js";
+    s.setAttribute("fetchpriority", "low");
     document.head.appendChild(s);
     window.fbq("init", cfg.pixel_meta_id);
     window.fbq("track", "PageView");
@@ -141,6 +148,7 @@ export function iniciarMedicao(cfg: Pick<ConfigLanding, "pixel_meta_id" | "ga4_i
     const s = document.createElement("script");
     s.async = true;
     s.src = `https://www.googletagmanager.com/gtag/js?id=${cfg.ga4_id}`;
+    s.setAttribute("fetchpriority", "low");
     document.head.appendChild(s);
     window.gtag("js", new Date());
     window.gtag("config", cfg.ga4_id);

@@ -69,6 +69,10 @@
     --chart-muted: 240 4% 72%;
     --chart-grid: 240 3% 12% / 0.08;
     --chart-axis: 240 2% 44%;
+
+    /* Marcas do Grupo Tríade, só como detalhe de fundo nos cartões das empresas (página /parceiros) */
+    --grupo-triade: 37 99 235;        /* azul Tríade */
+    --grupo-swallow: 244 123 32;      /* laranja Swallow */
   }
 
   .dark {
@@ -192,6 +196,83 @@
   .dark { --border: 0 0% 100% / 0.32; --muted-foreground: 240 5% 82%; --n-300: 210 210 214; }
   .material-barra, .material-lateral { -webkit-backdrop-filter: none; backdrop-filter: none; background: hsl(var(--background)); }
 }
+
+/* ---------------------------------------------------------------------------------------------------------------
+ * Página /parceiros (17/12/2026): fundo aurora, revelação ao rolar, cartões que viram e a linha dos passos.
+ * Só transform e opacity; com "reduzir movimento", nada anda e tudo aparece no lugar.
+ * --------------------------------------------------------------------------------------------------------------- */
+@layer components {
+  /* Aurora: manchas menta borradas que andam devagar. Forte no topo e quase sumindo no cadastro (a opacidade acompanha a rolagem). */
+  .aurora { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; opacity: 0.55; }
+  .aurora > span {
+    position: absolute; width: 70vmax; height: 70vmax; border-radius: 9999px;
+    background: radial-gradient(closest-side, rgb(var(--m-500, 0 225 147) / 0.22), transparent 70%);
+    animation: aurora-andar 38s ease-in-out infinite alternate; will-change: transform;
+  }
+  .aurora > span:nth-child(1) { left: -20vmax; top: -30vmax; }
+  .aurora > span:nth-child(2) { right: -25vmax; top: -10vmax; animation-duration: 46s; animation-delay: -12s;
+    background: radial-gradient(closest-side, rgb(var(--m-500, 0 225 147) / 0.14), transparent 70%); }
+  .aurora > span:nth-child(3) { left: 20vw; top: 10vh; width: 50vmax; height: 50vmax; animation-duration: 54s; animation-delay: -24s;
+    background: radial-gradient(closest-side, rgb(var(--m-300) / 0.12), transparent 70%); }
+  .aurora[data-pausado="true"] > span { animation-play-state: paused; }
+  @supports (animation-timeline: scroll()) {
+    .aurora { opacity: 1; animation: aurora-sumir linear both; animation-timeline: scroll(root); }
+  }
+
+  /* Revelação: uma vez por seção, 12px e opacidade; em grupo, cada item um pouco depois do anterior (--i) */
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .revelar { animation: revelar linear both; animation-timeline: view(); animation-range: entry 0% entry 60%; }
+      .revelar-grupo > * {
+        animation: revelar linear both; animation-timeline: view();
+        animation-range: entry calc(var(--i, 0) * 8%) entry calc(60% + var(--i, 0) * 8%);
+      }
+      .linha-encher::after { animation: encher linear both; animation-timeline: view(); animation-range: entry 30% cover 55%; }
+    }
+  }
+
+  /* Seções abaixo da dobra: o navegador só desenha quando chegam perto da tela */
+  .cv-auto { content-visibility: auto; contain-intrinsic-size: auto 900px; }
+
+  /* Linha que liga os passos: horizontal no computador, vertical no celular. O ::after enche ao rolar. */
+  .linha-encher { position: relative; }
+  .linha-encher::before, .linha-encher::after { content: ""; position: absolute; left: 31px; top: 0; bottom: 0; width: 1px; transform-origin: top; }
+  .linha-encher::before { background: rgb(var(--tinta) / 0.12); }
+  .linha-encher::after { background: rgb(var(--m-500, 0 225 147)); }
+  @media (min-width: 768px) {
+    .linha-encher::before, .linha-encher::after { left: 0; right: 0; top: 32px; bottom: auto; width: auto; height: 1px; transform-origin: left; }
+  }
+
+  /* Números grandes vazados (contorno menta) */
+  .numero-vazado { color: transparent; -webkit-text-stroke: 1.5px rgb(var(--m-500, 0 225 147)); paint-order: stroke; }
+
+  /* Cartão que vira: passar o mouse, tocar ou Enter (o botão por cima guarda o estado em data-virado). Com "reduzir movimento", as faces trocam por esmaecimento. */
+  .cartao-virar { perspective: 1200px; }
+  .cartao-virar .faces { position: relative; height: 100%; transform-style: preserve-3d; transition: transform 550ms cubic-bezier(0.22, 1, 0.36, 1); }
+  .cartao-virar .face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+  .cartao-virar .verso { transform: rotateY(180deg); }
+  .cartao-virar[data-virado="true"] .faces { transform: rotateY(180deg); }
+  @media (hover: hover) { .cartao-virar:hover .faces { transform: rotateY(180deg); } }
+}
+
+@keyframes aurora-andar { from { transform: translate3d(0, 0, 0) scale(1); } to { transform: translate3d(8vmax, 6vmax, 0) scale(1.15); } }
+@keyframes aurora-sumir { 0% { opacity: 1; } 35% { opacity: 0.55; } 100% { opacity: 0.08; } }
+@keyframes revelar { from { opacity: 0; transform: translateY(12px); } }
+@keyframes encher { from { transform: scale(0); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .aurora > span { animation: none !important; }
+  .cartao-virar .faces { transition: none; transform: none !important; }
+  .cartao-virar .face { transition: opacity 200ms ease-out; }
+  .cartao-virar .verso { transform: none; opacity: 0; }
+  .cartao-virar[data-virado="true"] .verso { opacity: 1; }
+  .cartao-virar[data-virado="true"] .frente { opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) and (hover: hover) {
+  .cartao-virar:hover .verso { opacity: 1; }
+  .cartao-virar:hover .frente { opacity: 0; }
+}
+@media (prefers-reduced-transparency: reduce) { .aurora { display: none; } }
 
 @media print {
   body { background: #fff; color: #000; }
