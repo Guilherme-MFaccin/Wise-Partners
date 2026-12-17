@@ -31,7 +31,6 @@ const Conta = lazy(() => import("@/pages/Conta"));
 const Notificacoes = lazy(() => import("@/pages/Notificacoes"));
 const Capacitacao = lazy(() => import("@/pages/app/Capacitacao"));
 const Comunicados = lazy(() => import("@/pages/app/Comunicados"));
-const PrimeiroAcesso = lazy(() => import("@/pages/PrimeiroAcesso"));
 const ModeloProcessos = lazy(() => import("@/pages/app/ModeloProcessos"));
 const Tarefas = lazy(() => import("@/pages/app/Tarefas"));
 const Campanhas = lazy(() => import("@/pages/app/candidatos/Campanhas"));
@@ -104,9 +103,7 @@ function Protegida({ publico, children }: { publico: "interno" | "parceiro"; chi
   if (!perfil) return <SemAcesso />;
   if (publico === "interno" && perfil.papel === "parceiro") return <Navigate to="/parceiro" replace />;
   if (publico === "parceiro" && perfil.papel !== "parceiro") return <Navigate to="/app" replace />;
-  // Senha provisória (acesso criado pela Wise ou pelo responsável do parceiro): cria a própria senha antes de entrar.
-  // Na aba de Ver como não: quem visualiza não troca a senha da pessoa.
-  if (session.user.user_metadata?.senha_provisoria && !MODO_VER_COMO) return <PrimeiroAcesso />;
+  // Senha provisória (17/12/2026): a pessoa entra direto; a janela e a faixa de troca ficam nos layouts (AvisoSenhaProvisoria)
   return <>{children}</>;
 }
 

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link, Navigate, useNavigate } from "react-router-dom";
 import { ArrowLeft, Loader2, Mail } from "lucide-react";
-import { supabase } from "@/integrations/supabase/client";
+import { definirManterConectado, supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { mensagemErroAcesso } from "@/lib/senha";
 import { Logo } from "@/components/comum/Logo";
@@ -9,6 +9,7 @@ import { CampoSenha } from "@/components/conta/CamposNovaSenha";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Checkbox } from "@/components/ui/checkbox";
 
 type Modo = "entrar" | "esqueci" | "enviado";
 
@@ -26,6 +27,8 @@ export default function Login() {
   const [modo, setModo] = useState<Modo>("entrar");
   const [email, setEmail] = useState("");
   const [senha, setSenha] = useState("");
+  // Desmarcado: na próxima visita o portal pede o login de novo (o navegador pode preencher e-mail e senha)
+  const [manter, setManter] = useState(false);
   const [enviando, setEnviando] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
 
@@ -37,6 +40,7 @@ export default function Login() {
     e.preventDefault();
     setErro(null);
     setEnviando(true);
+    definirManterConectado(manter);
     let { error } = await supabase.auth.signInWithPassword({ email: emailLimpo, password: senha });
     if (error && /invalid login credentials/i.test(error.message) && senha.trim() !== senha && senha.trim()) {
       ({ error } = await supabase.auth.signInWithPassword({ email: emailLimpo, password: senha.trim() }));
@@ -112,9 +116,13 @@ export default function Login() {
               </div>
               <div className="space-y-1.5">
                 <Label htmlFor="email">E-mail</Label>
-                <Input id="email" type="email" inputMode="email" autoComplete="username" autoCapitalize="none" autoCorrect="off" spellCheck={false} required value={email} onChange={(e) => setEmail(e.target.value)} />
+                <Input id="email" name="email" type="email" inputMode="email" autoComplete="username" autoCapitalize="none" autoCorrect="off" spellCheck={false} required value={email} onChange={(e) => setEmail(e.target.value)} />
               </div>
               <CampoSenha id="senha" rotulo="Senha" valor={senha} onChange={setSenha} autoComplete="current-password" />
+              <div className="flex items-center gap-2.5">
+                <Checkbox id="manter" checked={manter} onCheckedChange={(v) => setManter(v === true)} />
+                <Label htmlFor="manter" className="cursor-pointer text-sm font-normal">Manter conectado neste aparelho</Label>
+              </div>
               {erro && <p role="alert" className="text-sm text-red-300">{erro}</p>}
               <Button type="submit" className="w-full" disabled={enviando || !emailLimpo || !senha}>
                 {enviando && <Loader2 className="animate-spin" />} Entrar

@@ -13,7 +13,7 @@ export function CampoSenha({
     <div className="space-y-1.5">
       <Label htmlFor={id}>{rotulo}</Label>
       <div className="relative">
-        <Input id={id} type={visivel ? "text" : "password"} autoComplete={autoComplete} value={valor}
+        <Input id={id} name={id} type={visivel ? "text" : "password"} autoComplete={autoComplete} value={valor}
           onChange={(e) => onChange(e.target.value)} className="pr-11" aria-describedby={dica ? `${id}-dica` : undefined} />
         <button type="button" onClick={() => setVisivel((v) => !v)}
           className="absolute inset-y-0 right-0 flex w-11 items-center justify-center text-muted-foreground hover:text-foreground"

@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import type { Session } from "@supabase/supabase-js";
-import { MODO_VER_COMO, supabase } from "@/integrations/supabase/client";
+import { CHAVE_LEMBRAR, MODO_VER_COMO, supabase } from "@/integrations/supabase/client";
 
 export type Perfil = {
   id: string;
@@ -70,6 +70,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     recarregarPerfil: () => carregarPerfil(session),
     sair: async () => {
       await supabase.auth.signOut(MODO_VER_COMO ? { scope: "local" } : undefined);
+      // Saiu: o próximo login escolhe de novo se mantém conectado
+      if (!MODO_VER_COMO) { try { localStorage.removeItem(CHAVE_LEMBRAR); } catch { /* sem armazenamento */ } }
       if (MODO_VER_COMO) {
         try { sessionStorage.removeItem("wp_ver_como"); } catch { /* sem armazenamento */ }
       }

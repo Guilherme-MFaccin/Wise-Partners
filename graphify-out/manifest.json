@@ -78,9 +78,9 @@
     "semantic_hash": "72b660096249b46464e1079002166845"
   },
   "src/App.tsx": {
-    "mtime": 1797467308.7176983,
-    "seen": 1797467437.6711667,
-    "ast_hash": "272987b23c109179fb76ad94fa615d98",
+    "mtime": 1797468120.40438,
+    "seen": 1797468280.2199068,
+    "ast_hash": "653a73ffd09d18540e7d7712fca61dfa",
     "semantic_hash": ""
   },
   "src/components/base-ativa/CicloCard.tsx": {
@@ -252,16 +252,16 @@
     "semantic_hash": ""
   },
   "src/components/conta/AvisoSenhaProvisoria.tsx": {
-    "mtime": 1795698361.6748588,
-    "seen": 1795881291.881026,
-    "ast_hash": "01ccb8c138cc0e9223a943f6fdda68c6",
-    "semantic_hash": "01ccb8c138cc0e9223a943f6fdda68c6"
+    "mtime": 1797468115.6748424,
+    "seen": 1797468280.2199643,
+    "ast_hash": "f00f0b975d5a2980ee6a3e48e3781b9e",
+    "semantic_hash": ""
   },
   "src/components/conta/CamposNovaSenha.tsx": {
-    "mtime": 1795372884.6891832,
-    "seen": 1795881291.881027,
-    "ast_hash": "1f38ad0e8e8eba4bdfde9b0a1f6b932e",
-    "semantic_hash": "1f38ad0e8e8eba4bdfde9b0a1f6b932e"
+    "mtime": 1797468097.0108416,
+    "seen": 1797468280.2199652,
+    "ast_hash": "10f895c3a10df8495e43c223c1b1531e",
+    "semantic_hash": ""
   },
   "src/components/conta/TrocarSenha.tsx": {
     "mtime": 1795698235.2229118,
@@ -792,9 +792,9 @@
     "semantic_hash": ""
   },
   "src/hooks/useAuth.tsx": {
-    "mtime": 1797433406.8650858,
-    "seen": 1797433908.85469,
-    "ast_hash": "2cdc95d38386010446c90e05c76f2e80",
+    "mtime": 1797468089.5444646,
+    "seen": 1797468280.2201576,
+    "ast_hash": "8c7c51c5e67480da853703d765437bf4",
     "semantic_hash": ""
   },
   "src/hooks/useNotificacoes.ts": {
@@ -822,10 +822,10 @@
     "semantic_hash": "1fd150dad032339a737b9071fd6812fd"
   },
   "src/integrations/supabase/client.ts": {
-    "mtime": 1795698215.4771142,
-    "seen": 1795881291.8811624,
-    "ast_hash": "e40ca3099bad5c4fa1c69f002f7bf09d",
-    "semantic_hash": "e40ca3099bad5c4fa1c69f002f7bf09d"
+    "mtime": 1797468089.5439968,
+    "seen": 1797468280.2201626,
+    "ast_hash": "bd7bac51035ee0dddb16553200e8eae2",
+    "semantic_hash": ""
   },
   "src/lib/certificado.ts": {
     "mtime": 1795372884.6946602,
@@ -939,12 +939,6 @@
     "mtime": 1795889787.8594031,
     "seen": 1795891410.3160994,
     "ast_hash": "3838552aad3403a8cfbb3c14a87c8b0f",
-    "semantic_hash": ""
-  },
-  "src/pages/PrimeiroAcesso.tsx": {
-    "mtime": 1797467308.7152827,
-    "seen": 1797467437.6714787,
-    "ast_hash": "401d652936954396e02095407471c154",
     "semantic_hash": ""
   },
   "src/pages/RedefinirSenha.tsx": {
@@ -3234,9 +3228,9 @@
     "semantic_hash": ""
   },
   "src/pages/Login.tsx": {
-    "mtime": 1797467308.707368,
-    "seen": 1797467437.6714754,
-    "ast_hash": "028e4c9ae44f4e743eda57e62ca54aab",
+    "mtime": 1797468097.0141103,
+    "seen": 1797468280.2201905,
+    "ast_hash": "6ff987ef309e7dd80e62525d236d1a69",
     "semantic_hash": ""
   },
   "package-lock.json": {
