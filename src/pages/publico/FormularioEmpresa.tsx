@@ -297,7 +297,7 @@ export default function FormularioEmpresa() {
                 ? <>Este e-mail já tem acesso ao portal. Entre com a sua senha para ver o plano de ação, as aulas e as ferramentas.</>
                 : <>A conta foi criada. Entre com <strong className="text-foreground">{fim?.email ?? data.email}</strong> e a senha que você escolheu.</>}
           </p>
-          <Button asChild size="lg" className="h-12 px-7 text-base"><Link to="/entrar">Entrar no portal</Link></Button>
+          <Button asChild size="lg" className="h-12 px-7 text-base"><Link to="/login">Entrar no portal</Link></Button>
         </div>
       </Moldura>
     );

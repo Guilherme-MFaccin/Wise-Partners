@@ -169,7 +169,7 @@ function NovoAcesso({ cliente, fechar, aoCriar }: { cliente: Cliente | null; fec
       const primeiro = f.nome.trim().split(" ")[0];
       aoCriar({
         nome: f.nome.trim(), whatsapp: (() => { const d = somenteDigitos(f.whatsapp); return d ? (d.length <= 11 ? "55" + d : d) : undefined; })(),
-        texto: `${primeiro}, a ${cliente.nome_fantasia} agora faz parte do ecossistema de parceiros do Grupo Tríade. No Catálogo de parceiros você encontra empresas que atendem indústrias, com condições especiais só para clientes do grupo, e também pode oferecer os produtos e serviços da sua empresa aos outros membros.\n\nEntre em ${portal}/entrar com o e-mail ${f.email.trim().toLowerCase()} e a senha provisória ${senha}. No primeiro acesso, o portal pede para você criar uma senha sua.`,
+        texto: `${primeiro}, a ${cliente.nome_fantasia} agora faz parte do ecossistema de parceiros do Grupo Tríade. No Catálogo de parceiros você encontra empresas que atendem indústrias, com condições especiais só para clientes do grupo, e também pode oferecer os produtos e serviços da sua empresa aos outros membros.\n\nEntre em ${portal}/login com o e-mail ${f.email.trim().toLowerCase()} e a senha provisória ${senha}. No primeiro acesso, o portal pede para você criar uma senha sua.`,
       });
       setF({ nome: "", email: "", whatsapp: "" });
     } catch (e) { toastErro(e); } finally { setEnviando(false); }

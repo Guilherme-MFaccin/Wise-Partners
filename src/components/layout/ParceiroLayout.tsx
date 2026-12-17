@@ -94,7 +94,7 @@ export function ParceiroLayout() {
           <span className="block truncate text-xs text-muted-foreground">Minha conta</span>
         </span>
       </Link>
-      <Button variant="ghost" size="sm" className="mt-2 w-full justify-start" onClick={async () => { await sair(); navigate("/entrar"); }}>
+      <Button variant="ghost" size="sm" className="mt-2 w-full justify-start" onClick={async () => { await sair(); navigate("/login"); }}>
         <LogOut /> Sair
       </Button>
     </div>

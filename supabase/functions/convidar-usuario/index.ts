@@ -98,8 +98,8 @@ Deno.serve(async (req) => {
       const chave = papel === "parceiro" ? "convite_parceiro" : "convite_interno";
       const m = await modeloEmail(sb, chave, { nome });
       await enviarEmail(email, m.assunto, layoutEmail({
-        titulo: m.assunto, paragrafos: m.corpo.split("\n\n"), botao: { texto: "Entrar no portal", url: `${app}/entrar` },
-      }), `${m.corpo}\n\n${app}/entrar`);
+        titulo: m.assunto, paragrafos: m.corpo.split("\n\n"), botao: { texto: "Entrar no portal", url: `${app}/login` },
+      }), `${m.corpo}\n\n${app}/login`);
     }
     return json({ ok: true, mensagem: `Acesso criado para ${email}.` });
   } catch (e) {

@@ -57,7 +57,7 @@ function LinhaCopiavel({ rotulo, valor }: { rotulo: string; valor: string }) {
 
 // Dados para repassar à pessoa depois de criar ou redefinir o acesso
 export function CredenciaisCriadas({ email, senha }: { email: string; senha: string }) {
-  const endereco = `${window.location.origin}/entrar`;
+  const endereco = `${window.location.origin}/login`;
   return (
     <div className="space-y-3">
       <p className="text-sm text-muted-foreground">

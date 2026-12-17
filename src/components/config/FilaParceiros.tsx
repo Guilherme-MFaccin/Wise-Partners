@@ -156,7 +156,7 @@ export function FilaParceiros({ agendaUrl: agendaProp, modo: exibicao = "tabela"
   const msgAgenda = (c: Cadastro) =>
     `${primeiroNome(c.nome)}, escolhe aqui o melhor horário pra gente conversar sobre o Wise Partners: ${agendaUrl}`;
   const msgAcesso = (a: NonNullable<typeof acesso>) =>
-    `${primeiroNome(a.nome)}, seu acesso ao Portal Wise Partners está pronto! Entre em ${portal}/entrar com o e-mail ${a.email} e a senha provisória ${a.senha}. No primeiro acesso, o portal pede pra você criar uma senha sua. `
+    `${primeiroNome(a.nome)}, seu acesso ao Portal Wise Partners está pronto! Entre em ${portal}/login com o e-mail ${a.email} e a senha provisória ${a.senha}. No primeiro acesso, o portal pede pra você criar uma senha sua. `
     + (tipoAcesso === "parceiro" ? "Lá você encontra o seu link, a mensagem pronta e o treinamento."
       : tipoAcesso === "cliente" ? "A primeira tela é a Comunidade Wise Partners: as empresas do ecossistema com condições especiais para você, e o espaço para publicar as ofertas da sua empresa."
       : "Lá você conhece as empresas da Comunidade Wise Partners e o que cada uma oferece.");

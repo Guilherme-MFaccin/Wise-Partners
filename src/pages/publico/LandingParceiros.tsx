@@ -3,7 +3,7 @@ import { cn } from "@/lib/utils";
 import { useRolou } from "@/hooks/useRolou";
 import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
-import { BadgePercent, CheckCircle2, HeartHandshake, Repeat, Send, Sparkles, Store } from "lucide-react";
+import { BadgePercent, CheckCircle2, HeartHandshake, LogIn, Repeat, Send, Sparkles, Store } from "lucide-react";
 import { CartaoEmpresaGrupo, NumerosCatalogo, QuadroAcessos } from "@/components/landing/Comunidade";
 import { FormularioCadastro } from "@/components/landing/FormularioCadastro";
 import { Logo } from "@/components/comum/Logo";
@@ -146,7 +146,7 @@ export default function LandingParceiros({ campanha }: { campanha?: CampanhaParc
     return (
       <PaginaAviso titulo="O cadastro no Wise Partners está fora do ar no momento."
         texto="Volte em breve ou fale com a Wise Makers pelo e-mail contato@wisemakers.com.br."
-        acao={<Button asChild variant="outline"><Link to="/entrar">Entrar no portal</Link></Button>} />
+        acao={<Button asChild variant="outline"><Link to="/login">Entrar no portal</Link></Button>} />
     );
   }
 
@@ -162,7 +162,7 @@ export default function LandingParceiros({ campanha }: { campanha?: CampanhaParc
             <span className="hidden border-l border-white/15 pl-3 text-sm font-semibold sm:inline">Wise Partners</span>
           </span>
           <nav className="flex items-center gap-2" aria-label="Acesso">
-            <Button asChild variant="ghost" size="sm"><Link to="/entrar">Entrar</Link></Button>
+            <Button asChild variant="outline" size="sm"><Link to="/login"><LogIn aria-hidden />Entrar</Link></Button>
             <Button size="sm" onClick={irParaCadastro}>Cadastrar</Button>
           </nav>
         </div>
@@ -375,7 +375,7 @@ export default function LandingParceiros({ campanha }: { campanha?: CampanhaParc
             <Link to="/comunidade/termo" className="hover:text-foreground">Termo de uso</Link>
             <Link to="/parceiros/termo" className="hover:text-foreground">Termos de serviço</Link>
             <Link to="/parceiros/privacidade" className="hover:text-foreground">Política de privacidade</Link>
-            <Link to="/entrar" className="hover:text-foreground">Entrar no portal</Link>
+            <Link to="/login" className="hover:text-foreground">Entrar no portal</Link>
           </nav>
         </div>
       </footer>

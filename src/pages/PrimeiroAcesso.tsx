@@ -49,7 +49,7 @@ export default function PrimeiroAcesso() {
           <Button type="submit" className="w-full" disabled={salvando || !nova || !confirmacao}>
             {salvando && <Loader2 className="animate-spin" />} Salvar e entrar
           </Button>
-          <Button type="button" variant="ghost" className="w-full" onClick={async () => { await sair(); navigate("/entrar"); }}>
+          <Button type="button" variant="ghost" className="w-full" onClick={async () => { await sair(); navigate("/login"); }}>
             <LogOut /> Sair
           </Button>
         </form>

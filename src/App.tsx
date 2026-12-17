@@ -11,7 +11,7 @@ import { inicioInterno } from "@/lib/navegacao";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { ParceiroLayout } from "@/components/layout/ParceiroLayout";
 import { Carregando } from "@/components/comum/Estados";
-import Entrar from "@/pages/Entrar";
+import Login from "@/pages/Login";
 import RedefinirSenha from "@/pages/RedefinirSenha";
 import SemAcesso from "@/pages/SemAcesso";
 import NaoEncontrada from "@/pages/NaoEncontrada";
@@ -100,7 +100,7 @@ function InicioInterno() {
 function Protegida({ publico, children }: { publico: "interno" | "parceiro"; children: ReactNode }) {
   const { session, perfil, carregando } = useAuth();
   if (carregando) return <Carregando />;
-  if (!session) return <Navigate to="/entrar" replace />;
+  if (!session) return <Navigate to="/login" replace />;
   if (!perfil) return <SemAcesso />;
   if (publico === "interno" && perfil.papel === "parceiro") return <Navigate to="/parceiro" replace />;
   if (publico === "parceiro" && perfil.papel !== "parceiro") return <Navigate to="/app" replace />;
@@ -130,7 +130,9 @@ export default function App() {
             <Suspense fallback={<Carregando />}>
               <Routes>
                 <Route path="/" element={<Inicio />} />
-                <Route path="/entrar" element={<Entrar />} />
+                <Route path="/login" element={<Login />} />
+                {/* 17/12/2026: o endereço antigo do login continua valendo para os acessos já enviados */}
+                <Route path="/entrar" element={<Navigate to="/login" replace />} />
                 <Route path="/ver-como" element={<VerComo />} />
                 <Route path="/redefinir-senha" element={<RedefinirSenha />} />
                 <Route path="/r/:token" element={<PaginaRfp />} />

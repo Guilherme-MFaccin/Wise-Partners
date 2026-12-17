@@ -58,7 +58,7 @@ export default function RedefinirSenha() {
             <div className="space-y-3 text-center">
               <h1 className="text-xl font-bold">Link vencido ou já usado</h1>
               <p className="text-sm text-muted-foreground">Peça um link novo na tela de login, em "Esqueci minha senha".</p>
-              <Button asChild variant="outline"><Link to="/entrar">Ir para o login</Link></Button>
+              <Button asChild variant="outline"><Link to="/login">Ir para o login</Link></Button>
             </div>
           ) : !session ? (
             <div className="flex items-center justify-center gap-2 py-6 text-sm text-muted-foreground">

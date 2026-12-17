@@ -41,7 +41,7 @@ function BarraUsuario() {
           <p className="truncate text-xs text-muted-foreground">{perfil ? PAPEIS[perfil.papel] : ""}{perfil?.is_diretor ? " · Diretor" : ""}</p>
         </div>
       </Link>
-      <Button variant="ghost" size="sm" className="mt-2 w-full justify-start" onClick={async () => { await sair(); navigate("/entrar"); }}>
+      <Button variant="ghost" size="sm" className="mt-2 w-full justify-start" onClick={async () => { await sair(); navigate("/login"); }}>
         <LogOut /> Sair
       </Button>
     </div>
