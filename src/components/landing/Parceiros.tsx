@@ -8,6 +8,7 @@ import { AREAS_CATEGORIA, rotuloArea } from "@/lib/areasCategoria";
 import type { EmpresaGrupo, ResumoComunidade } from "@/lib/landing";
 import { reais, type Item, type Valores } from "@/lib/paginas";
 import { cn } from "@/lib/utils";
+import { useCarrosselInfinito } from "@/hooks/useCarrosselInfinito";
 
 // Seções da página /parceiros (17/12/2026), desenhadas a partir das 33 respostas do formulário de decisões.
 // Fotos: as da própria Wise e as capas por área já usadas na Comunidade. Cada lista de fotos fica num lugar só (FOTOS_*),
@@ -380,17 +381,24 @@ export function JornadaPaga({ itens, valores, nota, cliente = false }: { itens: 
 
 // ---------------------------------------------------------------------------
 // Resultados: faixa de vídeos verticais pequenos, com o número grande embaixo. Só cases com vídeo.
+// No celular e no tablet é um carrossel sem fim (18/12/2026): depois do último vídeo vem o primeiro de novo, nos dois
+// sentidos, arrastando com o dedo ou com o mouse. No desktop os sete cabem lado a lado e as cópias somem.
 // ---------------------------------------------------------------------------
+const COPIAS_RESULTADOS = 3; // a original é a do meio
 export function FaixaResultados() {
   const [aberto, setAberto] = useState<Depoimento | null>(null);
   const pecas = DEPOIMENTOS_PARCEIROS;
+  const lista = useRef<HTMLUListElement>(null);
+  useCarrosselInfinito(lista, pecas.length);
   return (
     <>
-      <ul className="revelar-grupo -mx-4 mt-10 flex snap-x snap-mandatory scroll-px-4 gap-4 overflow-x-auto px-4 pb-4 sm:-mx-6 sm:scroll-px-6 sm:px-6 lg:mx-0 lg:grid lg:grid-cols-7 lg:overflow-visible lg:px-0">
-        {pecas.map((p, i) => (
-          <li key={p.video} className="w-[44vw] max-w-[200px] shrink-0 snap-start lg:w-auto lg:max-w-none" style={{ ["--i" as string]: i }}>
-            <button type="button" onClick={() => setAberto(p)} className="group relative block aspect-[9/16] w-full overflow-hidden rounded-[18px] border border-white/10 bg-neutro-1000 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-              <img src={p.capa} alt="" width={360} height={640} loading="lazy" decoding="async" className="h-full w-full object-cover object-[50%_25%] transition-transform duration-300 ease-out group-hover:scale-[1.03] motion-reduce:transition-none" />
+      <ul ref={lista} className="revelar-grupo sem-barra -mx-4 mt-10 flex cursor-grab select-none snap-x snap-mandatory scroll-px-4 gap-4 overflow-x-auto overscroll-x-contain px-4 pb-4 sm:-mx-6 sm:scroll-px-6 sm:px-6 lg:mx-0 lg:grid lg:cursor-auto lg:grid-cols-7 lg:overflow-visible lg:px-0">
+        {Array.from({ length: COPIAS_RESULTADOS }, (_, c) => pecas.map((p, i) => {
+          const original = c === 1;
+          return (
+          <li key={`${c}-${p.video}`} aria-hidden={!original || undefined} className={cn("w-[44vw] max-w-[200px] shrink-0 snap-start lg:w-auto lg:max-w-none", !original && "lg:hidden")} style={{ ["--i" as string]: i }}>
+            <button type="button" tabIndex={original ? undefined : -1} onClick={() => setAberto(p)} className="group relative block aspect-[9/16] w-full overflow-hidden rounded-[18px] border border-white/10 bg-neutro-1000 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+              <img src={p.capa} alt="" width={360} height={640} loading="lazy" decoding="async" draggable={false} className="h-full w-full object-cover object-[50%_25%] transition-transform duration-300 ease-out group-hover:scale-[1.03] motion-reduce:transition-none" />
               <span className="absolute inset-0 bg-gradient-to-t from-neutro-1000/70 via-transparent to-transparent" aria-hidden />
               <span className="absolute left-1/2 top-1/2 flex h-12 w-12 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-puro text-neutro-1000 shadow-lg" aria-hidden>
                 <Play className="ml-0.5 h-5 w-5 fill-current" />
@@ -403,7 +411,8 @@ export function FaixaResultados() {
             <h3 className="mt-1.5 text-sm font-semibold leading-snug">{p.empresa}</h3>
             <p className="text-xs text-neutro-300">{p.legenda}</p>
           </li>
-        ))}
+          );
+        }))}
       </ul>
       <Dialog open={!!aberto} onOpenChange={(v) => !v && setAberto(null)}>
         <DialogContent className="w-[min(420px,calc(100vw-2rem))] max-w-none gap-0 overflow-hidden rounded-[18px] border-white/10 bg-neutro-1000 p-0">

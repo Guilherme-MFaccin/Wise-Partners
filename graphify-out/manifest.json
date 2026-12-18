@@ -330,9 +330,9 @@
     "semantic_hash": ""
   },
   "src/components/landing/Blocos.tsx": {
-    "mtime": 1797615729.667264,
-    "seen": 1797615813.6466517,
-    "ast_hash": "5e76776ec9e20dffb731f5e8bc4211d9",
+    "mtime": 1797616761.6813602,
+    "seen": 1797616977.8691242,
+    "ast_hash": "3c13d21ef37de9850f8bf9bb83a4797d",
     "semantic_hash": ""
   },
   "src/components/landing/Comunidade.tsx": {
@@ -816,9 +816,9 @@
     "semantic_hash": "9046bda74eabc21178bc0dbbab266841"
   },
   "src/index.css": {
-    "mtime": 1797613872.5254622,
-    "seen": 1797613950.3122423,
-    "ast_hash": "366de9ce01adfdb580ed76c8877eae8d",
+    "mtime": 1797616747.5195706,
+    "seen": 1797616977.8692987,
+    "ast_hash": "8287e6f44a93a6b3a81f7731c7459630",
     "semantic_hash": ""
   },
   "src/integrations/supabase/client.ts": {
@@ -3228,9 +3228,9 @@
     "semantic_hash": ""
   },
   "src/components/landing/Parceiros.tsx": {
-    "mtime": 1797615729.6676173,
-    "seen": 1797615813.6466584,
-    "ast_hash": "00d59cceb51e7fa4ede675f2e8211d98",
+    "mtime": 1797616761.6829517,
+    "seen": 1797616977.8691313,
+    "ast_hash": "cebf240243946e424773219c2152b21c",
     "semantic_hash": ""
   },
   "supabase/migrations/20261217000076_perfil_300k_precos.sql": {
@@ -3279,6 +3279,12 @@
     "mtime": 1797616035.8062015,
     "seen": 1797616239.242828,
     "ast_hash": "1bf2d0f934c51d319b6428f934327627",
+    "semantic_hash": ""
+  },
+  "src/hooks/useCarrosselInfinito.ts": {
+    "mtime": 1797616732.6007633,
+    "seen": 1797616977.8692927,
+    "ast_hash": "41a06ba8585dd0b793234ac56f59aaf9",
     "semantic_hash": ""
   },
   "package-lock.json": {

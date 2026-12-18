@@ -168,6 +168,9 @@
     backdrop-filter: blur(24px) saturate(160%);
   }
   .borda-material { border-color: rgb(var(--material-borda)); }
+  /* Carrossel que rola de lado sem barra visível (o dedo, o mouse e o teclado continuam rolando) */
+  .sem-barra { scrollbar-width: none; }
+  .sem-barra::-webkit-scrollbar { display: none; }
   .sombra-cartao { box-shadow: var(--sombra-cartao); }
   .sombra-flutuante { box-shadow: var(--sombra-flutuante); }
   /* Resposta ao toque: aparece ao pressionar, não ao soltar */

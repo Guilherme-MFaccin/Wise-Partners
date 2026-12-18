@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { fonteVideo, type FormatoVideo } from "@/lib/landing";
+import { useCarrosselInfinito } from "@/hooks/useCarrosselInfinito";
 import { percentualCase, reais, type ResumoCases, type Valores } from "@/lib/paginas";
 
 // Blocos das páginas públicas (parceiros e clientes dos parceiros): prova, vídeo, o que a empresa recebe e campos.
@@ -277,27 +278,31 @@ export function Campo({ id, rotulo, opcional, erro, children }: { id: string; ro
   );
 }
 
-// Faixa de logos logo abaixo do topo: carrossel contínuo, pausa ao passar o mouse e por um botão discreto (a escolha fica guardada).
-// Com "reduzir movimento" ligado, vira uma faixa parada que rola com o dedo. A primeira cópia carrega já: está na primeira dobra.
+// Faixa de logos logo abaixo do topo: anda sozinha, dá para arrastar com o dedo ou o mouse, e o fim emenda no começo
+// (useCarrosselInfinito, 18/12/2026). Pausa com o mouse por cima, enquanto alguém arrasta e por um botão discreto (a escolha
+// fica guardada). Com "reduzir movimento" fica parada, mas continua arrastável e sem fim. A cópia original carrega já.
+const COPIAS_LOGOS = 4; // a original é a segunda; quatro cópias cobrem até telas de 2560 px
 export function FaixaLogos({ titulo }: { titulo: string }) {
   const [pausada, setPausada] = useState(() => { try { return localStorage.getItem("wp_logos_pausadas") === "1"; } catch { return false; } });
   const alternar = () => setPausada((p) => { try { localStorage.setItem("wp_logos_pausadas", p ? "0" : "1"); } catch { /* só nesta visita */ } return !p; });
-  // Espaço como padding de cada item (e não gap): as duas cópias ficam com a mesma largura e o loop não dá salto
-  const item = (n: number, nome: string, copia: boolean) => (
-    <li key={`${copia ? "c" : "o"}${n}`} className={`shrink-0 pr-4 sm:pr-5 ${copia ? "motion-reduce:hidden" : ""}`} aria-hidden={copia || undefined}>
-      <img src={`/landing/cliente-${String(n).padStart(2, "0")}.webp`} alt={copia ? "" : nome} width={424} height={424} loading={copia ? "lazy" : "eager"} decoding="async"
-        className="h-24 w-24 rounded-[14px] sm:h-28 sm:w-28" />
-    </li>
-  );
+  const lista = useRef<HTMLUListElement>(null);
+  useCarrosselInfinito(lista, CLIENTES.length, { segundosPorVolta: 60, pausado: pausada });
+  // Espaço como padding de cada item (e não gap): todas as cópias ficam com a mesma largura e a emenda não dá salto
+  const item = (n: number, nome: string, copia: number) => {
+    const original = copia === 1;
+    return (
+      <li key={`${copia}-${n}`} className="shrink-0 pr-4 sm:pr-5" aria-hidden={!original || undefined}>
+        <img src={`/landing/cliente-${String(n).padStart(2, "0")}.webp`} alt={original ? nome : ""} width={424} height={424}
+          loading={copia <= 1 ? "eager" : "lazy"} decoding="async" draggable={false} className="h-24 w-24 rounded-[14px] sm:h-28 sm:w-28" />
+      </li>
+    );
+  };
   return (
     <section aria-labelledby="clientes-titulo" className="w-full pb-14 lg:pb-20">
       <h2 id="clientes-titulo" className="mx-auto max-w-6xl px-4 text-center text-sm font-medium text-neutro-300 sm:px-6">{titulo}</h2>
-      <div className="group mt-6 overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_6%,black_94%,transparent)] motion-reduce:overflow-x-auto">
-        <ul className={`flex w-max animate-marquee group-hover:[animation-play-state:paused] motion-reduce:animate-none motion-reduce:pl-4 ${pausada ? "[animation-play-state:paused]" : ""}`}>
-          {CLIENTES.map(([n, nome]) => item(n, nome, false))}
-          {CLIENTES.map(([n, nome]) => item(n, nome, true))}
-        </ul>
-      </div>
+      <ul ref={lista} className="sem-barra mt-6 flex cursor-grab select-none overflow-x-auto overscroll-x-contain [mask-image:linear-gradient(to_right,transparent,black_6%,black_94%,transparent)]">
+        {Array.from({ length: COPIAS_LOGOS }, (_, c) => CLIENTES.map(([n, nome]) => item(n, nome, c)))}
+      </ul>
       <div className="mx-auto mt-2 flex max-w-6xl justify-end px-4 motion-reduce:hidden sm:px-6">
         <button type="button" onClick={alternar} aria-pressed={pausada}
           className="inline-flex min-h-11 items-center gap-1.5 rounded-full px-3 text-xs text-neutro-300 transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
