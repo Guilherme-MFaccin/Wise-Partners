@@ -145,8 +145,8 @@ export function CartoesQuem({ itens, marca }: { itens: Item[]; marca: Marca | nu
           <li key={`${i}-${x.titulo}`} style={{ ["--i" as string]: i }}
             className="relative isolate flex min-h-[220px] min-w-0 flex-col overflow-hidden rounded-[24px] border border-white/10 bg-card p-6 sm:p-8">
             <span className={cn("pointer-events-none absolute -right-16 -top-16 -z-10 h-64 w-64 rounded-full",
-              eParceiro ? "bg-[radial-gradient(closest-side,rgb(var(--m2-500,var(--m-500,0_225_147))/0.3),transparent)]"
-                : "bg-[radial-gradient(closest-side,rgb(var(--m-500,0_225_147)/0.22),transparent)]")} aria-hidden />
+              eParceiro ? "bg-[radial-gradient(closest-side,rgb(var(--m-500,0_225_147)/0.28),transparent)]"
+                : "bg-[radial-gradient(closest-side,rgb(var(--wise-500,0_225_147)/0.24),transparent)]")} aria-hidden />
             <span className="flex h-12 items-center">
               {eParceiro
                 ? (marca ? <LogoParceiro marca={marca} className="h-10 max-w-[180px]" /> : <span className="font-display text-xl font-bold">{x.titulo}</span>)
