@@ -32,21 +32,42 @@ export function LogoParceiro({ marca, className }: { marca: Marca; className?: s
 // ---------------------------------------------------------------------------
 // Visuais dos três blocos de "O que muda"
 // ---------------------------------------------------------------------------
+// Exemplo fictício do resultado da matriz: a nota de cada pilar (de 1 a 5) e por onde começar. Os números são
+// ilustração, marcados como exemplo na própria peça; nunca vêm de uma empresa real.
+const NOTAS_EXEMPLO = [3.4, 2.6, 1.8, 2.9, 2.2];
+const virgula = (n: number) => n.toFixed(1).replace(".", ",");
 function VisualPilares() {
+  const menor = NOTAS_EXEMPLO.indexOf(Math.min(...NOTAS_EXEMPLO));
+  const comeco = PILARES[menor].nome;
   return (
-    <div className="rounded-[18px] border border-white/10 bg-background/70 p-5" aria-hidden>
-      <p className="text-xs text-neutro-300">Matriz de Governança Comercial 5x5</p>
-      <ol className="mt-3 space-y-2">
-        {PILARES.map((p, i) => (
-          <li key={p.chave} className={cn("flex items-center gap-3 rounded-[12px] border px-3 py-2.5 text-sm",
-            i === 2 ? "border-menta-500/50 bg-menta-500/10" : "border-white/10")}>
-            <span className="font-display text-sm font-bold tabular-nums text-menta-400">{i + 1}</span>
-            <span className="min-w-0 flex-1 truncate">{p.nome}</span>
-          </li>
-        ))}
-      </ol>
-      <p className="mt-3 text-xs text-neutro-300">Cada pilar visto por {CRITERIOS.length} critérios</p>
-    </div>
+    <figure className="rounded-[18px] border border-white/10 bg-background/70 p-5"
+      aria-label={`Exemplo fictício de resultado da Matriz de Governança Comercial 5x5. Notas de 1 a 5: ${PILARES.map((p, i) => `${p.nome}, ${virgula(NOTAS_EXEMPLO[i])}`).join("; ")}. Por onde começar: ${comeco}.`}>
+      <div aria-hidden>
+        <div className="flex items-baseline justify-between gap-3">
+          <p className="text-xs text-neutro-300">Matriz de Governança Comercial 5x5</p>
+          <span className="shrink-0 rounded-full border border-white/10 px-2 py-0.5 text-[11px] text-neutro-300">Exemplo fictício</span>
+        </div>
+        <ol className="mt-4 space-y-3">
+          {PILARES.map((p, i) => {
+            const foco = i === menor;
+            return (
+              <li key={p.chave} className={cn("rounded-[12px] border px-3 py-2.5", foco ? "border-menta-500/50 bg-menta-500/10" : "border-white/10")}>
+                <div className="flex items-baseline gap-3 text-sm">
+                  <span className="font-display font-bold tabular-nums text-menta-400">{i + 1}</span>
+                  <span className="min-w-0 flex-1">{p.nome}</span>
+                  <span className={cn("shrink-0 font-display font-bold tabular-nums", foco ? "text-menta-400" : "text-neutro-100")}>{virgula(NOTAS_EXEMPLO[i])}</span>
+                </div>
+                <div className="ml-6 mt-2 h-1.5 overflow-hidden rounded-full bg-white/10">
+                  <div className={cn("h-full rounded-full", foco ? "bg-menta-400" : "bg-neutro-300/60")} style={{ width: `${(NOTAS_EXEMPLO[i] / 5) * 100}%` }} />
+                </div>
+              </li>
+            );
+          })}
+        </ol>
+        <p className="mt-4 text-sm"><span className="text-neutro-300">Por onde começar: </span><span className="font-semibold text-menta-400">{comeco}</span></p>
+        <p className="mt-1 text-xs text-neutro-300">Nota de 1 a 5 em cada pilar, vista por {CRITERIOS.length} critérios</p>
+      </div>
+    </figure>
   );
 }
 

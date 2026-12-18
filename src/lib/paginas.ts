@@ -503,7 +503,7 @@ export const PADRAO_CLIENTE: ConteudoPronto<BlocoCliente> = {
       titulo: "+225",
       texto: "empresas com o comercial estruturado pela Wise Makers. Agora é a vez da sua.",
     }),
-    logos: bloco({ titulo: "Algumas das empresas que estruturaram o comercial com a Wise Makers" }),
+    logos: bloco({ titulo: "Algumas empresas atendidas pelo Grupo Tríade, do qual a Wise Makers faz parte" }),
     // O problema contado como fase natural do crescimento, nunca como defeito da empresa (pedido de 10/12/2026)
     para_quem: bloco({
       eyebrow: "Para quem é",
@@ -520,9 +520,9 @@ export const PADRAO_CLIENTE: ConteudoPronto<BlocoCliente> = {
       eyebrow: "Como funciona",
       titulo: "Do cadastro ao plano, em três passos.",
       itens: [
-        { titulo: "Cadastre a sua empresa", destaque: "2 minutos", texto: "Conte o tamanho do time e o faturamento. A equipe da Wise fala com você pelo WhatsApp para marcar a consultoria." },
-        { titulo: "Consultoria com especialista", destaque: "Cerca de 2 horas, online", texto: "Um especialista da Wise avalia o seu comercial pela Matriz de Governança Comercial 5x5 e mostra onde está o maior potencial." },
-        { titulo: "Plano de 6 meses na plataforma", destaque: "Numa segunda reunião", texto: "Você recebe o plano de estruturação e o acesso à plataforma, com os 3 primeiros meses em tarefas com prazo e dono." },
+        { titulo: "Cadastre a sua empresa", destaque: "2 minutos", texto: "Conte o tamanho do time e o faturamento. Com isso, a Wise indica o formato certo de consultoria para a sua empresa." },
+        { titulo: "Consultoria do seu comercial", destaque: "Cerca de 2 horas, online", texto: "Dentro do perfil, um especialista da Wise avalia o seu comercial pela Matriz de Governança Comercial 5x5. Fora dele, a consultoria é guiada, online, e você faz no seu tempo." },
+        { titulo: "Plano de 6 meses na plataforma", destaque: "Logo depois da consultoria", texto: "Você recebe o plano de estruturação e o acesso à plataforma, com os 3 primeiros meses em tarefas com prazo e dono. Com especialista, o plano é apresentado numa segunda reunião." },
       ],
     }),
     beneficios: bloco({
@@ -644,7 +644,7 @@ export function variaveisParceiro(nome: string | null | undefined): Variaveis {
 export const META_CLIENTE: MetaBloco<BlocoCliente>[] = [
   { chave: "topo", rotulo: "Topo", descricao: "Oferta, vídeo e o primeiro botão.", ocultavel: false, campos: { titulo: "Título", texto: "Texto", botao: "Botão", nota: "Nota ao lado do botão" } },
   { chave: "numeros", rotulo: "Número", descricao: "Um número grande da Wise, com a legenda.", ocultavel: true, campos: { titulo: "Número", texto: "Legenda" } },
-  { chave: "logos", rotulo: "Faixa de logos", descricao: "Logos de clientes da Wise Makers.", ocultavel: true, campos: { titulo: "Título" } },
+  { chave: "logos", rotulo: "Faixa de logos", descricao: "Logos de clientes do Grupo Tríade.", ocultavel: true, campos: { titulo: "Título" } },
   { chave: "para_quem", rotulo: "Para quem é", descricao: "Cartões que viram, com o momento da empresa.", ocultavel: true,
     campos: { eyebrow: "Sobretítulo", titulo: "Título", texto: "Texto" }, listas: { itens: { rotulo: "Cartões", comTexto: true, nomeItem: "cartão" } } },
   { chave: "como_funciona", rotulo: "Como funciona", descricao: "Os passos até o plano.", ocultavel: true,
