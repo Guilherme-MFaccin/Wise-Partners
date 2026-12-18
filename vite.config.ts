@@ -5,6 +5,6 @@ import path from "path";
 export default defineConfig(() => ({
   server: { host: "::", port: 8080 },
   plugins: [react()],
-  resolve: { alias: { "@": path.resolve(__dirname, "./src") } },
+  resolve: { alias: { "@shared": path.resolve(__dirname, "./supabase/functions/_shared"), "@": path.resolve(__dirname, "./src") } },
   build: { chunkSizeWarningLimit: 1500 },
 }));

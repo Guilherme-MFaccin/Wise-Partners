@@ -226,9 +226,24 @@ export type PaginaCliente = {
   privacidade_versao: string | null;
   /** Marca do parceiro que mandou o link (white label, desde 11/12/2026). */
   marca?: Marca | null;
+  /** Link de agenda para quem está acima de R$ 300 mil (sem ele, a Wise chama no WhatsApp). */
+  agenda_url?: string | null;
 } & DadosPagina;
 
-export type RespostaCadastroCliente = { id: string; chave: string; icp: boolean; caminho?: "lead" | "solo"; agenda_url?: string | null };
+export type RespostaCadastroCliente = {
+  id: string; chave: string; icp: boolean; caminho?: "lead" | "solo";
+  /** E-mail que já tinha cadastro: o link de retomada foi para o e-mail e o WhatsApp mascarados abaixo. */
+  existente?: boolean; email?: string | null; whatsapp?: string | null;
+};
+
+/** Sessão da visita (uma por aba), para contar visitas sem cookie e sem dado pessoal. */
+export function sessaoVisita() {
+  try {
+    let s = sessionStorage.getItem("wise_sessao");
+    if (!s) { s = crypto.randomUUID().replace(/-/g, ""); sessionStorage.setItem("wise_sessao", s); }
+    return s;
+  } catch { return ""; }
+}
 
 // Formulário guiado de quem está fora do perfil da reunião (/c/:codigo/plano)
 export type FormularioCarregado = {
@@ -252,7 +267,7 @@ export const trocarEmailFormulario = (id: string, chave: string, email: string) 
   enviarCliente<SituacaoEmail>({ acao: "trocar_email", id, chave, email });
 
 export async function carregarPaginaCliente(codigo: string): Promise<PaginaCliente> {
-  const r = await fetch(`${URL_CLIENTE}?codigo=${encodeURIComponent(codigo)}`, { headers: CABECALHOS });
+  const r = await fetch(`${URL_CLIENTE}?codigo=${encodeURIComponent(codigo)}&sessao=${sessaoVisita()}`, { headers: CABECALHOS });
   if (!r.ok) throw new Error("Não foi possível carregar a página agora.");
   return r.json();
 }

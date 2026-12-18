@@ -97,8 +97,20 @@ export const FAIXAS_FATURAMENTO = [
   { valor: "acima_5m", rotulo: "Acima de R$ 5 milhões" },
 ] as const;
 
+// Faixas da página do cliente do parceiro (18/12/2026). Até R$ 300 mil o diagnóstico é no portal; acima, com consultor.
+export const FAIXAS_CLIENTE = [
+  { valor: "ate_50k", rotulo: "Até R$ 50 mil" },
+  { valor: "50k_100k", rotulo: "De R$ 50 mil a R$ 100 mil" },
+  { valor: "100k_200k", rotulo: "De R$ 100 mil a R$ 200 mil" },
+  { valor: "200k_300k", rotulo: "De R$ 200 mil a R$ 300 mil" },
+  { valor: "300k_500k", rotulo: "De R$ 300 mil a R$ 500 mil" },
+  { valor: "acima_500k", rotulo: "Acima de R$ 500 mil" },
+] as const;
+
 // Faixas antigas (cadastros anteriores a 17/12/2026), só para mostrar
 const FAIXAS_ANTIGAS: Record<string, string> = {
+  ate_50k: "Até R$ 50 mil", "50k_100k": "De R$ 50 mil a R$ 100 mil", "100k_200k": "De R$ 100 mil a R$ 200 mil",
+  "200k_300k": "De R$ 200 mil a R$ 300 mil", acima_500k: "Acima de R$ 500 mil",
   ate_100k: "Até R$ 100 mil", "100k_250k": "De R$ 100 mil a R$ 250 mil",
   ate_130k: "Até R$ 130 mil", "130k_250k": "De R$ 130 mil a R$ 250 mil", "250k_500k": "De R$ 250 mil a R$ 500 mil",
 };

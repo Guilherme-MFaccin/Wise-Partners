@@ -531,9 +531,9 @@ export function FotosEquipe() {
 }
 
 // Campo do formulário desta página: rótulo maior e campos de 48 px, com o mesmo id de erro de antes
-export function CampoCliente({ id, rotulo, erro, children }: { id: string; rotulo: string; erro?: string; children: ReactNode }) {
+export function CampoCliente({ id, rotulo, erro, children, className }: { id: string; rotulo: string; erro?: string; children: ReactNode; className?: string }) {
   return (
-    <div className="space-y-2">
+    <div className={cn("space-y-2", className)}>
       <Label htmlFor={id} className="text-[15px] font-normal text-neutro-100">{rotulo}</Label>
       {children}
       {erro && <p id={`${id}-erro`} className="text-[14px] text-destructive">{erro}</p>}

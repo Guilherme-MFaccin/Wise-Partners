@@ -529,7 +529,7 @@ export const PADRAO_CLIENTE: ConteudoPronto<BlocoCliente> = {
       eyebrow: "O que muda",
       titulo: "Um olhar de fora, um plano que vira rotina e um time que aprende junto.",
       itens: [
-        { titulo: "Saiba onde está o maior potencial", texto: "Um especialista que já estruturou o comercial de mais de 225 empresas olha o seu por inteiro, nos cinco pilares da matriz, e mostra o que fazer primeiro." },
+        { titulo: "Saiba onde está o maior potencial", texto: "Um especialista da Wise Makers olha o seu comercial por inteiro, nos cinco pilares da matriz, e mostra o que fazer primeiro." },
         { titulo: "Um plano que sai do papel", texto: "Cada ação do plano vira uma tarefa com dono, prazo e uma sugestão de como fazer. Você acompanha a evolução pela plataforma, no computador ou no celular." },
         { titulo: "Seu time aprende junto", texto: "Mais de 20 horas de aulas com casos reais de empresas B2B, além de calculadoras, planilhas e checklists para usar na rotina." },
       ],
@@ -590,11 +590,11 @@ export const PADRAO_CLIENTE: ConteudoPronto<BlocoCliente> = {
       titulo: "Duas empresas, um objetivo: o seu comercial vendendo mais.",
       itens: [
         { titulo: "{parceiro}", texto: "Quem te enviou esta página e incluiu a consultoria para você, como parte do relacionamento com os clientes." },
-        { titulo: "Wise Makers", texto: "Consultoria de estrutura e gestão comercial de Maringá, Paraná, do Grupo Tríade. Mais de 225 empresas estruturadas e mais de 100 times de vendas capacitados." },
+        { titulo: "Wise Makers", texto: "Consultoria de estrutura e gestão comercial de Maringá, Paraná, do Grupo Tríade. Mais de 100 times de vendas capacitados." },
       ],
     }),
     evento: bloco({
-      titulo: "Mais de 225 empresas já estruturaram o comercial com a Wise Makers.",
+      titulo: "Empresas que já estruturaram o comercial com a Wise Makers.",
       texto: "A próxima pode ser a sua, sem custo.",
       botao: "Quero minha consultoria",
     }),
@@ -623,7 +623,7 @@ export const PADRAO_CLIENTE: ConteudoPronto<BlocoCliente> = {
     { pergunta: "Depois vão me cobrar alguma coisa?", resposta: "Não. Se quiser seguir com a Wise, você escolhe o formato: um projeto de escopo fechado de 1 mês ({preco_mes1}) ou de 2 meses ({preco_mes2}), ou o projeto contínuo, a partir de {preco_continuidade} por mês. Só se você quiser." },
     {
       pergunta: "Quem é a Wise Makers?",
-      resposta: "Uma consultoria de estrutura e gestão comercial de Maringá, Paraná, do Grupo Tríade. Já estruturou o processo comercial de mais de 225 empresas, capacitou mais de 100 times de vendas e fez mais de 5.000 reuniões de estruturação comercial. Conheça mais:",
+      resposta: "Uma consultoria de estrutura e gestão comercial de Maringá, Paraná, do Grupo Tríade. Capacitou mais de 100 times de vendas e fez mais de 5.000 reuniões de estruturação comercial. Conheça mais:",
       links: [
         { tipo: "site", rotulo: "Site", url: "https://wisemakers.com.br" },
         { tipo: "instagram", rotulo: "Instagram", url: "https://www.instagram.com/wise.makers/" },
