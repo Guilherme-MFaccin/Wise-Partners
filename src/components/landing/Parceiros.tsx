@@ -399,7 +399,7 @@ export function FaixaResultados() {
             </button>
             {p.numero
               ? <p className="mt-3 font-display text-[30px] font-extrabold leading-none tabular-nums text-menta-400">{p.numero}</p>
-              : <p className="mt-3 flex h-[30px] items-end text-base font-semibold leading-none text-menta-400" aria-hidden>Assista</p>}
+              : <p className="mt-3 flex h-[30px] items-end text-base font-semibold leading-none text-menta-400">{p.frase ?? <span aria-hidden>Assista</span>}</p>}
             <h3 className="mt-1.5 text-sm font-semibold leading-snug">{p.empresa}</h3>
             <p className="text-xs text-neutro-300">{p.legenda}</p>
           </li>
@@ -409,7 +409,7 @@ export function FaixaResultados() {
         <DialogContent className="w-[min(420px,calc(100vw-2rem))] max-w-none gap-0 overflow-hidden rounded-[18px] border-white/10 bg-neutro-1000 p-0">
           <div className="px-4 py-3 pr-12">
             <DialogTitle className="text-sm font-semibold">Depoimento {aberto?.empresa}</DialogTitle>
-            <DialogDescription className="text-xs text-neutro-300">{aberto?.numero} {aberto?.legenda}</DialogDescription>
+            <DialogDescription className="text-xs text-neutro-300">{aberto?.numero || aberto?.frase} {aberto?.legenda}</DialogDescription>
           </div>
           {aberto && (
             <iframe src={`https://www.youtube-nocookie.com/embed/${aberto.video}?autoplay=1&rel=0&playsinline=1`} title={`Depoimento ${aberto.empresa}`}

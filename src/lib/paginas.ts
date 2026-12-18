@@ -361,7 +361,7 @@ export const PADRAO_PARCEIROS: ConteudoPronto<BlocoParceiros> = {
       eyebrow: "Resultados",
       titulo: "Quem aplicou o método mostra o resultado.",
       texto: "Empresas que estruturaram o comercial com a Wise Makers. Toque no vídeo para ouvir de quem viveu o processo.",
-      nota: "Cada número compara os meses de trabalho com a Wise com os mesmos meses do ano anterior.",
+      nota: "Faturamento em porcentagem: os meses com a Wise contra os mesmos meses do ano anterior. Os demais números são os que cada empresa conta no vídeo.",
     }),
     grupo: bloco({
       eyebrow: "Quem está por trás",
@@ -549,7 +549,7 @@ export const PADRAO_CLIENTE: ConteudoPronto<BlocoCliente> = {
       eyebrow: "Resultados",
       titulo: "Quem aplicou o método mostra o resultado.",
       texto: "Empresas que estruturaram o comercial com a Wise Makers. Toque no vídeo para ouvir de quem viveu o processo.",
-      nota: "Cada número compara os meses de trabalho com a Wise com os mesmos meses do ano anterior.",
+      nota: "Faturamento em porcentagem: os meses com a Wise contra os mesmos meses do ano anterior. Os demais números são os que cada empresa conta no vídeo.",
     }),
     gratis: bloco({
       eyebrow: "Por que é de graça",

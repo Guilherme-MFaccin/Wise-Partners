@@ -35,6 +35,8 @@ export const CASOS = {
 export type Depoimento = {
   video: string; capa: string; empresa: string; segmento: string; numero: string; legenda: string; texto: string;
   detalhe?: string; caso?: { desktop: string; celular: string; nome: string };
+  /** Frase curta do depoimento, no lugar do número quando o vídeo não traz um */
+  frase?: string;
 };
 // Números da página de cases da Wise (09/12/2026): o período com a Wise contra os mesmos meses do ano anterior
 export const DEPOIMENTOS: Depoimento[] = [
@@ -63,16 +65,20 @@ const FUSION = DEPOIMENTOS[1];
 export const DEPOIMENTOS_PARCEIROS: Depoimento[] = [
   { video: "WdlDRgd4iac", capa: "/landing/depoimento-florarts.webp", empresa: "Florart's Decor", segmento: "Decoração e ambientes de alto padrão",
     numero: "+89,4%", legenda: "de faturamento em 22 meses", texto: "" },
-  { video: "4DtnNtCxlac", capa: "/landing/depoimento-cristal.webp", empresa: "Cristal Móveis", segmento: "Loja de móveis",
-    numero: "2x", legenda: "o faturamento", texto: "" },
+  // Números e frases dos três abaixo tirados das transcrições dos próprios vídeos (18/12/2026)
+  { video: "4DtnNtCxlac", capa: "/landing/depoimento-cristal.webp", empresa: "Cristal Móveis", segmento: "Móveis planejados, 12 anos em Maringá",
+    numero: "3x", legenda: "o faturamento do mês nos primeiros 6 meses",
+    texto: "Dobrou o faturamento num mês, triplicou no seguinte e bateu a meta do semestre." },
   FUSION,
   { video: "FvTVZjdCjlA", capa: "/landing/depoimento-totonho.webp", empresa: "Totonho Locações", segmento: "Locação de móveis e peças para festas e eventos",
     numero: "+25,4%", legenda: "de faturamento em 10 meses", texto: "" },
   PROTECTPOOL,
-  { video: "O7JmMLLU9h0", capa: "/landing/depoimento-casa-marceneiro.webp", empresa: "Casa do Marceneiro", segmento: "",
-    numero: "", legenda: "Depoimento em vídeo", texto: "" },
-  { video: "1ktMEULL7Q4", capa: "/landing/depoimento-ponto-borracheiro.webp", empresa: "Ponto do Borracheiro", segmento: "",
-    numero: "", legenda: "Depoimento em vídeo", texto: "" },
+  { video: "O7JmMLLU9h0", capa: "/landing/depoimento-casa-marceneiro.webp", empresa: "Casa do Marceneiro", segmento: "Rede de lojas em Minas Gerais",
+    numero: "", frase: "“Divisor de águas”", legenda: "Reunião semanal e processo levados a todas as lojas",
+    texto: "Processo, estrutura e reunião semanal de vendas, começando por uma loja e indo para as outras." },
+  { video: "1ktMEULL7Q4", capa: "/landing/depoimento-ponto-borracheiro.webp", empresa: "Ponto do Borracheiro", segmento: "Loja completa para borracharias",
+    numero: "10x", legenda: "o retorno do tráfego pago em 6 meses",
+    texto: "O ROAS do tráfego pago foi de 2 para 20, com prospecção ativa e rotina para o time." },
 ];
 
 export function Secao({ id, eyebrow, titulo, texto, children, className = "" }: { id?: string; eyebrow?: string; titulo: string; texto?: string; children: ReactNode; className?: string }) {

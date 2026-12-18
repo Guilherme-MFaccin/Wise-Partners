@@ -1,7 +1,7 @@
 # Graph Report - wise-partners  (2026-12-18)
 
 ## Corpus Check
-- 545 files · ~691,267 words
+- 545 files · ~691,398 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 12 file(s) not represented in the graph (top: (none) 4, .bat 3, .command 2)
 
@@ -11,7 +11,7 @@
 - Token cost: 751,460 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `60921624`
+- Built from commit: `82c87bd3`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -791,7 +791,7 @@ Nodes (3): public.cases_resultado, public.resumo_cases(), t_upd
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `cn()` connect `cn` to `react`, `ListaParceiros.tsx`, `FormularioCadastro.tsx`, `Resultados.tsx`, `WhatsAppEmpresa.tsx`, `AbaDiagnostico.tsx`, `empresa/dados.ts`, `toastErro`, `marca.ts`, `Button`, `Pedido.tsx`, `data`, `tema.ts`, `AppLayout.tsx`, `diagnostico.ts`, `MinhaEmpresa.tsx`, `navegacao.ts`, `package.json`, `oportunidades/dados.ts`, `EditorPlano.tsx`, `Leitor.tsx`, `LandingParceiros.tsx`, `Mensagens.tsx`, `PorEmpresa.tsx`, `jornada/dados.ts`, `QuadroRfp.tsx`, `Campanhas.tsx`, `gestao/formato.ts`, `FormularioEmpresa.tsx`, `sheet.tsx`, `formacao/dados.ts`, `ParceiroLayout.tsx`, `rfp/Trilha.tsx`, `Detalhe.tsx`, `Plano.tsx`, `Rfp.tsx`, `badge.tsx`, `Logo`, `LandingCliente.tsx`, `Catalogo.tsx`, `useAuth`, `data`, `chart.tsx`, `DetalheTarefa.tsx`, `Bolha.tsx`, `AutoavaliacaoTela.tsx`?**
-  _High betweenness centrality (0.078) - this node is a cross-community bridge._
+  _High betweenness centrality (0.070) - this node is a cross-community bridge._
 - **Are the 97 inferred relationships involving `toastErro()` (e.g. with `CicloCard()` and `EventoFinalDialog()`) actually correct?**
   _`toastErro()` has 97 INFERRED edges - model-reasoned connections that need verification._
 - **What connects `RFC-6716`, `DATABASE_URL`, `@playwright/mcp` to the rest of the system?**
@@ -799,7 +799,7 @@ _Questions this graph is uniquely positioned to answer:_
 - **Should `react` be split into smaller, more focused modules?**
   _Cohesion score 0.04252209155537838 - nodes in this community are weakly interconnected._
 - **Why does `Button` connect `Button` to `react`, `ListaParceiros.tsx`, `FormularioCadastro.tsx`, `LeituraIA.tsx`, `WhatsAppEmpresa.tsx`, `AbaDiagnostico.tsx`, `empresa/dados.ts`, `toastErro`, `Pecas.tsx`, `parceiro/Trilha.tsx`, `telefone`, `Pedido.tsx`, `data`, `mensagens/dados.ts`, `AppLayout.tsx`, `diagnostico.ts`, `MinhaEmpresa.tsx`, `oportunidades/dados.ts`, `FaixaVerComo`, `EditorPlano.tsx`, `LandingParceiros.tsx`, `QuadroRfp.tsx`, `Mensagens.tsx`, `PorEmpresa.tsx`, `jornada/dados.ts`, `Campanhas.tsx`, `AvisoSenhaProvisoria.tsx`, `FormularioEmpresa.tsx`, `sheet.tsx`, `formacao/dados.ts`, `ParceiroLayout.tsx`, `rfp/Trilha.tsx`, `Detalhe.tsx`, `Rfp.tsx`, `Logo`, `LandingCliente.tsx`, `Catalogo.tsx`, `useAuth`, `ContratoPadrao`, `data`, `DetalheTarefa.tsx`, `ok`, `cn`, `AutoavaliacaoTela.tsx`?**
-  _High betweenness centrality (0.063) - this node is a cross-community bridge._
+  _High betweenness centrality (0.057) - this node is a cross-community bridge._
 - **Should `ListaParceiros.tsx` be split into smaller, more focused modules?**
   _Cohesion score 0.13630229419703105 - nodes in this community are weakly interconnected._
 
