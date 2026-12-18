@@ -1,6 +1,6 @@
 # Landing page do cliente do parceiro
 
-Página pública `/c/:codigo`, aberta pelo link de cada parceiro SaaS. O cliente do parceiro recebe a consultoria comercial incluída: cadastro de qualificação, diagnóstico e acesso ao Wise Hub. Decisões no FO-10 (`mapeamentos/wise-partners-to-be/respostas/FO-10/`).
+Página pública `/c/:codigo`, aberta pelo link de cada parceiro SaaS. Desde 18/12/2026 o link usa o nome do parceiro (`/c/pluggmehub`, migração 82: `links_cliente.apelido`, tirado do nome fantasia sem acento, espaço nem símbolo); o código antigo continua valendo, e o cadastro sempre grava o código. O cliente do parceiro recebe a consultoria comercial incluída: cadastro de qualificação, diagnóstico e acesso ao Wise Hub. Decisões no FO-10 (`mapeamentos/wise-partners-to-be/respostas/FO-10/`).
 
 ## Como funciona
 
@@ -35,7 +35,7 @@ O link de indicação de projeto (`/i/código`) continua como estava (FO-10: doi
 
 ## Teste com a PluggMe Hub (06/11/2026)
 
-* Migração 25: `links_cliente.liberado_sem_contrato` abre a página de um parceiro que ainda não tem contrato. Hoje só a PluggMe Hub tem a marca (link `/c/dpqyk0qcql`).
+* Migração 25: `links_cliente.liberado_sem_contrato` abre a página de um parceiro que ainda não tem contrato. Hoje só a PluggMe Hub tem a marca (link `/c/pluggmehub`, ou o antigo `/c/dpqyk0qcql`).
 * Cliente teste feito pela página publicada: "Cliente Teste PluggMe (apagar)", fora do ICP, autodiagnóstico 40% (Em estruturação), mais frágil: expansão e retenção. Para apagar: `delete from public.cadastros_cliente where id = 'ab69592d-df65-4b36-90d6-8f7c7967c7e6';`
 * Para tirar a exceção: `update public.links_cliente set liberado_sem_contrato = false where codigo = 'dpqyk0qcql';`
 

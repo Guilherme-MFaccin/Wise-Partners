@@ -27,7 +27,7 @@ import { FAIXAS_FATURAMENTO } from "@/lib/diagnostico";
 import { PADRAO_CLIENTE, montarConteudo, reais, resolverDados, variaveisParceiro } from "@/lib/paginas";
 import { cn } from "@/lib/utils";
 
-// Página do cliente do parceiro (/c/:codigo), refeita em 18/12/2026 na estrutura e com as peças da página de parceiros.
+// Página do cliente do parceiro (/c/:codigo, ou /c/nomedoparceiro desde 18/12/2026), refeita em 18/12/2026 na estrutura e com as peças da página de parceiros.
 // Pergunta que a página responde: "O que a minha empresa ganha com essa consultoria e como eu começo?"
 // White label: a página inteira veste a identidade do parceiro que mandou o link (logo para fundo escuro, cor principal,
 // segunda cor, fundo e fonte dos títulos), só por tokens (src/lib/marca.ts), com o logo da Wise ao lado. Sem identidade

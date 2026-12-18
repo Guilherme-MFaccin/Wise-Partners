@@ -8,8 +8,9 @@ export function useLinkExemplo() {
   return useQuery({
     queryKey: ["paginas", "link-exemplo"],
     queryFn: async () => {
-      const r = ok<any>(await supabase.from("links_cliente").select("codigo").eq("ativo", true).limit(1)) as { codigo: string }[];
-      return r[0]?.codigo ?? null;
+      // Desde 18/12/2026 o link mostra o nome do parceiro (apelido); o código antigo continua valendo
+      const r = ok<any>(await supabase.from("links_cliente").select("codigo, apelido").eq("ativo", true).limit(1)) as { codigo: string; apelido: string | null }[];
+      return r[0] ? (r[0].apelido ?? r[0].codigo) : null;
     },
   });
 }
