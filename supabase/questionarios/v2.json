@@ -1,0 +1,853 @@
+{
+  "versao": "2",
+  "titulo": "Diagnóstico Comercial 360, autopreenchimento",
+  "roteiro": "3",
+  "escala": [
+    { "nota": 1, "rotulo": "Não acontece" },
+    { "nota": 2, "rotulo": "Raramente" },
+    { "nota": 3, "rotulo": "Às vezes" },
+    { "nota": 4, "rotulo": "Quase sempre" },
+    { "nota": 5, "rotulo": "Sempre, e medimos" }
+  ],
+  "angulos": [
+    { "chave": "estrategia", "nome": "Estratégia" },
+    { "chave": "processo", "nome": "Processo" },
+    { "chave": "dados", "nome": "Dados" },
+    { "chave": "tecnologia", "nome": "Tecnologia" },
+    { "chave": "pessoas", "nome": "Pessoas e cultura" }
+  ],
+  "regra_frases": "Responda pelo que acontece hoje, não pelo que deveria acontecer. Nota 4 ou 5 pede um exemplo. \"Não sei\" também é uma resposta útil.",
+  "combinados": [
+    "Não existe resposta certa. O que vale é o que acontece hoje na empresa.",
+    "\"Não sei\" também é útil: mostra onde falta informação.",
+    "Números aproximados bastam. Os exatos chegam depois, pelos relatórios.",
+    "As informações ficam só com a Wise Makers e servem para o diagnóstico."
+  ],
+  "pesquisa": "Aceito participar da pesquisa acadêmica da Wise Makers sobre gestão comercial. As respostas entram sem o nome da empresa, e participar não muda o diagnóstico.",
+  "dores": [
+    { "v": "contatos", "r": "Poucos contatos novos" },
+    { "v": "conversao", "r": "Muitos orçamentos e poucos fechamentos" },
+    { "v": "recompra", "r": "Clientes não voltam a comprar" },
+    { "v": "dono", "r": "As vendas dependem do dono" },
+    { "v": "padrao", "r": "Cada vendedor vende de um jeito" },
+    { "v": "numeros", "r": "Não sabemos os números do comercial" },
+    { "v": "margem", "r": "Desconto demais e margem baixa" },
+    { "v": "time", "r": "Dificuldade de contratar e treinar vendedores" }
+  ],
+  "etapas": [
+    {
+      "id": "combinados",
+      "tipo": "combinados",
+      "titulo": "Combinados",
+      "pergunta": "Antes de começar, quatro combinados",
+      "descricao": "O formulário segue o Diagnóstico Comercial 360 da Wise Makers, o mesmo da reunião com o consultor, em formato de perguntas rápidas.",
+      "minutos": 1
+    },
+    {
+      "id": "numeros1",
+      "tipo": "perguntas",
+      "titulo": "Sua empresa em números",
+      "curto": "Números 1",
+      "pergunta": "Sua empresa em números, parte 1",
+      "descricao": "Uma ficha rápida do porte e do jeito de vender, só com o que você sabe de cabeça.",
+      "perguntas": [
+        {
+          "id": "e1", "roteiro": "1.1", "essencial": true, "minutos": 2, "angulo": "estrategia",
+          "texto": "O que vendem, para quem, desde quando e em quais regiões? Para onde querem crescer?",
+          "porque": "Mostra o tipo de venda da empresa e muda os exemplos das próximas perguntas.",
+          "campos": [
+            { "id": "e1_segmento", "formato": "unica", "rotulo": "Ramo da empresa", "outro": true, "opcoes": [
+              { "v": "industria", "r": "Indústria" }, { "v": "distribuidor", "r": "Distribuidor ou atacado" },
+              { "v": "varejo", "r": "Varejo ou loja" }, { "v": "servico_empresas", "r": "Serviços para empresas" },
+              { "v": "servico_pessoas", "r": "Serviços para pessoas" }, { "v": "saude", "r": "Saúde" },
+              { "v": "software", "r": "Software ou tecnologia" }, { "v": "construcao", "r": "Construção e imóveis" },
+              { "v": "agro", "r": "Agronegócio" } ] },
+            { "id": "e1_modelo", "formato": "unica", "rotulo": "Como o cliente compra", "opcoes": [
+              { "v": "recompra", "r": "Compra de novo com frequência" }, { "v": "unica", "r": "Compra uma vez ou com longo intervalo" },
+              { "v": "recorrente", "r": "Paga todo mês (serviço ou assinatura)" }, { "v": "projeto", "r": "Projeto sob medida" } ] },
+            { "id": "e1_vende", "formato": "longo", "rotulo": "O que vendem e para quem", "ditado": true,
+              "exemplo": "Ex.: peças de reposição para oficinas mecânicas do interior do Paraná.",
+              "exemplos": {
+                "industria": "Ex.: embalagens plásticas para indústrias de alimentos do Sul.",
+                "distribuidor": "Ex.: material elétrico para lojas e instaladores da região de Maringá.",
+                "varejo": "Ex.: móveis planejados para famílias de classe média da cidade.",
+                "servico_empresas": "Ex.: contabilidade para pequenas empresas de comércio.",
+                "servico_pessoas": "Ex.: aulas de inglês para adultos, presencial e online.",
+                "saude": "Ex.: tratamentos odontológicos para adultos, com plano próprio.",
+                "software": "Ex.: sistema de gestão para clínicas veterinárias.",
+                "construcao": "Ex.: casas de médio padrão em condomínios da cidade.",
+                "agro": "Ex.: sementes e defensivos para produtores de soja e milho."
+              } },
+            { "id": "e1_desde", "formato": "numero", "rotulo": "Desde que ano a empresa vende", "exemplo": "Ex.: 2012", "min": 1900, "max": 2030, "semMilhar": true },
+            { "id": "e1_regioes", "formato": "texto", "rotulo": "Cidades ou regiões onde vendem hoje", "exemplo": "Ex.: norte do Paraná e oeste de São Paulo" },
+            { "id": "e1_crescer", "formato": "texto", "rotulo": "Para onde querem crescer", "exemplo": "Ex.: Santa Catarina e venda pela internet" }
+          ]
+        },
+        {
+          "id": "e2", "roteiro": "1.2", "essencial": true, "minutos": 2, "angulo": "dados",
+          "texto": "Faturamento médio por mês nos últimos 3 meses e meta do ano. Uma faixa já ajuda.",
+          "porque": "É a régua do plano: mostra a distância entre o que a empresa vende hoje e onde quer chegar.",
+          "campos": [
+            { "id": "e2_fat", "formato": "dinheiro", "rotulo": "Faturamento médio por mês", "exemplo": "Ex.: 180.000", "naoSei": true,
+              "ajuda": "Últimos 3 meses fechados, sem devoluções: some as vendas e divida por 3. Se não souber, a faixa do cadastro já ajuda." },
+            { "id": "e2_fat_origem", "formato": "unica", "rotulo": "Esse número é", "opcoes": [
+              { "v": "informado", "r": "O valor do sistema ou do contador" }, { "v": "estimado", "r": "Uma estimativa" } ], "se": { "campo": "e2_fat", "preenchido": true } },
+            { "id": "e2_grupo", "formato": "sns", "rotulo": "O faturamento inclui vendas para empresas do mesmo grupo?" },
+            { "id": "e2_grupo_valor", "formato": "dinheiro", "rotulo": "Quanto disso, por mês, é venda para o mesmo grupo", "exemplo": "Ex.: 20.000", "naoSei": true,
+              "se": { "campo": "e2_grupo", "em": ["sim", "parte"] } },
+            { "id": "e2_meta_tipo", "formato": "unica", "rotulo": "Meta de faturamento do ano", "opcoes": [
+              { "v": "valor", "r": "Temos um valor" }, { "v": "sem", "r": "Não temos meta definida" }, { "v": "nao_sei", "r": "Não sei" } ] },
+            { "id": "e2_meta", "formato": "dinheiro", "rotulo": "Meta do ano inteiro", "exemplo": "Ex.: 2.600.000", "se": { "campo": "e2_meta_tipo", "em": ["valor"] },
+              "ajuda": "Se a meta for por mês, multiplique por 12." }
+          ]
+        },
+        {
+          "id": "e3", "roteiro": "1.3", "essencial": true, "minutos": 2, "angulo": "pessoas",
+          "texto": "Quantas pessoas vendem hoje: internos, externos, representantes, pré-vendas e quem faz a gestão.",
+          "porque": "O tamanho e o formato do time mudam o tipo de rotina e de ferramenta que o plano sugere.",
+          "campos": [
+            { "id": "time", "formato": "time", "modo": "basico", "rotulo": "Uma linha por pessoa. Se o dono vende, conte também." }
+          ]
+        },
+        {
+          "id": "e4", "roteiro": "1.4", "essencial": true, "minutos": 1, "angulo": "estrategia",
+          "texto": "Por onde a empresa vende?",
+          "porque": "Cada canal pede um jeito diferente de atrair e atender o cliente.",
+          "campos": [
+            { "id": "e4_canais", "formato": "multipla", "rotulo": "Marque todos os canais", "outro": true, "opcoes": [
+              { "v": "loja", "r": "Loja física" }, { "v": "visita", "r": "Visita ao cliente" }, { "v": "telefone", "r": "Telefone" },
+              { "v": "whatsapp", "r": "WhatsApp" }, { "v": "site", "r": "Site ou loja virtual" }, { "v": "marketplace", "r": "Marketplace" },
+              { "v": "representantes", "r": "Representantes" }, { "v": "revendas", "r": "Distribuidores ou revendas" }, { "v": "feiras", "r": "Feiras e eventos" } ] },
+            { "id": "e4_principal", "formato": "unica", "rotulo": "Qual canal traz mais faturamento, mesmo que seja uma impressão", "opcoesDe": "e4_canais",
+              "se": { "campo": "e4_canais", "preenchido": true } }
+          ]
+        },
+        {
+          "id": "e5", "roteiro": "1.5", "essencial": true, "minutos": 1, "angulo": "dados",
+          "texto": "Valor de um pedido típico e tempo do primeiro contato ao fechamento.",
+          "porque": "Com esses dois números dá para calcular quantas vendas faltam para a meta e quanto tempo elas levam.",
+          "campos": [
+            { "id": "e5_ticket", "formato": "dinheiro", "rotulo": "Valor de um pedido típico", "exemplo": "Ex.: 3.500", "naoSei": true,
+              "ajuda": "O valor médio de um pedido. Também chamado de ticket médio." },
+            { "id": "e5_pedidos", "formato": "numero", "rotulo": "Pedidos por mês, mais ou menos", "unidade": "pedidos", "exemplo": "Ex.: 50", "naoSei": true },
+            { "id": "e5_ciclo", "formato": "numero", "rotulo": "Do primeiro contato ao fechamento", "unidade": "dias", "exemplo": "Ex.: 15", "naoSei": true },
+            { "id": "e5_recompra", "formato": "numero", "rotulo": "Intervalo típico entre duas compras do mesmo cliente", "unidade": "dias", "exemplo": "Ex.: 45", "naoSei": true,
+              "se": { "campo": "e1_modelo", "em": ["recompra"] } }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "numeros2",
+      "tipo": "perguntas",
+      "titulo": "Sua empresa em números",
+      "curto": "Números 2",
+      "pergunta": "Sua empresa em números, parte 2",
+      "descricao": "Produtos, época do ano, sistemas e o papel do dono. No fim, um primeiro retrato calculado na hora.",
+      "retrato": true,
+      "perguntas": [
+        {
+          "id": "e6", "roteiro": "1.6", "essencial": false, "minutos": 2, "angulo": "dados",
+          "texto": "Quais produtos mais vendem e quais dão mais margem?",
+          "porque": "Quando o que mais vende não é o que mais dá margem, a empresa cresce e o lucro não acompanha.",
+          "campos": [
+            { "id": "produtos", "formato": "produtos", "rotulo": "Até 8 produtos ou linhas, com a participação aproximada no faturamento" },
+            { "id": "e6_margem_tipo", "formato": "unica", "rotulo": "A margem que vocês acompanham é", "opcoes": [
+              { "v": "bruta", "r": "Margem bruta", "d": "Venda menos o custo do produto. Ex.: vende por R$ 100, custou R$ 60, margem bruta de 40%." },
+              { "v": "contribuicao", "r": "Margem de contribuição", "d": "Depois de impostos, comissão e frete. Ex.: dos mesmos R$ 100 sobram R$ 18, margem de 18%." },
+              { "v": "nao_sei", "r": "Não sei" } ] },
+            { "id": "e6_margem", "formato": "percentual", "rotulo": "Margem média", "exemplo": "Ex.: 32", "se": { "campo": "e6_margem_tipo", "em": ["bruta", "contribuicao"] } }
+          ]
+        },
+        {
+          "id": "e7", "roteiro": "1.7", "essencial": false, "minutos": 1, "angulo": "estrategia",
+          "texto": "Meses fortes e fracos. Se as vendas dobrassem, a operação daria conta?",
+          "porque": "A época do ano muda a meta de cada mês e mostra se crescer exige mais estrutura antes.",
+          "campos": [
+            { "id": "e7_meses", "formato": "meses", "rotulo": "Toque em cada mês: fraco, normal ou forte" },
+            { "id": "e7_dobrar", "formato": "sns", "semNaoSei": true, "rotulo": "Se as vendas dobrassem amanhã, a operação daria conta?" },
+            { "id": "e7_obs", "formato": "texto", "rotulo": "Algo mais sobre a época do ano ou a entrega", "exemplo": "Ex.: novembro e dezembro dependem do estoque chegar a tempo" }
+          ]
+        },
+        {
+          "id": "e8", "roteiro": "1.8", "essencial": true, "minutos": 1, "angulo": "tecnologia",
+          "texto": "Sistemas usados: ERP, CRM, planilhas, WhatsApp da empresa ou do vendedor.",
+          "porque": "Mostra onde os dados das vendas ficam e o que dá para medir sem montar planilha à mão.",
+          "ajuda": "ERP é o sistema de gestão (notas, estoque, financeiro). CRM é o sistema onde o time registra contatos e negociações.",
+          "campos": [
+            { "id": "e8_sistemas", "formato": "multipla", "rotulo": "Marque o que usam", "outro": true, "opcoes": [
+              { "v": "bling", "r": "Bling" }, { "v": "tiny", "r": "Tiny (Olist ERP)" }, { "v": "omie", "r": "Omie" },
+              { "v": "totvs", "r": "TOTVS" }, { "v": "sankhya", "r": "Sankhya" }, { "v": "sap", "r": "SAP Business One" },
+              { "v": "conta_azul", "r": "Conta Azul" }, { "v": "rd", "r": "RD Station CRM" }, { "v": "pipedrive", "r": "Pipedrive" },
+              { "v": "hubspot", "r": "HubSpot" }, { "v": "agendor", "r": "Agendor" }, { "v": "ploomes", "r": "Ploomes" },
+              { "v": "salesforce", "r": "Salesforce" }, { "v": "planilha", "r": "Planilha" }, { "v": "caderno", "r": "Caderno ou papel" },
+              { "v": "nenhum", "r": "Nenhum sistema" } ] },
+            { "id": "e8_whatsapp", "formato": "unica", "rotulo": "O WhatsApp de vendas é", "opcoes": [
+              { "v": "empresa", "r": "Da empresa" }, { "v": "vendedor", "r": "O celular de cada vendedor" },
+              { "v": "os_dois", "r": "Os dois" }, { "v": "nao_usa", "r": "Não usamos WhatsApp para vender" } ] },
+            { "id": "e8_relatorio", "formato": "sns", "rotulo": "O sistema tira relatório de vendas por cliente e por vendedor?" }
+          ]
+        },
+        {
+          "id": "e9", "roteiro": "1.9", "essencial": true, "minutos": 1, "angulo": "pessoas",
+          "texto": "O que o dono faz no comercial hoje. Se ficasse 30 dias fora, o que aconteceria com as vendas?",
+          "porque": "Quando as vendas dependem do dono, a empresa só cresce até onde a agenda dele alcança.",
+          "campos": [
+            { "id": "e9_faz", "formato": "multipla", "rotulo": "No comercial, o dono", "outro": true, "opcoes": [
+              { "v": "vende", "r": "Vende e atende clientes" }, { "v": "negocia", "r": "Aprova preços e descontos" },
+              { "v": "gere", "r": "Cobra e acompanha o time" }, { "v": "prospecta", "r": "Vai atrás de clientes novos" },
+              { "v": "marketing", "r": "Cuida do marketing" }, { "v": "pouco", "r": "Quase não participa" } ] },
+            { "id": "e9_fora", "formato": "unica", "rotulo": "Com o dono 30 dias fora, as vendas", "opcoes": [
+              { "v": "normal", "r": "Seguiriam normais" }, { "v": "pouco", "r": "Cairiam um pouco" },
+              { "v": "muito", "r": "Cairiam muito" }, { "v": "parariam", "r": "Parariam" } ] },
+            { "id": "e9_porque", "formato": "texto", "rotulo": "Por quê?", "exemplo": "Ex.: os maiores clientes só falam comigo" }
+          ]
+        },
+        {
+          "id": "e10", "roteiro": "1.10", "essencial": true, "minutos": 1, "angulo": "estrategia",
+          "texto": "Na sua visão, qual é o maior problema comercial hoje?",
+          "porque": "Vamos comparar a sua frase com o resultado das notas. Às vezes batem, às vezes não, e as duas coisas ensinam.",
+          "campos": [
+            { "id": "e10_problema", "formato": "longo", "rotulo": "Escreva do seu jeito", "ditado": true, "exemplo": "Ex.: os vendedores só atendem quem chama e ninguém vai atrás de cliente novo." }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "identidade",
+      "tipo": "pilar",
+      "pilar": "identidade",
+      "numero": 1,
+      "titulo": "Identidade e posicionamento",
+      "curto": "Identidade",
+      "pergunta": "Pilar 1. Identidade e posicionamento",
+      "descricao": "Para quem vendem e por que escolhem a empresa.",
+      "frases": {
+        "estrategia": "Temos por escrito quem é o nosso cliente ideal e por que ele compra de nós, e não do concorrente.",
+        "processo": "O time apresenta a empresa e a proposta de valor do mesmo jeito, seguindo um roteiro.",
+        "dados": "Sabemos de quais segmentos e regiões vem a maior parte do faturamento e da margem.",
+        "tecnologia": "O perfil de cliente ideal está registrado no sistema e é usado para separar a carteira.",
+        "pessoas": "Todo vendedor sabe explicar em uma frase por que um cliente deve escolher a gente."
+      },
+      "perguntas": [
+        {
+          "id": "i1", "roteiro": "2.1", "essencial": false, "minutos": 2, "angulo": "processo",
+          "texto": "Venda a sua empresa em 1 minuto.",
+          "porque": "O jeito de apresentar mostra se a empresa fala de produto ou do resultado que o cliente ganha.",
+          "campos": [
+            { "id": "i1_pitch", "formato": "longo", "rotulo": "Como você apresentaria a empresa a um cliente novo", "ditado": true, "anexo": true,
+              "exemplo": "Toque no microfone e fale como falaria com o cliente." }
+          ]
+        },
+        {
+          "id": "i2", "roteiro": "2.2", "essencial": true, "minutos": 2, "angulo": "estrategia",
+          "texto": "O cliente que mais compra e dá mais lucro: como chegou, há quanto tempo compra, o que os melhores clientes têm em comum.",
+          "porque": "Os melhores clientes de hoje mostram onde procurar os próximos.",
+          "campos": [
+            { "id": "i2_melhor", "formato": "longo", "rotulo": "Conte sobre esse cliente", "ditado": true, "exemplo": "Ex.: rede de 4 lojas, compra há 6 anos, chegou por indicação de um representante." },
+            { "id": "i2_comum", "formato": "multipla", "rotulo": "O que os melhores clientes têm em comum", "outro": true, "opcoes": [
+              { "v": "segmento", "r": "O mesmo ramo" }, { "v": "porte", "r": "O mesmo porte" }, { "v": "regiao", "r": "A mesma região" },
+              { "v": "decisor", "r": "O mesmo tipo de pessoa que decide" }, { "v": "motivo", "r": "O mesmo motivo de compra" }, { "v": "nao_sei", "r": "Não sei" } ] },
+            { "id": "i2_escrito", "formato": "sns", "rotulo": "Esse perfil de cliente ideal está escrito em algum lugar?" }
+          ]
+        },
+        {
+          "id": "i3", "roteiro": "2.3", "essencial": false, "minutos": 1, "angulo": "estrategia",
+          "texto": "Que tipo de cliente preferem não atender, e quanto tempo do time ainda vai para ele?",
+          "porque": "Tempo gasto com o cliente errado é tempo que falta para o cliente certo.",
+          "campos": [
+            { "id": "i3_quem", "formato": "texto", "rotulo": "Cliente que preferem não atender", "exemplo": "Ex.: quem compra uma vez só, pequeno, pedindo desconto" },
+            { "id": "i3_tempo", "formato": "unica", "rotulo": "Tempo do time que ainda vai para ele", "opcoes": [
+              { "v": "nada", "r": "Quase nada" }, { "v": "ate20", "r": "Até 20%" }, { "v": "20a40", "r": "De 20% a 40%" },
+              { "v": "mais40", "r": "Mais de 40%" }, { "v": "nao_sei", "r": "Não sei" } ] }
+          ]
+        },
+        {
+          "id": "i4", "roteiro": "2.4", "essencial": true, "minutos": 1, "angulo": "pessoas",
+          "texto": "Se três vendedores dissessem por que o cliente compra, as respostas seriam iguais?",
+          "textoSoDono": "Se alguém de fora tivesse que explicar por que o cliente compra de vocês, conseguiria repetir o que você diz?",
+          "porque": "Quando cada um conta uma história, o cliente recebe uma empresa diferente a cada vendedor.",
+          "campos": [
+            { "id": "i4_igual", "formato": "sns", "rotulo": "As respostas seriam iguais?" },
+            { "id": "i4_onde", "formato": "texto", "rotulo": "Onde as respostas mudariam", "se": { "campo": "i4_igual", "em": ["parte", "nao"] } }
+          ]
+        },
+        {
+          "id": "i5", "roteiro": "2.5", "essencial": true, "minutos": 1, "angulo": "dados",
+          "texto": "Quanto do faturamento está nos maiores clientes; de onde vem a margem.",
+          "porque": "Muita venda concentrada em poucos clientes é um risco: perder um deles muda o ano.",
+          "campos": [
+            { "id": "i5_top10", "formato": "unica", "rotulo": "Quanto os 10 maiores clientes pesam no faturamento", "opcoes": [
+              { "v": "ate10", "r": "Até 10%" }, { "v": "10a30", "r": "De 10% a 30%" }, { "v": "30a50", "r": "De 30% a 50%" },
+              { "v": "mais50", "r": "Mais de 50%" }, { "v": "nao_sei", "r": "Não sei" } ] },
+            { "id": "i5_maior", "formato": "unica", "rotulo": "Quanto o maior cliente pesa sozinho", "opcoes": [
+              { "v": "ate5", "r": "Até 5%" }, { "v": "5a15", "r": "De 5% a 15%" }, { "v": "15a30", "r": "De 15% a 30%" },
+              { "v": "mais30", "r": "Mais de 30%" }, { "v": "nao_sei", "r": "Não sei" } ] },
+            { "id": "i5_margem", "formato": "texto", "rotulo": "De onde vem a maior parte da margem", "exemplo": "Ex.: da linha profissional, vendida para oficinas" }
+          ]
+        },
+        {
+          "id": "i6", "roteiro": "2.6", "essencial": false, "minutos": 2, "angulo": "estrategia",
+          "texto": "Concorrentes, por que o cliente escolhe a empresa ou eles, e que diferencial o vendedor usa.",
+          "porque": "Um diferencial que só a sua empresa pode dizer vende melhor do que preço.",
+          "campos": [
+            { "id": "i6_concorrentes", "formato": "texto", "rotulo": "Principais concorrentes" },
+            { "id": "i6_porque", "formato": "longo", "rotulo": "Por que o cliente escolhe vocês, ou eles", "ditado": true },
+            { "id": "i6_diferencial", "formato": "texto", "rotulo": "Diferencial que o vendedor usa na conversa" }
+          ]
+        },
+        {
+          "id": "i7", "roteiro": "2.7", "essencial": false, "minutos": 1, "angulo": "estrategia",
+          "texto": "Papel de cada produto: o que atrai cliente novo, o que dá margem, o que segura o cliente.",
+          "porque": "Cada produto tem uma função na venda. Vender tudo igual desperdiça os que abrem porta e os que dão lucro.",
+          "campos": [
+            { "id": "produtos", "formato": "produtos", "modo": "papel", "rotulo": "Marque o papel de cada produto da lista" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "demanda",
+      "tipo": "pilar",
+      "pilar": "demanda",
+      "numero": 2,
+      "titulo": "Demanda e aquisição",
+      "curto": "Demanda",
+      "pergunta": "Pilar 2. Demanda e aquisição",
+      "descricao": "De onde vêm os clientes novos, com que ritmo e a que custo.",
+      "frases": {
+        "estrategia": "Temos uma meta de clientes novos por mês e sabemos de quais canais eles vão vir.",
+        "processo": "A prospecção acontece numa rotina semanal, com tempo reservado na agenda do time.",
+        "dados": "Sabemos quantos contatos novos geramos por mês e quanto custa conquistar um cliente.",
+        "tecnologia": "Todo contato novo entra no sistema, com a origem registrada.",
+        "pessoas": "O time prospecta mesmo quando a carteira está cheia de pedidos."
+      },
+      "perguntas": [
+        {
+          "id": "d1", "roteiro": "3.1", "essencial": true, "minutos": 2, "angulo": "dados",
+          "texto": "De onde vieram as vendas do último ano e quanto, mais ou menos, de cada origem.",
+          "porque": "Mostra se a empresa cresce com clientes novos ou só vive da carteira que já tem.",
+          "campos": [
+            { "id": "d1_origens", "formato": "multipla", "percentual": true, "rotulo": "Marque as origens e, se souber, a parte de cada uma", "outro": true, "opcoes": [
+              { "v": "carteira", "r": "Clientes que já compravam" }, { "v": "sozinho", "r": "Contato que chegou sozinho" },
+              { "v": "prospeccao", "r": "Prospecção do time" }, { "v": "reativacao", "r": "Clientes parados que voltaram" },
+              { "v": "indicacao", "r": "Indicação" }, { "v": "representantes", "r": "Representantes" },
+              { "v": "marketplace", "r": "Marketplace" }, { "v": "feiras", "r": "Feiras e eventos" } ] }
+          ]
+        },
+        {
+          "id": "d2", "roteiro": "3.2", "essencial": true, "minutos": 2, "angulo": "dados",
+          "texto": "Por quais canais chegam contatos novos e quantos por mês.",
+          "porque": "Contato novo é a entrada do funil: sem saber quantos chegam, não dá para planejar quantos viram venda.",
+          "ajuda": "Funil é o caminho do cliente, do primeiro contato até a compra.",
+          "campos": [
+            { "id": "d2_canais", "formato": "multipla", "rotulo": "Canais por onde chegam contatos novos", "outro": true, "opcoes": [
+              { "v": "site", "r": "Site" }, { "v": "redes", "r": "Redes sociais" }, { "v": "anuncios", "r": "Anúncios pagos" },
+              { "v": "whatsapp", "r": "WhatsApp, sem saber de onde veio" }, { "v": "indicacao", "r": "Indicação" },
+              { "v": "representantes", "r": "Representantes" }, { "v": "marketplace", "r": "Marketplace" },
+              { "v": "feiras", "r": "Feiras e eventos" }, { "v": "prospeccao", "r": "Prospecção do time" } ] },
+            { "id": "d2_contatos", "formato": "numero", "rotulo": "Pessoas novas que chamaram ou foram chamadas, por mês", "unidade": "pessoas", "exemplo": "Ex.: 80", "naoSei": true,
+              "ajuda": "Conte contatos, não vendas. Quem pediu preço e não comprou também conta." },
+            { "id": "d2_clientes", "formato": "numero", "rotulo": "Clientes novos que compraram, por mês", "unidade": "clientes", "exemplo": "Ex.: 12", "naoSei": true }
+          ]
+        },
+        {
+          "id": "d3", "roteiro": "3.3", "essencial": true, "minutos": 1, "angulo": "estrategia",
+          "texto": "Quanto investiram em marketing no último ano, quais ações fizeram e o que funcionou.",
+          "porque": "O investimento de hoje é o ponto de partida para saber se vale pôr mais dinheiro ou mudar o canal.",
+          "campos": [
+            { "id": "d3_verba", "formato": "unica", "rotulo": "Investimento em marketing por mês", "opcoes": [
+              { "v": "nada", "r": "Nada" }, { "v": "ate1k", "r": "Até R$ 1 mil" }, { "v": "1a5k", "r": "De R$ 1 mil a R$ 5 mil" },
+              { "v": "5a15k", "r": "De R$ 5 mil a R$ 15 mil" }, { "v": "mais15k", "r": "Mais de R$ 15 mil" }, { "v": "nao_sei", "r": "Não sei" } ] },
+            { "id": "d3_acoes", "formato": "longo", "rotulo": "Ações feitas e o que funcionou", "exemplo": "Ex.: anúncio no Instagram por 3 meses, trouxe contato mas pouca venda." }
+          ]
+        },
+        {
+          "id": "d4", "roteiro": "3.4", "essencial": false, "minutos": 1, "angulo": "dados",
+          "texto": "Qual canal traz mais retorno, e qual custa e não traz?",
+          "porque": "Cortar o que não traz e reforçar o que traz é o ganho mais rápido em demanda.",
+          "campos": [
+            { "id": "d4_melhor", "formato": "texto", "rotulo": "Canal que mais traz venda" },
+            { "id": "d4_pior", "formato": "texto", "rotulo": "Canal que custa e não traz" }
+          ]
+        },
+        {
+          "id": "d5", "roteiro": "3.5", "essencial": false, "minutos": 1, "angulo": "processo",
+          "texto": "Como marketing e vendas conversam; quem decide o que é um bom contato.",
+          "porque": "Se ninguém define o que é um bom contato, o marketing traz volume e o vendedor reclama da qualidade.",
+          "campos": [ { "id": "d5", "formato": "longo", "rotulo": "Como funciona hoje", "ditado": true } ]
+        },
+        {
+          "id": "d6", "roteiro": "3.6", "essencial": true, "minutos": 1, "angulo": "processo",
+          "texto": "Vão atrás de clientes novos? Quem faz, para quem, com que frequência e com que resultado.",
+          "porque": "Prospecção com rotina traz cliente novo mesmo nos meses em que ninguém chama.",
+          "campos": [
+            { "id": "d6_faz", "formato": "sns", "rotulo": "O time vai atrás de clientes novos (prospecção)?" },
+            { "id": "d6_quem", "formato": "texto", "rotulo": "Quem faz e para quem", "se": { "campo": "d6_faz", "em": ["sim", "parte"] } },
+            { "id": "d6_semana", "formato": "numero", "rotulo": "Abordagens por semana", "unidade": "por semana", "exemplo": "Ex.: 30", "naoSei": true, "se": { "campo": "d6_faz", "em": ["sim", "parte"] } },
+            { "id": "d6_resultado", "formato": "texto", "rotulo": "Resultado", "exemplo": "Ex.: umas 3 reuniões por mês", "se": { "campo": "d6_faz", "em": ["sim", "parte"] } }
+          ]
+        },
+        {
+          "id": "d7", "roteiro": "3.7", "essencial": false, "minutos": 1, "angulo": "processo",
+          "texto": "A indicação acontece por acaso ou é pedida de forma organizada?",
+          "porque": "Indicação pedida com método costuma ser o canal mais barato de cliente novo.",
+          "campos": [
+            { "id": "d7", "formato": "unica", "rotulo": "A indicação", "opcoes": [
+              { "v": "acaso", "r": "Acontece por acaso" }, { "v": "as_vezes", "r": "Às vezes pedimos" },
+              { "v": "organizada", "r": "Pedimos de forma organizada" }, { "v": "nao_sei", "r": "Não sei" } ] }
+          ]
+        },
+        {
+          "id": "d8", "roteiro": "3.8", "essencial": false, "minutos": 1, "angulo": "dados",
+          "texto": "Testaram algum canal novo no último ano? Como mediram?",
+          "porque": "Testar com medida evita gastar meses num canal que não funciona.",
+          "campos": [
+            { "id": "d8_testou", "formato": "sns", "rotulo": "Testaram canal novo?" },
+            { "id": "d8_como", "formato": "texto", "rotulo": "Qual e como mediram", "se": { "campo": "d8_testou", "em": ["sim", "parte"] } }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "conversao",
+      "tipo": "pilar",
+      "pilar": "conversao",
+      "numero": 3,
+      "titulo": "Conversão e experiência",
+      "curto": "Conversão",
+      "pergunta": "Pilar 3. Conversão e experiência",
+      "descricao": "Como um contato vira venda, etapa por etapa.",
+      "frases": {
+        "estrategia": "As etapas da venda estão definidas, com o que precisa acontecer para passar de uma para a outra.",
+        "processo": "Toda proposta segue um padrão e tem um próximo passo combinado com o cliente.",
+        "dados": "Sabemos a taxa de conversão de cada etapa e o motivo das vendas perdidas.",
+        "tecnologia": "As negociações em andamento estão no sistema, e não em planilhas ou só no WhatsApp.",
+        "pessoas": "Vendedores novos aprendem o processo com material e treinamento, e não só acompanhando alguém."
+      },
+      "perguntas": [
+        {
+          "id": "c1", "roteiro": "4.1", "essencial": true, "minutos": 3, "angulo": "estrategia",
+          "texto": "Etapas da venda, do primeiro contato ao fechamento; uma venda ganha e uma perdida.",
+          "porque": "Etapas claras mostram onde o cliente trava e o que fazer em cada passo.",
+          "campos": [
+            { "id": "c1_etapas", "formato": "longo", "rotulo": "Etapas da venda, na ordem", "exemplo": "Ex.: contato, visita, orçamento, negociação, pedido." },
+            { "id": "c1_ganha", "formato": "longo", "rotulo": "Conte uma venda ganha recente", "ditado": true },
+            { "id": "c1_perdida", "formato": "longo", "rotulo": "Conte uma venda perdida recente", "ditado": true }
+          ]
+        },
+        {
+          "id": "c2", "roteiro": "4.2", "essencial": true, "minutos": 1, "angulo": "processo",
+          "texto": "Em quanto tempo um contato novo recebe resposta, quem atende e quantas tentativas são feitas.",
+          "porque": "Quem responde primeiro costuma levar a venda. Poucas tentativas deixam clientes no caminho.",
+          "campos": [
+            { "id": "c2_tempo", "formato": "unica", "rotulo": "Tempo até a primeira resposta", "opcoes": [
+              { "v": "ate5", "r": "Até 5 minutos" }, { "v": "ate30", "r": "Até 30 minutos" }, { "v": "ate2h", "r": "Até 2 horas" },
+              { "v": "mais", "r": "Mais que isso" }, { "v": "nao_sei", "r": "Não sei" } ] },
+            { "id": "c2_quem", "formato": "texto", "rotulo": "Quem atende", "exemplo": "Ex.: a recepção passa para o vendedor da região" },
+            { "id": "c2_tentativas", "formato": "unica", "rotulo": "Tentativas antes de desistir", "opcoes": [
+              { "v": "1", "r": "1" }, { "v": "2a3", "r": "2 a 3" }, { "v": "4a6", "r": "4 a 6" }, { "v": "mais6", "r": "Mais de 6" }, { "v": "nao_sei", "r": "Não sei" } ] }
+          ]
+        },
+        {
+          "id": "c3", "roteiro": "4.3", "essencial": false, "minutos": 1, "angulo": "processo",
+          "texto": "Como o vendedor sabe se um contato vale a pena?",
+          "porque": "Separar cedo quem tem chance de comprar libera o vendedor para quem vai fechar.",
+          "campos": [
+            { "id": "c3", "formato": "multipla", "rotulo": "O vendedor", "outro": true, "opcoes": [
+              { "v": "orcamento", "r": "Pergunta o orçamento" }, { "v": "decisor", "r": "Descobre quem decide" },
+              { "v": "necessidade", "r": "Entende a necessidade" }, { "v": "prazo", "r": "Pergunta o prazo" },
+              { "v": "perfil", "r": "Confere se é o perfil de cliente" }, { "v": "nao", "r": "Não tem critério" } ] }
+          ]
+        },
+        {
+          "id": "c4", "roteiro": "4.4", "essencial": false, "minutos": 1, "angulo": "pessoas",
+          "texto": "Que perguntas o vendedor faz para entender o problema do cliente antes de oferecer?",
+          "porque": "Boas perguntas antes de oferecer fazem a proposta caber no problema do cliente.",
+          "campos": [ { "id": "c4", "formato": "longo", "rotulo": "Exemplos de perguntas", "ditado": true } ]
+        },
+        {
+          "id": "c5", "roteiro": "4.5", "essencial": false, "minutos": 2, "angulo": "processo",
+          "texto": "Como foram as 3 últimas propostas enviadas e o que aconteceu com cada uma?",
+          "porque": "As últimas propostas mostram o padrão real, melhor do que a regra no papel.",
+          "campos": [ { "id": "c5", "formato": "longo", "rotulo": "Para quem, valor, como foi enviada e o que aconteceu", "ditado": true, "anexo": true } ]
+        },
+        {
+          "id": "c6", "roteiro": "4.6", "essencial": true, "minutos": 1, "angulo": "processo",
+          "texto": "Depois da proposta, quantos retornos o vendedor faz, por qual canal e até quando?",
+          "porque": "Boa parte das vendas fecha depois do segundo ou terceiro retorno. Sem retorno, a proposta esfria.",
+          "campos": [
+            { "id": "c6_retornos", "formato": "unica", "rotulo": "Retornos depois da proposta", "opcoes": [
+              { "v": "0", "r": "Nenhum" }, { "v": "1", "r": "1" }, { "v": "2a3", "r": "2 a 3" }, { "v": "4mais", "r": "4 ou mais" }, { "v": "nao_sei", "r": "Não sei" } ] },
+            { "id": "c6_canal", "formato": "multipla", "rotulo": "Por qual canal", "outro": true, "opcoes": [
+              { "v": "whatsapp", "r": "WhatsApp" }, { "v": "telefone", "r": "Telefone" }, { "v": "email", "r": "E-mail" }, { "v": "visita", "r": "Visita" } ] },
+            { "id": "c6_ate", "formato": "texto", "rotulo": "Até quando", "exemplo": "Ex.: até o cliente responder, ou umas 2 semanas" }
+          ]
+        },
+        {
+          "id": "c7", "roteiro": "4.7", "essencial": true, "minutos": 1, "angulo": "estrategia",
+          "texto": "Como funciona o desconto: quem pode dar, até quanto e com que frequência.",
+          "porque": "Desconto sem regra come a margem e ensina o cliente a sempre pedir mais.",
+          "campos": [
+            { "id": "c7_quem", "formato": "unica", "rotulo": "Quem pode dar desconto", "opcoes": [
+              { "v": "vendedor", "r": "O vendedor" }, { "v": "gestor", "r": "O gestor" }, { "v": "dono", "r": "Só o dono" }, { "v": "nao_ha", "r": "Não damos desconto" } ] },
+            { "id": "c7_ate", "formato": "percentual", "rotulo": "Até quanto", "exemplo": "Ex.: 10", "naoSei": true, "se": { "campo": "c7_quem", "em": ["vendedor", "gestor", "dono"] } },
+            { "id": "c7_freq", "formato": "unica", "rotulo": "Com que frequência", "opcoes": [
+              { "v": "raro", "r": "Raramente" }, { "v": "parte", "r": "Em parte das vendas" }, { "v": "quase_todas", "r": "Em quase todas" }, { "v": "nao_sei", "r": "Não sei" } ],
+              "se": { "campo": "c7_quem", "em": ["vendedor", "gestor", "dono"] } }
+          ]
+        },
+        {
+          "id": "c8", "roteiro": "4.8", "essencial": false, "minutos": 1, "angulo": "processo",
+          "texto": "Na venda, o vendedor oferece algo a mais (complemento, kit, combo, versão superior)?",
+          "porque": "Oferecer o complemento certo aumenta o pedido sem precisar de cliente novo.",
+          "campos": [ { "id": "c8", "formato": "sns", "rotulo": "Oferece algo a mais?" } ]
+        },
+        {
+          "id": "c9", "roteiro": "4.9", "essencial": false, "minutos": 2, "angulo": "pessoas",
+          "texto": "As 3 objeções que mais aparecem e o que o vendedor responde.",
+          "porque": "Objeção que se repete pode ter resposta pronta, testada e ensinada a todo o time.",
+          "campos": [ { "id": "c9", "formato": "longo", "rotulo": "Objeção e resposta", "ditado": true, "exemplo": "Ex.: \"está caro\": o vendedor dá desconto." } ]
+        },
+        {
+          "id": "c10", "roteiro": "4.10", "essencial": true, "minutos": 1, "angulo": "dados",
+          "texto": "Por que perdem vendas, e isso fica registrado?",
+          "porque": "Saber por que perde é o primeiro passo para perder menos.",
+          "campos": [
+            { "id": "c10_motivos", "formato": "multipla", "rotulo": "Motivos mais comuns", "outro": true, "opcoes": [
+              { "v": "preco", "r": "Preço" }, { "v": "prazo", "r": "Prazo" }, { "v": "frete", "r": "Frete" }, { "v": "estoque", "r": "Estoque" },
+              { "v": "concorrente", "r": "Concorrente" }, { "v": "sem_resposta", "r": "O cliente sumiu" } ] },
+            { "id": "c10_registra", "formato": "sns", "rotulo": "O motivo fica registrado?" }
+          ]
+        },
+        {
+          "id": "c11", "roteiro": "4.11", "essencial": false, "minutos": 1, "angulo": "pessoas",
+          "texto": "Existe roteiro ou material de venda escrito?",
+          "porque": "Material escrito faz o vendedor novo aprender mais rápido e o time falar a mesma língua.",
+          "campos": [
+            { "id": "c11", "formato": "sns", "rotulo": "Existe?" },
+            { "id": "c11_quem", "formato": "texto", "rotulo": "O que é e quem usa", "se": { "campo": "c11", "em": ["sim", "parte"] }, "anexo": true }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "expansao",
+      "tipo": "pilar",
+      "pilar": "expansao",
+      "numero": 4,
+      "titulo": "Expansão e retenção",
+      "curto": "Expansão",
+      "pergunta": "Pilar 4. Expansão e retenção",
+      "descricao": "Quanto vendem de novo para quem já é cliente.",
+      "frases": {
+        "estrategia": "Temos um plano para vender mais para quem já é cliente e para recuperar quem parou de comprar.",
+        "processo": "Existe uma rotina de contato com a carteira atual, além de atender os pedidos que chegam.",
+        "dados": "Sabemos quanto da receita vem de clientes recorrentes e quais clientes estão comprando menos.",
+        "tecnologia": "O sistema avisa quando um cliente fica tempo demais sem comprar ou sem contato.",
+        "pessoas": "O time é cobrado e reconhecido pela carteira que mantém, e não só pelas vendas novas."
+      },
+      "perguntas": [
+        {
+          "id": "x1", "roteiro": "5.1", "essencial": true, "minutos": 1, "angulo": "dados",
+          "texto": "Quantos clientes ativos e inativos; quando um cliente passa a ser inativo.",
+          "porque": "Cliente parado é a venda mais fácil de recuperar: ele já conhece a empresa.",
+          "campos": [
+            { "id": "x1_ativos", "formato": "numero", "rotulo": "Clientes ativos", "unidade": "clientes", "exemplo": "Ex.: 300", "naoSei": true },
+            { "id": "x1_inativos", "formato": "numero", "rotulo": "Clientes inativos", "unidade": "clientes", "exemplo": "Ex.: 450", "naoSei": true },
+            { "id": "x1_regra", "formato": "unica", "rotulo": "Quando um cliente passa a ser inativo", "opcoes": [
+              { "v": "tem", "r": "Temos uma regra" }, { "v": "nao", "r": "Não temos regra" } ] },
+            { "id": "x1_dias", "formato": "numero", "rotulo": "Dias sem comprar para ser inativo", "unidade": "dias", "exemplo": "Ex.: 180",
+              "ajuda": "Sem regra, use 180 dias sem compra como referência.", "se": { "campo": "x1_regra", "em": ["tem"] } }
+          ]
+        },
+        {
+          "id": "x2", "roteiro": "5.2", "essencial": true, "minutos": 1, "angulo": "tecnologia",
+          "texto": "Quantos contatos de clientes e ex-clientes existem e onde eles estão.",
+          "porque": "É o tamanho da base que dá para trabalhar em recompra e reativação.",
+          "campos": [
+            { "id": "x2_contatos", "formato": "numero", "rotulo": "Contatos de clientes e ex-clientes", "unidade": "contatos", "exemplo": "Ex.: 1.200", "naoSei": true },
+            { "id": "x2_onde", "formato": "multipla", "rotulo": "Onde estão", "outro": true, "opcoes": [
+              { "v": "erp", "r": "ERP" }, { "v": "crm", "r": "CRM" }, { "v": "planilha", "r": "Planilha" }, { "v": "whatsapp", "r": "WhatsApp da empresa" },
+              { "v": "celular", "r": "Celular dos vendedores" }, { "v": "email", "r": "E-mail" } ] }
+          ]
+        },
+        {
+          "id": "x3", "roteiro": "5.3", "essencial": true, "minutos": 1, "angulo": "dados",
+          "texto": "De quanto em quanto tempo o cliente costuma comprar de novo?",
+          "porque": "Com o intervalo de recompra dá para saber quem está atrasado e chamar antes de perder.",
+          "campos": [ { "id": "x3", "formato": "numero", "rotulo": "Intervalo típico entre compras", "unidade": "dias", "exemplo": "Ex.: 45", "naoSei": true } ]
+        },
+        {
+          "id": "x4", "roteiro": "5.4", "essencial": false, "minutos": 1, "angulo": "processo",
+          "texto": "O que acontece depois da venda; se alguém fala com o cliente após a entrega; se medem a satisfação.",
+          "porque": "O contato depois da entrega é o que abre a próxima compra e a indicação.",
+          "campos": [
+            { "id": "x4_pos", "formato": "sns", "rotulo": "Alguém fala com o cliente depois da entrega?" },
+            { "id": "x4_satisfacao", "formato": "sns", "rotulo": "Medem a satisfação?" },
+            { "id": "x4_como", "formato": "texto", "rotulo": "Como funciona" }
+          ]
+        },
+        {
+          "id": "x5", "roteiro": "5.5", "essencial": true, "minutos": 1, "angulo": "estrategia",
+          "texto": "Já fizeram ação com clientes parados ou com quem pediu orçamento e não comprou? Como foi?",
+          "porque": "Reativar cliente costuma trazer venda em semanas, sem gastar com anúncio.",
+          "campos": [
+            { "id": "x5", "formato": "sns", "rotulo": "Já fizeram?" },
+            { "id": "x5_como", "formato": "longo", "rotulo": "Como foi", "ditado": true, "se": { "campo": "x5", "em": ["sim", "parte"] } }
+          ]
+        },
+        {
+          "id": "x6", "roteiro": "5.6", "essencial": false, "minutos": 1, "angulo": "estrategia",
+          "texto": "Os clientes são separados por valor ou frequência? Os melhores recebem atenção especial?",
+          "porque": "Tratar o melhor cliente igual ao pior é deixar dinheiro na mesa.",
+          "campos": [ { "id": "x6", "formato": "sns", "rotulo": "São separados?" } ]
+        },
+        {
+          "id": "x7", "roteiro": "5.7", "essencial": false, "minutos": 1, "angulo": "estrategia",
+          "texto": "O cliente conhece todo o mix ou compra sempre a mesma coisa? O que compra de outros fornecedores?",
+          "porque": "O que o cliente compra de outro fornecedor é venda que pode ser sua.",
+          "campos": [
+            { "id": "x7_mix", "formato": "unica", "rotulo": "O cliente", "opcoes": [
+              { "v": "todo", "r": "Conhece quase tudo" }, { "v": "parte", "r": "Conhece uma parte" },
+              { "v": "mesma", "r": "Compra sempre a mesma coisa" }, { "v": "nao_sei", "r": "Não sei" } ] },
+            { "id": "x7_outros", "formato": "texto", "rotulo": "O que compra de outros fornecedores" }
+          ]
+        },
+        {
+          "id": "x8", "roteiro": "5.8", "essencial": false, "minutos": 1, "angulo": "pessoas",
+          "texto": "Quantas vezes por mês o time pede indicação ou depoimento?",
+          "porque": "Pedir indicação com frequência transforma clientes satisfeitos em clientes novos.",
+          "campos": [
+            { "id": "x8", "formato": "unica", "rotulo": "Por mês", "opcoes": [
+              { "v": "nunca", "r": "Nunca" }, { "v": "1a2", "r": "1 a 2 vezes" }, { "v": "3a10", "r": "3 a 10 vezes" },
+              { "v": "mais10", "r": "Mais de 10 vezes" }, { "v": "nao_sei", "r": "Não sei" } ] }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "governanca",
+      "tipo": "pilar",
+      "pilar": "governanca",
+      "numero": 5,
+      "titulo": "Governança e integração",
+      "curto": "Governança",
+      "pergunta": "Pilar 5. Governança e integração",
+      "descricao": "Time, metas, rotina e sistemas trabalhando juntos.",
+      "frases": {
+        "estrategia": "As metas comerciais saem de dados e são desdobradas por vendedor.",
+        "processo": "Existe uma reunião comercial com pauta fixa, em que os números são acompanhados.",
+        "dados": "Os indicadores comerciais saem do sistema, sem montar planilha à mão.",
+        "tecnologia": "O sistema é o registro obrigatório de todas as conversas e negociações com clientes.",
+        "pessoas": "O comercial funciona mesmo quando o dono ou o gestor não está por perto."
+      },
+      "perguntas": [
+        {
+          "id": "g1", "roteiro": "6.1", "essencial": true, "minutos": 3, "angulo": "pessoas",
+          "texto": "Como o time está montado: para cada pessoa, função, vínculo, tempo de casa, quanto vende e como é paga.",
+          "porque": "Mostra quanto da venda depende de cada pessoa e se a forma de pagar puxa o resultado certo.",
+          "campos": [ { "id": "time", "formato": "time", "modo": "completo", "rotulo": "Complete a lista do time" } ]
+        },
+        {
+          "id": "g2", "roteiro": "6.2", "essencial": false, "minutos": 1, "angulo": "estrategia",
+          "texto": "Cada vendedor tem a sua carteira? Por região, segmento ou cliente?",
+          "porque": "Carteira sem dono é cliente que ninguém chama.",
+          "campos": [ { "id": "g2", "formato": "unica", "rotulo": "A carteira", "opcoes": [
+            { "v": "nao", "r": "Não é dividida" }, { "v": "regiao", "r": "Por região" }, { "v": "segmento", "r": "Por ramo" },
+            { "v": "cliente", "r": "Por cliente" }, { "v": "misto", "r": "De um jeito misto" } ] } ]
+        },
+        {
+          "id": "g3", "roteiro": "6.3", "essencial": true, "minutos": 1, "angulo": "dados",
+          "texto": "Quanto do faturamento vai para o comercial; se o desconto reduz a comissão.",
+          "porque": "Saber quanto custa vender mostra quanto dá para investir em gente e em ferramenta.",
+          "campos": [
+            { "id": "g3_pct", "formato": "percentual", "rotulo": "Custo do comercial sobre o faturamento", "exemplo": "Ex.: 8", "naoSei": true,
+              "ajuda": "Salários, comissões e prêmios do time, divididos pelo faturamento." },
+            { "id": "g3_desconto", "formato": "sns", "rotulo": "O desconto reduz a comissão?" }
+          ]
+        },
+        {
+          "id": "g4", "roteiro": "6.4", "essencial": true, "minutos": 1, "angulo": "estrategia",
+          "texto": "Como a meta é definida e se é dividida por mês, vendedor, produto ou canal.",
+          "porque": "Meta só da empresa não diz a cada pessoa o que fazer na semana.",
+          "campos": [
+            { "id": "g4_como", "formato": "unica", "rotulo": "A meta é definida", "outro": true, "opcoes": [
+              { "v": "historico", "r": "Pelo histórico de vendas" }, { "v": "dono", "r": "Pelo dono, sem conta" },
+              { "v": "mercado", "r": "Pelo potencial do mercado" }, { "v": "nao_ha", "r": "Não temos meta" } ] },
+            { "id": "g4_divide", "formato": "multipla", "rotulo": "É dividida", "opcoes": [
+              { "v": "mes", "r": "Por mês" }, { "v": "vendedor", "r": "Por vendedor" }, { "v": "produto", "r": "Por produto" },
+              { "v": "canal", "r": "Por canal" }, { "v": "nao", "r": "Não é dividida" } ], "se": { "campo": "g4_como", "diferente": "nao_ha" } }
+          ]
+        },
+        {
+          "id": "g5", "roteiro": "6.5", "essencial": true, "minutos": 1, "angulo": "processo",
+          "texto": "Quais reuniões e acompanhamentos existem: diários, semanais, mensais e individuais.",
+          "textoSoDono": "Como é a sua rotina para acompanhar as vendas: todo dia, toda semana, todo mês?",
+          "porque": "A reunião com pauta fixa é onde o número vira ação. Sem ela, o mês acaba antes de alguém perceber.",
+          "campos": [ { "id": "g5", "formato": "multipla", "rotulo": "Marque o que existe", "opcoes": [
+            { "v": "diaria", "r": "Reunião diária" }, { "v": "semanal", "r": "Reunião semanal" }, { "v": "mensal", "r": "Reunião mensal" },
+            { "v": "individual", "r": "Conversa individual" }, { "v": "nenhuma", "r": "Nenhuma" } ] } ]
+        },
+        {
+          "id": "g6", "roteiro": "6.6", "essencial": false, "minutos": 1, "angulo": "dados",
+          "texto": "Quais números olham toda semana, de onde vêm e quanto confiam neles.",
+          "porque": "Número que ninguém olha não muda nada. Número em que ninguém confia, menos ainda.",
+          "campos": [
+            { "id": "g6_numeros", "formato": "multipla", "rotulo": "Números olhados toda semana", "outro": true, "opcoes": [
+              { "v": "faturamento", "r": "Faturamento" }, { "v": "pedidos", "r": "Pedidos" }, { "v": "ticket", "r": "Valor médio do pedido" },
+              { "v": "contatos", "r": "Contatos novos" }, { "v": "conversao", "r": "Conversão de orçamentos" }, { "v": "carteira", "r": "Clientes ativos e parados" },
+              { "v": "nenhum", "r": "Nenhum" } ] },
+            { "id": "g6_fonte", "formato": "unica", "rotulo": "De onde vêm", "opcoes": [
+              { "v": "sistema", "r": "Saem do sistema" }, { "v": "planilha", "r": "Planilha montada à mão" },
+              { "v": "cabeca", "r": "De cabeça" }, { "v": "nao_olha", "r": "Não olhamos" } ] },
+            { "id": "g6_confia", "formato": "unica", "rotulo": "Quanto confiam neles", "opcoes": [
+              { "v": "muito", "r": "Muito" }, { "v": "mais_menos", "r": "Mais ou menos" }, { "v": "pouco", "r": "Pouco" } ] }
+          ]
+        },
+        {
+          "id": "g7", "roteiro": "6.7", "essencial": true, "minutos": 1, "angulo": "tecnologia",
+          "texto": "Qual é o CRM, quanto custa e quantas pessoas usam toda semana.",
+          "porque": "CRM pago e pouco usado é custo sem retorno. Usado de verdade, é a memória do comercial.",
+          "ajuda": "CRM é o sistema onde o time registra contatos, negociações e próximos passos.",
+          "campos": [
+            { "id": "g7_tem", "formato": "sns", "rotulo": "Usam CRM?" },
+            { "id": "g7_qual", "formato": "texto", "rotulo": "Qual", "se": { "campo": "g7_tem", "em": ["sim", "parte"] } },
+            { "id": "g7_custo", "formato": "dinheiro", "rotulo": "Custo por mês", "exemplo": "Ex.: 400", "naoSei": true, "se": { "campo": "g7_tem", "em": ["sim", "parte"] } },
+            { "id": "g7_usam", "formato": "numero", "rotulo": "Pessoas que usam toda semana", "unidade": "pessoas", "exemplo": "Ex.: 4", "naoSei": true, "se": { "campo": "g7_tem", "em": ["sim", "parte"] } }
+          ]
+        },
+        {
+          "id": "g8", "roteiro": "6.8", "essencial": false, "minutos": 2, "angulo": "tecnologia",
+          "texto": "O CRM por dentro: usuários ativos, negócios registrados, campos, relatórios, automações, último acesso do gestor.",
+          "porque": "Esses seis sinais mostram se o CRM é usado de verdade ou só pago.",
+          "campos": [ { "id": "g8", "formato": "longo", "rotulo": "O que você sabe dizer, ou anexe prints", "anexo": true, "se": { "campo": "g7_tem", "em": ["sim", "parte"] } } ]
+        },
+        {
+          "id": "g9", "roteiro": "6.9", "essencial": true, "minutos": 1, "angulo": "tecnologia",
+          "texto": "Quando um vendedor sai, o que fica com a empresa e o que está só na cabeça das pessoas?",
+          "porque": "O que sai junto com o vendedor é carteira que a empresa precisa reconstruir.",
+          "campos": [
+            { "id": "g9_fica", "formato": "multipla", "rotulo": "Fica com a empresa", "opcoes": [
+              { "v": "contatos", "r": "Contatos dos clientes" }, { "v": "historico", "r": "Histórico das conversas" },
+              { "v": "propostas", "r": "Propostas" }, { "v": "precos", "r": "Preços combinados" }, { "v": "nada", "r": "Quase nada, vai com ele" } ] },
+            { "id": "g9_cabeca", "formato": "texto", "rotulo": "O que hoje só está na cabeça das pessoas" }
+          ]
+        },
+        {
+          "id": "g10", "roteiro": "6.10", "essencial": false, "minutos": 1, "angulo": "pessoas",
+          "texto": "Se fosse montar o time hoje, contrataria de novo cada pessoa?",
+          "porque": "Uma resposta sincera aqui mostra onde investir em treino e onde mudar.",
+          "campos": [ { "id": "time", "formato": "time", "modo": "recontratar", "rotulo": "Só a Wise vê esta resposta." } ]
+        },
+        {
+          "id": "g11", "roteiro": "6.11", "essencial": false, "minutos": 1, "angulo": "pessoas",
+          "texto": "Como foram a contratação e os primeiros 90 dias do último vendedor; em quanto tempo vendeu sozinho.",
+          "textoSoDono": "Se fosse contratar o primeiro vendedor, como seriam a seleção e os primeiros 90 dias?",
+          "porque": "Quanto mais rápido o vendedor novo vende sozinho, mais barato é crescer o time.",
+          "campos": [
+            { "id": "g11", "formato": "longo", "rotulo": "Como foi", "ditado": true },
+            { "id": "g11_tempo", "formato": "unica", "rotulo": "Tempo até vender sozinho", "opcoes": [
+              { "v": "menos30", "r": "Menos de 30 dias" }, { "v": "30a90", "r": "De 30 a 90 dias" }, { "v": "mais90", "r": "Mais de 90 dias" },
+              { "v": "nunca", "r": "Ainda não vende sozinho" }, { "v": "nao_sei", "r": "Não sei" } ], "naoSoDono": true }
+          ]
+        },
+        {
+          "id": "g12", "roteiro": "6.12", "essencial": false, "minutos": 1, "angulo": "pessoas",
+          "texto": "Como o time é treinado: simulação de venda, escuta de conversas, treino de produto.",
+          "textoSoDono": "Como você se atualiza em vendas: curso, leitura, troca com outros donos?",
+          "porque": "Treino de venda, e não só de produto, é o que muda a conversão.",
+          "campos": [ { "id": "g12", "formato": "multipla", "rotulo": "Marque o que existe", "outro": true, "opcoes": [
+            { "v": "simulacao", "r": "Simulação de venda" }, { "v": "escuta", "r": "Escuta de conversas" },
+            { "v": "produto", "r": "Treino de produto" }, { "v": "nenhum", "r": "Nenhum" } ] } ]
+        },
+        {
+          "id": "g13", "roteiro": "6.13", "essencial": false, "minutos": 1, "angulo": "pessoas",
+          "texto": "Quem é o melhor vendedor hoje e o que ele faz de diferente?",
+          "porque": "O que o melhor faz pode virar o padrão do time.",
+          "campos": [ { "id": "g13", "formato": "longo", "rotulo": "O que ele faz de diferente", "ditado": true } ]
+        }
+      ]
+    },
+    {
+      "id": "dados",
+      "tipo": "dados",
+      "titulo": "Envie seus dados",
+      "curto": "Dados",
+      "pergunta": "Envie seus dados",
+      "descricao": "Os números exatos deixam o plano mais preciso. Nada aqui é obrigatório e esta etapa não trava o plano. Para cada item: envie, diga que manda depois (até 5 dias úteis) ou que não existe.",
+      "privacidade": "Os arquivos ficam guardados por até 30 dias e depois são apagados. O relatório de pedidos é lido aqui no seu navegador: só os indicadores calculados são guardados.",
+      "minutos": 3,
+      "itens": [
+        { "id": "dados_vendas", "roteiro": "8.1", "essencial": true, "texto": "Vendas mês a mês dos últimos 3 a 5 anos", "ajuda": "Se der, separado por canal, produto e vendedor." },
+        { "id": "dados_pedidos", "roteiro": "8.2", "essencial": true, "tipo": "pedidos", "texto": "Relatório de pedidos dos últimos 3 a 5 anos, com cliente, valor e data",
+          "ajuda": "Exportação do ERP em planilha (CSV ou Excel salvo como CSV). Campos mínimos: data, número do pedido, cliente, vendedor e valor." },
+        { "id": "dados_custo", "roteiro": "8.3", "essencial": true, "texto": "Meta e custo de cada pessoa do comercial", "ajuda": "Salário, comissão e prêmios de cada pessoa do time, e a meta de cada um." },
+        { "id": "dados_crm", "roteiro": "8.4", "essencial": true, "texto": "Prints ou exportação do CRM" },
+        { "id": "dados_propostas", "roteiro": "8.5", "essencial": true, "texto": "Prints das 3 últimas propostas e de algumas conversas reais, escolhidas ao acaso" },
+        { "id": "dados_marketing", "roteiro": "8.6", "essencial": true, "texto": "Relatórios de marketing do último ano", "ajuda": "Anúncios, redes sociais, site e marketplaces: investimento, alcance, contatos e vendas." },
+        { "id": "dados_prospeccao", "roteiro": "8.7", "texto": "Registro da prospecção: abordagens, respostas e reuniões marcadas" },
+        { "id": "dados_abertas", "roteiro": "8.8", "texto": "Propostas em aberto e orçamentos que não viraram venda nos últimos 120 dias" },
+        { "id": "dados_precos", "roteiro": "8.9", "texto": "Tabela de preços, política comercial e materiais de venda" },
+        { "id": "dados_capacidade", "roteiro": "8.10", "texto": "Capacidade de entrega e estoque" },
+        { "id": "dados_100", "roteiro": "8.11", "tipo": "teste100", "texto": "Dos últimos 100 contatos novos no WhatsApp ou no CRM, quantos compraram",
+          "ajuda": "Conte na mão os últimos 100 contatos de clientes novos e quantos deles compraram. É a conversão real." }
+      ],
+      "guia": [
+        { "sistema": "Bling", "passos": "Vendas, Pedidos de venda, filtre o período, Exportar para planilha." },
+        { "sistema": "Tiny (Olist ERP)", "passos": "Vendas, Pedidos de venda, Mais ações, Exportar planilha." },
+        { "sistema": "Omie", "passos": "Vendas e NF-e, Pedidos de venda, filtre o período, Exportar para Excel." },
+        { "sistema": "TOTVS", "passos": "Peça ao suporte ou ao TI o relatório de pedidos por cliente, vendedor e data em Excel." },
+        { "sistema": "Conta Azul", "passos": "Vendas, Vendas e orçamentos, filtre o período, Exportar." },
+        { "sistema": "RD Station CRM", "passos": "Negociações, filtre ganhas, Exportar." },
+        { "sistema": "Pipedrive", "passos": "Negócios, filtro Ganhos, Exportar resultados do filtro." }
+      ]
+    },
+    {
+      "id": "fechamento",
+      "tipo": "perguntas",
+      "titulo": "Próximos passos",
+      "curto": "Fechamento",
+      "pergunta": "Próximos passos",
+      "descricao": "Quatro perguntas opcionais para o plano caber na rotina da empresa.",
+      "complementos": true,
+      "perguntas": [
+        {
+          "id": "f1", "essencial": true, "minutos": 1,
+          "texto": "Quem vai executar o plano dentro da empresa, e quantas horas por semana?",
+          "porque": "O plano é montado para o tempo de quem vai tocar, para caber na semana.",
+          "campos": [
+            { "id": "f1_quem", "formato": "texto", "rotulo": "Quem vai executar o plano (nome e cargo)", "exemplo": "Ex.: Ana, gerente comercial",
+              "ajuda": "Pode ser outra pessoa, diferente de quem fez o cadastro." },
+            { "id": "f1_horas", "formato": "unica", "rotulo": "Horas por semana para o plano", "opcoes": [
+              { "v": "ate2", "r": "Até 2 horas" }, { "v": "2a5", "r": "De 2 a 5 horas" }, { "v": "5a10", "r": "De 5 a 10 horas" }, { "v": "mais10", "r": "Mais de 10 horas" } ] }
+          ]
+        },
+        {
+          "id": "f2", "essencial": true, "minutos": 1,
+          "texto": "Ritmo de acompanhamento preferido e quem participa.",
+          "porque": "As tarefas do plano seguem esse ritmo.",
+          "campos": [
+            { "id": "f2_ritmo", "formato": "unica", "rotulo": "Ritmo", "opcoes": [ { "v": "semanal", "r": "Semanal" }, { "v": "quinzenal", "r": "Quinzenal" } ] },
+            { "id": "f2_quem", "formato": "texto", "rotulo": "Quem participa", "exemplo": "Ex.: eu, a Ana e os dois vendedores externos" }
+          ]
+        },
+        {
+          "id": "f3", "essencial": true, "minutos": 1,
+          "texto": "Quanto pode investir por mês nos próximos 3 meses?",
+          "porque": "Decide se o plano sugere ferramenta paga e anúncios, ou só o que é grátis.",
+          "campos": [
+            { "id": "f3", "formato": "unica", "rotulo": "Por mês", "opcoes": [
+              { "v": "nada", "r": "Nada" }, { "v": "ate1k", "r": "Até R$ 1 mil" }, { "v": "ate5k", "r": "Até R$ 5 mil" }, { "v": "mais", "r": "Mais de R$ 5 mil" } ] }
+          ]
+        },
+        {
+          "id": "f4", "essencial": true, "minutos": 1,
+          "texto": "As 3 maiores dores do comercial, em ordem.",
+          "porque": "A primeira dor ajuda a escolher o que o plano ataca no primeiro mês.",
+          "campos": [ { "id": "f4", "formato": "ordem", "maximo": 3, "rotulo": "Escolha até 3 e ponha em ordem", "comDe": "e10_problema" } ]
+        }
+      ]
+    }
+  ]
+}
