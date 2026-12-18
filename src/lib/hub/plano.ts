@@ -70,7 +70,14 @@ export type PlanoConteudo = {
     hipoteses?: Hipotese[];
     passar_a_medir?: string[]; passar_a_medir_leitura?: string;
   };
+  // Questionário v2 (18/12/2026): os 3 pontos que travam, a grade 5x5, a meta em escada e as hipóteses usadas
+  tres_pontos?: { ordem: number; pilar: string; titulo: string; nota: number | null; angulo: string; sintoma: string; causa_provavel: string;
+    numeros: string[]; consequencia: string; por_que: string }[];
+  meta_escada?: { base_mensal: number; meta_anual: number | null; escada: { mes: string; valor: number }[]; total_escada: number;
+    crescimento_mes: number; hipotese: boolean; leitura: string } | null;
+  hipoteses?: string[];
   pilares?: { escala?: number; radar?: { pilar: string; nota: number }[]; frase_do_radar?: string; media?: number | null; estagio?: string; resumo?: string;
+    grade?: { pilar: string; notas: { angulo: string; nota: number | null }[] }[]; angulos?: { angulo: string; nota: number | null }[];
     pilar_que_limita?: string; por_que_limita?: string;
     detalhe?: { pilar: string; nota: number; significado?: string; confianca?: string; justificativa?: TextoFonte[]; proximo_nivel?: string[];
       risco_atual?: string; blocos?: string[]; hipotese?: string | null }[] };

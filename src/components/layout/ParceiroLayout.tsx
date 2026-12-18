@@ -100,8 +100,8 @@ export function ParceiroLayout() {
     </div>
   );
   return (
-    <div className="min-h-screen lg:grid lg:grid-cols-[250px_1fr]">
-      <aside className="material-lateral borda-material sticky top-0 hidden h-screen flex-col gap-4 border-r p-4 lg:flex">
+    <div className="min-h-screen lg:grid lg:grid-cols-[250px_1fr] print:block">
+      <aside className="material-lateral borda-material sticky top-0 hidden h-screen print:!hidden flex-col gap-4 border-r p-4 lg:flex">
         <Link to="/parceiro" className="block shrink-0 px-2 pt-1">
           <LogoMarca marca={marca} />
           {!marca && !empresaHub && <p className="mt-1 text-xs font-semibold uppercase tracking-wider text-menta-400">Comunidade Wise Partners</p>}
@@ -112,7 +112,7 @@ export function ParceiroLayout() {
         {rodape}
       </aside>
       <div className="min-w-0">
-        <header className={cn("material-barra sticky top-0 z-30 flex items-center justify-between gap-2 border-b px-4 py-3 transition-colors duration-200 lg:justify-end", rolou ? "borda-material" : "border-transparent")}>
+        <header className={cn("material-barra sticky top-0 z-30 print:hidden flex items-center justify-between gap-2 border-b px-4 py-3 transition-colors duration-200 lg:justify-end", rolou ? "borda-material" : "border-transparent")}>
           <div className="flex items-center gap-2 lg:hidden">
             <Sheet open={menu} onOpenChange={setMenu}>
               <SheetTrigger asChild><Button variant="ghost" size="icon" aria-label="Menu"><Menu /></Button></SheetTrigger>
@@ -130,7 +130,7 @@ export function ParceiroLayout() {
           <PainelAvisos comunicados={ehMembroSemParceria ? undefined : "/parceiro/comunicados"} />
         </header>
         <AvisoSenhaProvisoria />
-        <main className="mx-auto w-full max-w-6xl px-4 pb-10 pt-4 sm:px-6"><AbasDaSecao /><Outlet /></main>
+        <main className="mx-auto w-full max-w-6xl px-4 pb-10 pt-4 sm:px-6"><div className="print:hidden"><AbasDaSecao /></div><Outlet /></main>
       </div>
     </div>
   );

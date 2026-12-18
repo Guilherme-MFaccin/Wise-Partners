@@ -23,6 +23,8 @@ import {
   temRelatorio, Tese, TrilhaPlano,
 } from "@/components/hub/empresa/RelatorioPlano";
 
+import { AcoesPlano, CartaoReavaliacao, GradePlano, Hipoteses, MetaEscadaPlano, TresPontos } from "@/components/hub/empresa/Devolutiva";
+
 const RadarPilares = lazy(() => import("@/components/hub/empresa/Graficos").then((m) => ({ default: m.RadarPilares })));
 
 // Plano de 3 meses publicado, visto pela empresa (antigo Wise Hub, 11/12/2026).
@@ -99,6 +101,8 @@ export default function Plano() {
       <FaixaPlano plano={plano} provisorio={provisorio && plano.situacao === "publicado"} />
       {provisorio && plano.situacao === "publicado" && dadosFaltando && <AvisoProvisorio {...dadosFaltando} />}
       {completo && <Segmentado opcoes={VISOES} valor={ver} onChange={mudarVisao} rotulo="Partes do plano" className="max-w-md" />}
+      {(c.tres_pontos?.length ?? 0) > 0 && <AcoesPlano c={c} />}
+      {plano.situacao === "publicado" && <CartaoReavaliacao />}
 
       {plano.situacao === "arquivado" && (
         <div role="status" className="flex flex-col gap-3 rounded-[14px] border border-warning/30 bg-warning/10 p-4 text-sm sm:flex-row sm:items-center sm:justify-between">
@@ -110,9 +114,11 @@ export default function Plano() {
       {ver === "plano" && (
         <>
           {!completo && <ResumoDiagnostico c={c} />}
+          <TresPontos c={c} />
           <Decisoes c={c} />
           <Prioridades c={c} />
           <Arquitetura c={c} />
+          <MetaEscadaPlano c={c} />
           <Meses roteiro={c.roteiro ?? []} tarefas={tarefas} atual={atual} carregandoTarefas={tarefasQ.isLoading} resumo={c.roteiro_resumo} />
           <TrilhaPlano c={c} />
           <Indicadores c={c} />
@@ -123,6 +129,8 @@ export default function Plano() {
       {ver === "diagnostico" && (
         <>
           <ResumoDiagnostico c={c} />
+          <GradePlano c={c} />
+          <TresPontos c={c} />
           <Tese c={c} />
           <Gargalos c={c} />
           <DitoDados c={c} />
@@ -133,6 +141,7 @@ export default function Plano() {
         <>
           <Alertas c={c} />
           <DadosAusentes c={c} />
+          <Hipoteses c={c} />
           <OndeTrava c={c} />
           <Fontes c={c} />
         </>

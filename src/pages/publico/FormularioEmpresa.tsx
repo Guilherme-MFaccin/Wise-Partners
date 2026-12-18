@@ -2,7 +2,6 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowLeft, ArrowRight, Check, CheckCircle2, ClipboardCopy, Info, WifiOff } from "lucide-react";
-import { Logo } from "@/components/comum/Logo";
 import { Button } from "@/components/ui/button";
 import { EsqueletoPagina, PaginaAviso, useCabecalhoPagina } from "@/components/landing/Secoes";
 import { useEhCelular } from "@/components/landing/cliente/Retomada";
@@ -11,6 +10,8 @@ import { MatrizPilar } from "@/components/formulario/Matriz";
 import { Alertas, Grade5x5, MiniRetrato, RadarRetrato } from "@/components/formulario/Graficos";
 import { EtapaDados, enviarArquivo } from "@/components/formulario/Dados";
 import { Acesso, Previa, agrupar } from "@/components/formulario/Fim";
+import { Moldura } from "@/components/formulario/Moldura";
+import { Reavaliacao } from "@/components/formulario/Reavaliacao";
 import { carregarV2, concluirV2, eventoV2, salvarV2, type CarregadoV2 } from "@/lib/formulario/api";
 import { guardarMarca, useIconeDaMarca, useIdentidadeDaMarca } from "@/lib/marca";
 import { cn } from "@/lib/utils";
@@ -56,26 +57,6 @@ function tituloComParte(cfg: Questionario, passo: Passo): string {
   const iguais = cfg.etapas.filter((e) => e.titulo === passo.titulo);
   if (iguais.length < 2) return passo.titulo;
   return `${passo.titulo}, parte ${iguais.findIndex((e) => e.id === passo.id) + 1}`;
-}
-
-function Moldura({ marca, children, salvamento }: { marca: CarregadoV2["marca"]; children: React.ReactNode; salvamento?: React.ReactNode }) {
-  return (
-    <div className="min-h-screen overflow-x-clip bg-background text-foreground">
-      <header className="material-barra borda-material sticky top-0 z-20 border-b">
-        <div className="mx-auto flex h-16 w-full max-w-[1100px] items-center gap-3 px-4 sm:px-8">
-          {marca?.logo_url ? (
-            <>
-              <img src={marca.logo_url} alt={marca.nome} className="h-8 max-w-[110px] object-contain" />
-              <span className="text-[13px] text-neutro-300">com</span>
-              <Logo className="h-5" />
-            </>
-          ) : <Logo className="h-7" />}
-          <div className="ml-auto max-w-[45%] text-right text-[13px] leading-tight text-neutro-300" aria-live="polite">{salvamento}</div>
-        </div>
-      </header>
-      <main className="px-4 pb-32 pt-8 sm:px-8 sm:pt-12">{children}</main>
-    </div>
-  );
 }
 
 function BlocoPergunta({ p, cfg, resp, mudar, dono, aoAnexar }: {
@@ -267,6 +248,8 @@ export default function FormularioEmpresa() {
     return <PaginaAviso titulo="Não conseguimos abrir o diagnóstico agora." texto="Pode ser a conexão. As suas respostas estão guardadas."
       acao={<Button className="h-11 rounded-full" onClick={() => refetch()}>Tentar de novo</Button>} />;
   }
+
+  if (params.get("reavaliar") === "1" && dados.concluido) return <Reavaliacao dados={dados} id={id} chave={chave} />;
 
   const salvamento = estado === "offline"
     ? <span className="inline-flex items-center gap-1.5 text-warning"><WifiOff className="h-4 w-4 shrink-0" aria-hidden />Sem conexão. Salvamos quando voltar.</span>

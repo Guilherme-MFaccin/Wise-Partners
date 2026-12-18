@@ -6,27 +6,45 @@ import { ChartContainer, ChartTooltip, ChartTooltipContent, type ChartConfig } f
 import { cn } from "@/lib/utils";
 import type { Alerta, Questionario, Retrato } from "@shared/diagnostico360";
 
-const configRadar = { nota: { label: "Média", color: "hsl(var(--chart-1))" } } satisfies ChartConfig;
+const configRadar = {
+  nota: { label: "Agora", color: "hsl(var(--chart-1))" },
+  antes: { label: "Antes", color: "hsl(var(--chart-2))" },
+} satisfies ChartConfig;
 
-export function RadarRetrato({ retrato }: { retrato: Retrato }) {
-  const dados = retrato.pilares.map((p) => ({ pilar: p.curto || p.nome, nota: p.media ?? 0 }));
-  const resumo = `Média por pilar, de 1 a 5: ${retrato.pilares.map((p) => `${p.nome} ${p.media ?? "sem nota"}`).join(", ")}.`;
+/** Radar dos 5 pilares. Com `antes`, desenha as duas leituras (antes tracejado), para a reavaliação de 90 dias. */
+export function RadarRetrato({ retrato, antes }: { retrato: Retrato; antes?: Retrato }) {
+  const dados = retrato.pilares.map((p, i) => ({ pilar: p.curto || p.nome, nota: p.media ?? 0, antes: antes?.pilares[i]?.media ?? 0 }));
+  const resumo = antes
+    ? `Média por pilar, de 1 a 5, antes e agora: ${retrato.pilares.map((p, i) => `${p.nome} de ${antes.pilares[i]?.media ?? "sem nota"} para ${p.media ?? "sem nota"}`).join(", ")}.`
+    : `Média por pilar, de 1 a 5: ${retrato.pilares.map((p) => `${p.nome} ${p.media ?? "sem nota"}`).join(", ")}.`;
   return (
-    <ChartContainer config={configRadar} className="mx-auto aspect-square h-[260px] w-full max-w-[340px]" role="img" aria-label={resumo}>
-      <RadarChart data={dados} outerRadius="70%" margin={{ top: 12, right: 28, bottom: 12, left: 28 }}>
-        <ChartTooltip cursor={false} content={<ChartTooltipContent formatter={(v) => <span className="font-semibold tabular-nums">{String(v)} de 5</span>} />} />
-        <PolarGrid stroke="hsl(var(--chart-grid))" />
-        <PolarRadiusAxis domain={[0, 5]} tick={false} axisLine={false} tickCount={6} />
-        <PolarAngleAxis dataKey="pilar" tick={{ fill: "hsl(var(--chart-axis))", fontSize: 12 }} />
-        <Radar dataKey="nota" stroke="var(--color-nota)" strokeWidth={2} fill="var(--color-nota)" fillOpacity={0.2}
-          dot={{ r: 3, fill: "var(--color-nota)", fillOpacity: 1 }} isAnimationActive={false} />
-      </RadarChart>
-    </ChartContainer>
+    <div className="space-y-2">
+      <ChartContainer config={configRadar} className="mx-auto aspect-square h-[260px] w-full max-w-[340px]" role="img" aria-label={resumo}>
+        <RadarChart data={dados} outerRadius="70%" margin={{ top: 12, right: 28, bottom: 12, left: 28 }}>
+          <ChartTooltip cursor={false} content={<ChartTooltipContent formatter={(v, nome) => <span className="tabular-nums">{antes ? `${configRadar[nome as "nota" | "antes"]?.label}: ` : ""}<span className="font-semibold">{String(v)} de 5</span></span>} />} />
+          <PolarGrid stroke="hsl(var(--chart-grid))" />
+          <PolarRadiusAxis domain={[0, 5]} tick={false} axisLine={false} tickCount={6} />
+          <PolarAngleAxis dataKey="pilar" tick={{ fill: "hsl(var(--chart-axis))", fontSize: 12 }} />
+          {antes && (
+            <Radar dataKey="antes" stroke="var(--color-antes)" strokeWidth={2} strokeDasharray="4 4" fill="var(--color-antes)" fillOpacity={0.08}
+              dot={{ r: 2, fill: "var(--color-antes)", fillOpacity: 1 }} isAnimationActive={false} />
+          )}
+          <Radar dataKey="nota" stroke="var(--color-nota)" strokeWidth={2} fill="var(--color-nota)" fillOpacity={0.2}
+            dot={{ r: 3, fill: "var(--color-nota)", fillOpacity: 1 }} isAnimationActive={false} />
+        </RadarChart>
+      </ChartContainer>
+      {antes && (
+        <ul className="flex justify-center gap-5 text-[13px] text-neutro-300" aria-hidden>
+          <li className="flex items-center gap-2"><span className="h-0.5 w-5 border-t-2 border-dashed border-chart-2" />Antes</li>
+          <li className="flex items-center gap-2"><span className="h-0.5 w-5 bg-chart-1" />Agora</li>
+        </ul>
+      )}
+    </div>
   );
 }
 
 /** Grade 5x5: pilares nas linhas, ângulos nas colunas. A intensidade da cor segue a nota (escala sequencial em --chart-1). */
-export function Grade5x5({ cfg, retrato }: { cfg: Questionario; retrato: Retrato }) {
+export function Grade5x5({ cfg, retrato, antes }: { cfg: Questionario; retrato: Retrato; antes?: Retrato }) {
   return (
     <div className="min-w-0 overflow-x-auto">
       <table className="w-full min-w-[280px] border-separate border-spacing-1 text-center text-[13px]">
@@ -48,10 +66,16 @@ export function Grade5x5({ cfg, retrato }: { cfg: Questionario; retrato: Retrato
               <th scope="row" className="pr-1 text-left font-normal">{p.curto || p.nome}</th>
               {cfg.angulos.map((a) => {
                 const n = p.notas[a.chave];
+                const v = antes?.pilares.find((x) => x.chave === p.chave)?.notas[a.chave];
+                const delta = antes && n && n > 0 && v && v > 0 ? n - v : null;
                 return (
                   <td key={a.chave} className={cn("h-9 rounded-[6px] tabular-nums", n === null && "border border-dashed border-white/15 text-neutro-300", n === 0 && "border border-white/20 text-neutro-300")}
                     style={n && n > 0 ? { background: `hsl(var(--chart-1) / ${0.12 + (n / 5) * 0.6})`, color: n >= 4 ? "hsl(var(--primary-foreground))" : undefined } : undefined}>
                     {n === null ? "-" : n === 0 ? "?" : n}
+                    {delta !== null && delta !== 0 && (
+                      <span className="ml-0.5 align-super text-[10px] font-semibold">{delta > 0 ? `+${delta}` : delta}
+                        <span className="sr-only"> em relação ao antes, que era {v}</span></span>
+                    )}
                   </td>
                 );
               })}

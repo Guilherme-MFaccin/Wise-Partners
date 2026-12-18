@@ -17,6 +17,7 @@ import { z } from "npm:zod@3";
 import { cors, erro, json } from "../_shared/cors.ts";
 import { admin, doUsuario, ehRotina, perfilDaRequisicao } from "../_shared/supabase.ts";
 import { planoPorRegras } from "./regras.ts";
+import { exportarRoteiro, planoPorRegras360, type PontoTrava, type Questionario, type Respostas } from "../_shared/diagnostico360.ts";
 
 const MODELO_PLANO = Deno.env.get("CLAUDE_MODEL_PLANO") || "claude-sonnet-5-5";
 const MODELO_SUGESTAO = Deno.env.get("CLAUDE_MODEL") || "claude-haiku-5-5";
@@ -271,7 +272,7 @@ async function etapaPlano(sb: SupabaseClient, cliente: Cliente, planoId: string)
 // ------------------------------------------------------------------ plano solo
 async function planoSolo(sb: SupabaseClient, cadastroId: string) {
   const { data: c } = await sb.from("cadastros_cliente")
-    .select("id, empresa, segmento, parceiro_id, empresa_id, formulario, diagnostico_resultado, faturamento_faixa, vendedores")
+    .select("id, empresa, segmento, parceiro_id, empresa_id, formulario, diagnostico_resultado, faturamento_faixa, vendedores, respostas, questionario_versao")
     .eq("id", cadastroId).maybeSingle();
   if (!c?.empresa_id) throw new Error("Cadastro sem empresa.");
   const { data: existente } = await sb.from("planos_empresa").select("id, situacao").eq("cadastro_id", cadastroId)
@@ -283,6 +284,13 @@ async function planoSolo(sb: SupabaseClient, cadastroId: string) {
   }).select("id").single();
   if (error) throw error;
   const planoId = novo.id as string;
+
+  // Questionário v2 (Diagnóstico 360 em autopreenchimento, 18/12/2026): respostas em "respostas", plano na forma da devolutiva
+  const v2 = c.respostas && typeof c.respostas === "object" && Object.keys(c.respostas as object).some((k) => k.startsWith("matriz."));
+  if (v2) {
+    emSegundoPlano(planoSoloV2(sb, planoId, c as unknown as CadastroV2).catch((e) => falhar(sb, planoId, e)));
+    return planoId;
+  }
 
   emSegundoPlano((async () => {
     const [{ data: par }, cat] = await Promise.all([
@@ -336,6 +344,80 @@ async function planoSolo(sb: SupabaseClient, cadastroId: string) {
     if (e2) throw e2;
   })().catch((e) => falhar(sb, planoId, e)));
   return planoId;
+}
+
+type CadastroV2 = { id: string; empresa: string; parceiro_id: string; faturamento_faixa: string | null; respostas: Respostas; questionario_versao: string | null };
+
+const PEDIDO_V2 = `Abaixo estão as respostas do Diagnóstico Comercial 360 (formulário de autopreenchimento) e o "Plano calculado" em JSON,
+montado por regras a partir dessas respostas. Devolva o MESMO JSON, válido, sem texto antes ou depois, reescrevendo só:
+- sumario_executivo.texto (até 5 frases, com os números da empresa que já estão nos insumos);
+- tres_pontos[].sintoma, causa_provavel, consequencia e por_que (mantenha ordem, pilar, angulo, nota e numeros);
+- roteiro: os 3 blocos "Dias 0 a 30", "Dias 30 a 60" e "Dias 60 a 90", cada um atacando o ponto da mesma ordem, com 3 a 5 ações
+  práticas no formato das ações recebidas (id, titulo, o_que_produzir, criterio_pronto, responsavel_cargo, prazo, esforco,
+  horas_estimadas, pilar, prioridade, depende_de, aula). Em aula, use o código do catálogo quando uma aula ajudar, senão null.
+  Respeite as horas por semana e o investimento que a empresa informou em Próximos passos;
+- rituais.
+Não mude capa, pilares, meta_escada, indicadores, hipoteses, dito_x_dados nem dados_ausentes.
+Nunca invente número: use só os que estão nos insumos. Toda estimativa leva a palavra Hipótese.
+Português do Brasil, frases curtas. Nunca use travessão nem meia-risca. Termo em inglês (lead, CRM, ticket, funil) ganha uma explicação curta na primeira vez.`;
+
+/** Plano do questionário v2: regras sempre (os números saem daqui); a IA só reescreve textos e ações por cima. */
+async function planoSoloV2(sb: SupabaseClient, planoId: string, c: CadastroV2) {
+  const [{ data: par }, cat, { data: q }] = await Promise.all([
+    sb.from("parceiros").select("nome_fantasia").eq("id", c.parceiro_id).maybeSingle(),
+    catalogo(sb),
+    sb.from("questionarios").select("config").eq("versao", c.questionario_versao ?? "2").maybeSingle(),
+  ]);
+  const cfg = (q as { config?: Questionario } | null)?.config;
+  if (!cfg) throw new Error("Questionário não encontrado.");
+  const parceiro = (par as { nome_fantasia?: string } | null)?.nome_fantasia ?? null;
+  const inicio = hoje();
+  const ctx = { faixa: c.faturamento_faixa, empresa: c.empresa, parceiro, hoje: inicio };
+  const base = planoPorRegras360(cfg, c.respostas, ctx) as unknown as Record<string, unknown>;
+  let conteudo: Record<string, unknown> = base;
+  let feitoPor = "regras", modelo: string | null = null;
+
+  const chave = Deno.env.get("ANTHROPIC_API_KEY");
+  const p = chave ? await prompt(sb, "planejamento_solo") : null;
+  if (chave && p) {
+    try {
+      const insumos = [
+        "# INSUMOS DA EMPRESA", exportarRoteiro(cfg, c.respostas, ctx),
+        "", "## Plano calculado (JSON)", JSON.stringify(base),
+        "", "## Catálogo de aulas (código | título | tema | duração | resumo)", textoCatalogo(cat),
+      ].join("\n");
+      const r = await chamar(new Anthropic({ apiKey: chave }), {
+        modelo: p.modelo || MODELO_PLANO, sistema: p.texto, insumos, pedido: PEDIDO_V2, esforco: "medium", maxTokens: 48000,
+      });
+      const ia = limpar(extrairJson(r.texto)) as Record<string, unknown>;
+      const pontosBase = (base.tres_pontos ?? []) as PontoTrava[];
+      const pontosIa = Array.isArray(ia.tres_pontos) ? ia.tres_pontos as Partial<PontoTrava>[] : [];
+      conteudo = {
+        ...base,
+        sumario_executivo: { ...(base.sumario_executivo as object), ...((ia.sumario_executivo as object) ?? {}) },
+        tres_pontos: pontosBase.map((pt, i) => {
+          const x = pontosIa[i] ?? {};
+          const txt = (k: keyof PontoTrava) => (typeof x[k] === "string" && (x[k] as string).trim() ? x[k] : pt[k]);
+          return { ...pt, sintoma: txt("sintoma"), causa_provavel: txt("causa_provavel"), consequencia: txt("consequencia"), por_que: txt("por_que") };
+        }),
+        roteiro: Array.isArray(ia.roteiro) && ia.roteiro.length ? ia.roteiro : base.roteiro,
+        rituais: Array.isArray(ia.rituais) && ia.rituais.length ? ia.rituais : base.rituais,
+      };
+      validarPlano(conteudo);
+      feitoPor = "ia"; modelo = r.modelo;
+    } catch (e) {
+      console.error("gerar-plano solo v2, plano por regras no lugar", e instanceof Error ? e.message : String(e));
+      conteudo = base;
+    }
+  }
+  validarPlano(conteudo);
+  const { error: e1 } = await sb.from("planos_empresa").update({
+    conteudo, situacao: "rascunho", etapa_ia: null, feito_por: feitoPor, modelo, inicio, fim: somaDias(inicio, 90),
+    gerado_em: new Date().toISOString(), erro: null,
+  }).eq("id", planoId);
+  if (e1) throw e1;
+  const { error: e2 } = await sb.rpc("_publicar_plano", { p_plano: planoId, p_quem: null });
+  if (e2) throw e2;
 }
 
 // ------------------------------------------------------------------ sugestão de como fazer a tarefa
