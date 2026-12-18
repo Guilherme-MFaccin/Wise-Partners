@@ -12,7 +12,7 @@ import { Moldura } from "@/components/formulario/Moldura";
 import { reavaliacaoCarregar, reavaliacaoSalvar, type CarregadoV2 } from "@/lib/formulario/api";
 import { cn } from "@/lib/utils";
 import {
-  frasesRespondidas, retrato, textoDaResposta,
+  frasesRespondidas, retrato, textoDaResposta, vendedores,
   type Campo, type Questionario, type Resposta, type Respostas,
 } from "@shared/diagnostico360";
 
@@ -20,12 +20,34 @@ import {
 // e no fim o antes e o depois no radar e na grade 5 x 5. Pergunta da tela: "O que mudou na empresa desde o diagnóstico?"
 
 /** Números que voltam na reavaliação: faturamento, time, pedido típico, pedidos por mês e ciclo de venda. */
-const NUMEROS = ["e2_fat", "time", "e5_ticket", "e5_pedidos", "e5_ciclo"];
+const NUMEROS: Record<string, string> = {
+  e2_fat: "Faturamento médio por mês",
+  time: "Quem vende hoje",
+  e5_ticket: "Valor de um pedido típico",
+  e5_pedidos: "Pedidos por mês",
+  e5_ciclo: "Do primeiro contato ao fechamento",
+};
 
 function camposNumeros(cfg: Questionario): Campo[] {
   const todos = cfg.etapas.flatMap((e) => (e.perguntas ?? []).flatMap((p) => p.campos));
-  return NUMEROS.map((id) => todos.find((c) => c.id === id)).filter((c): c is Campo => !!c).map((c) => ({ ...c, se: undefined }));
+  const lista: Campo[] = [];
+  for (const [id, rotulo] of Object.entries(NUMEROS)) {
+    const c = todos.find((x) => x.id === id);
+    if (c) lista.push({ ...c, se: undefined, rotulo: id === "time" ? `${rotulo}. ${c.rotulo ?? ""}`.trim() : rotulo });
+  }
+  return lista;
 }
+
+/** Texto curto de uma resposta. O time vira "8 pessoas, 7 vendem", em vez da lista de códigos. */
+function resumo(c: Campo, r: Respostas, cfg: Questionario): string {
+  if (c.id === "time") {
+    const t = r.time?.v;
+    if (!Array.isArray(t) || !t.length) return "";
+    return `${t.length} ${t.length === 1 ? "pessoa" : "pessoas"}, ${vendedores(r)} ${vendedores(r) === 1 ? "vende" : "vendem"}`;
+  }
+  return textoDaResposta(c, r[c.id], cfg);
+}
+const virgula = (n: number | null) => (n === null ? "sem nota" : String(n).replace(".", ","));
 
 export function Reavaliacao({ dados, id, chave }: { dados: CarregadoV2; id: string; chave: string }) {
   const cfg = dados.config;
@@ -39,6 +61,7 @@ export function Reavaliacao({ dados, id, chave }: { dados: CarregadoV2; id: stri
   const [concluida, setConcluida] = useState(false);
   const [enviando, setEnviando] = useState(false);
   const [aviso, setAviso] = useState<string | null>(null);
+  const [pronto, setPronto] = useState(false);
   const pend = useRef<Respostas>({});
   const timer = useRef<number>();
   const tituloRef = useRef<HTMLHeadingElement>(null);
@@ -46,8 +69,12 @@ export function Reavaliacao({ dados, id, chave }: { dados: CarregadoV2; id: stri
   useEffect(() => {
     if (!data) return;
     const ultima = data.reavaliacoes[data.reavaliacoes.length - 1];
-    if (ultima?.concluida_em) { setResp(ultima.respostas ?? {}); setConcluida(true); return; }
-    if (ultima) setResp(ultima.respostas ?? {});
+    if (ultima?.concluida_em) { setResp(ultima.respostas ?? {}); setConcluida(true); setPronto(true); return; }
+    const atual: Respostas = { ...(ultima?.respostas ?? {}) };
+    // O time vem preenchido com o de antes: a pessoa só ajusta quem entrou ou saiu
+    if (!atual.time && data.respostas_antes?.time) { atual.time = data.respostas_antes.time; pend.current = { ...pend.current, time: atual.time }; }
+    setResp(atual);
+    setPronto(true);
   }, [data]);
 
   const salvar = useCallback(async () => {
@@ -87,7 +114,7 @@ export function Reavaliacao({ dados, id, chave }: { dados: CarregadoV2; id: stri
     finally { setEnviando(false); }
   }
 
-  if (isLoading) return <EsqueletoPagina />;
+  if (isLoading || (data && !pronto)) return <EsqueletoPagina />;
   if (error || !data) {
     const msg = error instanceof Error ? error.message : "";
     if (/Conclua o diagnóstico/i.test(msg)) {
@@ -111,7 +138,7 @@ export function Reavaliacao({ dados, id, chave }: { dados: CarregadoV2; id: stri
             <p className="max-w-[62ch] text-[16px] leading-relaxed text-neutro-300">
               O que mudou na empresa desde o diagnóstico? {subiram.length
                 ? `Subiram ${subiram.length === 1 ? "o pilar" : "os pilares"} ${subiram.map((p) => p.nome).join(", ")}.`
-                : "As médias dos pilares ficaram parecidas com as do diagnóstico."} Média geral de {rAntes.geral ?? "sem nota"} para {rAgora.geral ?? "sem nota"}.
+                : "As médias dos pilares ficaram parecidas com as do diagnóstico."} Média geral de {virgula(rAntes.geral)} para {virgula(rAgora.geral)}.
             </p>
           </header>
           <section aria-label="Radar antes e depois" className="rounded-[20px] border border-white/10 bg-white/[0.03] p-4 sm:p-6">
@@ -127,9 +154,9 @@ export function Reavaliacao({ dados, id, chave }: { dados: CarregadoV2; id: stri
             <dl className="divide-y divide-white/10">
               {numeros.map((c) => (
                 <div key={c.id} className="grid gap-1 py-3 sm:grid-cols-[1fr_auto_auto] sm:gap-6">
-                  <dt className="text-[15px]">{c.rotulo}</dt>
-                  <dd className="text-[14px] text-neutro-300 tabular-nums">Antes: {textoDaResposta(c, antes[c.id], cfg) || "sem resposta"}</dd>
-                  <dd className="text-[15px] font-semibold tabular-nums">Agora: {textoDaResposta(c, resp[c.id], cfg) || "sem resposta"}</dd>
+                  <dt className="text-[15px]">{NUMEROS[c.id] ?? c.rotulo}</dt>
+                  <dd className="text-[14px] text-neutro-300 tabular-nums">Antes: {resumo(c, antes, cfg) || "sem resposta"}</dd>
+                  <dd className="text-[15px] font-semibold tabular-nums">Agora: {resumo(c, resp, cfg) || "sem resposta"}</dd>
                 </div>
               ))}
             </dl>
@@ -159,7 +186,7 @@ export function Reavaliacao({ dados, id, chave }: { dados: CarregadoV2; id: stri
           </h1>
           <p className="max-w-[62ch] text-[16px] leading-relaxed text-neutro-300">
             {pilar ? "Dê a nota de hoje para cada frase, sem olhar a de antes. No fim mostramos o que mudou."
-              : "O que mudou desde o diagnóstico? Responda com os números de hoje. Embaixo de cada campo está o que você disse na primeira vez."}
+              : "O que mudou desde o diagnóstico? Responda com os números de hoje. Embaixo de cada campo está o que você disse na primeira vez; o time já vem como era, ajuste quem entrou ou saiu."}
           </p>
         </header>
 
@@ -170,7 +197,7 @@ export function Reavaliacao({ dados, id, chave }: { dados: CarregadoV2; id: stri
             {numeros.map((c) => (
               <section key={c.id} className="space-y-2 rounded-[20px] border border-white/10 bg-white/[0.03] p-4 sm:p-6">
                 <CampoQuestionario c={c} resp={resp} mudar={mudar} cfg={cfg} />
-                {textoDaResposta(c, antes[c.id], cfg) && <p className="text-[14px] text-neutro-300">Na primeira vez: {textoDaResposta(c, antes[c.id], cfg)}</p>}
+                {resumo(c, antes, cfg) && <p className="text-[14px] text-neutro-300">Na primeira vez: {resumo(c, antes, cfg)}</p>}
               </section>
             ))}
           </div>

@@ -24,7 +24,7 @@ export function TresPontos({ c }: { c: PlanoConteudo }) {
               <dl className="grid gap-x-6 gap-y-2 text-sm leading-relaxed sm:grid-cols-2">
                 <div><dt className="text-xs font-medium text-muted-foreground">Sintoma</dt><dd>{x.sintoma}</dd></div>
                 <div><dt className="text-xs font-medium text-muted-foreground">Causa provável</dt><dd>{x.causa_provavel}</dd></div>
-                {!!x.numeros?.length && <div><dt className="text-xs font-medium text-muted-foreground">Seus números</dt><dd><ul className="space-y-0.5">{x.numeros.map((n) => <li key={n}>{n}</li>)}</ul></dd></div>}
+                {!!x.numeros?.length && <div><dt className="text-xs font-medium text-muted-foreground">O que você contou</dt><dd><ul className="space-y-0.5">{x.numeros.map((n) => <li key={n}>{n}</li>)}</ul></dd></div>}
                 <div><dt className="text-xs font-medium text-muted-foreground">Se nada mudar</dt><dd>{x.consequencia}</dd></div>
               </dl>
               {x.por_que && <p className="text-sm text-muted-foreground">{x.por_que}</p>}
