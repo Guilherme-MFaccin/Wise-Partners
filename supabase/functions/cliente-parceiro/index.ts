@@ -5,10 +5,12 @@
 //   No perfil (a partir de R$ 130 mil por mês) vira lead no funil da Wise, que chama a pessoa no WhatsApp.
 //   Fora do perfil devolve id e chave para o formulário guiado.
 // POST {acao:"formulario_carregar" | "formulario_salvar"}: o formulário guiado, passo a passo, com id e chave.
-// POST {acao:"concluir"}: cria a empresa e a conta (e-mail e senha). Com o Resend configurado, a conta só entra depois
+// POST {acao:"verificar_email" | "trocar_email"}: o passo Acesso confere se o e-mail é novo, de cliente de parceiro ou de outra conta.
+// POST {acao:"concluir"}: cria a empresa e a conta (e-mail e senha). Cliente de parceiro com conta entra com a senha e o
+//   diagnóstico vai para a empresa dela; e-mail de outra conta do portal não conclui (18/12/2026). Com o Resend configurado, a conta só entra depois
 //   da confirmação pelo e-mail; sem ele, a conta já nasce confirmada. Depois pede o plano de 3 meses (gerar-plano, modo solo).
 // POST {acao:"diagnostico"}: Matriz 5x5 do fluxo antigo (cadastros feitos antes de 11/12/2026).
-import type { SupabaseClient } from "npm:@supabase/supabase-js@2";
+import { createClient, type SupabaseClient } from "npm:@supabase/supabase-js@2";
 import { cors, erro, json } from "../_shared/cors.ts";
 import { admin, urlDoApp } from "../_shared/supabase.ts";
 import { excedeuLimite, ipDe } from "../_shared/limite.ts";
@@ -34,6 +36,22 @@ async function codigoDoLink(sb: SupabaseClient, v: unknown) {
   if (!c) return "";
   const { data } = await sb.from("links_cliente").select("codigo").or(`codigo.eq.${c},apelido.eq.${c}`).maybeSingle();
   return (data?.codigo as string | undefined) ?? c;
+}
+
+const MSG_OUTRA_CONTA = "Este e-mail já está cadastrado no portal numa conta que não é de cliente de parceiro. Use outro e-mail para receber o diagnóstico.";
+
+async function situacaoDoEmail(sb: SupabaseClient, email: string) {
+  const { data } = await sb.rpc("situacao_email_cliente", { p_email: email });
+  return ((data as { situacao?: string })?.situacao ?? "nova") as "nova" | "cliente" | "outra";
+}
+
+// Confere a senha de uma conta que já existe sem deixar sessão aberta no servidor (sai só desta sessão)
+async function senhaConfere(email: string, senha: string) {
+  const c = createClient(URL_BASE, Deno.env.get("SUPABASE_ANON_KEY")!, { auth: { persistSession: false, autoRefreshToken: false } });
+  const { data, error } = await c.auth.signInWithPassword({ email, password: senha });
+  if (error || !data.session) return false;
+  await c.auth.signOut({ scope: "local" }).catch(() => {});
+  return true;
 }
 
 function imagem(caminho: string | null | undefined) {
@@ -119,55 +137,72 @@ Deno.serve(async (req) => {
       return json(data, 200, SEM_CACHE);
     }
 
+    // O passo "Acesso" confere o e-mail antes de pedir a senha (18/12/2026): nova conta, cliente de parceiro que já tem
+    // conta (entra com a senha) ou outra conta do portal (precisa de outro e-mail)
+    if (b?.acao === "verificar_email") {
+      if (excedeuLimite(`lcv:${ip}`, 60, 3_600_000)) return erro("Muitas tentativas a partir desta conexão. Tente de novo mais tarde.", 429);
+      const { data: cad, error: e1 } = await sb.rpc("formulario_cliente_carregar", { p_id: id, p_chave: chave });
+      if (e1) return erro(limparErro(e1.message), 404);
+      const email = String((cad as { email?: string })?.email ?? "").toLowerCase();
+      return json({ situacao: await situacaoDoEmail(sb, email), email }, 200, SEM_CACHE);
+    }
+
+    if (b?.acao === "trocar_email") {
+      if (excedeuLimite(`lcv:${ip}`, 60, 3_600_000)) return erro("Muitas tentativas a partir desta conexão. Tente de novo mais tarde.", 429);
+      const { data, error } = await sb.rpc("formulario_cliente_trocar_email", { p_id: id, p_chave: chave, p_email: texto(b?.email, 160) });
+      if (error) return erro(limparErro(error.message));
+      const r = data as { situacao: string; email: string };
+      return json({ situacao: r.situacao, email: r.email }, 200, SEM_CACHE);
+    }
+
     if (b?.acao === "concluir") {
       if (excedeuLimite(`lck:${ip}`, 10, 3_600_000)) return erro("Muitas tentativas a partir desta conexão. Tente de novo mais tarde.", 429);
       const senha = String(b?.senha ?? "");
-      if (senha.length < 8 || senha.length > 72) return erro("A senha precisa ter de 8 a 72 caracteres.");
       // Confere a chave antes de criar qualquer coisa
       const { data: cad, error: e1 } = await sb.rpc("formulario_cliente_carregar", { p_id: id, p_chave: chave });
       if (e1) return erro(limparErro(e1.message), 404);
       const email = String((cad as { email?: string })?.email ?? "").toLowerCase();
       const nome = String((cad as { nome?: string })?.nome ?? "");
+      const jaConcluido = !!(cad as { concluido?: boolean })?.concluido;
 
-      const { data: perfil } = await sb.from("perfis").select("id, parceiro_id, ativo").eq("email", email).maybeSingle();
-      const { data: fim, error: e2 } = await sb.rpc("concluir_formulario_cliente", { p_id: id, p_chave: chave });
-      if (e2) return erro(limparErro(e2.message));
-      const empresaId = (fim as { empresa_id: string }).empresa_id;
+      // E-mail de outra conta do portal (gestão, time, parceiro, empresa, login sem perfil): nada é criado
+      const { data: sit } = await sb.rpc("situacao_email_cliente", { p_email: email });
+      const situacao = (sit as { situacao?: string })?.situacao ?? "nova";
+      if (!jaConcluido && situacao === "outra") return erro(MSG_OUTRA_CONTA, 409);
 
       let conta: "criada" | "confirmar" | "existente" = "criada";
-      if (perfil) {
-        // Já tem acesso ao portal: entra com a senha que já tem
+      if (situacao === "cliente") {
+        // Cliente de parceiro que já tem conta: a senha dela confirma que é a dona do e-mail, e o diagnóstico novo
+        // vai para a empresa dessa conta
+        if (!senha || senha.length > 72 || !(await senhaConfere(email, senha))) return erro("Senha incorreta. Confira e tente de novo.", 401);
+        const { error: e2 } = await sb.rpc("concluir_formulario_cliente", {
+          p_id: id, p_chave: chave, p_empresa: (sit as { empresa_id?: string }).empresa_id ?? null,
+        });
+        if (e2) return erro(limparErro(e2.message));
         conta = "existente";
-        if (!perfil.parceiro_id) await sb.from("perfis").update({ parceiro_id: empresaId }).eq("id", perfil.id);
       } else {
+        if (senha.length < 8 || senha.length > 72) return erro("A senha precisa ter de 8 a 72 caracteres.");
+        const { data: fim, error: e2 } = await sb.rpc("concluir_formulario_cliente", { p_id: id, p_chave: chave });
+        if (e2) return erro(limparErro(e2.message));
+        const empresaId = (fim as { empresa_id: string }).empresa_id;
+        if (jaConcluido) return json({ ok: true, conta: "existente", email }, 200, SEM_CACHE);
+
         const up = await sb.from("convites").upsert({
           email, nome, papel: "parceiro", parceiro_id: empresaId, is_responsavel_parceiro: true,
         });
         if (up.error) return erro(up.error.message, 500);
         const comEmail = !!Deno.env.get("RESEND_API_KEY");
-        const { data: lista } = await sb.auth.admin.listUsers({ page: 1, perPage: 1000 });
-        const jaNoAuth = lista?.users?.find((u) => (u.email ?? "").toLowerCase() === email);
-        if (jaNoAuth) {
-          const at = await sb.auth.admin.updateUserById(jaNoAuth.id, { password: senha, email_confirm: !comEmail });
-          if (at.error) return erro(at.error.message, 500);
-          const ins = await sb.from("perfis").insert({
-            id: jaNoAuth.id, nome, email, papel: "parceiro", parceiro_id: empresaId, is_responsavel_parceiro: true,
-          });
-          if (ins.error) return erro(ins.error.message, 500);
-          await sb.from("convites").delete().eq("email", email);
-        } else {
-          const novo = await sb.auth.admin.createUser({ email, password: senha, email_confirm: !comEmail, user_metadata: { nome } });
-          if (novo.error) return erro(novo.error.message, 500);
-        }
+        const novo = await sb.auth.admin.createUser({ email, password: senha, email_confirm: !comEmail, user_metadata: { nome } });
+        if (novo.error) return erro(novo.error.message, 500);
         if (comEmail) {
           conta = "confirmar";
           const app = await urlDoApp(sb);
           let link = await sb.auth.admin.generateLink({ type: "signup", email, password: senha, options: { redirectTo: `${app}/parceiro` } });
           if (link.error) link = await sb.auth.admin.generateLink({ type: "magiclink", email, options: { redirectTo: `${app}/parceiro` } });
           const url = link.data?.properties?.action_link;
+          const u = link.data?.user?.id ?? novo.data.user?.id;
           if (!url) {
             // Sem link de confirmação: libera a conta para não travar a pessoa
-            const u = link.data?.user?.id ?? jaNoAuth?.id;
             if (u) await sb.auth.admin.updateUserById(u, { email_confirm: true });
             conta = "criada";
           } else {
@@ -181,7 +216,6 @@ Deno.serve(async (req) => {
                 botao: { texto: "Confirmar e-mail", url },
               }), `Confirme o seu e-mail: ${url}`);
             } catch (_e) {
-              const u = link.data?.user?.id ?? jaNoAuth?.id;
               if (u) await sb.auth.admin.updateUserById(u, { email_confirm: true });
               conta = "criada";
             }

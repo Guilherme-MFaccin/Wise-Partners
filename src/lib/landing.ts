@@ -243,6 +243,13 @@ export const salvarFormulario = (id: string, chave: string, passo: number, dados
   enviarCliente<{ ok: true }>({ acao: "formulario_salvar", id, chave, passo, dados });
 export const concluirFormulario = (id: string, chave: string, senha: string) =>
   enviarCliente<ContaCriada>({ acao: "concluir", id, chave, senha });
+// O passo Acesso confere o e-mail (18/12/2026): "nova" cria a conta, "cliente" (cliente de parceiro com conta) entra com a
+// senha e recebe o diagnóstico na conta, "outra" (qualquer outra conta do portal) precisa de outro e-mail
+export type SituacaoEmail = { situacao: "nova" | "cliente" | "outra"; email: string };
+export const verificarEmailFormulario = (id: string, chave: string) =>
+  enviarCliente<SituacaoEmail>({ acao: "verificar_email", id, chave });
+export const trocarEmailFormulario = (id: string, chave: string, email: string) =>
+  enviarCliente<SituacaoEmail>({ acao: "trocar_email", id, chave, email });
 
 export async function carregarPaginaCliente(codigo: string): Promise<PaginaCliente> {
   const r = await fetch(`${URL_CLIENTE}?codigo=${encodeURIComponent(codigo)}`, { headers: CABECALHOS });

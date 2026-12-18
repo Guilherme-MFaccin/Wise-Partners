@@ -58,3 +58,13 @@ Ordem das 12 seções: topo, logos, três passos, benefícios em profundidade (o
 * **Agenda:** colar o endereço da página de agendamento do Google Agenda em Configurações.
 * **Resumo semanal por e-mail para o parceiro:** depende do Resend.
 * **Vídeo:** Igor com um trecho de depoimento (a página mostra a capa até lá).
+
+## E-mail já cadastrado no formulário guiado (18/12/2026, migração 83)
+
+O passo Acesso confere o e-mail antes de pedir a senha (`situacao_email_cliente`), e a função `cliente-parceiro` confere de novo ao concluir:
+
+* **Nova:** ninguém usa o e-mail. Cria a conta como antes.
+* **Cliente:** conta ativa de cliente de parceiro (`tipo_acesso` = `cliente_parceiro`). A pessoa digita a senha dela; a função confere a senha, e o diagnóstico novo vai para a empresa dessa conta. O plano novo é publicado e o anterior vai para o histórico (as tarefas feitas ficam).
+* **Outra:** qualquer outra conta (gestão, time, parceiro, empresa da comunidade, conta inativa ou login sem perfil). Nada é criado; a tela pede outro e-mail (`formulario_cliente_trocar_email`).
+
+Antes disso, o formulário concluía com qualquer e-mail e mandava a pessoa para a conta que já existia, sem senha e sem o resultado. Também trocava a senha de login sem perfil sem pedir a atual, o que deixou de acontecer.

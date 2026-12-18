@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowLeft, ArrowRight, Check, CheckCircle2, Loader2, Mail } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, CheckCircle2, CircleAlert, Loader2, LogIn, Mail, UserRound } from "lucide-react";
 import { Logo } from "@/components/comum/Logo";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -10,7 +10,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { EsqueletoPagina, PaginaAviso, useCabecalhoPagina } from "@/components/landing/Secoes";
 import { CampoCliente } from "@/components/landing/cliente/Pecas";
 import { supabase } from "@/integrations/supabase/client";
-import { carregarFormulario, concluirFormulario, salvarFormulario, type ContaCriada } from "@/lib/landing";
+import { carregarFormulario, concluirFormulario, salvarFormulario, trocarEmailFormulario, verificarEmailFormulario, type ContaCriada } from "@/lib/landing";
 import { PASSOS, TOTAL_PASSOS, type Bloco, type Campo, type Formulario } from "@/lib/hub/formulario";
 import { AFIRMACOES, CRITERIOS, ESCALA, PILARES, TOTAL_PERGUNTAS, chaveResposta } from "@/lib/diagnostico";
 import { guardarMarca, useCoresDaMarca, useIconeDaMarca } from "@/lib/marca";
@@ -20,6 +20,8 @@ import { cn } from "@/lib/utils";
 // Os 8 blocos do antigo Planejador do Wise Hub em 9 passos curtos, a Matriz 5x5 e a conta (e-mail e senha).
 // Cada passo salva sozinho no servidor; quem fecha a aba volta pelo mesmo link e continua de onde parou.
 // Ao concluir, a empresa ganha a conta no portal e o plano de ação de 3 meses é gerado em segundo plano.
+// No passo Acesso o e-mail é conferido antes (18/12/2026): e-mail novo cria a conta; cliente de parceiro que já tem conta
+// entra com a senha e o diagnóstico novo vai para a conta dela; e-mail de outra conta do portal pede outro e-mail.
 // Pergunta que a tela responde: "O que preciso contar para receber um plano de ação feito para a minha empresa?"
 
 const PASSO_MATRIZ = PASSOS.length;
@@ -181,6 +183,10 @@ export default function FormularioEmpresa() {
   const [enviando, setEnviando] = useState(false);
   const [falha, setFalha] = useState<string | null>(null);
   const [fim, setFim] = useState<ContaCriada | null>(null);
+  const [trocando, setTrocando] = useState(false);
+  const [novoEmail, setNovoEmail] = useState("");
+  const [salvandoEmail, setSalvandoEmail] = useState(false);
+  const [erroEmail, setErroEmail] = useState<string | null>(null);
   const sujo = useRef<Set<string>>(new Set());
   const topo = useRef<HTMLHeadingElement>(null);
 
@@ -240,19 +246,54 @@ export default function FormularioEmpresa() {
     });
   }
 
-  const erroSenha = senha.length < 8 ? "Use pelo menos 8 caracteres." : senha !== senha2 ? "As duas senhas precisam ser iguais." : "";
+  // Quem é o dono do e-mail: conferido ao chegar no passo Acesso e de novo depois de trocar o e-mail
+  const emailQ = useQuery({
+    queryKey: ["formulario-empresa-email", id, chave], queryFn: () => verificarEmailFormulario(id, chave),
+    enabled: !!data && !data.concluido && passo === PASSO_CONTA, retry: 1, staleTime: Infinity, refetchOnWindowFocus: false,
+  });
+  const situacao = emailQ.data?.situacao;
+  const emailAtual = emailQ.data?.email ?? data?.email ?? "";
+  const pedirEmail = situacao === "outra" || trocando;
+
+  async function salvarEmail(e: FormEvent) {
+    e.preventDefault();
+    const v = novoEmail.trim().toLowerCase();
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)) { setErroEmail("Confira o e-mail."); return; }
+    if (v === emailAtual) { setErroEmail("Este é o mesmo e-mail. Escreva outro."); return; }
+    setSalvandoEmail(true);
+    setErroEmail(null);
+    try {
+      await trocarEmailFormulario(id, chave, v);
+      await emailQ.refetch();
+      setTrocando(false);
+      setNovoEmail("");
+      setSenha("");
+      setSenha2("");
+      setTocado(false);
+      setFalha(null);
+    } catch (err) {
+      setErroEmail(err instanceof Error ? err.message : "Não foi possível trocar o e-mail agora.");
+    } finally {
+      setSalvandoEmail(false);
+    }
+  }
+
+  const erroSenha = situacao === "cliente"
+    ? (senha ? "" : "Digite a sua senha.")
+    : senha.length < 8 ? "Use pelo menos 8 caracteres." : senha !== senha2 ? "As duas senhas precisam ser iguais." : "";
 
   async function concluir(e: FormEvent) {
     e.preventDefault();
     setTocado(true);
-    if (erroSenha || enviando) return;
+    if (erroSenha || enviando || pedirEmail || !situacao) return;
     setEnviando(true);
     setFalha(null);
     try {
       const ok = await salvar(PASSO_CONTA);
       if (!ok) throw new Error("Não conseguimos salvar as respostas. Confira a internet e tente de novo.");
       const r = await concluirFormulario(id, chave, senha);
-      if (r.conta === "criada") {
+      // Conta nova já liberada ou cliente que entrou com a senha: entra direto na área da empresa
+      if (r.conta === "criada" || (r.conta === "existente" && situacao === "cliente")) {
         const { error: e2 } = await supabase.auth.signInWithPassword({ email: r.email, password: senha });
         if (!e2) {
           navigate("/parceiro", { replace: true });
@@ -262,6 +303,8 @@ export default function FormularioEmpresa() {
       setFim(r);
     } catch (err) {
       setFalha(err instanceof Error ? err.message : "Não foi possível concluir agora. Tente de novo.");
+      // A situação do e-mail pode ter mudado entre a conferência e o envio
+      void emailQ.refetch();
     } finally {
       setEnviando(false);
     }
@@ -295,7 +338,7 @@ export default function FormularioEmpresa() {
             {conta === "confirmar"
               ? <>Mandamos um link para <strong className="text-foreground">{fim?.email ?? data.email}</strong>. Confirme por lá e entre no portal com o e-mail e a senha que você criou. O plano de 3 meses fica pronto em poucos minutos.</>
               : conta === "existente"
-                ? <>Este e-mail já tem acesso ao portal. Entre com a sua senha para ver o plano de ação, as aulas e as ferramentas.</>
+                ? <>O diagnóstico está na sua conta. Entre com <strong className="text-foreground">{fim?.email ?? data.email}</strong> e a sua senha para ver o plano de ação.</>
                 : <>A conta foi criada. Entre com <strong className="text-foreground">{fim?.email ?? data.email}</strong> e a senha que você escolheu.</>}
           </p>
           <Button asChild size="lg" className="h-12 px-7 text-base"><Link to="/login">Entrar no portal</Link></Button>
@@ -305,11 +348,14 @@ export default function FormularioEmpresa() {
   }
 
   const passoAtual = passo < PASSO_MATRIZ ? PASSOS[passo] : null;
-  const titulo = passoAtual?.pergunta ?? (passo === PASSO_MATRIZ ? "Como está o comercial hoje, em 25 frases?" : "Crie o seu acesso ao portal");
+  const titulo = passoAtual?.pergunta ?? (passo === PASSO_MATRIZ ? "Como está o comercial hoje, em 25 frases?"
+    : situacao === "cliente" && !trocando ? "Você já tem uma conta no portal" : situacao === "outra" ? "Escolha outro e-mail de acesso" : "Crie o seu acesso ao portal");
   const subtitulo = passoAtual
     ? passo === 0 ? "Responda o que souber. Nada aqui é obrigatório, e quanto mais você contar, mais o plano fica com a cara da sua empresa." : "Uma estimativa já ajuda. Pode deixar em branco o que não souber."
     : passo === PASSO_MATRIZ ? "Marque o quanto cada frase vale para a sua empresa hoje. É a base do seu plano e da comparação daqui a 3 meses."
-      : "Com ele você vê o plano de ação de 3 meses, as aulas e as ferramentas. Tudo gratuito.";
+      : situacao === "cliente" && !trocando ? "Quer refazer o seu diagnóstico? Entre com a sua senha e o resultado novo vai para a sua conta, com o plano de ação atualizado."
+        : situacao === "outra" ? "Para receber o diagnóstico e o plano de ação, crie o acesso com um e-mail que ainda não está no portal."
+          : "Com ele você vê o plano de ação de 3 meses, as aulas e as ferramentas. Tudo gratuito.";
 
   return (
     <Moldura marca={marca}>
@@ -335,19 +381,66 @@ export default function FormularioEmpresa() {
             </div>
           )}
           {passo === PASSO_MATRIZ && <Matriz resp={respostas} mudar={(k, n) => mudar("matriz", k, n)} />}
-          {passo === PASSO_CONTA && (
+          {passo === PASSO_CONTA && (emailQ.isLoading ? (
+            <p className="flex items-center gap-2 text-[15px] text-neutro-300" role="status"><Loader2 className="h-4 w-4 motion-safe:animate-spin" aria-hidden />Conferindo o e-mail...</p>
+          ) : emailQ.isError ? (
+            <div role="alert" className="space-y-3 rounded-[12px] border border-white/15 px-4 py-3 text-[15px]">
+              <p>Não conseguimos conferir o e-mail agora. Pode ser a conexão.</p>
+              <Button variant="outline" onClick={() => emailQ.refetch()}>Tentar de novo</Button>
+            </div>
+          ) : pedirEmail ? (
+            <form id="email-novo" onSubmit={salvarEmail} noValidate className="space-y-6">
+              {situacao === "outra" && (
+                <p className="flex gap-3 rounded-[12px] border border-white/15 bg-white/[0.04] px-4 py-3 text-[15px] leading-relaxed">
+                  <CircleAlert className="mt-0.5 h-5 w-5 shrink-0 text-menta-300" aria-hidden />
+                  <span><strong className="font-semibold">{emailAtual}</strong> já está cadastrado no portal numa conta que não é de cliente de parceiro.</span>
+                </p>
+              )}
+              <CampoCliente id="email-novo-campo" rotulo="Novo e-mail de acesso" erro={erroEmail ?? ""}>
+                <Input id="email-novo-campo" type="email" inputMode="email" autoComplete="email" autoFocus className="h-12 text-base" value={novoEmail}
+                  onChange={(e) => { setNovoEmail(e.target.value); setErroEmail(null); }}
+                  aria-invalid={!!erroEmail} aria-describedby={erroEmail ? "email-novo-campo-erro" : undefined} />
+              </CampoCliente>
+              {trocando && situacao !== "outra" && (
+                <button type="button" className="text-[15px] font-semibold text-menta-300 underline underline-offset-2" onClick={() => { setTrocando(false); setErroEmail(null); }}>
+                  Manter {emailAtual}
+                </button>
+              )}
+            </form>
+          ) : (
             <form id="conta" onSubmit={concluir} noValidate className="space-y-6">
+              {situacao === "cliente" && (
+                <p className="flex gap-3 rounded-[12px] border border-white/15 bg-white/[0.04] px-4 py-3 text-[15px] leading-relaxed">
+                  <UserRound className="mt-0.5 h-5 w-5 shrink-0 text-menta-300" aria-hidden />
+                  <span>Achamos a sua conta de cliente. O diagnóstico anterior fica guardado no histórico, e as tarefas já feitas continuam lá.</span>
+                </p>
+              )}
               <CampoCliente id="email" rotulo="E-mail de acesso">
-                <Input id="email" value={data.email} readOnly className="h-12 text-base text-neutro-300" />
+                <Input id="email" value={emailAtual} readOnly className="h-12 text-base text-neutro-300" />
               </CampoCliente>
-              <CampoCliente id="senha" rotulo="Crie uma senha" erro={tocado && senha.length < 8 ? "Use pelo menos 8 caracteres." : ""}>
-                <Input id="senha" type="password" autoComplete="new-password" className="h-12 text-base" value={senha} onChange={(e) => setSenha(e.target.value)}
-                  aria-invalid={tocado && senha.length < 8} aria-describedby={tocado && senha.length < 8 ? "senha-erro" : undefined} />
-              </CampoCliente>
-              <CampoCliente id="senha2" rotulo="Repita a senha" erro={tocado && senha.length >= 8 && senha !== senha2 ? "As duas senhas precisam ser iguais." : ""}>
-                <Input id="senha2" type="password" autoComplete="new-password" className="h-12 text-base" value={senha2} onChange={(e) => setSenha2(e.target.value)}
-                  aria-invalid={tocado && senha.length >= 8 && senha !== senha2} aria-describedby={tocado && senha !== senha2 ? "senha2-erro" : undefined} />
-              </CampoCliente>
+              <button type="button" className="-mt-3 text-[15px] font-semibold text-menta-300 underline underline-offset-2" onClick={() => { setTrocando(true); setNovoEmail(""); setFalha(null); }}>
+                Usar outro e-mail
+              </button>
+              {situacao === "cliente" ? (
+                <CampoCliente id="senha" rotulo="Sua senha do portal" erro={tocado && !senha ? "Digite a sua senha." : ""}>
+                  <Input id="senha" type="password" autoComplete="current-password" className="h-12 text-base" value={senha} onChange={(e) => setSenha(e.target.value)}
+                    aria-invalid={tocado && !senha} aria-describedby={tocado && !senha ? "senha-erro" : undefined} />
+                  <Link to="/login" target="_blank" rel="noopener" className="mt-2 inline-block text-[14px] text-neutro-300 underline underline-offset-2 hover:text-foreground">
+                    Esqueci a senha (abre em outra aba)
+                  </Link>
+                </CampoCliente>
+              ) : (
+                <>
+                  <CampoCliente id="senha" rotulo="Crie uma senha" erro={tocado && senha.length < 8 ? "Use pelo menos 8 caracteres." : ""}>
+                    <Input id="senha" type="password" autoComplete="new-password" className="h-12 text-base" value={senha} onChange={(e) => setSenha(e.target.value)}
+                      aria-invalid={tocado && senha.length < 8} aria-describedby={tocado && senha.length < 8 ? "senha-erro" : undefined} />
+                  </CampoCliente>
+                  <CampoCliente id="senha2" rotulo="Repita a senha" erro={tocado && senha.length >= 8 && senha !== senha2 ? "As duas senhas precisam ser iguais." : ""}>
+                    <Input id="senha2" type="password" autoComplete="new-password" className="h-12 text-base" value={senha2} onChange={(e) => setSenha2(e.target.value)}
+                      aria-invalid={tocado && senha.length >= 8 && senha !== senha2} aria-describedby={tocado && senha !== senha2 ? "senha2-erro" : undefined} />
+                  </CampoCliente>
+                </>
+              )}
               {feitas < TOTAL_PERGUNTAS && (
                 <p className="rounded-[12px] border border-white/15 px-4 py-3 text-[15px]">
                   Faltam {TOTAL_PERGUNTAS - feitas} frases da Matriz. <button type="button" className="font-semibold text-menta-300 underline underline-offset-2" onClick={() => irPara(PASSO_MATRIZ)}>Voltar para a Matriz</button>
@@ -355,7 +448,7 @@ export default function FormularioEmpresa() {
               )}
               {falha && <p role="alert" className="rounded-[12px] border border-destructive/40 bg-destructive/10 px-4 py-3 text-[15px]">{falha}</p>}
             </form>
-          )}
+          ))}
         </div>
 
         <div className="mt-12 flex items-center justify-between gap-3 border-t border-white/10 pt-6">
@@ -365,9 +458,19 @@ export default function FormularioEmpresa() {
               Continuar<ArrowRight aria-hidden />
             </Button>
           ) : (
-            <Button type="submit" form="conta" size="lg" className="h-12 px-7 text-base" disabled={enviando || feitas < TOTAL_PERGUNTAS}>
-              {enviando ? <><Loader2 className="motion-safe:animate-spin" aria-hidden />Criando...</> : <><Check aria-hidden />Criar acesso e gerar o plano</>}
-            </Button>
+            pedirEmail ? (
+              <Button type="submit" form="email-novo" size="lg" className="h-12 px-7 text-base" disabled={salvandoEmail}>
+                {salvandoEmail ? <><Loader2 className="motion-safe:animate-spin" aria-hidden />Conferindo...</> : <>Usar este e-mail<ArrowRight aria-hidden /></>}
+              </Button>
+            ) : situacao === "cliente" ? (
+              <Button type="submit" form="conta" size="lg" className="h-12 px-7 text-base" disabled={enviando || feitas < TOTAL_PERGUNTAS}>
+                {enviando ? <><Loader2 className="motion-safe:animate-spin" aria-hidden />Entrando...</> : <><LogIn aria-hidden /><span className="sm:hidden">Receber na conta</span><span className="hidden sm:inline">Entrar e receber o diagnóstico</span></>}
+              </Button>
+            ) : (
+              <Button type="submit" form="conta" size="lg" className="h-12 px-7 text-base" disabled={enviando || feitas < TOTAL_PERGUNTAS || !situacao}>
+                {enviando ? <><Loader2 className="motion-safe:animate-spin" aria-hidden />Criando...</> : <><Check aria-hidden /><span className="sm:hidden">Criar acesso</span><span className="hidden sm:inline">Criar acesso e gerar o plano</span></>}
+              </Button>
+            )
           )}
         </div>
         {passo === PASSO_MATRIZ && feitas < TOTAL_PERGUNTAS && (
