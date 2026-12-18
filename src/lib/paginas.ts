@@ -109,6 +109,9 @@ export const MARCADORES: { chave: string; descricao: string }[] = [
   { chave: "valor_diagnostico", descricao: "valor do diagnóstico" },
   { chave: "valor_hub", descricao: "valor do acesso ao portal (aulas e ferramentas)" },
   { chave: "perfil_reuniao", descricao: "perfil para a reunião, gerado do ICP" },
+  { chave: "parceiro", descricao: "nome do parceiro do link, no começo da frase (página do cliente)" },
+  { chave: "parceiro_meio", descricao: "nome do parceiro do link, no meio da frase (página do cliente)" },
+  { chave: "de_parceiro", descricao: "\"de\" e o nome do parceiro do link (página do cliente)" },
   { chave: "media_cases", descricao: "média de crescimento dos cases" },
   { chave: "qtd_cases", descricao: "número de cases ativos" },
   { chave: "preco_mes1", descricao: "projeto de escopo fechado de 1 mês" },
@@ -477,220 +480,188 @@ export const PADRAO_CRM_ERP: ConteudoPronto<BlocoParceiros> = {
 };
 
 // ---------------------------------------------------------------------------
-// Página do cliente do parceiro (/c/:codigo): igual para todos, sem citar parceiro
+// Página do cliente do parceiro (/c/:codigo), refeita em 18/12/2026 na estrutura da página de parceiros e em white label:
+// a identidade é a do parceiro que mandou o link (logo, cores, fundo e fonte, src/lib/marca.ts); sem identidade cadastrada,
+// fica a da Wise Makers. O nome do parceiro entra pelos marcadores {parceiro} (início de frase), {parceiro_meio} (meio de
+// frase) e {de_parceiro} ("de PluggMe Hub" ou "do seu fornecedor"), preenchidos pela página. A ordem do array é a da página.
 // ---------------------------------------------------------------------------
-// 10/12/2026: a página segue a narrativa do roteiro do vídeo (docs/ux/roteiro-video-cliente.pdf, versão 2): o que a
-// pessoa ganhou, quem é a Wise, o momento da empresa, como funciona, o portal, os resultados, por que é de graça e o
-// pedido. A ordem do array é a ordem da página.
 export const BLOCOS_CLIENTE = [
-  "topo", "quem", "logos", "momento", "como_funciona", "matriz", "valor", "depoimentos", "cases", "gratis", "jornada", "comparacao",
-  "perguntas", "equipe", "incluido", "cadastro",
+  "topo", "numeros", "logos", "para_quem", "como_funciona", "beneficios", "incluido", "resultados", "gratis", "jornada", "quem",
+  "evento", "perguntas", "cadastro",
 ] as const;
 export type BlocoCliente = (typeof BLOCOS_CLIENTE)[number];
 
 export const PADRAO_CLIENTE: ConteudoPronto<BlocoCliente> = {
   secoes: {
     topo: bloco({
-      eyebrow: "Consultoria comercial Wise Makers",
-      titulo: "Uma consultoria comercial que vale {valor_total}, sem custo pra sua empresa.",
-      texto: "O fornecedor que te enviou este link é parceiro da Wise Makers e incluiu pra você um diagnóstico do seu comercial, um plano de ação de 3 meses e o acesso ao portal da Wise Makers.",
-      botao: "Quero meu diagnóstico",
-      nota: "Cadastro em 2 minutos. Sem cartão.",
+      titulo: "Consultoria comercial de {valor_total} para a sua empresa.",
+      texto: "Cortesia {de_parceiro}: um especialista da Wise Makers analisa o seu comercial e monta com você um plano de 6 meses.",
+      botao: "Quero minha consultoria",
+      nota: "Sem custo, sem compromisso e sem cartão.",
     }),
-    // Números do site da Wise Makers (contadores de wisemakers.com.br, lidos em 10/12/2026)
-    quem: bloco({
-      eyebrow: "Quem é a Wise Makers",
-      titulo: "A Wise Makers estrutura o comercial de indústrias e empresas B2B.",
-      texto: "Somos uma consultoria de estrutura e gestão comercial de Maringá, no Paraná. O seu fornecedor trouxe esse trabalho até você.",
-      itens: [
-        { titulo: "+225", texto: "empresas com o processo comercial estruturado" },
-        { titulo: "+100", texto: "times de vendas capacitados" },
-        { titulo: "+5.000", texto: "reuniões de estruturação comercial" },
-      ],
+    numeros: bloco({
+      titulo: "+225",
+      texto: "empresas com o comercial estruturado pela Wise Makers. Agora é a vez da sua.",
     }),
     logos: bloco({ titulo: "Algumas das empresas que estruturaram o comercial com a Wise Makers" }),
-    // O problema contado como uma fase natural do crescimento, nunca como defeito da empresa (pedido de 10/12/2026)
-    momento: bloco({
-      eyebrow: "O momento da sua empresa",
-      titulo: "Toda empresa que cresce chega num ponto em que o comercial pede mais estrutura.",
-      texto: "No começo, o comercial gira em torno do dono ou de um time pequeno que aprendeu junto com ele. E funciona: foi assim que a maioria das empresas chegou onde está.",
+    // O problema contado como fase natural do crescimento, nunca como defeito da empresa (pedido de 10/12/2026)
+    para_quem: bloco({
+      eyebrow: "Para quem é",
+      titulo: "Para a empresa que cresceu e sente que o comercial pede mais estrutura.",
+      texto: "Toque em cada cartão para ver o que muda. A consultoria com especialista é para empresas {perfil_reuniao}; as demais recebem a versão guiada, com o plano na plataforma.",
       itens: [
-        { titulo: "Mais clientes, mais vendedores, mais negociações", texto: "Conforme a empresa cresce, tudo acontece ao mesmo tempo, e fica mais difícil enxergar o comercial inteiro: onde estão as melhores oportunidades e por onde começar." },
-        { titulo: "Não é falta de esforço", texto: "Normalmente o time trabalha muito, e a empresa tem capacidade pra vender mais do que vende hoje." },
-        { titulo: "Um método e um olhar de fora", texto: "Nessa fase, faz diferença ter um método e alguém com experiência pra ajudar a decidir o que fazer primeiro." },
+        { titulo: "O dono ainda está em toda venda", destaque: "Comercial que gira em torno de uma pessoa", texto: "A consultoria mostra o que pode sair da sua mão primeiro e como o time assume sem perder a qualidade." },
+        { titulo: "O time cresceu e cada um vende de um jeito", destaque: "Mais vendedores, menos padrão", texto: "Você sai com o processo, as metas e a rotina de acompanhamento que fazem o time vender do mesmo jeito." },
+        { titulo: "Tem cliente, falta previsibilidade", destaque: "Meses bons e meses fracos", texto: "O plano mostra de onde vem o próximo cliente e quais números acompanhar toda semana." },
+        { titulo: "Tem ferramenta, falta processo", destaque: "CRM e WhatsApp sem rotina definida", texto: "A ferramenta passa a trabalhar a favor do processo comercial, e não o contrário." },
       ],
     }),
     como_funciona: bloco({
       eyebrow: "Como funciona",
-      titulo: "Três passos, do cadastro ao seu plano.",
+      titulo: "Do cadastro ao plano, em três passos.",
       itens: [
-        { titulo: "Cadastro rápido", texto: "Uns 2 minutos aqui na página: a sua empresa, o time comercial e o principal desafio." },
-        { titulo: "Reunião de diagnóstico", texto: "Uma consultoria de cerca de 2 horas, online, com a equipe da Wise, que analisa os cinco pilares do seu comercial e mostra onde está o maior potencial. Para empresas {perfil_reuniao}; nas demais, o diagnóstico é online e na hora." },
-        { titulo: "Grupo no WhatsApp", texto: "A Wise cria um grupo com você pra reunir as informações da empresa em até 5 dias úteis, sempre com a sua autorização e com os dados protegidos pela LGPD. Depois, numa segunda reunião, você recebe o plano de ação de 3 meses e o acesso ao portal." },
+        { titulo: "Cadastre a sua empresa", destaque: "2 minutos", texto: "Conte o tamanho do time e o faturamento. A equipe da Wise fala com você pelo WhatsApp para marcar a consultoria." },
+        { titulo: "Consultoria com especialista", destaque: "Cerca de 2 horas, online", texto: "Um especialista da Wise avalia o seu comercial pela Matriz de Governança Comercial 5x5 e mostra onde está o maior potencial." },
+        { titulo: "Plano de 6 meses na plataforma", destaque: "Numa segunda reunião", texto: "Você recebe o plano de estruturação e o acesso à plataforma, com os 3 primeiros meses em tarefas com prazo e dono." },
       ],
     }),
-    matriz: bloco({
-      eyebrow: "O diagnóstico",
-      titulo: "Cinco pilares do seu comercial, vistos de cinco ângulos.",
-      texto: "O diagnóstico usa a Matriz de Governança Comercial 5x5: cada pilar do comercial é avaliado por cinco critérios, pra mostrar onde está o maior potencial e por onde começar. Na reunião, a equipe da Wise conduz a análise com você.",
-    }, false),
-    // Não aparece como seção: é a lista ao lado do formulário de cadastro
+    beneficios: bloco({
+      eyebrow: "O que muda",
+      titulo: "Um olhar de fora, um plano que vira rotina e um time que aprende junto.",
+      itens: [
+        { titulo: "Saiba onde está o maior potencial", texto: "Um especialista que já estruturou o comercial de mais de 225 empresas olha o seu por inteiro, nos cinco pilares da matriz, e mostra o que fazer primeiro." },
+        { titulo: "Um plano que sai do papel", texto: "Cada ação do plano vira uma tarefa com dono, prazo e uma sugestão de como fazer. Você acompanha a evolução pela plataforma, no computador ou no celular." },
+        { titulo: "Seu time aprende junto", texto: "Mais de 20 horas de aulas com casos reais de empresas B2B, além de calculadoras, planilhas e checklists para usar na rotina." },
+      ],
+    }),
     incluido: bloco({
-      eyebrow: "O que você recebe",
-      titulo: "A consultoria que o seu fornecedor incluiu pra você.",
+      eyebrow: "O que está incluído",
+      titulo: "Sem letra miúda: tudo o que a sua empresa recebe.",
+      nota: "Vale {valor_total}. Para você, sai sem custo.",
       itens: [
-        { titulo: "Reunião de diagnóstico de cerca de 2 horas", texto: "Online, com a equipe da Wise Makers. Para empresas {perfil_reuniao}." },
-        { titulo: "Plano de ação de 3 meses", texto: "O que priorizar, quem faz e como medir, apresentado numa segunda reunião e acompanhado pelo portal." },
-        { titulo: "Acesso ao portal", texto: "O plano virado em tarefas, o Método Wise, mais de 20 horas de aulas e ferramentas prontas." },
+        { titulo: "Consultoria com especialista da Wise Makers", texto: "Cerca de 2 horas, online, com um especialista que avalia o seu comercial pela Matriz de Governança Comercial 5x5. Para empresas {perfil_reuniao}." },
+        { titulo: "Plano de estruturação para 6 meses", texto: "O que priorizar, quem faz e como medir. Os 3 primeiros meses viram tarefas com prazo e dono." },
+        { titulo: "Plataforma da Wise Makers", texto: "O plano em tarefas, a imersão de mais de 20 horas em aulas, calculadoras, planilhas e checklists, num portal só." },
+        { titulo: "Versão guiada para empresas menores", texto: "Abaixo do perfil da consultoria, você responde um formulário guiado e recebe o plano na plataforma, com as aulas e as ferramentas." },
       ],
     }),
-    // Formatos depois do diagnóstico (09/12/2026), do preço mais alto ao mais baixo: os avulsos ancoram o preço e a
-    // consultoria contínua fecha a seção como a escolha que sai mais em conta por mês. Os preços vêm de VALORES_PADRAO.
-    // O último item com planos é o destaque; os anteriores são as âncoras. O campo botao é a frase entre os dois.
-    jornada: bloco({
-      eyebrow: "Depois do diagnóstico",
-      titulo: "Quer seguir com a Wise? Compare os formatos.",
-      texto: "O diagnóstico não obriga a nada. Se quiser ajuda pra colocar o plano em prática, escolha um projeto com começo e fim ou a Wise junto todo mês, desde o primeiro.",
-      botao: "Ou fique com a Wise todo mês, desde o primeiro",
-      itens: [
-        {
-          titulo: "2 meses",
-          destaque: "Escopo fechado",
-          texto: "Dois meses fechados: o primeiro pra estruturar, o segundo pra colocar o time pra vender com regra clara.",
-          preco: "{preco_avulso_2m}",
-          unidade: "pelos 2 meses",
-          condicao: "Equivale a {avulso_2m_por_mes} por mês, contra {avulso_2m_sem_desconto} em dois projetos de 1 mês.",
-          pontos: ["8 sessões semanais", "Metas por vendedor, comissão e bônus", "Playbook do time e reativação da base"],
-        },
-        {
-          titulo: "1 mês",
-          destaque: "Escopo fechado",
-          texto: "Um mês fechado pra tirar o plano do papel com a equipe da Wise do lado.",
-          preco: "{preco_avulso_1m}",
-          unidade: "pelo mês",
-          pontos: ["4 sessões semanais", "Ferramentas estruturadas e equipe treinada", "Perspectiva dos próximos 12 meses"],
-        },
-        {
-          titulo: "Projeto contínuo",
-          destaque: "Desde o primeiro mês",
-          texto: "A Wise entra na rotina do seu comercial todo mês e acompanha o plano até virar resultado. Você escolhe o ritmo das reuniões.",
-          planos: [
-            { titulo: "Reuniões semanais", preco: "{preco_continuidade_4}", unidade: "por mês", ganho: "{economia_continuidade_4} a menos por mês que o projeto de 1 mês, com as mesmas 4 sessões" },
-            { titulo: "Reuniões quinzenais", preco: "{preco_continuidade}", unidade: "por mês", ganho: "{economia_continuidade} a menos por mês que o projeto de 1 mês" },
-          ],
-          pontos: [
-            "Leitura dos indicadores comerciais do mês",
-            "Gestão do time de vendas",
-            "Aquisição de clientes novos",
-            "Retenção e venda pra quem já é cliente",
-          ],
-        },
-      ],
-      nota: "Cada formato é contratado sozinho, sem precisar passar pelos outros. Na reunião de diagnóstico, a Wise mostra qual faz mais sentido pra sua empresa.",
+    resultados: bloco({
+      eyebrow: "Resultados",
+      titulo: "Quem aplicou o método mostra o resultado.",
+      texto: "Empresas que estruturaram o comercial com a Wise Makers. Toque no vídeo para ouvir de quem viveu o processo.",
+      nota: "Cada número compara os meses de trabalho com a Wise com os mesmos meses do ano anterior.",
     }),
-    // Área da empresa no portal (desde 11/12/2026, no lugar do antigo Wise Hub): plano, tarefas, aulas, Método Wise e ferramentas
-    valor: bloco({
-      eyebrow: "Portal da empresa",
-      titulo: "O portal coloca o plano em prática no dia a dia do seu time.",
-      texto: "É a plataforma da Wise Makers pra estruturar o comercial passo a passo, no computador ou no celular, no ritmo da sua empresa.",
-      nota: "O diagnóstico, o plano e o portal valem {valor_total}. Pra você, sai de graça.",
-      itens: [
-        { titulo: "Método Wise", texto: "O passo a passo pra estruturar o seu comercial em 22 etapas, com o painel da sua evolução." },
-        { titulo: "Mais de 20 horas de treinamentos", texto: "Pra você e pro seu time, com casos reais de empresas B2B." },
-        { titulo: "Plano em tarefas", texto: "Cada ação do plano com dono, prazo e uma sugestão de como fazer." },
-        { titulo: "Ferramentas prontas", texto: "Calculadoras, planilhas e checklists pra usar na rotina do time." },
-      ],
-    }),
-    cases: bloco({
-      eyebrow: "Cases",
-      titulo: "Alguns cases, empresa por empresa.",
-      texto: "Indústrias e empresas B2B que estruturaram o comercial com a Wise Makers.",
-      nota: "Cada case compara os meses de trabalho com a Wise com os mesmos meses do ano anterior.",
-    }),
-    depoimentos: bloco({ eyebrow: "Resultados", titulo: "Quem estruturou o comercial com a Wise Makers conta o resultado." }),
     gratis: bloco({
       eyebrow: "Por que é de graça",
-      titulo: "Seu fornecedor incluiu a consultoria. Continuar com a Wise é escolha sua.",
-      texto: "O fornecedor que te enviou este link é parceiro da Wise Makers e escolheu oferecer essa consultoria pros clientes dele. Pra você, não tem custo nem compromisso: o diagnóstico, o plano e o acesso ao portal ficam com você.",
+      titulo: "{parceiro} incluiu a consultoria. Continuar com a Wise é escolha sua.",
+      texto: "{parceiro} faz parte do programa de parceiros da Wise Makers e escolheu oferecer a consultoria a quem é cliente. A consultoria, o plano e a plataforma ficam com você, sem custo.",
       itens: [
-        { titulo: "A Wise ganha se você quiser continuar", texto: "Muitas empresas, depois de ver o plano, decidem colocar tudo em prática junto com a Wise. Os formatos estão logo abaixo." },
-        { titulo: "Ninguém vai ficar te ligando", texto: "A equipe da Wise fala com você na reunião que você marcar e no grupo do seu diagnóstico. Fora isso, só se você pedir." },
-        { titulo: "Seus dados ficam com você", texto: "O resultado do diagnóstico só vai para o seu fornecedor se você autorizar no cadastro." },
+        { titulo: "A Wise ganha se você quiser continuar", texto: "Muitas empresas, depois de ver o plano, decidem colocar tudo em prática com a Wise. Só acontece se você quiser." },
+        { titulo: "Ninguém vai ficar te ligando", texto: "A equipe da Wise fala com você na reunião que você marcar e no grupo da consultoria. Fora isso, só se você pedir." },
+        { titulo: "Seus dados ficam com você", texto: "O resultado da consultoria só vai para {parceiro_meio} se você autorizar no cadastro." },
       ],
     }),
-    comparacao: bloco({
-      eyebrow: "Lado a lado",
-      titulo: "Resolver sozinho, contratar à parte ou usar o que o seu fornecedor incluiu.",
-      itens: so(
-        "Saber onde o comercial tem mais potencial",
-        "Plano de ação de 3 meses com prioridades",
-        "Formação pra você e o time, mais de 20 horas",
-        "Calculadoras, planilhas e checklists prontos",
-        "Método aplicado em mais de 225 empresas",
-        "Reunião de diagnóstico de 2 horas com a Wise",
-      ),
-    }, false),
+    jornada: bloco({
+      eyebrow: "Se quiser ir além",
+      titulo: "Depois da consultoria, você decide se segue com a Wise.",
+      texto: "A consultoria não obriga a nada. Para colocar o plano em prática com a Wise, há um projeto com começo e fim ou o acompanhamento contínuo, que pode começar já no primeiro mês.",
+      itens: [
+        {
+          titulo: "Projeto de escopo fechado", destaque: "Começo, meio e fim combinados",
+          texto: "Sessões semanais com a equipe da Wise para estruturar as ferramentas, treinar o time e deixar a operação rodando.",
+          planos: [
+            { titulo: "1 mês, 4 sessões", preco: "{preco_mes1}", unidade: "pelo projeto" },
+            { titulo: "2 meses, 8 sessões", preco: "{preco_mes2}", unidade: "pelo projeto" },
+          ],
+        },
+        {
+          titulo: "Projeto contínuo", destaque: "Pode começar no primeiro mês",
+          texto: "A Wise entra na rotina do seu comercial todo mês: indicadores, gestão do time, aquisição e retenção.",
+          planos: [
+            { titulo: "Reuniões quinzenais", preco: "{preco_continuidade}", unidade: "por mês" },
+            { titulo: "Reuniões semanais", preco: "{preco_continuidade_4}", unidade: "por mês" },
+          ],
+        },
+      ],
+      nota: "Cada formato é contratado sozinho. Na consultoria, a Wise mostra qual faz mais sentido para a sua empresa.",
+    }),
+    quem: bloco({
+      eyebrow: "Quem está com você",
+      titulo: "Duas empresas, um objetivo: o seu comercial vendendo mais.",
+      itens: [
+        { titulo: "{parceiro}", texto: "Quem te enviou esta página e incluiu a consultoria para você, como parte do relacionamento com os clientes." },
+        { titulo: "Wise Makers", texto: "Consultoria de estrutura e gestão comercial de Maringá, Paraná, do Grupo Tríade. Mais de 225 empresas estruturadas e mais de 100 times de vendas capacitados." },
+      ],
+    }),
+    evento: bloco({
+      titulo: "Mais de 225 empresas já estruturaram o comercial com a Wise Makers.",
+      texto: "A próxima pode ser a sua, sem custo.",
+      botao: "Quero minha consultoria",
+    }),
     perguntas: bloco({ eyebrow: "Perguntas frequentes", titulo: "O que todo mundo pergunta antes de começar." }),
-    equipe: bloco({ titulo: "Quem está por trás do seu diagnóstico" }),
     cadastro: bloco({
-      eyebrow: "Seu diagnóstico",
-      titulo: "Se esse é o momento da sua empresa, comece pelo diagnóstico.",
-      botao: "Quero meu diagnóstico",
-      itens: so("Sem custo e sem cartão", "Sem ligação insistente", "Seus dados só vão para o seu fornecedor com a sua autorização"),
+      eyebrow: "Cadastro",
+      titulo: "Garanta a consultoria da sua empresa.",
+      texto: "Leva 2 minutos. A equipe da Wise fala com você pelo WhatsApp para marcar o melhor horário.",
+      botao: "Quero minha consultoria",
+      itens: [
+        { titulo: "Sem custo e sem cartão", texto: "A consultoria, o plano e a plataforma não têm custo." },
+        { titulo: "Sem ligação insistente", texto: "A Wise fala com você na reunião e no grupo da consultoria. Fora isso, só se você pedir." },
+        { titulo: "Seus dados protegidos", texto: "O resultado só vai para {parceiro_meio} com a sua autorização." },
+      ],
     }),
   },
   perguntas: [
-    { pergunta: "Por que é de graça? Qual é o porém?", resposta: "O fornecedor que te enviou este link é parceiro da Wise Makers e incluiu a consultoria pra quem é cliente dele. A Wise ganha se, depois de ver o plano, você quiser continuar com a Wise pra colocar tudo em prática. Isso só acontece se você quiser." },
-    { pergunta: "Vão me ligar insistindo?", resposta: "Não. A equipe da Wise fala com você na reunião que você marcar e no grupo do seu diagnóstico. Fora isso, só se você pedir." },
-    { pergunta: "Pra que serve o grupo no WhatsApp?", resposta: "Depois da reunião, a Wise cria um grupo com você pra pedir algumas informações da empresa que completam a análise, em até 5 dias úteis. Os dados só são usados com a sua autorização, conforme a LGPD. Com elas, a Wise apresenta o plano de ação de 3 meses numa segunda reunião e libera o acesso ao portal." },
-    { pergunta: "O meu fornecedor vai ver os meus dados?", resposta: "Ele fica sabendo que a sua empresa se cadastrou e em que pé está. O resultado do diagnóstico só é compartilhado se você marcar a autorização no cadastro. Suas respostas e seus números ficam com a Wise Makers." },
-    { pergunta: "Serve pra minha empresa?", resposta: "Serve pra qualquer empresa com time comercial. Para empresas {perfil_reuniao}, o diagnóstico é numa reunião online com a equipe da Wise. Nos outros casos, você responde um formulário guiado e recebe o plano de ação de 3 meses no portal." },
-    { pergunta: "Quanto tempo leva?", resposta: "O cadastro leva uns 2 minutos. A reunião de diagnóstico dura cerca de 2 horas, online ou presencial, no horário combinado pelo WhatsApp. O plano de ação é apresentado numa segunda reunião. Quem está fora do perfil da reunião responde o formulário guiado em uns 20 minutos." },
-    { pergunta: "É curso? Vou ter que assistir 20 horas?", resposta: "Não. Primeiro vem o diagnóstico e o plano. O portal tem o Método Wise, as aulas de mais de 20 horas e as ferramentas, e você usa o que fizer sentido, no seu ritmo." },
-    { pergunta: "Depois vão me cobrar alguma coisa?", resposta: "Não. O diagnóstico com o plano de ação de 3 meses (valor de referência {valor_diagnostico}) e o acesso ao portal ({valor_hub}) não têm custo e não pedem cartão. Se quiser seguir com a Wise, você escolhe o formato: o projeto contínuo, a partir de {preco_continuidade} por mês, ou um projeto de escopo fechado de 1 mês ({preco_avulso_1m}) ou de 2 meses ({preco_avulso_2m}). Só se você quiser." },
+    { pergunta: "Quanto custa?", resposta: "Nada. A consultoria com o plano de 6 meses (valor de referência {valor_diagnostico}) e o acesso à plataforma ({valor_hub}) não têm custo e não pedem cartão." },
+    { pergunta: "Por que é de graça? Qual é o porém?", resposta: "{parceiro} faz parte do programa de parceiros da Wise Makers e incluiu a consultoria para quem é cliente. A Wise ganha se, depois de ver o plano, você quiser continuar com a Wise para colocar tudo em prática. Isso só acontece se você quiser." },
+    { pergunta: "Serve para a minha empresa?", resposta: "Serve para qualquer empresa com time comercial. Para empresas {perfil_reuniao}, a consultoria é numa reunião online com um especialista da Wise. Nos outros casos, você responde um formulário guiado e recebe o plano na plataforma." },
+    { pergunta: "Quanto tempo leva?", resposta: "O cadastro leva uns 2 minutos. A consultoria dura cerca de 2 horas, online, no horário combinado pelo WhatsApp. O plano é apresentado numa segunda reunião. Quem está fora do perfil da reunião responde o formulário guiado em uns 20 minutos." },
+    { pergunta: "Pra que serve o grupo no WhatsApp?", resposta: "Depois da consultoria, a Wise cria um grupo com você para pedir algumas informações da empresa que completam a análise, em até 5 dias úteis. Os dados só são usados com a sua autorização, conforme a LGPD." },
+    { pergunta: "Vão me ligar insistindo?", resposta: "Não. A equipe da Wise fala com você na reunião que você marcar e no grupo da consultoria. Fora isso, só se você pedir." },
+    { pergunta: "{parceiro} vai ver os meus dados?", resposta: "Fica sabendo que a sua empresa se cadastrou e em que etapa está. O resultado da consultoria só é compartilhado se você marcar a autorização no cadastro. Suas respostas e seus números ficam com a Wise Makers." },
+    { pergunta: "É curso? Vou ter que assistir 20 horas?", resposta: "Não. Primeiro vem a consultoria e o plano. A plataforma tem as aulas e as ferramentas, e você usa o que fizer sentido, no seu ritmo." },
+    { pergunta: "Depois vão me cobrar alguma coisa?", resposta: "Não. Se quiser seguir com a Wise, você escolhe o formato: um projeto de escopo fechado de 1 mês ({preco_mes1}) ou de 2 meses ({preco_mes2}), ou o projeto contínuo, a partir de {preco_continuidade} por mês. Só se você quiser." },
     {
       pergunta: "Quem é a Wise Makers?",
-      resposta: "Uma consultoria de estrutura e gestão comercial de Maringá, Paraná. Já estruturou o processo comercial de mais de 225 empresas, capacitou mais de 100 times de vendas e fez mais de 5.000 reuniões de estruturação comercial. Conheça mais ou fale direto com a gente:",
+      resposta: "Uma consultoria de estrutura e gestão comercial de Maringá, Paraná, do Grupo Tríade. Já estruturou o processo comercial de mais de 225 empresas, capacitou mais de 100 times de vendas e fez mais de 5.000 reuniões de estruturação comercial. Conheça mais:",
       links: [
         { tipo: "site", rotulo: "Site", url: "https://wisemakers.com.br" },
         { tipo: "instagram", rotulo: "Instagram", url: "https://www.instagram.com/wise.makers/" },
         { tipo: "youtube", rotulo: "YouTube", url: "https://www.youtube.com/@WiseMakers" },
-        { tipo: "whatsapp", rotulo: "WhatsApp", url: "https://wa.me/5544998588389?text=Ol%C3%A1%2C%20vim%20pela%20p%C3%A1gina%20do%20diagn%C3%B3stico%20da%20Wise%20Makers." },
       ],
     },
   ],
 };
 
+/** Nome do parceiro nos textos da página do cliente; sem parceiro, "o seu fornecedor". */
+export function variaveisParceiro(nome: string | null | undefined): Variaveis {
+  const n = nome?.trim();
+  return n
+    ? { parceiro: n, parceiro_meio: n, de_parceiro: `de ${n}` }
+    : { parceiro: "O seu fornecedor", parceiro_meio: "o seu fornecedor", de_parceiro: "do seu fornecedor" };
+}
+
 export const META_CLIENTE: MetaBloco<BlocoCliente>[] = [
-  { chave: "topo", rotulo: "Topo", descricao: "Convite geral, vídeo e o primeiro botão. Não cita parceiro.", ocultavel: false,
-    campos: { eyebrow: "Sobretítulo", titulo: "Título", texto: "Texto", botao: "Botão", nota: "Nota ao lado do botão" } },
-  { chave: "quem", rotulo: "Quem é a Wise Makers", descricao: "Foto do evento e os números da Wise (número no título, legenda no texto).", ocultavel: true,
-    campos: { eyebrow: "Sobretítulo", titulo: "Título", texto: "Texto" }, listas: { itens: { rotulo: "Números", comTexto: true, nomeItem: "número" } } },
+  { chave: "topo", rotulo: "Topo", descricao: "Oferta, vídeo e o primeiro botão.", ocultavel: false, campos: { titulo: "Título", texto: "Texto", botao: "Botão", nota: "Nota ao lado do botão" } },
+  { chave: "numeros", rotulo: "Número", descricao: "Um número grande da Wise, com a legenda.", ocultavel: true, campos: { titulo: "Número", texto: "Legenda" } },
   { chave: "logos", rotulo: "Faixa de logos", descricao: "Logos de clientes da Wise Makers.", ocultavel: true, campos: { titulo: "Título" } },
-  { chave: "momento", rotulo: "O momento da empresa", descricao: "O problema como fase do crescimento, com falas de clientes.", ocultavel: true,
-    campos: { eyebrow: "Sobretítulo", titulo: "Título", texto: "Texto" }, listas: { itens: { rotulo: "Pontos", comTexto: true, nomeItem: "ponto" } } },
+  { chave: "para_quem", rotulo: "Para quem é", descricao: "Cartões que viram, com o momento da empresa.", ocultavel: true,
+    campos: { eyebrow: "Sobretítulo", titulo: "Título", texto: "Texto" }, listas: { itens: { rotulo: "Cartões", comTexto: true, nomeItem: "cartão" } } },
   { chave: "como_funciona", rotulo: "Como funciona", descricao: "Os passos até o plano.", ocultavel: true,
     campos: { eyebrow: "Sobretítulo", titulo: "Título" }, listas: { itens: { rotulo: "Passos", comTexto: true, nomeItem: "passo" } } },
-  { chave: "matriz", rotulo: "O diagnóstico (Matriz 5x5)", descricao: "Os cinco pilares e os cinco critérios da matriz.", ocultavel: true,
-    campos: { eyebrow: "Sobretítulo", titulo: "Título", texto: "Texto" } },
-  { chave: "valor", rotulo: "Portal e valores", descricao: "O que tem no portal, a tela do portal e o quadro com os valores de referência.", ocultavel: true,
-    campos: { eyebrow: "Sobretítulo", titulo: "Título", texto: "Texto", nota: "Frase do valor" }, listas: { itens: { rotulo: "O que tem no portal", comTexto: true, nomeItem: "item" } } },
-  { chave: "depoimentos", rotulo: "Resultados e depoimentos", descricao: "Os números dos clientes, os vídeos e as falas.", ocultavel: true,
-    campos: { eyebrow: "Sobretítulo", titulo: "Título" } },
-  { chave: "cases", rotulo: "Cases de resultado", descricao: "Os cases ativos da aba Cases, com a média calculada pelo banco.", ocultavel: true,
-    campos: { eyebrow: "Sobretítulo", titulo: "Título", texto: "Texto", nota: "Como o crescimento é medido" } },
+  { chave: "beneficios", rotulo: "O que muda", descricao: "Três blocos com foto e um visual cada.", ocultavel: true,
+    campos: { eyebrow: "Sobretítulo", titulo: "Título" }, listas: { itens: { rotulo: "Blocos", comTexto: true, nomeItem: "bloco" } } },
+  { chave: "incluido", rotulo: "O que está incluído", descricao: "As entregas e o recibo com os valores de referência.", ocultavel: true,
+    campos: { eyebrow: "Sobretítulo", titulo: "Título", nota: "Frase do recibo" }, listas: { itens: { rotulo: "Entregas", comTexto: true, nomeItem: "entrega" } } },
+  { chave: "resultados", rotulo: "Resultados", descricao: "Os cases em vídeo.", ocultavel: true, campos: { eyebrow: "Sobretítulo", titulo: "Título", texto: "Texto", nota: "Nota" } },
   { chave: "gratis", rotulo: "Por que é de graça", descricao: "Quem paga a consultoria e o que acontece depois.", ocultavel: true,
     campos: { eyebrow: "Sobretítulo", titulo: "Título", texto: "Texto" }, listas: { itens: { rotulo: "Pontos", comTexto: true, nomeItem: "ponto" } } },
-  { chave: "jornada", rotulo: "Formatos depois do diagnóstico", descricao: "Os formatos pra seguir com a Wise, com os preços da proposta comercial pelos marcadores.", ocultavel: true,
-    campos: { eyebrow: "Sobretítulo", titulo: "Título", texto: "Texto", botao: "Frase entre os avulsos e a contínua", nota: "Nota abaixo dos formatos" }, listas: { itens: { rotulo: "Formatos", comTexto: true, nomeItem: "formato" } } },
-  { chave: "comparacao", rotulo: "Comparação", descricao: "Tabela: sozinho, contratando à parte e incluído pelo fornecedor.", ocultavel: true,
-    campos: { eyebrow: "Sobretítulo", titulo: "Título" }, listas: { itens: { rotulo: "Linhas da tabela", comTexto: false, nomeItem: "linha" } } },
-  { chave: "perguntas", rotulo: "Perguntas frequentes", descricao: "Título da seção. As perguntas ficam no quadro abaixo.", ocultavel: true,
-    campos: { eyebrow: "Sobretítulo", titulo: "Título" } },
-  { chave: "equipe", rotulo: "Fotos da equipe", descricao: "Quem está por trás do diagnóstico.", ocultavel: true, campos: { titulo: "Título" } },
-  { chave: "incluido", rotulo: "O que você recebe", descricao: "A lista ao lado do formulário de cadastro.", ocultavel: false,
-    campos: {}, listas: { itens: { rotulo: "Entregas", comTexto: true, nomeItem: "entrega" } } },
+  { chave: "jornada", rotulo: "Formatos depois da consultoria", descricao: "Os formatos para seguir com a Wise, com os preços pelos marcadores.", ocultavel: true,
+    campos: { eyebrow: "Sobretítulo", titulo: "Título", texto: "Texto", nota: "Nota" }, listas: { itens: { rotulo: "Formatos", comTexto: true, nomeItem: "formato" } } },
+  { chave: "quem", rotulo: "Quem está com você", descricao: "O parceiro e a Wise Makers, com os logos.", ocultavel: true,
+    campos: { eyebrow: "Sobretítulo", titulo: "Título" }, listas: { itens: { rotulo: "Empresas", comTexto: true, nomeItem: "empresa" } } },
+  { chave: "evento", rotulo: "Faixa com foto", descricao: "Foto do encontro com clientes e o botão.", ocultavel: true, campos: { titulo: "Título", texto: "Texto", botao: "Botão" } },
+  { chave: "perguntas", rotulo: "Perguntas frequentes", descricao: "Título da seção. As perguntas ficam no quadro abaixo.", ocultavel: true, campos: { eyebrow: "Sobretítulo", titulo: "Título" } },
   { chave: "cadastro", rotulo: "Cadastro", descricao: "Formulário simples, o aviso do WhatsApp e as garantias.", ocultavel: false,
-    campos: { eyebrow: "Sobretítulo", titulo: "Título", botao: "Botão de envio" },
-    listas: { itens: { rotulo: "Garantias", comTexto: false, nomeItem: "garantia" } } },
+    campos: { eyebrow: "Sobretítulo", titulo: "Título", texto: "Texto", botao: "Botão de envio" }, listas: { itens: { rotulo: "Garantias", comTexto: true, nomeItem: "garantia" } } },
 ];

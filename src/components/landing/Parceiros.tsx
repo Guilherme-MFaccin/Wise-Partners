@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import * as TabsPrimitive from "@radix-ui/react-tabs";
-import { ArrowUpRight, BadgePercent, ChevronDown, ChevronLeft, ChevronRight, HandCoins, MessageCircle, Pause, Play, Repeat, ShieldCheck, Sparkles, Timer } from "lucide-react";
+import { ArrowUpRight, BadgePercent, CalendarCheck, ChevronDown, ChevronLeft, ChevronRight, HandCoins, MessageCircle, Pause, Play, Repeat, ShieldCheck, Sparkles, Timer } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { DEPOIMENTOS_PARCEIROS, type Depoimento } from "@/components/landing/Blocos";
@@ -220,12 +220,13 @@ function Ganho() {
 
 const ICONES_BENEFICIO = [Repeat, Sparkles, BadgePercent];
 
-export function Beneficios({ itens, fotos, total }: { itens: Item[]; fotos: string[]; total: string }) {
+// visuais e icones trocam o desenho de cada bloco (a página do cliente usa os seus); sem eles, os da página de parceiros
+export function Beneficios({ itens, fotos, total, visuais, icones }: { itens: Item[]; fotos: string[]; total: string; visuais?: ReactNode[]; icones?: typeof ICONES_BENEFICIO }) {
   return (
     <div className="mt-12 space-y-6">
       {itens.map((b, i) => {
-        const Icone = ICONES_BENEFICIO[i] ?? Sparkles;
-        const visual = i === 1 ? <Conversa total={total} /> : i === 2 ? <Ganho /> : null;
+        const Icone = (icones ?? ICONES_BENEFICIO)[i] ?? Sparkles;
+        const visual = visuais ? visuais[i] ?? null : i === 1 ? <Conversa total={total} /> : i === 2 ? <Ganho /> : null;
         const direita = i % 2 === 1; // a foto fica do lado oposto ao texto
         return (
           <article key={`${i}-${b.titulo}`} className="revelar relative isolate overflow-hidden rounded-[24px] border border-white/10 bg-card/60">
@@ -255,14 +256,14 @@ export function Beneficios({ itens, fotos, total }: { itens: Item[]; fotos: stri
 // ---------------------------------------------------------------------------
 // O que está incluído: duas abas com foto no seletor; no lado do cliente, o recibo
 // ---------------------------------------------------------------------------
-function Recibo({ valores, frase }: { valores: Valores; frase?: string }) {
+export function Recibo({ valores, frase, legenda = "O recibo do seu cliente", para = "Para o seu cliente" }: { valores: Valores; frase?: string; legenda?: string; para?: string }) {
   const linhas = [
     { titulo: "Consultoria com especialista e plano de 6 meses", valor: valores.diagnostico },
     { titulo: "Plataforma com o plano, aulas e ferramentas", valor: valores.hub },
   ];
   return (
     <figure className="rounded-[18px] border border-white/10 bg-background/80 p-6">
-      <figcaption className="text-xs font-semibold uppercase tracking-[0.12em] text-neutro-300">O recibo do seu cliente</figcaption>
+      <figcaption className="text-xs font-semibold uppercase tracking-[0.12em] text-neutro-300">{legenda}</figcaption>
       <ul className="mt-4 space-y-3">
         {linhas.map((l) => (
           <li key={l.titulo} className="flex items-baseline justify-between gap-4 border-b border-dashed border-white/10 pb-3 text-sm">
@@ -274,7 +275,7 @@ function Recibo({ valores, frase }: { valores: Valores; frase?: string }) {
         Valor de referência <span className="tabular-nums line-through decoration-neutro-500">{reais(valores.total)}</span>
       </p>
       <p className="mt-2 flex items-baseline justify-between gap-4">
-        <span className="font-semibold">Para o seu cliente</span>
+        <span className="font-semibold">{para}</span>
         <span className="font-display text-[44px] font-extrabold leading-none tabular-nums text-menta-400">R$&nbsp;0</span>
       </p>
       {frase && <p className="mt-5 border-t border-white/10 pt-4 text-base font-semibold leading-snug">{frase}</p>}
@@ -282,7 +283,7 @@ function Recibo({ valores, frase }: { valores: Valores; frase?: string }) {
   );
 }
 
-function ListaEntregas({ itens, colunas }: { itens: Item[]; colunas: string }) {
+export function ListaEntregas({ itens, colunas }: { itens: Item[]; colunas: string }) {
   return (
     <ol className={cn("grid gap-x-8 gap-y-6", colunas)}>
       {itens.map((x, i) => (
@@ -331,7 +332,8 @@ export function Incluido({ cliente, parceiro, valores, frase }: { cliente: Item[
 // ---------------------------------------------------------------------------
 // Jornada paga: a consultoria gratuita abre dois caminhos; em cada plano, o preço e quanto o parceiro recebe
 // ---------------------------------------------------------------------------
-export function JornadaPaga({ itens, valores, nota }: { itens: Item[]; valores: Valores; nota?: string }) {
+// Na página do cliente (cliente=true) não aparece quanto o parceiro recebe
+export function JornadaPaga({ itens, valores, nota, cliente = false }: { itens: Item[]; valores: Valores; nota?: string; cliente?: boolean }) {
   return (
     <div className="mt-12">
       <div className="revelar mx-auto flex w-fit max-w-full flex-wrap items-center gap-x-4 gap-y-1 rounded-full border border-dashed border-menta-500/60 bg-background/80 px-5 py-3">
@@ -357,15 +359,17 @@ export function JornadaPaga({ itens, valores, nota }: { itens: Item[]; valores: 
               {(g.planos ?? []).map((p) => (
                 <li key={p.titulo} className="grid grid-cols-[1fr_auto] items-end gap-x-4 gap-y-1 py-4">
                   <span className="text-sm text-neutro-100">{p.titulo}</span>
-                  <span className="row-span-2 text-right">
-                    <span className="block text-xs text-neutro-300">você recebe</span>
-                    <span className="block font-display text-xl font-bold tabular-nums text-menta-400">{p.ganho}</span>
-                  </span>
+                  {!cliente && p.ganho && (
+                    <span className="row-span-2 text-right">
+                      <span className="block text-xs text-neutro-300">você recebe</span>
+                      <span className="block font-display text-xl font-bold tabular-nums text-menta-400">{p.ganho}</span>
+                    </span>
+                  )}
                   <span><span className="font-display text-[28px] font-bold leading-none tabular-nums">{p.preco}</span> <span className="text-sm text-neutro-300">{p.unidade}</span></span>
                 </li>
               ))}
             </ul>
-            {g.destaque && <p className="mt-4 flex items-center gap-2 text-sm font-medium"><HandCoins className="h-4 w-4 shrink-0 text-menta-400" aria-hidden />{g.destaque}</p>}
+            {g.destaque && <p className="mt-4 flex items-center gap-2 text-sm font-medium">{cliente ? <CalendarCheck className="h-4 w-4 shrink-0 text-menta-400" aria-hidden /> : <HandCoins className="h-4 w-4 shrink-0 text-menta-400" aria-hidden />}{g.destaque}</p>}
           </article>
         ))}
       </div>

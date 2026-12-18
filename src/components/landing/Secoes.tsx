@@ -140,6 +140,18 @@ export function ListaPerguntas({ perguntas }: { perguntas: Pergunta[] }) {
             <span className="text-xl leading-none text-neutro-300 transition-transform group-open:rotate-45 motion-reduce:transition-none" aria-hidden>+</span>
           </summary>
           <p className="mt-3 max-w-[68ch] whitespace-pre-line text-sm text-neutro-300">{q.resposta}</p>
+          {q.links && q.links.length > 0 && (
+            <ul className="mt-3 flex flex-wrap gap-2">
+              {q.links.map((l) => (
+                <li key={l.url}>
+                  <a href={l.url} target="_blank" rel="noopener noreferrer"
+                    className="inline-flex min-h-11 items-center rounded-full border border-white/15 px-4 text-sm font-medium transition-colors hover:border-white/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+                    {l.rotulo}<span className="sr-only"> (abre em outra aba)</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          )}
         </details>
       ))}
     </div>

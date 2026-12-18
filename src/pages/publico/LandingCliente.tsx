@@ -1,51 +1,59 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
-import { cn } from "@/lib/utils";
-import { useMedicaoPagina } from "@/lib/medicao";
-import { useRolou } from "@/hooks/useRolou";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
-import { CheckCircle2, Loader2, MessageCircle, ShieldCheck } from "lucide-react";
+import { CheckCircle2, Loader2, MessageCircle, ShieldCheck, Unlock, Wallet } from "lucide-react";
 import { Logo } from "@/components/comum/Logo";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Video } from "@/components/landing/Blocos";
-import { BarraFixa, EsqueletoPagina, PaginaAviso, useBarraFixa, useCabecalhoPagina } from "@/components/landing/Secoes";
+import { FaixaLogos, Video } from "@/components/landing/Blocos";
+import { BarraFixa, EsqueletoPagina, ListaPerguntas, PaginaAviso, useBarraFixa, useCabecalhoPagina } from "@/components/landing/Secoes";
 import {
-  CAIXA, Cabeca, CampoCliente, Citacao, Depoimentos, FALAS, FotosEquipe, GRADE, Formatos, ItensHub, LinhasPilares, MomentoEmpresa, MuralClientes, Passos,
-  Perguntas, PorQueGratis, QuemSomos, RankingCases, Recibo, TabelaLadoALado,
-} from "@/components/landing/cliente/Pecas";
-import "./landing-cliente.css";
-import { guardarMarca, useCoresDaMarca } from "@/lib/marca";
+  Aurora, AvisoConsentimento, Beneficios, Bloco, BotaoPausa, CabecalhoSecao, CartoesPublico, DoisCaminhos, FaixaEvento, FaixaResultados,
+  JornadaPaga, Numeros, lerConsentimento, useAuroraPausada, useCabecalhoRecolhe,
+} from "@/components/landing/Parceiros";
+import {
+  CartoesQuem, FOTOS_MOMENTO, FOTOS_MUDA, ICONES_MUDA, IncluidoCliente, LogoParceiro, PontosGratis, VISUAIS_MUDA,
+} from "@/components/landing/ClienteParceiro";
+import { CampoCliente } from "@/components/landing/cliente/Pecas";
+import { guardarMarca, useIdentidadeDaMarca } from "@/lib/marca";
+import { useMedicaoPagina } from "@/lib/medicao";
 import {
   capturarOrigem, carregarPaginaCliente, enviarCliente, iniciarMedicao, mascaraTelefone, registrarLead, somenteDigitos,
   type PaginaCliente, type RespostaCadastroCliente,
 } from "@/lib/landing";
 import { FAIXAS_FATURAMENTO } from "@/lib/diagnostico";
-import { PADRAO_CLIENTE, montarConteudo, reais, resolverDados } from "@/lib/paginas";
+import { PADRAO_CLIENTE, montarConteudo, reais, resolverDados, variaveisParceiro } from "@/lib/paginas";
+import { cn } from "@/lib/utils";
 
-// Página do cliente do parceiro (/c/:codigo). Desde 11/12/2026 é white label: logo, cor e banner do parceiro que mandou o link.
-// Desenho de 09/12/2026 (hallmark redesign completo e unslop, sobre apple-design e a marca Wise): as peças ficam em
-// src/components/landing/cliente/Pecas.tsx e o carimbo do desenho em ./landing-cliente.css.
-// Pergunta que a página responde: "O que eu ganho com essa consultoria e como começo?"
-// 10/12/2026: a ordem das seções segue o roteiro do vídeo (docs/ux/roteiro-video-cliente.pdf, versão 2): o que a pessoa
-// ganhou, quem é a Wise, o momento da empresa, como funciona, o portal, os resultados, por que é de graça e o pedido.
-// O código do link só atribui o cadastro ao parceiro que mandou o link. Textos, seções, perguntas, valores e cases
-// vêm do portal (Programa, Páginas); o padrão está em src/lib/paginas.ts.
-// Formulário simples: empresa, responsável, e-mail, WhatsApp, vendedores e faturamento médio dos últimos 3 meses.
-// No perfil (a partir de R$ 130 mil por mês, configurável) vira lead e a Wise chama no WhatsApp para marcar o diagnóstico;
-// fora dele segue para o formulário guiado (/c/:codigo/plano), que termina com a conta e o plano de ação de 3 meses.
+// Página do cliente do parceiro (/c/:codigo), refeita em 18/12/2026 na estrutura e com as peças da página de parceiros.
+// Pergunta que a página responde: "O que a minha empresa ganha com essa consultoria e como eu começo?"
+// White label: a página inteira veste a identidade do parceiro que mandou o link (logo para fundo escuro, cor principal,
+// segunda cor, fundo e fonte dos títulos), só por tokens (src/lib/marca.ts), com o logo da Wise ao lado. Sem identidade
+// cadastrada, fica a da Wise Makers. O nome do parceiro entra nos textos pelos marcadores de src/lib/paginas.ts.
+// Ordem: topo com vídeo, número e logos, para quem é, como funciona, o que muda, o que está incluído, resultados em vídeo,
+// por que é de graça, formatos depois, quem está com você, faixa com foto, perguntas e cadastro.
+// Formulário simples: no perfil da reunião vira lead e a Wise chama no WhatsApp; fora dele segue para o formulário guiado
+// (/c/:codigo/plano). O código do link atribui o cadastro ao parceiro.
 
 const VAZIO = {
   nome: "", email: "", whatsapp: "", empresa: "", faturamento_faixa: "", vendedores: "",
   autoriza_parceiro: false, aceite_privacidade: false, website: "",
 };
-
 type Etapa = { tipo: "form" } | { tipo: "contato"; nome: string };
+const ICONES_CADASTRO = [Wallet, Unlock, ShieldCheck];
+
+// O valor da oferta aparece na cor de destaque dentro do título do topo
+function destacarValor(titulo: string, valor: string) {
+  const i = titulo.indexOf(valor);
+  if (i < 0) return titulo;
+  return <>{titulo.slice(0, i)}<span className="whitespace-nowrap text-menta-400">{valor}</span>{titulo.slice(i + valor.length)}</>;
+}
 
 export default function LandingCliente() {
-  const rolou = useRolou();
+  const { rolou, escondido } = useCabecalhoRecolhe();
+  const aurora = useAuroraPausada();
   const { codigo = "" } = useParams();
   const navigate = useNavigate();
   const origem = useMemo(() => capturarOrigem(), []);
@@ -57,13 +65,10 @@ export default function LandingCliente() {
   const [etapa, setEtapa] = useState<Etapa>({ tipo: "form" });
   // Depois do envio o formulário sai da tela: o foco vai para a confirmação, e não para o começo da página
   const confirmacaoRef = useRef<HTMLParagraphElement>(null);
-  const painelRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (etapa.tipo === "contato") confirmacaoRef.current?.focus();
   }, [etapa.tipo]);
   const set = (k: keyof typeof VAZIO, v: string | boolean) => setF((x) => ({ ...x, [k]: v }));
-
-  useCabecalhoPagina("Wise Makers | Consultoria comercial");
 
   const { data, isLoading, isError, refetch } = useQuery<PaginaCliente>({
     queryKey: ["landing-cliente", codigo], queryFn: () => carregarPaginaCliente(codigo), retry: 1, staleTime: 5 * 60_000,
@@ -71,20 +76,25 @@ export default function LandingCliente() {
   // Enquanto a função publicada for a anterior, ela ainda manda o parceiro em vez de link_valido
   const linkValido = data?.link_valido ?? !!data?.parceiro;
   const pronta = !!data && data.publicada && linkValido;
-  const { valores, cases, vars } = useMemo(() => resolverDados(data), [data]);
   const marca = pronta ? data?.marca ?? null : null;
-  useCoresDaMarca(marca?.cor_principal);
+  useIdentidadeDaMarca(marca);
   useEffect(() => {
     if (marca) guardarMarca(marca);
   }, [marca]);
-  const conteudo = useMemo(() => montarConteudo(PADRAO_CLIENTE, data?.conteudo, vars), [data?.conteudo, vars]);
+  useCabecalhoPagina(`${marca?.nome ?? "Wise Makers"} | Consultoria comercial`);
+
+  const { valores, vars } = useMemo(() => resolverDados(data), [data]);
+  const varsPagina = useMemo(() => ({ ...vars, ...variaveisParceiro(marca?.nome) }), [vars, marca?.nome]);
+  const conteudo = useMemo(() => montarConteudo(PADRAO_CLIENTE, data?.conteudo, varsPagina), [data?.conteudo, varsPagina]);
   const s = conteudo.secoes;
   const { ctaTopo, formRef, fimRef, visivel } = useBarraFixa(pronta);
   const barraFixa = visivel && etapa.tipo === "form";
 
+  // Pixel do Meta e GA4 só depois de "Aceitar" no aviso de cookies
+  const [medir, setMedir] = useState(() => lerConsentimento() === "aceito");
   useEffect(() => {
-    if (data && pronta) iniciarMedicao(data);
-  }, [data, pronta]);
+    if (medir && data && pronta) iniciarMedicao(data);
+  }, [medir, data, pronta]);
 
   const erros = {
     empresa: !f.empresa.trim() ? "Informe o nome da empresa." : "",
@@ -93,7 +103,7 @@ export default function LandingCliente() {
     whatsapp: somenteDigitos(f.whatsapp).length < 10 ? "Informe o WhatsApp com DDD." : "",
     vendedores: !/^\d{1,6}$/.test(f.vendedores) ? "Informe um número. Pode ser 0." : "",
     faturamento_faixa: !f.faturamento_faixa ? "Escolha uma faixa." : "",
-    aceite: !f.aceite_privacidade ? "Marque a caixa da política de privacidade pra continuar." : "",
+    aceite: !f.aceite_privacidade ? "Marque a caixa da política de privacidade para continuar." : "",
   };
   const valido = Object.values(erros).every((e) => !e);
   const mostra = (k: keyof typeof erros) => (tocado ? erros[k] : "");
@@ -142,218 +152,170 @@ export default function LandingCliente() {
     return <PaginaAviso titulo="Este link não está ativo." texto="Peça um link novo para quem te enviou ou fale com a Wise Makers pelo e-mail contato@wisemakers.com.br." />;
   }
 
-
-  const botao = s.topo.botao || "Quero meu diagnóstico";
+  const botao = s.topo.botao || "Quero minha consultoria";
   const campo = "h-12 border-white/40 text-base";
+  const nomeParceiro = marca?.nome ?? null;
 
   return (
-    <div className="lp-cliente min-h-screen overflow-x-clip bg-background text-foreground">
-      <header className={cn("material-barra sticky top-0 z-20 border-b transition-colors duration-200", rolou ? "borda-material" : "border-transparent")}>
-        <div className={cn(CAIXA, "flex h-16 items-center justify-between gap-4")}>
-          <div className="flex min-w-0 items-center gap-4">
-            {marca?.logo_url ? (
-              <span className="flex min-w-0 items-center gap-3">
-                <img src={marca.logo_url} alt={marca.nome} className="h-8 max-w-[140px] shrink-0 object-contain" />
-                <span className="text-[13px] text-neutro-300">com</span>
+    <div className={cn("relative min-h-screen overflow-x-clip bg-background text-foreground", marca?.fonte_titulos && "identidade-marca")}>
+      <Aurora pausada={aurora.pausada} />
+
+      <header className={cn("material-barra sticky top-0 z-20 border-b transition-[transform,border-color] duration-200 ease-out motion-reduce:transition-none",
+        rolou ? "borda-material" : "border-transparent", escondido && "max-sm:-translate-y-full")}>
+        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
+          {marca && (marca.logo_negativo_url || marca.logo_url) ? (
+            <span className="flex min-w-0 items-center gap-3">
+              <LogoParceiro marca={marca} className="shrink-0" />
+              <span className="flex shrink-0 items-center gap-2 border-l border-white/15 pl-3">
+                <span className="text-xs text-neutro-300">com</span>
                 <Logo className="h-5 shrink-0" />
               </span>
-            ) : <Logo className="h-7 shrink-0" />}
-            {s.topo.eyebrow && <span className="hidden truncate border-l border-white/15 pl-4 text-[15px] text-neutro-300 lg:inline">{s.topo.eyebrow}</span>}
-          </div>
-          <Button size="sm" variant="outline" onClick={irParaCadastro} className="hidden h-10 px-5 text-[15px] sm:inline-flex">{botao}</Button>
+            </span>
+          ) : <Logo className="h-7 shrink-0" />}
+          <Button size="sm" onClick={irParaCadastro} className="hidden rounded-full sm:inline-flex">{botao}</Button>
         </div>
       </header>
 
-      <main>
-        {/* Topo: o título e o botão à esquerda, o vídeo grande à direita, ocupando a primeira tela */}
-        <section aria-labelledby="topo-titulo">
-          <div className={cn(CAIXA, "grid items-center gap-y-10 pb-16 pt-10 sm:pt-14 lg:min-h-[calc(100svh-4rem)] lg:grid-cols-12 lg:gap-x-8 lg:py-16")}>
-            <div className="min-w-0 lg:col-span-5">
-              <h1 id="topo-titulo" className="break-words font-display text-[38px] font-semibold leading-[1.04] tracking-[-0.03em] sm:text-[48px] lg:text-[54px]">{s.topo.titulo}</h1>
-              {s.topo.texto && <p className="mt-6 max-w-[46ch] text-[17px] leading-[1.6] text-neutro-300 lg:text-[19px]">{s.topo.texto}</p>}
-              <div className="mt-9 flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:gap-5">
-                <Button ref={ctaTopo} size="lg" onClick={irParaCadastro} className="h-12 px-7 text-base">{botao}</Button>
-                {s.topo.nota && <p className="text-[15px] text-neutro-300">{s.topo.nota}</p>}
-              </div>
+      <main className="relative z-[1]">
+        {/* 1. Topo: a oferta, o vídeo ao lado e o primeiro botão */}
+        <section aria-labelledby="topo-titulo" className="mx-auto grid w-full max-w-6xl gap-8 px-4 pb-10 pt-10 sm:px-6 lg:grid-cols-[1.15fr_1fr] lg:gap-x-12 lg:pb-14 lg:pt-16">
+          <div className="min-w-0 lg:self-center">
+            <h1 id="topo-titulo" className="text-balance break-words font-display text-[40px] font-extrabold leading-[1.04] sm:text-[56px]">{destacarValor(s.topo.titulo, reais(valores.total))}</h1>
+            {s.topo.texto && <p className="mt-5 max-w-[44ch] text-lg text-neutro-100 sm:text-xl">{s.topo.texto}</p>}
+            <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
+              <Button ref={ctaTopo} size="lg" onClick={irParaCadastro} className="h-12 self-start rounded-full px-7 text-base">{botao}</Button>
+              {s.topo.nota && <p className="text-sm text-neutro-300">{s.topo.nota}</p>}
             </div>
-            <div className="min-w-0 lg:col-span-7 lg:col-start-6">
-              <Video url={data.video_url} formato={data.video_formato} />
-            </div>
+          </div>
+          <div className="w-full min-w-0 sm:max-w-[560px] lg:max-w-none lg:self-center">
+            <Video url={data.video_url} formato={data.video_formato} />
           </div>
         </section>
 
-        {s.quem.visivel && (
-          <section aria-labelledby="quem-titulo" className="border-t border-white/10 py-24 lg:py-32">
-            <div className={CAIXA}>
-              <QuemSomos titulo={s.quem.titulo} rotulo={s.quem.eyebrow} texto={s.quem.texto} numeros={s.quem.itens} />
-            </div>
-          </section>
+        {/* 2. Número e logos */}
+        {s.numeros.visivel && <Numeros numero={s.numeros.titulo} texto={s.numeros.texto} />}
+        {s.logos.visivel && <FaixaLogos titulo={s.logos.titulo} />}
+
+        {/* 3. Para quem é: o momento da empresa em cartões que viram */}
+        {s.para_quem.visivel && (
+          <Bloco id="para-quem" rotulo="para-quem-titulo">
+            <CabecalhoSecao id="para-quem-titulo" eyebrow={s.para_quem.eyebrow} titulo={s.para_quem.titulo} texto={s.para_quem.texto} />
+            <CartoesPublico itens={s.para_quem.itens} fotos={FOTOS_MOMENTO} />
+          </Bloco>
         )}
 
-        {s.logos.visivel && <MuralClientes titulo={s.logos.titulo} />}
-
-        {s.momento.visivel && (
-          <section className="py-24 lg:py-36">
-            <div className={CAIXA}>
-              <Cabeca rotulo={s.momento.eyebrow} titulo={s.momento.titulo} texto={s.momento.texto} />
-              <MomentoEmpresa itens={s.momento.itens} />
-            </div>
-          </section>
-        )}
-
+        {/* 4. Como funciona */}
         {s.como_funciona.visivel && (
-          <section className="bg-card py-24 lg:py-36">
-            <div className={CAIXA}>
-              <Cabeca rotulo={s.como_funciona.eyebrow} titulo={s.como_funciona.titulo} />
-              <Passos itens={s.como_funciona.itens} />
-              <div className={cn(GRADE, "mt-16 lg:mt-24")}>
-                <Citacao fala={FALAS.diagnostico} className="lg:col-span-8 lg:col-start-4" />
-              </div>
-            </div>
-          </section>
+          <Bloco id="como-funciona" rotulo="como-funciona-titulo">
+            <CabecalhoSecao id="como-funciona-titulo" eyebrow={s.como_funciona.eyebrow} titulo={s.como_funciona.titulo} texto={s.como_funciona.texto} />
+            <DoisCaminhos parceiro={s.como_funciona.itens} grupo={[]} />
+          </Bloco>
         )}
 
-        {s.matriz.visivel && (
-          <section className="border-t border-white/10 py-24 lg:py-36">
-            <div className={CAIXA}>
-              <Cabeca rotulo={s.matriz.eyebrow} titulo={s.matriz.titulo} texto={s.matriz.texto} />
-              <LinhasPilares />
-            </div>
-          </section>
+        {/* 5. O que muda */}
+        {s.beneficios.visivel && (
+          <Bloco rotulo="beneficios-titulo">
+            <CabecalhoSecao id="beneficios-titulo" eyebrow={s.beneficios.eyebrow} titulo={s.beneficios.titulo} texto={s.beneficios.texto} />
+            <Beneficios itens={s.beneficios.itens} fotos={FOTOS_MUDA} total={reais(valores.total)} visuais={VISUAIS_MUDA} icones={ICONES_MUDA} />
+          </Bloco>
         )}
 
-        {s.valor.visivel && (
-          <section className="py-24 lg:py-36">
-            <div className={CAIXA}>
-              <Cabeca rotulo={s.valor.eyebrow} titulo={s.valor.titulo} texto={s.valor.texto} />
-              <div className="mt-14 grid gap-12 lg:mt-20 lg:grid-cols-12 lg:items-start lg:gap-x-8">
-                <img src="/landing/portal-empresa.webp" width={1200} height={519} loading="lazy" decoding="async"
-                  alt="Início da empresa no portal: o mês do plano de 3 meses, as tarefas feitas e as próximas, a autoavaliação e as aulas"
-                  className="h-auto w-full min-w-0 rounded-[20px] border border-white/10 lg:col-span-7" />
-                {s.valor.itens.length > 0 && <div className="min-w-0 lg:col-span-5"><ItensHub itens={s.valor.itens} /></div>}
-              </div>
-              <div className="mt-16 grid gap-12 lg:mt-24 lg:grid-cols-12 lg:items-center lg:gap-x-8">
-                <div className="min-w-0 lg:col-span-5"><Recibo valores={valores} perfil={vars.perfil_reuniao} /></div>
-                <div className="min-w-0 lg:col-span-6 lg:col-start-7">
-                  {s.valor.nota && <p className="break-words font-display text-[28px] font-semibold leading-[1.15] tracking-[-0.02em] lg:text-[36px]">{s.valor.nota}</p>}
-                  <Citacao fala={FALAS.ferramentas} className="mt-10 border-t border-white/10 pt-8" />
-                </div>
-              </div>
-            </div>
-          </section>
+        {/* 6. O que está incluído, com o recibo */}
+        {s.incluido.visivel && (
+          <Bloco rotulo="incluido-titulo">
+            <CabecalhoSecao id="incluido-titulo" eyebrow={s.incluido.eyebrow} titulo={s.incluido.titulo} texto={s.incluido.texto} />
+            <IncluidoCliente itens={s.incluido.itens} valores={valores} frase={s.incluido.nota} />
+          </Bloco>
         )}
 
-        {s.depoimentos.visivel && (
-          <section className="border-t border-white/10 py-24 lg:py-36">
-            <div className={CAIXA}>
-              <Depoimentos cases={cases} cabeca={<Cabeca rotulo={s.depoimentos.eyebrow} titulo={s.depoimentos.titulo} />} />
-            </div>
-          </section>
+        {/* 7. Resultados em vídeo */}
+        {s.resultados.visivel && (
+          <Bloco rotulo="resultados-titulo">
+            <CabecalhoSecao id="resultados-titulo" eyebrow={s.resultados.eyebrow} titulo={s.resultados.titulo} texto={s.resultados.texto} />
+            <FaixaResultados />
+            {s.resultados.nota && <p className="mt-4 text-sm text-neutro-300">{s.resultados.nota}</p>}
+          </Bloco>
         )}
 
-        {s.cases.visivel && cases.itens.length > 0 && (
-          <section className="border-t border-white/10 py-24 lg:py-36">
-            <div className={CAIXA}>
-              <Cabeca rotulo={s.cases.eyebrow} titulo={s.cases.titulo} texto={s.cases.texto} />
-              <RankingCases cases={cases} nota={s.cases.nota} />
-            </div>
-          </section>
-        )}
-
+        {/* 8. Por que é de graça */}
         {s.gratis.visivel && (
-          <section className="bg-card py-24 lg:py-36">
-            <div className={CAIXA}>
-              <Cabeca rotulo={s.gratis.eyebrow} titulo={s.gratis.titulo} texto={s.gratis.texto} />
-              <PorQueGratis itens={s.gratis.itens} />
-            </div>
-          </section>
+          <Bloco rotulo="gratis-titulo">
+            <CabecalhoSecao id="gratis-titulo" eyebrow={s.gratis.eyebrow} titulo={s.gratis.titulo} texto={s.gratis.texto} />
+            <PontosGratis itens={s.gratis.itens} />
+          </Bloco>
         )}
 
+        {/* 9. Formatos para seguir com a Wise, sem comissão à vista */}
         {s.jornada.visivel && (
-          <section className="py-24 lg:py-36">
-            <div className={CAIXA}>
-              <Cabeca rotulo={s.jornada.eyebrow} titulo={s.jornada.titulo} texto={s.jornada.texto} />
-              <Formatos itens={s.jornada.itens} nota={s.jornada.nota} ponte={s.jornada.botao}
-                acao={<Button size="lg" onClick={irParaCadastro} className="h-12 px-7 text-base">Começar pelo diagnóstico</Button>} />
-            </div>
-          </section>
+          <Bloco rotulo="jornada-titulo">
+            <CabecalhoSecao id="jornada-titulo" eyebrow={s.jornada.eyebrow} titulo={s.jornada.titulo} texto={s.jornada.texto} centro />
+            <JornadaPaga itens={s.jornada.itens} valores={valores} nota={s.jornada.nota} cliente />
+          </Bloco>
         )}
 
-        {s.comparacao.visivel && (
-          <section className="border-t border-white/10 py-24 lg:py-36">
-            <div className={CAIXA}>
-              <Cabeca rotulo={s.comparacao.eyebrow} titulo={s.comparacao.titulo} />
-              <TabelaLadoALado legenda="Comparação entre resolver sozinho, contratar uma consultoria à parte e usar a consultoria incluída pelo seu fornecedor"
-                colunas={["Sozinho", "Contratando à parte", "Incluído pelo fornecedor"]} marcas={[false, true, true]} linhas={s.comparacao.itens}
-                custo={{ rotulo: "Quanto custa pra você", valores: ["Seu tempo", reais(valores.total), "R$ 0"] }} />
-            </div>
-          </section>
+        {/* 10. Quem está com você */}
+        {s.quem.visivel && (
+          <Bloco rotulo="quem-titulo">
+            <CabecalhoSecao id="quem-titulo" eyebrow={s.quem.eyebrow} titulo={s.quem.titulo} texto={s.quem.texto} />
+            <CartoesQuem itens={s.quem.itens} marca={marca} />
+          </Bloco>
         )}
 
+        {/* 11. Faixa com foto */}
+        {s.evento.visivel && (
+          <FaixaEvento titulo={s.evento.titulo} texto={s.evento.texto}
+            acao={<Button size="lg" onClick={irParaCadastro} className="h-12 rounded-full px-7 text-base">{s.evento.botao || botao}</Button>} />
+        )}
+
+        {/* 12. Perguntas */}
         {s.perguntas.visivel && conteudo.perguntas.length > 0 && (
-          <section className="border-t border-white/10 py-24 lg:py-36">
-            <div className={CAIXA}>
-              <Perguntas titulo={s.perguntas.titulo} perguntas={conteudo.perguntas} />
-            </div>
-          </section>
+          <Bloco rotulo="perguntas-titulo">
+            <CabecalhoSecao id="perguntas-titulo" eyebrow={s.perguntas.eyebrow} titulo={s.perguntas.titulo} />
+            <div className="mt-10"><ListaPerguntas perguntas={conteudo.perguntas} /></div>
+          </Bloco>
         )}
 
-        {s.equipe.visivel && (
-          <section aria-labelledby="equipe-titulo" className="pb-24 lg:pb-36">
-            <div className={CAIXA}>
-              <Cabeca id="equipe-titulo" titulo={s.equipe.titulo} />
-              <FotosEquipe />
-            </div>
-          </section>
-        )}
-
-        {/* Cadastro, agenda ou autodiagnóstico */}
+        {/* 13. Cadastro: promessas à esquerda (fixas ao rolar), formulário à direita */}
         <div ref={formRef} id="cadastro" className="scroll-mt-16 border-t border-white/10">
-          <section className={cn(CAIXA, GRADE, "py-24 lg:py-36")}>
-            <div className="min-w-0 lg:col-span-5">
-              {marca && (
-                <figure className="mb-10 overflow-hidden rounded-[16px] border border-white/10 bg-card">
-                  {marca.banner_url && <img src={marca.banner_url} alt="" loading="lazy" decoding="async" className="aspect-[4/1] w-full object-cover" />}
-                  <figcaption className="flex items-center gap-3 px-4 py-3 text-[15px]">
-                    {marca.logo_url && <img src={marca.logo_url} alt="" className="h-7 max-w-[96px] object-contain" />}
-                    <span>Indicação de <strong className="font-semibold">{marca.nome}</strong></span>
-                  </figcaption>
-                </figure>
-              )}
-              <h2 className="max-w-[18ch] break-words font-display text-[32px] font-semibold leading-[1.08] tracking-[-0.025em] sm:text-[40px] lg:text-[48px]">{s.cadastro.titulo}</h2>
-              <ul className="mt-10 space-y-4 text-[17px]">
-                {s.incluido.itens.map((t, i) => (
-                  <li key={`${i}-${t.titulo}`} className="flex items-start gap-3"><CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-menta-400" aria-hidden />{t.titulo}</li>
-                ))}
+          <section aria-labelledby="cadastro-titulo" className="mx-auto grid w-full max-w-6xl gap-8 px-4 py-16 sm:px-6 sm:py-24 lg:grid-cols-[1fr_1.35fr] lg:gap-12">
+            <div className="min-w-0 lg:sticky lg:top-24 lg:self-start">
+              {s.cadastro.eyebrow && <p className="text-xs font-semibold uppercase tracking-[0.12em] text-menta-400">{s.cadastro.eyebrow}</p>}
+              <h2 id="cadastro-titulo" className="mt-2 text-balance break-words font-display text-[28px] font-extrabold leading-tight sm:text-[36px]">{s.cadastro.titulo}</h2>
+              {s.cadastro.texto && <p className="mt-4 max-w-[52ch] text-neutro-100">{s.cadastro.texto}</p>}
+              <ul className="mt-5 flex flex-wrap gap-2 lg:hidden">
+                {s.cadastro.itens.map((t, i) => {
+                  const Icone = ICONES_CADASTRO[i] ?? ShieldCheck;
+                  return <li key={`${i}-${t.titulo}`} className="inline-flex items-center gap-1.5 rounded-full border border-white/10 px-3 py-1.5 text-xs text-neutro-100"><Icone className="h-3.5 w-3.5 text-menta-400" aria-hidden />{t.titulo}</li>;
+                })}
               </ul>
-              <Citacao fala={FALAS.indicaria} className="mt-10 border-t border-white/10 pt-8" />
-              {s.cadastro.itens.length > 0 && (
-                <ul className="mt-10 space-y-3 border-t border-white/10 pt-8 text-[15px] text-neutro-300">
-                  {s.cadastro.itens.map((g, i) => (
-                    <li key={`${i}-${g.titulo}`} className="flex items-start gap-3"><ShieldCheck className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />{g.titulo}</li>
-                  ))}
-                </ul>
-              )}
+              <ul className="mt-8 hidden space-y-6 lg:block">
+                {s.cadastro.itens.map((t, i) => {
+                  const Icone = ICONES_CADASTRO[i] ?? ShieldCheck;
+                  return (
+                    <li key={`${i}-${t.titulo}`} className="flex items-start gap-4">
+                      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-menta-500/40 bg-menta-500/10"><Icone className="h-5 w-5 text-menta-400" aria-hidden /></span>
+                      <span><span className="block font-semibold">{t.titulo}</span>{t.texto && <span className="mt-0.5 block text-sm text-neutro-300">{t.texto}</span>}</span>
+                    </li>
+                  );
+                })}
+              </ul>
             </div>
-            <div ref={painelRef} tabIndex={-1} className="mt-12 min-w-0 rounded-[20px] bg-card p-6 outline-none sm:p-8 lg:col-span-7 lg:mt-0 lg:p-10">
+
+            <div className="min-w-0 rounded-[18px] border border-white/10 bg-card p-5 sm:p-7">
               {etapa.tipo === "contato" ? (
                 <div className="space-y-5">
                   <p ref={confirmacaoRef} tabIndex={-1} role="status" className="flex items-center gap-2 text-[21px] font-semibold outline-none">
                     <CheckCircle2 className="h-6 w-6 shrink-0 text-menta-400" aria-hidden />Recebemos{etapa.nome ? `, ${etapa.nome}` : ""}.
                   </p>
-                  <p className="text-[17px] leading-relaxed">
-                    Pelo tamanho da sua empresa, o diagnóstico é feito numa reunião com a equipe da Wise Makers, online ou presencial.
-                  </p>
+                  <p className="text-base leading-relaxed">Pelo tamanho da sua empresa, a consultoria é feita numa reunião online com um especialista da Wise Makers.</p>
                   <div className="flex items-start gap-3 rounded-[14px] border border-white/10 p-4">
                     <MessageCircle className="mt-0.5 h-5 w-5 shrink-0 text-menta-400" aria-hidden />
-                    <p className="text-[16px] leading-relaxed">
-                      A Wise vai te chamar no WhatsApp que você informou para combinar o melhor horário. Responda por lá, por favor.
-                    </p>
+                    <p className="text-base leading-relaxed">A Wise vai te chamar no WhatsApp que você informou para combinar o melhor horário. Responda por lá, por favor.</p>
                   </div>
-                  <ol className="space-y-2 border-t border-white/10 pt-5 text-[15px] text-neutro-300">
-                    <li>1. Marcamos a reunião de diagnóstico pelo WhatsApp.</li>
-                    <li>2. Na reunião a Wise entende a empresa e cria um grupo para receber os dados.</li>
-                    <li>3. Em uma segunda reunião você recebe o plano de 3 meses e o acesso ao portal.</li>
+                  <ol className="space-y-2 border-t border-white/10 pt-5 text-sm text-neutro-300">
+                    <li>1. Marcamos a consultoria pelo WhatsApp.</li>
+                    <li>2. Na reunião, o especialista avalia o seu comercial e cria um grupo para receber os dados.</li>
+                    <li>3. Numa segunda reunião, você recebe o plano de 6 meses e o acesso à plataforma.</li>
                   </ol>
                 </div>
               ) : (
@@ -392,20 +354,20 @@ export default function LandingCliente() {
                   <div className="space-y-4 border-t border-white/10 pt-6 text-[15px] leading-snug">
                     <label className="flex items-start gap-3">
                       <Checkbox checked={f.autoriza_parceiro} onCheckedChange={(v) => set("autoriza_parceiro", v === true)} className="mt-0.5 rounded-[4px] border-white/60" />
-                      <span>Autorizo a Wise Makers a contar o andamento do meu plano para {marca?.nome ?? "o fornecedor que me enviou este link"}. <span className="text-neutro-300">(opcional)</span></span>
+                      <span>Autorizo a Wise Makers a contar o andamento do meu plano para {nomeParceiro ?? "o fornecedor que me enviou este link"}. <span className="text-neutro-300">(opcional)</span></span>
                     </label>
                     <label className="flex items-start gap-3">
                       <Checkbox checked={f.aceite_privacidade} onCheckedChange={(v) => set("aceite_privacidade", v === true)} className="mt-0.5 rounded-[4px] border-white/60"
                         aria-invalid={!!mostra("aceite")} aria-describedby={mostra("aceite") ? "aceite-erro" : undefined} />
-                      <span>Concordo com a <Link to="/parceiros/privacidade" target="_blank" className="whitespace-nowrap text-menta-300 underline underline-offset-2">política de privacidade</Link> e com o uso dos meus dados pra fazer o diagnóstico e falar comigo sobre ele.</span>
+                      <span>Concordo com a <Link to="/parceiros/privacidade" target="_blank" className="whitespace-nowrap text-menta-300 underline underline-offset-2">política de privacidade</Link> e com o uso dos meus dados para fazer a consultoria e falar comigo sobre ela.</span>
                     </label>
                     {mostra("aceite") && <p id="aceite-erro" role="alert" className="text-[14px] text-destructive">{erros.aceite}</p>}
                   </div>
 
                   {falha && <p role="alert" className="rounded-[12px] border border-destructive/40 bg-destructive/10 px-4 py-3 text-[15px]">{falha}</p>}
 
-                  <Button type="submit" size="lg" className="h-12 w-full text-base" disabled={enviando}>
-                    {enviando ? <><Loader2 className="mr-2 h-4 w-4 motion-safe:animate-spin" aria-hidden />Enviando…</> : (s.cadastro.botao || "Quero meu diagnóstico")}
+                  <Button type="submit" size="lg" className="h-12 w-full rounded-full text-base" disabled={enviando}>
+                    {enviando ? <><Loader2 className="mr-2 h-4 w-4 motion-safe:animate-spin" aria-hidden />Enviando…</> : (s.cadastro.botao || botao)}
                   </Button>
                 </form>
               )}
@@ -414,22 +376,17 @@ export default function LandingCliente() {
         </div>
       </main>
 
-      <footer ref={fimRef} className="border-t border-white/10">
-        <div className={cn(CAIXA, GRADE, "grid gap-y-10 py-16 lg:py-20")}>
-          <div className="lg:col-span-6">
-            <Logo className="h-9" />
-            <p className="mt-5 text-[17px] text-neutro-300">Estrutura e gestão comercial</p>
-          </div>
-          <div className="space-y-2 text-[15px] text-neutro-300 lg:col-span-4 lg:col-start-9">
-            <p>Wise Makers</p>
-            <p>Maringá, Paraná</p>
-            <nav aria-label="Documentos" className="pt-2">
-              <Link to="/parceiros/privacidade" className="inline-flex min-h-11 items-center underline-offset-4 transition-colors duration-150 hover:text-foreground hover:underline">Política de privacidade</Link>
-            </nav>
-          </div>
+      <footer ref={fimRef} className="relative z-[1] border-t border-white/10 pb-20 sm:pb-0">
+        <div className="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-6 text-xs text-neutro-300 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+          <p>{nomeParceiro ? `Consultoria oferecida por ${nomeParceiro} com a Wise Makers, empresa do Grupo Tríade. Maringá, Paraná.` : "Wise Makers, empresa do Grupo Tríade. Maringá, Paraná."}</p>
+          <nav className="flex flex-wrap items-center gap-x-4 gap-y-1" aria-label="Documentos">
+            <Link to="/parceiros/privacidade" className="inline-flex min-h-11 items-center hover:text-foreground">Política de privacidade</Link>
+            <BotaoPausa pausado={aurora.pausada} aoAlternar={aurora.alternar} rotulo="o fundo animado" className="-ml-3 motion-reduce:hidden" />
+          </nav>
         </div>
       </footer>
 
+      <AvisoConsentimento ativo={!!(data.pixel_meta_id || data.ga4_id)} aoAceitar={() => setMedir(true)} />
       <BarraFixa visivel={barraFixa} texto={botao} aoClicar={irParaCadastro} />
     </div>
   );

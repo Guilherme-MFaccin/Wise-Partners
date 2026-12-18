@@ -11,6 +11,11 @@ export type Marca = {
   banner_url?: string | null;
   cor_principal: string | null;
   cor_destaque?: string | null;
+  // Identidade completa na página do link do cliente (18/12/2026)
+  cor_fundo?: string | null;
+  logo_negativo_url?: string | null;
+  fonte_titulos?: string | null;
+  fonte_titulos_url?: string | null;
 };
 
 const CHAVE = "wp-marca";
@@ -116,6 +121,76 @@ export function aplicarCores(cor: string | null | undefined) {
   const el = atual ?? Object.assign(document.createElement("style"), { id: ID_ESTILO });
   if (el.textContent !== css) el.textContent = css;
   if (!atual) document.head.appendChild(el);
+}
+
+// ---------------------------------------------------------------------------
+// Identidade completa (18/12/2026), só na página do link do cliente, que é sempre escura:
+// - cor principal: destaque, como acima, com o contraste medido sobre o fundo de verdade
+// - cor de destaque: segunda cor (--m2-500), no fundo animado e em detalhes; sem ela, repete a principal
+// - cor de fundo: fundo, cartões, barras e véus ganham um tom bem escuro da cor da marca
+// - fonte dos títulos: @font-face com o arquivo do parceiro e --fonte-marca, que a página aplica nos títulos
+// ---------------------------------------------------------------------------
+const FAMILIA_MARCA = "Fonte da marca";
+const PILHA_TITULOS = 'ui-rounded, "SF Pro Rounded", -apple-system, BlinkMacSystemFont, system-ui, "Segoe UI", Roboto, sans-serif';
+
+const hslDe = (h: number, s: number, l: number) => `${h.toFixed(0)} ${s.toFixed(0)}% ${l.toFixed(0)}%`;
+
+function fundoDaMarca(cor: Rgb) {
+  const [h, s] = rgbParaHsl(cor);
+  const sat = Math.min(s, 72);
+  const tom = (l: number, sx = sat) => hslParaRgb(h, sx, l);
+  const fundo = tom(12);
+  const css = [
+    `--background: ${hslDe(h, sat, 12)};`,
+    `--card: ${hslDe(h, Math.min(sat, 55), 16)};`,
+    `--popover: ${hslDe(h, Math.min(sat, 50), 19)};`,
+    `--secondary: ${hslDe(h, Math.min(sat, 40), 23)};`,
+    `--muted: ${hslDe(h, Math.min(sat, 40), 20)};`,
+    `--accent: ${hslDe(h, Math.min(sat, 40), 23)};`,
+    `--n-900: ${canais(fundo)};`,
+    `--n-800: ${canais(tom(16, Math.min(sat, 55)))};`,
+    `--n-700: ${canais(tom(24, Math.min(sat, 40)))};`,
+    `--material-barra: ${canais(fundo)} / 0.74;`,
+  ].join(" ");
+  return { fundo, css };
+}
+
+const urlSegura = (u: string | null | undefined) => !!u && (u.startsWith("/") || /^https:\/\//.test(u)) && !/["'()\\\s]/.test(u);
+
+/** Monta o CSS da identidade do parceiro (exportado para os testes). */
+export function cssIdentidade(m: Marca | null | undefined): string {
+  if (!m) return "";
+  const principal = m.cor_principal ? hexParaRgb(m.cor_principal) : null;
+  const destaque = m.cor_destaque ? hexParaRgb(m.cor_destaque) : null;
+  const base = m.cor_fundo ? hexParaRgb(m.cor_fundo) : null;
+  const partes: string[] = [];
+  const escuro = base ? fundoDaMarca(base) : null;
+  const fundoEscuro = escuro?.fundo ?? hexParaRgb(FUNDO_ESCURO)!;
+  const dark: string[] = [];
+  if (escuro) dark.push(escuro.css);
+  if (principal) dark.push(tokens(principal, fundoEscuro));
+  const segunda = destaque ?? principal;
+  if (segunda) dark.push(`--m2-500: ${canais(ajustar(segunda, fundoEscuro, 3))};`);
+  if (principal) partes.push(`:root{${tokens(principal, hexParaRgb(FUNDO_CLARO)!)}}`);
+  if (dark.length) partes.push(`.dark{${dark.join(" ")}}`);
+  if (m.fonte_titulos && urlSegura(m.fonte_titulos_url) && /^[A-Za-z0-9 ]{1,40}$/.test(m.fonte_titulos)) {
+    partes.push(`@font-face{font-family:"${FAMILIA_MARCA}";src:url("${m.fonte_titulos_url}") format("woff2");font-weight:100 900;font-display:swap}`);
+    partes.push(`:root{--fonte-marca:"${FAMILIA_MARCA}", ${PILHA_TITULOS}}`);
+  }
+  return partes.join(" ");
+}
+
+/** Aplica a identidade do parceiro enquanto o componente está na tela e devolve o padrão da Wise ao sair. */
+export function useIdentidadeDaMarca(m: Marca | null | undefined) {
+  const css = cssIdentidade(m);
+  useEffect(() => {
+    if (typeof document === "undefined") return;
+    if (!css) return;
+    const el = document.getElementById(ID_ESTILO) ?? Object.assign(document.createElement("style"), { id: ID_ESTILO });
+    el.textContent = css;
+    if (!el.isConnected) document.head.appendChild(el);
+    return () => el.remove();
+  }, [css]);
 }
 
 /** Aplica a cor enquanto o componente está na tela e devolve o padrão ao sair. */

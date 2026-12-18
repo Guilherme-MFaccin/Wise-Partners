@@ -28,15 +28,18 @@ function imagem(caminho: string | null | undefined) {
   return `${URL_BASE}/storage/v1/object/public/logos/${caminho.split("/").map(encodeURIComponent).join("/")}`;
 }
 
-// Marca que a página e o formulário mostram: nome, logo, banner e cores do parceiro
+// Marca que a página e o formulário mostram: nome, logo, banner, cores, logo para fundo escuro e fonte dos títulos (18/12/2026)
 async function marcaDoParceiro(sb: SupabaseClient, id: string | null | undefined) {
   if (!id) return null;
   const { data: p } = await sb.from("parceiros")
-    .select("nome_fantasia, logo_caminho, banner_caminho, cor_principal, cor_destaque").eq("id", id).maybeSingle();
+    .select("nome_fantasia, logo_caminho, banner_caminho, cor_principal, cor_destaque, cor_fundo, logo_negativo_caminho, fonte_titulos, fonte_titulos_caminho")
+    .eq("id", id).maybeSingle();
   if (!p) return null;
   return {
     nome: p.nome_fantasia as string, logo_url: imagem(p.logo_caminho), banner_url: imagem(p.banner_caminho),
     cor_principal: (p.cor_principal as string | null) ?? null, cor_destaque: (p.cor_destaque as string | null) ?? null,
+    cor_fundo: (p.cor_fundo as string | null) ?? null, logo_negativo_url: imagem(p.logo_negativo_caminho),
+    fonte_titulos: (p.fonte_titulos as string | null) ?? null, fonte_titulos_url: imagem(p.fonte_titulos_caminho),
   };
 }
 

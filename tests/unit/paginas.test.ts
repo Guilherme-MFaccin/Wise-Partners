@@ -20,10 +20,10 @@ describe("paginas", () => {
     expect(compactarConteudo(PADRAO_CLIENTE, PADRAO_CLIENTE)).toEqual({});
     const editado = structuredClone(PADRAO_CLIENTE);
     editado.secoes.topo.titulo = "Outro título";
-    editado.secoes.equipe.visivel = false;
-    editado.secoes.comparacao.itens = [{ titulo: "Linha única", texto: "" }];
+    editado.secoes.evento.visivel = false;
+    editado.secoes.gratis.itens = [{ titulo: "Linha única", texto: "" }];
     const salvo = compactarConteudo(PADRAO_CLIENTE, editado);
-    expect(salvo).toEqual({ secoes: { topo: { titulo: "Outro título" }, equipe: { visivel: false }, comparacao: { itens: [{ titulo: "Linha única", texto: "" }] } } });
+    expect(salvo).toEqual({ secoes: { topo: { titulo: "Outro título" }, evento: { visivel: false }, gratis: { itens: [{ titulo: "Linha única", texto: "" }] } } });
     expect(montarConteudo(PADRAO_CLIENTE, salvo)).toEqual(editado);
   });
 

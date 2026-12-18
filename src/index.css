@@ -211,7 +211,7 @@
   }
   .aurora > span:nth-child(1) { left: -20vmax; top: -30vmax; }
   .aurora > span:nth-child(2) { right: -25vmax; top: -10vmax; animation-duration: 46s; animation-delay: -12s;
-    background: radial-gradient(closest-side, rgb(var(--m-500, 0 225 147) / 0.14), transparent 70%); }
+    background: radial-gradient(closest-side, rgb(var(--m2-500, var(--m-500, 0 225 147)) / 0.16), transparent 70%); }
   .aurora > span:nth-child(3) { left: 20vw; top: 10vh; width: 50vmax; height: 50vmax; animation-duration: 54s; animation-delay: -24s;
     background: radial-gradient(closest-side, rgb(var(--m-300) / 0.12), transparent 70%); }
   .aurora[data-pausado="true"] > span { animation-play-state: paused; }
@@ -273,6 +273,9 @@
   .cartao-virar:hover .frente { opacity: 0; }
 }
 @media (prefers-reduced-transparency: reduce) { .aurora { display: none; } }
+
+/* Página do link do cliente com a fonte do parceiro (src/lib/marca.ts): fora das camadas para valer acima de font-display */
+.identidade-marca :is(h1, h2, h3, .font-display) { font-family: var(--fonte-marca); }
 
 @media print {
   body { background: #fff; color: #000; }
