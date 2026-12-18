@@ -581,6 +581,9 @@ export function textoDaResposta(c: Campo, x: Resposta | undefined, cfg?: Questio
   const v = x.v;
   const rot = (k: string) => (k === "outro" ? x.outro || "Outro" : c.opcoes?.find((o) => o.v === k)?.r ?? (cfg ? cfg.dores.find((d) => d.v === k)?.r : undefined) ?? k);
   if (v === "nao_sei") return "Não sei";
+  // Respostas antigas (migradas do formulário anterior) podem trazer texto onde o formato pede lista.
+  const listas = ["multipla", "ordem", "meses", "produtos", "time"];
+  if (listas.includes(c.formato) && !Array.isArray(v)) return typeof v === "object" ? JSON.stringify(v) : rot(String(v));
   switch (c.formato) {
     case "dinheiro": return typeof v === "number" ? brl(v) : String(v);
     case "numero": return `${v}${c.unidade ? " " + c.unidade : ""}`;

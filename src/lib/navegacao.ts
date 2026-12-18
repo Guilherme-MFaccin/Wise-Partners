@@ -42,6 +42,7 @@ export const SECOES_INTERNAS: SecaoNav[] = [
       // 07/12/2026: os termos de serviço no lugar da minuta do contrato; quem aceitou e o link público
       { to: "/app/contrato", rotulo: "Termos de serviço", papeis: GESTAO },
       { to: "/app/candidatos/campanhas", rotulo: "Campanhas", papeis: GESTAO },
+      { to: "/app/candidatos/formulario", rotulo: "Formulário", papeis: GESTAO },
     ],
   },
   {

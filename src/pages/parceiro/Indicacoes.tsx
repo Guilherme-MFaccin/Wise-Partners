@@ -13,6 +13,7 @@ import { Cabecalho } from "@/components/comum/Cabecalho";
 import { Carregando, ErroCarga, Vazio } from "@/components/comum/Estados";
 import { SeloEstado } from "@/components/comum/Selos";
 import { NovaIndicacaoDialog } from "@/components/portal/NovaIndicacaoDialog";
+import { ClientesDoLink } from "@/components/portal/ClientesDoLink";
 import { AtualizarIndicacaoDialog, type IndicacaoRecebida } from "@/components/portal/AtualizarIndicacaoDialog";
 
 type Indicacao = {
@@ -49,14 +50,16 @@ export default function Indicacoes() {
 
   return (
     <div>
-      <Cabecalho titulo="Indicações" descricao="Clientes que vocês indicaram ao grupo e clientes que o grupo indicou a vocês."
+      <Cabecalho titulo="Indicações" descricao="Em que pé estão os clientes que vocês indicaram, os que o grupo indicou a vocês e os que vieram pelo seu link?"
         acoes={<Button onClick={() => setNova(true)}><Plus /> Nova indicação</Button>} />
       {q.isLoading ? <Carregando /> : q.error ? <ErroCarga erro={q.error} /> : (
         <Tabs defaultValue="feitas">
           <TabsList className="mb-4 h-auto flex-wrap justify-start">
             <TabsTrigger value="feitas">Feitas ({feitas.length})</TabsTrigger>
             <TabsTrigger value="recebidas">Recebidas ({recebidas.length})</TabsTrigger>
+            <TabsTrigger value="link">Pelo seu link</TabsTrigger>
           </TabsList>
+          <TabsContent value="link"><ClientesDoLink /></TabsContent>
           <TabsContent value="feitas">
             {feitas.length === 0 ? <Vazio titulo="Nenhuma indicação feita">Use "Nova indicação" para indicar um cliente à Wise Makers, à Tríade ou à Swallow.</Vazio> : (
               <ul className="grid gap-3">

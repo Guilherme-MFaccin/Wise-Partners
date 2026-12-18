@@ -3,7 +3,7 @@
 import { describe, expect, it } from "vitest";
 import config from "../../supabase/questionarios/v2.json";
 import {
-  faturamentoMensal, frasesRespondidas, metaEscada, planoPorRegras360, retrato, tresPontos, vendedores,
+  exportarRoteiro, faturamentoMensal, frasesRespondidas, metaEscada, planoPorRegras360, retrato, tresPontos, vendedores,
   type Questionario, type Respostas,
 } from "@shared/diagnostico360";
 
@@ -84,5 +84,16 @@ describe("3 pontos e plano por regras", () => {
     expect(texto).not.toMatch(/[\u2013\u2014]/);
     expect(plano.tres_pontos).toHaveLength(3);
     expect(plano.meta_escada?.base_mensal).toBe(180000);
+  });
+});
+
+describe("exportação no formato do roteiro", () => {
+  it("aceita respostas antigas com texto onde o formato pede lista", () => {
+    const r: Respostas = { g5: { v: "nenhuma" }, g12: { v: "Só treinamentos pontuais de produto" }, e2_fat: { v: 180000, o: "informado" } };
+    const texto = exportarRoteiro(cfg, r, { empresa: "Ferragens Teste", parceiro: "Parceiro Teste", faixa: null });
+    expect(texto).toContain("Empresa: Ferragens Teste");
+    expect(texto).toContain("Só treinamentos pontuais de produto");
+    expect(texto).toContain("Matriz 5x5");
+    expect(texto).not.toMatch(/[\u2013\u2014]/);
   });
 });

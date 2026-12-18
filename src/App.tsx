@@ -35,6 +35,7 @@ const ModeloProcessos = lazy(() => import("@/pages/app/ModeloProcessos"));
 const Tarefas = lazy(() => import("@/pages/app/Tarefas"));
 const Campanhas = lazy(() => import("@/pages/app/candidatos/Campanhas"));
 const FunilEntrada = lazy(() => import("@/pages/app/candidatos/Funil"));
+const FormularioWise = lazy(() => import("@/pages/app/candidatos/Formulario"));
 const Resultados = lazy(() => import("@/pages/app/Resultados"));
 const ContratoPadrao = lazy(() => import("@/pages/app/ContratoPadrao"));
 const TermosServico = lazy(() => import("@/pages/app/TermosServico"));
@@ -168,6 +169,7 @@ export default function App() {
                   <Route path="candidatos" element={<Navigate to="/app/candidatos/funil" replace />} />
                   <Route path="candidatos/campanhas" element={<Campanhas />} />
                   <Route path="candidatos/funil" element={<FunilEntrada />} />
+                  <Route path="candidatos/formulario" element={<FormularioWise />} />
                   <Route path="candidatos/origens" element={<Navigate to="/app/candidatos/campanhas" replace />} />
                   <Route path="diagnosticos" element={<Navigate to="/app/oportunidades/wise" replace />} />
                   <Route path="programa/paginas" element={<Navigate to="/app/candidatos/campanhas" replace />} />
