@@ -1,11 +1,12 @@
-import { useEffect, useId, useState, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import * as TabsPrimitive from "@radix-ui/react-tabs";
-import { ArrowUpRight, BadgePercent, HandCoins, MessageCircle, Pause, Play, Repeat, ShieldCheck, Sparkles, Timer } from "lucide-react";
+import { ArrowUpRight, BadgePercent, ChevronDown, ChevronLeft, ChevronRight, HandCoins, MessageCircle, Pause, Play, Repeat, ShieldCheck, Sparkles, Timer } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
-import { DEPOIMENTOS, type Depoimento } from "@/components/landing/Blocos";
+import { DEPOIMENTOS_PARCEIROS, type Depoimento } from "@/components/landing/Blocos";
 import { rotuloArea } from "@/lib/areasCategoria";
 import type { EmpresaGrupo, ResumoComunidade } from "@/lib/landing";
-import { percentualCase, reais, type Item, type ResumoCases, type Valores } from "@/lib/paginas";
+import { reais, type Item, type Valores } from "@/lib/paginas";
 import { cn } from "@/lib/utils";
 
 // Seções da página /parceiros (17/12/2026), desenhadas a partir das 33 respostas do formulário de decisões.
@@ -172,10 +173,10 @@ function Passos({ itens }: { itens: Item[] }) {
 
 const ABA = "relative min-h-11 rounded-full px-4 text-sm font-medium text-neutro-300 transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring data-[state=active]:bg-white/[0.12] data-[state=active]:text-foreground";
 
-export function DoisCaminhos({ parceiro, grupo }: { parceiro: Item[]; grupo: Item[] }) {
+export function DoisCaminhos({ parceiro, grupo, aba, aoMudar }: { parceiro: Item[]; grupo: Item[]; aba?: string; aoMudar?: (v: string) => void }) {
   if (!grupo.length) return <div className="mt-12"><Passos itens={parceiro} /></div>;
   return (
-    <TabsPrimitive.Root defaultValue="parceiro" className="mt-10">
+    <TabsPrimitive.Root {...(aba ? { value: aba, onValueChange: aoMudar } : { defaultValue: "parceiro" })} className="mt-10">
       <TabsPrimitive.List aria-label="Escolha o seu caminho" className="inline-flex rounded-full border border-white/10 bg-white/[0.04] p-1">
         <TabsPrimitive.Trigger value="parceiro" className={ABA}>Quero ser parceiro</TabsPrimitive.Trigger>
         <TabsPrimitive.Trigger value="grupo" className={ABA}>Sou cliente do grupo</TabsPrimitive.Trigger>
@@ -189,14 +190,14 @@ export function DoisCaminhos({ parceiro, grupo }: { parceiro: Item[]; grupo: Ite
 // ---------------------------------------------------------------------------
 // Benefícios: três blocos com foto em preto e branco bem apagada, que some para o lado do texto
 // ---------------------------------------------------------------------------
-function Conversa() {
+function Conversa({ total }: { total: string }) {
   return (
     <div className="space-y-3 rounded-[18px] border border-white/10 bg-background/70 p-5" aria-hidden>
       <p className="flex items-center gap-2 text-xs text-neutro-300"><MessageCircle className="h-3.5 w-3.5" />WhatsApp</p>
       <p className="w-fit max-w-[85%] rounded-[14px] rounded-bl-[4px] bg-white/[0.08] px-4 py-2.5 text-sm">Gostei da proposta, mas o outro tá mais barato. Consegue um desconto?</p>
       <p className="ml-auto max-w-[85%] rounded-[14px] rounded-br-[4px] border border-white/10 px-4 py-2.5 text-sm text-neutro-300 line-through decoration-neutro-500">Vou ver o que consigo fazer no preço.</p>
       <p className="ml-auto max-w-[85%] rounded-[14px] rounded-br-[4px] border border-menta-500/40 bg-menta-500/10 px-4 py-2.5 text-sm">
-        Melhor: fechando com a gente, o seu time ganha um diagnóstico comercial da Wise Makers e a direção para 6 meses. Sem custo.
+        Melhor: fechando com a gente, você ganha uma consultoria comercial da Wise Makers, nossa parceira, que já estruturou o comercial de mais de 225 empresas. Vale {total} e sai sem custo pra você.
       </p>
     </div>
   );
@@ -219,12 +220,12 @@ function Ganho() {
 
 const ICONES_BENEFICIO = [Repeat, Sparkles, BadgePercent];
 
-export function Beneficios({ itens, fotos }: { itens: Item[]; fotos: string[] }) {
+export function Beneficios({ itens, fotos, total }: { itens: Item[]; fotos: string[]; total: string }) {
   return (
     <div className="mt-12 space-y-6">
       {itens.map((b, i) => {
         const Icone = ICONES_BENEFICIO[i] ?? Sparkles;
-        const visual = i === 1 ? <Conversa /> : i === 2 ? <Ganho /> : null;
+        const visual = i === 1 ? <Conversa total={total} /> : i === 2 ? <Ganho /> : null;
         const direita = i % 2 === 1; // a foto fica do lado oposto ao texto
         return (
           <article key={`${i}-${b.titulo}`} className="revelar relative isolate overflow-hidden rounded-[24px] border border-white/10 bg-card/60">
@@ -256,8 +257,8 @@ export function Beneficios({ itens, fotos }: { itens: Item[]; fotos: string[] })
 // ---------------------------------------------------------------------------
 function Recibo({ valores, frase }: { valores: Valores; frase?: string }) {
   const linhas = [
-    { titulo: "Reunião de diagnóstico e direção para 6 meses", valor: valores.diagnostico },
-    { titulo: "Wise Hub, o portal da Wise", valor: valores.hub },
+    { titulo: "Consultoria com especialista e plano de 6 meses", valor: valores.diagnostico },
+    { titulo: "Plataforma com o plano, aulas e ferramentas", valor: valores.hub },
   ];
   return (
     <figure className="rounded-[18px] border border-white/10 bg-background/80 p-6">
@@ -312,7 +313,7 @@ export function Incluido({ cliente, parceiro, valores, frase }: { cliente: Item[
     <TabsPrimitive.Root defaultValue="cliente" className="mt-10">
       <TabsPrimitive.List aria-label="O que cada um recebe" className="flex gap-3">
         {aba("cliente", "Seu cliente recebe", `Vale ${reais(valores.total)}, sem custo`, FOTOS_ABAS.cliente)}
-        {aba("parceiro", "Você recebe", "Link, Wise Hub e comissão", FOTOS_ABAS.parceiro)}
+        {aba("parceiro", "Você recebe", "Afiliação, treinamento e comissão", FOTOS_ABAS.parceiro)}
       </TabsPrimitive.List>
       <TabsPrimitive.Content value="cliente" className="mt-8 focus-visible:outline-none">
         <div className="grid gap-8 lg:grid-cols-[1.35fr_1fr] lg:items-start">
@@ -328,17 +329,17 @@ export function Incluido({ cliente, parceiro, valores, frase }: { cliente: Item[
 }
 
 // ---------------------------------------------------------------------------
-// Jornada paga: o diagnóstico gratuito abre dois caminhos; em cada plano, o preço e quanto o parceiro recebe
+// Jornada paga: a consultoria gratuita abre dois caminhos; em cada plano, o preço e quanto o parceiro recebe
 // ---------------------------------------------------------------------------
 export function JornadaPaga({ itens, valores, nota }: { itens: Item[]; valores: Valores; nota?: string }) {
   return (
     <div className="mt-12">
       <div className="revelar mx-auto flex w-fit max-w-full flex-wrap items-center gap-x-4 gap-y-1 rounded-full border border-dashed border-menta-500/60 bg-background/80 px-5 py-3">
-        <span className="font-semibold">Diagnóstico gratuito</span>
+        <span className="font-semibold">Consultoria de estruturação</span>
         <span className="text-sm text-neutro-300">vale <span className="tabular-nums line-through decoration-neutro-500">{reais(valores.total)}</span></span>
         <span className="font-display text-lg font-extrabold tabular-nums text-menta-400">R$&nbsp;0</span>
       </div>
-      {/* Bifurcação: uma linha desce do diagnóstico e se abre para os dois formatos */}
+      {/* Bifurcação: uma linha desce da consultoria e se abre para os dois formatos */}
       <div className="relative mx-auto hidden h-10 max-w-[calc(50%+2rem)] md:block" aria-hidden>
         <span className="absolute left-1/2 top-0 h-5 w-px bg-menta-500/50" />
         <span className="absolute inset-x-0 top-5 h-px bg-menta-500/50" />
@@ -374,52 +375,31 @@ export function JornadaPaga({ itens, valores, nota }: { itens: Item[]; valores: 
 }
 
 // ---------------------------------------------------------------------------
-// Resultados: faixa de vídeos verticais pequenos, com o número grande embaixo; cases sem vídeo levam o logo
+// Resultados: faixa de vídeos verticais pequenos, com o número grande embaixo. Só cases com vídeo.
 // ---------------------------------------------------------------------------
-const LOGO_CASE: Record<string, number> = { fusion: 6, powerfit: 9, nicopel: 2 };
-const normal = (s: string) => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/grupo\s+/, "").trim();
-const logoDoCase = (empresa: string) => {
-  const k = Object.keys(LOGO_CASE).find((x) => normal(empresa).includes(x));
-  return k ? `/landing/cliente-${String(LOGO_CASE[k]).padStart(2, "0")}.webp` : null;
-};
-
-type Peca = { empresa: string; numero: string; legenda: string; video?: Depoimento };
-
-export function FaixaResultados({ cases }: { cases: ResumoCases }) {
+export function FaixaResultados() {
   const [aberto, setAberto] = useState<Depoimento | null>(null);
-  const pecas: Peca[] = DEPOIMENTOS.map((d) => ({ empresa: d.empresa, numero: d.numero, legenda: d.legenda, video: d }));
-  for (const c of cases.itens) {
-    const ja = pecas.some((p) => normal(p.empresa).includes(normal(c.empresa).split(" ")[0]) || normal(c.empresa).includes(normal(p.empresa).split(" ")[0]));
-    if (!ja) pecas.push({ empresa: c.empresa, numero: percentualCase(Number(c.crescimento)), legenda: `de faturamento, ${c.periodo}` });
-  }
+  const pecas = DEPOIMENTOS_PARCEIROS;
   return (
     <>
-      <ul className="revelar-grupo -mx-4 mt-10 flex snap-x snap-mandatory scroll-px-4 gap-4 overflow-x-auto px-4 pb-4 sm:-mx-6 sm:scroll-px-6 sm:px-6 lg:mx-0 lg:grid lg:grid-cols-6 lg:overflow-visible lg:px-0">
-        {pecas.map((p, i) => {
-          const logo = logoDoCase(p.empresa);
-          return (
-            <li key={p.empresa} className="w-[44vw] max-w-[200px] shrink-0 snap-start lg:w-auto lg:max-w-none" style={{ ["--i" as string]: i }}>
-              {p.video ? (
-                <button type="button" onClick={() => setAberto(p.video!)} className="group relative block aspect-[9/16] w-full overflow-hidden rounded-[18px] border border-white/10 bg-neutro-1000 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-                  <img src={p.video.capa} alt="" width={360} height={640} loading="lazy" decoding="async" className="h-full w-full object-cover object-[50%_25%] transition-transform duration-300 ease-out group-hover:scale-[1.03] motion-reduce:transition-none" />
-                  <span className="absolute inset-0 bg-gradient-to-t from-neutro-1000/70 via-transparent to-transparent" aria-hidden />
-                  <span className="absolute left-1/2 top-1/2 flex h-12 w-12 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-puro text-neutro-1000 shadow-lg" aria-hidden>
-                    <Play className="ml-0.5 h-5 w-5 fill-current" />
-                  </span>
-                  <span className="sr-only">Assistir ao depoimento {p.video.caso?.nome ?? "da " + p.empresa}</span>
-                </button>
-              ) : (
-                <div className="relative flex aspect-[9/16] w-full items-center justify-center overflow-hidden rounded-[18px] border border-white/10 bg-card">
-                  {logo ? <img src={logo} alt="" width={424} height={424} loading="lazy" decoding="async" className="w-2/3 rounded-[14px]" />
-                    : <span className="px-3 text-center font-display text-xl font-bold leading-tight text-neutro-300" aria-hidden>{p.empresa}</span>}
-                </div>
-              )}
-              <p className="mt-3 font-display text-[30px] font-extrabold leading-none tabular-nums text-menta-400">{p.numero}</p>
-              <h3 className="mt-1.5 text-sm font-semibold leading-snug">{p.empresa}</h3>
-              <p className="text-xs text-neutro-300">{p.legenda}</p>
-            </li>
-          );
-        })}
+      <ul className="revelar-grupo -mx-4 mt-10 flex snap-x snap-mandatory scroll-px-4 gap-4 overflow-x-auto px-4 pb-4 sm:-mx-6 sm:scroll-px-6 sm:px-6 lg:mx-0 lg:grid lg:grid-cols-7 lg:overflow-visible lg:px-0">
+        {pecas.map((p, i) => (
+          <li key={p.video} className="w-[44vw] max-w-[200px] shrink-0 snap-start lg:w-auto lg:max-w-none" style={{ ["--i" as string]: i }}>
+            <button type="button" onClick={() => setAberto(p)} className="group relative block aspect-[9/16] w-full overflow-hidden rounded-[18px] border border-white/10 bg-neutro-1000 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+              <img src={p.capa} alt="" width={360} height={640} loading="lazy" decoding="async" className="h-full w-full object-cover object-[50%_25%] transition-transform duration-300 ease-out group-hover:scale-[1.03] motion-reduce:transition-none" />
+              <span className="absolute inset-0 bg-gradient-to-t from-neutro-1000/70 via-transparent to-transparent" aria-hidden />
+              <span className="absolute left-1/2 top-1/2 flex h-12 w-12 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-puro text-neutro-1000 shadow-lg" aria-hidden>
+                <Play className="ml-0.5 h-5 w-5 fill-current" />
+              </span>
+              <span className="sr-only">Assistir ao depoimento {p.caso?.nome ?? "da " + p.empresa}</span>
+            </button>
+            {p.numero
+              ? <p className="mt-3 font-display text-[30px] font-extrabold leading-none tabular-nums text-menta-400">{p.numero}</p>
+              : <p className="mt-3 flex h-[30px] items-end text-base font-semibold leading-none text-menta-400" aria-hidden>Assista</p>}
+            <h3 className="mt-1.5 text-sm font-semibold leading-snug">{p.empresa}</h3>
+            <p className="text-xs text-neutro-300">{p.legenda}</p>
+          </li>
+        ))}
       </ul>
       <Dialog open={!!aberto} onOpenChange={(v) => !v && setAberto(null)}>
         <DialogContent className="w-[min(420px,calc(100vw-2rem))] max-w-none gap-0 overflow-hidden rounded-[18px] border-white/10 bg-neutro-1000 p-0">
@@ -479,54 +459,131 @@ export function CartoesGrupo({ empresas }: { empresas: EmpresaGrupo[] }) {
 }
 
 // ---------------------------------------------------------------------------
-// Catálogo: enquanto nenhuma empresa autorizou a marca, mostra as áreas e quantas empresas há em cada uma.
-// Com marcas autorizadas, vira um mosaico de logos com filtro por área.
+// Comunidade (18/12/2026): cada área é um bloco que abre e fecha, com as categorias (as vazias tracejadas, para quem quiser
+// ser a primeira) e um carrossel com o logo e o nome de cada empresa. As três maiores áreas começam abertas.
 // ---------------------------------------------------------------------------
-export function CatalogoAreas({ resumo, nota }: { resumo: ResumoComunidade | null | undefined; nota?: string }) {
-  const [area, setArea] = useState<string | null>(null);
-  const areas = resumo?.areas ?? [];
-  const marcas = resumo?.marcas ?? [];
-  const total = areas.reduce((s, a) => s + a.empresas, 0);
-  const visiveis = marcas.filter((m) => !area || m.area === area);
-  if (!areas.length) {
-    return <p className="mt-10 rounded-[18px] border border-white/10 bg-card px-5 py-4 text-sm text-neutro-300">O catálogo está começando: as primeiras empresas estão em validação pela Wise.</p>;
+const CONTATO_CATEGORIA = `https://wa.me/5544998588389?text=${encodeURIComponent("Olá! Quero que a minha empresa seja a primeira da categoria dela na comunidade Wise Partners.")}`;
+const iniciais = (nome: string) => nome.split(/\s+/).filter((p) => /^[\p{L}\d]/u.test(p)).slice(0, 2).map((p) => p[0]).join("").toUpperCase();
+
+function CarrosselEmpresas({ empresas, rotulo }: { empresas: NonNullable<ResumoComunidade["empresas"]>; rotulo: string }) {
+  const lista = useRef<HTMLUListElement>(null);
+  // As setas só aparecem quando a fileira não cabe inteira
+  const [transborda, setTransborda] = useState(false);
+  useEffect(() => {
+    const el = lista.current;
+    if (!el) return;
+    const medir = () => setTransborda(el.scrollWidth > el.clientWidth + 1);
+    medir();
+    const ro = new ResizeObserver(medir);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [empresas.length]);
+  const passo = (dir: number) => {
+    const el = lista.current;
+    if (!el) return;
+    const reduzir = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    el.scrollBy({ left: dir * el.clientWidth * 0.8, behavior: reduzir ? "auto" : "smooth" });
+  };
+  return (
+    <div className="relative">
+      <ul ref={lista} aria-label={`Empresas de ${rotulo}`} className="-mx-4 flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 pb-2 sm:mx-0 sm:scroll-px-0 sm:px-0">
+        {empresas.map((e) => (
+          <li key={e.nome} className="flex w-[132px] shrink-0 snap-start flex-col items-center rounded-[18px] border border-white/10 bg-background/60 p-3 text-center">
+            <span className="flex h-[72px] w-[72px] items-center justify-center overflow-hidden rounded-[14px] bg-puro">
+              {e.logo ? <img src={e.logo} alt="" width={72} height={72} loading="lazy" decoding="async" className="h-full w-full object-contain p-1.5" />
+                : <span className="font-display text-xl font-bold text-neutro-1000" aria-hidden>{iniciais(e.nome)}</span>}
+            </span>
+            <span className="mt-3 line-clamp-2 text-sm font-semibold leading-snug">{e.nome}</span>
+            <span className="mt-0.5 line-clamp-1 text-xs text-neutro-300">{e.categoria}</span>
+          </li>
+        ))}
+      </ul>
+      {transborda && (
+        <div className="mt-3 hidden justify-end gap-2 sm:flex">
+          <button type="button" onClick={() => passo(-1)} aria-label={`Ver empresas anteriores de ${rotulo}`}
+            className="flex h-10 w-10 items-center justify-center rounded-full border border-white/15 text-neutro-100 transition-colors hover:border-white/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+            <ChevronLeft className="h-4 w-4" aria-hidden />
+          </button>
+          <button type="button" onClick={() => passo(1)} aria-label={`Ver mais empresas de ${rotulo}`}
+            className="flex h-10 w-10 items-center justify-center rounded-full border border-white/15 text-neutro-100 transition-colors hover:border-white/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+            <ChevronRight className="h-4 w-4" aria-hidden />
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+export function ComunidadeEmpresas({ resumo, nota, aoFazerParte }: { resumo: ResumoComunidade | null | undefined; nota?: string; aoFazerParte: () => void }) {
+  const empresas = resumo?.empresas ?? [];
+  const categorias = resumo?.categorias_area ?? [];
+  const ids = Array.from(new Set([...empresas.map((e) => e.area), ...categorias.map((c) => c.area)]));
+  const areas = ids
+    .map((id) => ({ id, empresas: empresas.filter((e) => e.area === id), categorias: categorias.filter((c) => c.area === id) }))
+    .filter((a) => a.id !== "outros" || a.empresas.length > 0)
+    .sort((a, b) => b.empresas.length - a.empresas.length || rotuloArea(a.id).localeCompare(rotuloArea(b.id)));
+
+  if (!resumo) {
+    return <div className="mt-10 space-y-3" aria-hidden>{[0, 1, 2].map((i) => <div key={i} className="h-16 animate-pulse rounded-[18px] bg-white/[0.06] motion-reduce:animate-none" />)}</div>;
+  }
+  if (!empresas.length) {
+    return <p className="mt-10 rounded-[18px] border border-white/10 bg-card px-5 py-4 text-sm text-neutro-300">A comunidade está começando: as primeiras empresas estão em validação pela Wise.</p>;
   }
   return (
     <div className="mt-10">
-      {marcas.length > 0 ? (
-        <>
-          <div className="flex flex-wrap gap-2" role="group" aria-label="Filtrar por área">
-            {[{ area: null as string | null, rotulo: "Todas" }, ...areas.map((a) => ({ area: a.area as string | null, rotulo: rotuloArea(a.area) }))].map((a) => (
-              <button key={a.rotulo} type="button" aria-pressed={area === a.area} onClick={() => setArea(a.area)}
-                className="min-h-11 rounded-full border border-white/10 px-4 text-sm text-neutro-100 transition-colors hover:border-white/25 aria-pressed:border-menta-500/60 aria-pressed:bg-menta-500/10 aria-pressed:text-foreground">
-                {a.rotulo}
-              </button>
-            ))}
-          </div>
-          <p role="status" className="mt-4 text-sm text-neutro-300">{visiveis.length} {visiveis.length === 1 ? "empresa" : "empresas"}</p>
-          <ul className="mt-4 grid grid-cols-3 gap-3 sm:grid-cols-4 lg:grid-cols-6">
-            {visiveis.map((m) => (
-              <li key={m.nome} className="flex aspect-square items-center justify-center rounded-[18px] border border-white/10 bg-card p-4">
-                <img src={m.logo} alt={m.nome} loading="lazy" decoding="async" className="max-h-full w-auto rounded-[10px]" />
-              </li>
-            ))}
-          </ul>
-        </>
-      ) : (
-        <>
-          <p className="text-sm text-neutro-300"><span className="font-display text-[28px] font-bold tabular-nums text-foreground">{total}</span> empresas no catálogo, em {areas.length} áreas</p>
-          <ul className="revelar-grupo mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-            {areas.map((a, i) => (
-              <li key={a.area} style={{ ["--i" as string]: i }} className="relative isolate min-h-[112px] overflow-hidden rounded-[18px] border border-white/10 bg-card p-4">
-                <img src={`/comunidade/_areas/${a.area}.jpg`} alt="" loading="lazy" decoding="async" width={1200} height={400} className="absolute inset-0 -z-10 h-full w-full object-cover opacity-20 grayscale" />
-                <span className="absolute inset-0 -z-10 bg-gradient-to-t from-card via-card/80 to-card/30" aria-hidden />
-                <span className="block font-display text-[32px] font-bold leading-none tabular-nums">{a.empresas}</span>
-                <span className="mt-2 block text-sm text-neutro-100">{rotuloArea(a.area)}</span>
-              </li>
-            ))}
-          </ul>
-        </>
-      )}
+      <p className="text-sm text-neutro-300">
+        <span className="font-display text-[28px] font-bold tabular-nums text-foreground">{empresas.length}</span> empresas em {areas.filter((a) => a.empresas.length).length} áreas
+      </p>
+      <ul className="mt-5 space-y-3">
+        {areas.map((a, i) => {
+          const rotulo = rotuloArea(a.id);
+          return (
+            <li key={a.id}>
+              <details open={i < 3} className="group rounded-[18px] border border-white/10 bg-card open:border-white/15">
+                <summary className="flex min-h-[64px] cursor-pointer list-none items-center gap-4 rounded-[18px] px-4 py-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:px-5 [&::-webkit-details-marker]:hidden">
+                  <span className="min-w-0 flex-1">
+                    <span className="block font-semibold">{rotulo}</span>
+                    <span className="mt-0.5 block truncate text-xs text-neutro-300">{a.categorias.map((c) => c.categoria).join(", ")}</span>
+                  </span>
+                  <span className="shrink-0 text-sm tabular-nums text-neutro-100">
+                    {a.empresas.length ? `${a.empresas.length} ${a.empresas.length === 1 ? "empresa" : "empresas"}` : "Nenhuma ainda"}
+                  </span>
+                  <ChevronDown className="h-4 w-4 shrink-0 text-neutro-300 transition-transform duration-200 group-open:rotate-180 motion-reduce:transition-none" aria-hidden />
+                </summary>
+                <div className="border-t border-white/10 px-4 pb-5 pt-4 sm:px-5">
+                  {a.categorias.length > 0 && (
+                    <ul aria-label={`Categorias de ${rotulo}`} className="mb-4 flex flex-wrap gap-2">
+                      {a.categorias.map((c) => (
+                        <li key={c.categoria} className={cn("rounded-full border px-3 py-1 text-xs",
+                          c.empresas ? "border-white/15 text-neutro-100" : "border-dashed border-menta-500/50 text-neutro-300")}>
+                          {c.categoria}{" "}
+                          <span className="tabular-nums text-neutro-300">{c.empresas ? c.empresas : "vaga aberta"}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                  {a.empresas.length > 0
+                    ? <CarrosselEmpresas empresas={a.empresas} rotulo={rotulo} />
+                    : <p className="text-sm text-neutro-300">Nenhuma empresa nesta área ainda. A sua pode ser a primeira.</p>}
+                </div>
+              </details>
+            </li>
+          );
+        })}
+      </ul>
+      <div className="mt-8 grid gap-4 rounded-[24px] border border-white/10 bg-card p-6 sm:grid-cols-[1fr_auto] sm:items-center sm:p-8">
+        <div>
+          <p className="font-display text-2xl font-bold leading-tight">Venha fazer parte também.</p>
+          <p className="mt-2 text-sm text-neutro-300">
+            Sua categoria não está aqui ou ainda tem vaga aberta?{" "}
+            <a href={CONTATO_CATEGORIA} target="_blank" rel="noopener noreferrer"
+              className="rounded-sm font-medium text-neutro-100 underline decoration-white/30 underline-offset-4 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+              Entre em contato para ser a primeira dela<span className="sr-only"> (abre o WhatsApp)</span>
+            </a>.
+          </p>
+        </div>
+        <Button size="lg" onClick={aoFazerParte} className="h-12 self-start rounded-full px-7 text-base sm:self-auto">Quero fazer parte</Button>
+      </div>
       {nota && <p className="mt-6 flex items-start gap-2 text-sm text-neutro-300"><ShieldCheck className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />{nota}</p>}
     </div>
   );

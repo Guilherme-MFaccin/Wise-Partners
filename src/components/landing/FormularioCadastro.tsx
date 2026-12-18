@@ -192,16 +192,16 @@ export function FormularioCadastro({ empresasGrupo, categorias, botao, aoEnviado
         <p className="flex items-center gap-2 text-base font-semibold"><CheckCircle2 className="h-5 w-5 text-menta-400" aria-hidden />Cadastro recebido.</p>
         <p className="text-neutro-100">
           A equipe da Wise confere o cadastro e fala com você pelo WhatsApp {pronto.whatsapp} em até 24 horas úteis.
-          {pronto.perfil === "cliente_grupo" ? " Confirmado o vínculo com o grupo, o acesso chega pelo mesmo WhatsApp."
-            : pronto.perfil === "parceiro" ? " Para ser parceiro, antes vem uma conversa de entrada de 45 minutos." : " Depois da conferência, o acesso chega pelo mesmo WhatsApp."}
+          {pronto.perfil === "cliente_grupo" ? " O login e a senha vêm do seu contato na empresa do grupo: avise quem já te atende."
+            : pronto.perfil === "parceiro" ? " Para ser parceiro, antes vem o plano de oferta para a sua base, de 45 minutos com um especialista." : " Depois da conferência, o acesso chega pelo mesmo WhatsApp."}
         </p>
       </div>
     );
   }
 
   const destinos = [
-    f.cliente === "sim" && "A Wise confirma que a sua empresa é cliente do grupo e manda o acesso pelo WhatsApp. A primeira tela é a Comunidade, com as condições especiais.",
-    querParceria && "A equipe da Wise fala com você pelo WhatsApp para marcar a conversa de entrada no programa de parceiros.",
+    f.cliente === "sim" && "Cliente do grupo recebe o login e a senha do seu contato na empresa do grupo. A primeira tela é a Comunidade, com as condições especiais.",
+    querParceria && "A equipe da Wise fala com você pelo WhatsApp para marcar o plano de oferta para a sua base, a primeira etapa do programa de parceiros.",
     f.interesses.includes("conhecer_consultoria") && "Um especialista da Wise Makers fala com você sobre a consultoria para a sua empresa.",
     f.cliente === "nao" && !querParceria && "A Wise confere o cadastro e manda o acesso pelo WhatsApp. Você vê quem está na comunidade e o que cada empresa oferece.",
   ].filter(Boolean) as string[];

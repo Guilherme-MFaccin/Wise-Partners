@@ -1,19 +1,19 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowDown, LogIn, MessageCircle, ShieldCheck, Unlock, Wallet } from "lucide-react";
+import { LogIn, MessageCircle, ShieldCheck, Unlock, Wallet } from "lucide-react";
 import { FormularioCadastro } from "@/components/landing/FormularioCadastro";
 import { Logo } from "@/components/comum/Logo";
 import { FaixaLogos, Video } from "@/components/landing/Blocos";
 import { BarraFixa, EsqueletoPagina, ListaPerguntas, PaginaAviso, useBarraFixa, useCabecalhoPagina } from "@/components/landing/Secoes";
 import {
-  Aurora, AvisoConsentimento, Beneficios, Bloco, BotaoPausa, CabecalhoSecao, CartoesGrupo, CartoesPublico, CatalogoAreas, DoisCaminhos,
+  Aurora, AvisoConsentimento, Beneficios, Bloco, BotaoPausa, CabecalhoSecao, CartoesGrupo, CartoesPublico, ComunidadeEmpresas, DoisCaminhos,
   FOTOS_BENEFICIO, FOTOS_PUBLICO, FaixaEvento, FaixaResultados, Incluido, JornadaPaga, Numeros, lerConsentimento, useAuroraPausada, useCabecalhoRecolhe,
 } from "@/components/landing/Parceiros";
 import { Button } from "@/components/ui/button";
 import { capturarOrigem, carregarConfig, iniciarMedicao, type ConfigLanding } from "@/lib/landing";
 import { useMedicaoPagina } from "@/lib/medicao";
-import { PADRAO_CRM_ERP, PADRAO_PARCEIROS, montarConteudo, resolverDados } from "@/lib/paginas";
+import { PADRAO_CRM_ERP, PADRAO_PARCEIROS, montarConteudo, reais, resolverDados } from "@/lib/paginas";
 import { cn } from "@/lib/utils";
 
 // Página de parceiros (/parceiros), refeita em 17/12/2026 a partir das 33 respostas do formulário de decisões.
@@ -49,6 +49,13 @@ export type CampanhaParceiros = keyof typeof CAMPANHAS;
 
 const ICONES_CADASTRO = [Wallet, Unlock, MessageCircle];
 
+// O valor da oferta aparece em menta dentro do título do topo
+function destacarValor(titulo: string, valor: string) {
+  const i = titulo.indexOf(valor);
+  if (i < 0) return titulo;
+  return <>{titulo.slice(0, i)}<span className="whitespace-nowrap text-menta-400">{valor}</span>{titulo.slice(i + valor.length)}</>;
+}
+
 export default function LandingParceiros({ campanha }: { campanha?: CampanhaParceiros }) {
   const { rolou, escondido } = useCabecalhoRecolhe();
   const aurora = useAuroraPausada();
@@ -63,7 +70,7 @@ export default function LandingParceiros({ campanha }: { campanha?: CampanhaParc
     placeholderData: lerConfigGuardada,
   });
 
-  const { valores, cases, vars } = useMemo(() => resolverDados(cfg), [cfg]);
+  const { valores, vars } = useMemo(() => resolverDados(cfg), [cfg]);
   const conteudo = useMemo(() => (c ? montarConteudo(c.padrao, null, vars) : montarConteudo(PADRAO_PARCEIROS, cfg?.conteudo, vars)), [c, cfg?.conteudo, vars]);
   const s = conteudo.secoes;
   const foraDoAr = !!cfg && !cfg.publicada;
@@ -76,6 +83,9 @@ export default function LandingParceiros({ campanha }: { campanha?: CampanhaParc
     if (medir && cfg?.publicada) iniciarMedicao(cfg);
   }, [medir, cfg]);
 
+  // "Cliente do Grupo Tríade? Conheça a comunidade." no topo abre a aba do cliente do grupo em Como funciona
+  const [caminho, setCaminho] = useState("parceiro");
+  const abrirCaminhoGrupo = () => setCaminho("grupo");
   const irParaCadastro = () => { contarClique(); rolarParaCadastro(); };
   const rolarParaCadastro = () => formRef.current?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
   // Quem chega de /comunidade/cadastro ou de um link com #cadastro vai direto ao formulário
@@ -119,18 +129,21 @@ export default function LandingParceiros({ campanha }: { campanha?: CampanhaParc
         {/* 1. Topo: a oferta do parceiro primeiro, o vídeo ao lado e, logo abaixo, o caminho de quem já é cliente do grupo */}
         <section className="mx-auto grid w-full max-w-6xl gap-8 px-4 pb-10 pt-10 sm:px-6 lg:grid-cols-[1.15fr_1fr] lg:gap-x-12 lg:pb-14 lg:pt-16">
           <div className="min-w-0 lg:self-center">
-            {s.topo.eyebrow && <p className="text-xs font-semibold uppercase tracking-[0.12em] text-menta-400">{s.topo.eyebrow}</p>}
-            <h1 className="mt-3 text-balance break-words font-display text-[36px] font-extrabold leading-[1.06] sm:text-[50px]">{s.topo.titulo}</h1>
-            {s.topo.texto && <p className="mt-5 max-w-[52ch] text-base text-neutro-100 sm:text-lg">{s.topo.texto}</p>}
+            {s.topo.eyebrow && <p className="mb-3 text-sm font-semibold text-menta-400">{s.topo.eyebrow}</p>}
+            <h1 className="text-balance break-words font-display text-[40px] font-extrabold leading-[1.04] sm:text-[56px]">{destacarValor(s.topo.titulo, reais(valores.total))}</h1>
+            {s.topo.texto && <p className="mt-5 max-w-[44ch] text-lg text-neutro-100 sm:text-xl">{s.topo.texto}</p>}
             <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
-              <Button ref={ctaTopo} size="lg" onClick={irParaCadastro} className="h-12 px-6 text-base">{fixoTexto}</Button>
+              <Button ref={ctaTopo} size="lg" onClick={irParaCadastro} className="h-12 self-start rounded-full px-7 text-base">{fixoTexto}</Button>
               {s.topo.nota && <p className="text-sm text-neutro-300">{s.topo.nota}</p>}
             </div>
             {avisoCliente && (
-              <a href="#como-funciona" className="group mt-8 flex max-w-[52ch] items-start gap-3 rounded-[14px] border border-white/10 bg-card/60 p-4 transition-colors hover:border-white/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-                <ArrowDown className="mt-0.5 h-4 w-4 shrink-0 text-menta-400 transition-transform duration-200 group-hover:translate-y-0.5 motion-reduce:transition-none" aria-hidden />
-                <span className="text-sm"><span className="font-semibold">{avisoCliente.titulo}</span> <span className="text-neutro-300">{avisoCliente.texto}</span></span>
-              </a>
+              <p className="mt-6 text-sm text-neutro-300">
+                {avisoCliente.titulo}{" "}
+                <a href="#como-funciona" onClick={abrirCaminhoGrupo}
+                  className="rounded-sm font-medium text-neutro-100 underline decoration-white/30 underline-offset-4 transition-colors hover:text-foreground hover:decoration-white/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+                  {avisoCliente.texto}
+                </a>
+              </p>
             )}
           </div>
           <div className="w-full min-w-0 sm:max-w-[560px] lg:max-w-none lg:self-center">
@@ -154,7 +167,7 @@ export default function LandingParceiros({ campanha }: { campanha?: CampanhaParc
         {s.como_funciona.visivel && (
           <Bloco id="como-funciona" rotulo="como-funciona-titulo" className="scroll-mt-16">
             <CabecalhoSecao id="como-funciona-titulo" eyebrow={s.como_funciona.eyebrow} titulo={s.como_funciona.titulo} texto={s.como_funciona.texto} />
-            <DoisCaminhos parceiro={s.como_funciona.itens} grupo={s.como_funciona.itens_grupo} />
+            <DoisCaminhos parceiro={s.como_funciona.itens} grupo={s.como_funciona.itens_grupo} aba={caminho} aoMudar={setCaminho} />
           </Bloco>
         )}
 
@@ -162,7 +175,7 @@ export default function LandingParceiros({ campanha }: { campanha?: CampanhaParc
         {s.beneficios.visivel && (
           <Bloco rotulo="beneficios-titulo">
             <CabecalhoSecao id="beneficios-titulo" eyebrow={s.beneficios.eyebrow} titulo={s.beneficios.titulo} texto={s.beneficios.texto} />
-            <Beneficios itens={s.beneficios.itens} fotos={FOTOS_BENEFICIO} />
+            <Beneficios itens={s.beneficios.itens} fotos={FOTOS_BENEFICIO} total={reais(valores.total)} />
           </Bloco>
         )}
 
@@ -186,7 +199,7 @@ export default function LandingParceiros({ campanha }: { campanha?: CampanhaParc
         {s.resultados.visivel && (
           <Bloco rotulo="resultados-titulo">
             <CabecalhoSecao id="resultados-titulo" eyebrow={s.resultados.eyebrow} titulo={s.resultados.titulo} texto={s.resultados.texto} />
-            <FaixaResultados cases={cases} />
+            <FaixaResultados />
             {s.resultados.nota && <p className="mt-4 text-sm text-neutro-300">{s.resultados.nota}</p>}
           </Bloco>
         )}
@@ -199,11 +212,11 @@ export default function LandingParceiros({ campanha }: { campanha?: CampanhaParc
           </Bloco>
         )}
 
-        {/* 10. Catálogo */}
+        {/* 10. Comunidade: todas as empresas por área */}
         {s.catalogo.visivel && (
-          <Bloco rotulo="catalogo-titulo">
+          <Bloco id="comunidade" rotulo="catalogo-titulo" className="scroll-mt-16">
             <CabecalhoSecao id="catalogo-titulo" eyebrow={s.catalogo.eyebrow} titulo={s.catalogo.titulo} texto={s.catalogo.texto} />
-            <CatalogoAreas resumo={cfg?.resumo} nota={s.catalogo.nota} />
+            <ComunidadeEmpresas resumo={cfg?.resumo} nota={s.catalogo.nota} aoFazerParte={irParaCadastro} />
           </Bloco>
         )}
 

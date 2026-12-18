@@ -18,6 +18,9 @@ export type ResumoComunidade = {
   // 17/12/2026: empresas por área e as marcas que autorizaram aparecer na página (migração 77)
   areas?: { area: string; empresas: number }[];
   marcas?: { nome: string; logo: string; area: string }[];
+  // 18/12/2026: todas as empresas visíveis com categoria e todas as categorias de cada área, com a contagem (migração 78)
+  empresas?: { nome: string; logo: string | null; area: string; categoria: string }[];
+  categorias_area?: { area: string; categoria: string; empresas: number }[];
 };
 export type ConfigComunidade = {
   publicada: boolean; video_url: string | null; video_formato?: FormatoVideo;

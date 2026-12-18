@@ -57,6 +57,24 @@ export const DEPOIMENTOS: Depoimento[] = [
 
 ];
 
+// Página de parceiros (18/12/2026): só cases com vídeo, inclusive os de varejo e locação. Número só quando a Wise tem o dado; sem número, o cartão chama para o vídeo.
+const PROTECTPOOL = DEPOIMENTOS[0];
+const FUSION = DEPOIMENTOS[1];
+export const DEPOIMENTOS_PARCEIROS: Depoimento[] = [
+  { video: "WdlDRgd4iac", capa: "/landing/depoimento-florarts.webp", empresa: "Florart's Decor", segmento: "Decoração e ambientes de alto padrão",
+    numero: "+89,4%", legenda: "de faturamento em 22 meses", texto: "" },
+  { video: "4DtnNtCxlac", capa: "/landing/depoimento-cristal.webp", empresa: "Cristal Móveis", segmento: "Loja de móveis",
+    numero: "2x", legenda: "o faturamento", texto: "" },
+  FUSION,
+  { video: "FvTVZjdCjlA", capa: "/landing/depoimento-totonho.webp", empresa: "Totonho Locações", segmento: "Locação de móveis e peças para festas e eventos",
+    numero: "+25,4%", legenda: "de faturamento em 10 meses", texto: "" },
+  PROTECTPOOL,
+  { video: "O7JmMLLU9h0", capa: "/landing/depoimento-casa-marceneiro.webp", empresa: "Casa do Marceneiro", segmento: "",
+    numero: "", legenda: "Depoimento em vídeo", texto: "" },
+  { video: "1ktMEULL7Q4", capa: "/landing/depoimento-ponto-borracheiro.webp", empresa: "Ponto do Borracheiro", segmento: "",
+    numero: "", legenda: "Depoimento em vídeo", texto: "" },
+];
+
 export function Secao({ id, eyebrow, titulo, texto, children, className = "" }: { id?: string; eyebrow?: string; titulo: string; texto?: string; children: ReactNode; className?: string }) {
   return (
     <section id={id} className={`mx-auto w-full max-w-6xl px-4 py-14 sm:px-6 sm:py-20 ${className}`}>
