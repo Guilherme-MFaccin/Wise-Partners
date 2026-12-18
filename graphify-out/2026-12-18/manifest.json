@@ -816,9 +816,9 @@
     "semantic_hash": "9046bda74eabc21178bc0dbbab266841"
   },
   "src/index.css": {
-    "mtime": 1797610785.1982107,
-    "seen": 1797611316.675669,
-    "ast_hash": "12e3fa4f0cfbc65976133a2ea0d2d3e5",
+    "mtime": 1797613872.5254622,
+    "seen": 1797613950.3122423,
+    "ast_hash": "366de9ce01adfdb580ed76c8877eae8d",
     "semantic_hash": ""
   },
   "src/integrations/supabase/client.ts": {
@@ -882,9 +882,9 @@
     "semantic_hash": ""
   },
   "src/lib/paginas.ts": {
-    "mtime": 1797610929.8786793,
-    "seen": 1797611316.6756923,
-    "ast_hash": "bb7adf4bb014433ab3ccd18829613d7f",
+    "mtime": 1797613366.9776366,
+    "seen": 1797613491.9636538,
+    "ast_hash": "1997974cb66d532c9e27d80d68c3cbd8",
     "semantic_hash": ""
   },
   "src/lib/pdf.ts": {
@@ -3258,9 +3258,9 @@
     "semantic_hash": ""
   },
   "src/components/landing/ClienteParceiro.tsx": {
-    "mtime": 1797610993.448763,
-    "seen": 1797611316.6755192,
-    "ast_hash": "1660f704f1ae17f3a6d27a230aad7d35",
+    "mtime": 1797613872.5265315,
+    "seen": 1797613950.312092,
+    "ast_hash": "6d887e25d1d0a227f7e570aab0959202",
     "semantic_hash": ""
   },
   "supabase/migrations/20261218000080_identidade_parceiro.sql": {

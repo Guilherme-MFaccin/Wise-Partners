@@ -1104,9 +1104,9 @@
     "semantic_hash": "9c295a2461856d36d0f8fd886284877d"
   },
   "src/pages/publico/LandingCliente.tsx": {
-    "mtime": 1797611067.877479,
-    "seen": 1797611316.675776,
-    "ast_hash": "24cfa1a4e001e650f3f2e2a94773c509",
+    "mtime": 1797614140.661694,
+    "seen": 1797614220.2625792,
+    "ast_hash": "3828c684e336de52578a2c46899a485d",
     "semantic_hash": ""
   },
   "src/pages/publico/LandingParceiros.tsx": {
@@ -1200,9 +1200,9 @@
     "semantic_hash": ""
   },
   "supabase/functions/cliente-parceiro/index.ts": {
-    "mtime": 1797610727.85396,
-    "seen": 1797611316.6757958,
-    "ast_hash": "4e971157f3e85c8f23be57d97f62ad2e",
+    "mtime": 1797614140.661318,
+    "seen": 1797614220.262599,
+    "ast_hash": "5d7bd1d4d71d34df3bbded66a66972ee",
     "semantic_hash": ""
   },
   "supabase/functions/convidar-usuario/index.ts": {
@@ -1872,10 +1872,10 @@
     "semantic_hash": "b5cc96d3fde24bdbd76e3d5643905914"
   },
   "index.html": {
-    "mtime": 1795724612.121892,
-    "seen": 1795881291.8813636,
-    "ast_hash": "772502479d895f48d0e50e34700483eb",
-    "semantic_hash": "772502479d895f48d0e50e34700483eb"
+    "mtime": 1797614124.2749057,
+    "seen": 1797614220.262833,
+    "ast_hash": "96ce76df13a5d7878c80a7f7a569aaef",
+    "semantic_hash": ""
   },
   "specs/001-portal-wise-partners/briefing-tecnico.md": {
     "mtime": 1795372884.584687,
@@ -2976,9 +2976,9 @@
     "semantic_hash": ""
   },
   "src/lib/marca.ts": {
-    "mtime": 1797611235.5681076,
-    "seen": 1797611316.675687,
-    "ast_hash": "be20c226eeb541389a952c8cf4c30a49",
+    "mtime": 1797614124.2754686,
+    "seen": 1797614220.2624817,
+    "ast_hash": "d62b79b705298f23a8142f488803d246",
     "semantic_hash": ""
   },
   "src/pages/app/hub/Conteudos.tsx": {
@@ -3066,9 +3066,9 @@
     "semantic_hash": ""
   },
   "src/pages/publico/FormularioEmpresa.tsx": {
-    "mtime": 1797467308.7164116,
-    "seen": 1797467437.6715689,
-    "ast_hash": "46364782b2ba7ff0c1d3e651f9bf55cb",
+    "mtime": 1797614140.6624897,
+    "seen": 1797614220.2625766,
+    "ast_hash": "6b455fe45a6eecca799888916c310746",
     "semantic_hash": ""
   },
   "supabase/functions/gerar-plano/index.ts": {
@@ -3267,6 +3267,12 @@
     "mtime": 1797610711.5967462,
     "seen": 1797611316.6759074,
     "ast_hash": "f0c85da82dc98c17f49808e6b86305cb",
+    "semantic_hash": ""
+  },
+  "supabase/migrations/20261218000081_icone_parceiro.sql": {
+    "mtime": 1797614140.6696942,
+    "seen": 1797614220.26272,
+    "ast_hash": "60113b3521bba6e835cfe3020754b02a",
     "semantic_hash": ""
   },
   "package-lock.json": {

@@ -13,7 +13,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { carregarFormulario, concluirFormulario, salvarFormulario, type ContaCriada } from "@/lib/landing";
 import { PASSOS, TOTAL_PASSOS, type Bloco, type Campo, type Formulario } from "@/lib/hub/formulario";
 import { AFIRMACOES, CRITERIOS, ESCALA, PILARES, TOTAL_PERGUNTAS, chaveResposta } from "@/lib/diagnostico";
-import { guardarMarca, useCoresDaMarca } from "@/lib/marca";
+import { guardarMarca, useCoresDaMarca, useIconeDaMarca } from "@/lib/marca";
 import { cn } from "@/lib/utils";
 
 // Formulário guiado (/c/:codigo/plano?id=&chave=), para a empresa fora do perfil da reunião (11/12/2026).
@@ -167,6 +167,7 @@ export default function FormularioEmpresa() {
   });
   const marca = data?.marca ?? null;
   useCoresDaMarca(marca?.cor_principal);
+  useIconeDaMarca(marca?.icone_url);
   useEffect(() => {
     if (marca) guardarMarca(marca);
   }, [marca]);

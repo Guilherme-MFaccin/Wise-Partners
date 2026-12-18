@@ -14,6 +14,7 @@ export type Marca = {
   // Identidade completa na página do link do cliente (18/12/2026)
   cor_fundo?: string | null;
   logo_negativo_url?: string | null;
+  icone_url?: string | null;
   fonte_titulos?: string | null;
   fonte_titulos_url?: string | null;
 };
@@ -191,6 +192,17 @@ export function useIdentidadeDaMarca(m: Marca | null | undefined) {
     if (!el.isConnected) document.head.appendChild(el);
     return () => el.remove();
   }, [css]);
+}
+
+/** Troca o ícone da aba pelo do parceiro enquanto a página do link dele está aberta e devolve o da Wise ao sair. */
+export function useIconeDaMarca(url: string | null | undefined) {
+  useEffect(() => {
+    if (typeof document === "undefined" || !urlSegura(url)) return;
+    const links = Array.from(document.querySelectorAll<HTMLLinkElement>('link[rel="icon"], link[rel="apple-touch-icon"]'));
+    const antes = links.map((l) => l.href);
+    links.forEach((l) => { l.href = url!; });
+    return () => links.forEach((l, i) => { l.href = antes[i]; });
+  }, [url]);
 }
 
 /** Aplica a cor enquanto o componente está na tela e devolve o padrão ao sair. */

@@ -28,11 +28,11 @@ function imagem(caminho: string | null | undefined) {
   return `${URL_BASE}/storage/v1/object/public/logos/${caminho.split("/").map(encodeURIComponent).join("/")}`;
 }
 
-// Marca que a página e o formulário mostram: nome, logo, banner, cores, logo para fundo escuro e fonte dos títulos (18/12/2026)
+// Marca que a página e o formulário mostram: nome, logo, banner, cores, logo para fundo escuro, fonte dos títulos e ícone da aba (18/12/2026)
 async function marcaDoParceiro(sb: SupabaseClient, id: string | null | undefined) {
   if (!id) return null;
   const { data: p } = await sb.from("parceiros")
-    .select("nome_fantasia, logo_caminho, banner_caminho, cor_principal, cor_destaque, cor_fundo, logo_negativo_caminho, fonte_titulos, fonte_titulos_caminho")
+    .select("nome_fantasia, logo_caminho, banner_caminho, cor_principal, cor_destaque, cor_fundo, logo_negativo_caminho, fonte_titulos, fonte_titulos_caminho, icone_caminho")
     .eq("id", id).maybeSingle();
   if (!p) return null;
   return {
@@ -40,6 +40,7 @@ async function marcaDoParceiro(sb: SupabaseClient, id: string | null | undefined
     cor_principal: (p.cor_principal as string | null) ?? null, cor_destaque: (p.cor_destaque as string | null) ?? null,
     cor_fundo: (p.cor_fundo as string | null) ?? null, logo_negativo_url: imagem(p.logo_negativo_caminho),
     fonte_titulos: (p.fonte_titulos as string | null) ?? null, fonte_titulos_url: imagem(p.fonte_titulos_caminho),
+    icone_url: imagem(p.icone_caminho),
   };
 }
 

@@ -17,7 +17,7 @@ import {
   CartoesQuem, FOTOS_MOMENTO, FOTOS_MUDA, ICONES_MUDA, IncluidoCliente, LogoParceiro, PontosGratis, VISUAIS_MUDA,
 } from "@/components/landing/ClienteParceiro";
 import { CampoCliente } from "@/components/landing/cliente/Pecas";
-import { guardarMarca, useIdentidadeDaMarca } from "@/lib/marca";
+import { guardarMarca, useIconeDaMarca, useIdentidadeDaMarca } from "@/lib/marca";
 import { useMedicaoPagina } from "@/lib/medicao";
 import {
   capturarOrigem, carregarPaginaCliente, enviarCliente, iniciarMedicao, mascaraTelefone, registrarLead, somenteDigitos,
@@ -78,6 +78,7 @@ export default function LandingCliente() {
   const pronta = !!data && data.publicada && linkValido;
   const marca = pronta ? data?.marca ?? null : null;
   useIdentidadeDaMarca(marca);
+  useIconeDaMarca(marca?.icone_url);
   useEffect(() => {
     if (marca) guardarMarca(marca);
   }, [marca]);
