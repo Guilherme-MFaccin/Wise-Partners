@@ -265,12 +265,13 @@ export default function FormularioEmpresa() {
         <div className="mx-auto max-w-xl space-y-5 pt-6 text-center">
           <CheckCircle2 className="mx-auto h-12 w-12 text-menta-400" aria-hidden />
           <h1 className="text-balance text-[28px] font-semibold leading-tight">
-            {lead ? "Diagnóstico enviado para a Wise Makers" : fim?.conta === "confirmar" ? "Falta só confirmar o e-mail" : "Seu plano está sendo preparado"}
+            {lead ? "Diagnóstico enviado para a Wise Makers" : fim?.conta === "confirmar" ? "Falta só confirmar o e-mail" : fim ? "Seu plano está sendo preparado" : "Seu diagnóstico está concluído"}
           </h1>
           <p className="text-[16px] leading-relaxed text-neutro-300">
             {lead ? "Um consultor lê tudo e fala com você pelo WhatsApp em até 24 horas úteis para marcar a conversa."
               : fim?.conta === "confirmar" ? `Mandamos um link para ${fim.email}. Abra o e-mail e confirme para entrar no portal.`
-              : "O plano de 90 dias fica pronto em alguns minutos na sua conta. Entre com o seu e-mail."}
+              : fim ? "O plano de 90 dias fica pronto em alguns minutos na sua conta. Entre com o seu e-mail."
+              : "O plano de 90 dias está na sua conta. Entre com o seu e-mail para ver o plano e as tarefas."}
           </p>
           <div className="flex flex-wrap justify-center gap-3">
             {!lead && <Button asChild className="h-12 rounded-full px-6"><Link to="/login">Entrar no portal</Link></Button>}
