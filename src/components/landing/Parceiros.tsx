@@ -4,7 +4,7 @@ import { ArrowUpRight, BadgePercent, ChevronDown, ChevronLeft, ChevronRight, Han
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { DEPOIMENTOS_PARCEIROS, type Depoimento } from "@/components/landing/Blocos";
-import { rotuloArea } from "@/lib/areasCategoria";
+import { AREAS_CATEGORIA, rotuloArea } from "@/lib/areasCategoria";
 import type { EmpresaGrupo, ResumoComunidade } from "@/lib/landing";
 import { reais, type Item, type Valores } from "@/lib/paginas";
 import { cn } from "@/lib/utils";
@@ -459,10 +459,12 @@ export function CartoesGrupo({ empresas }: { empresas: EmpresaGrupo[] }) {
 }
 
 // ---------------------------------------------------------------------------
-// Comunidade (18/12/2026): cada área é um bloco que abre e fecha, com as categorias (as vazias tracejadas, para quem quiser
-// ser a primeira) e um carrossel com o logo e o nome de cada empresa. As três maiores áreas começam abertas.
+// Comunidade (18/12/2026): um cartão do mesmo tamanho por área, com foto da área em preto e branco e véu menta. Tocar abre,
+// logo abaixo, as categorias (as vazias tracejadas, para quem quiser ser a primeira) e o carrossel de empresas. Sem contagens.
 // ---------------------------------------------------------------------------
-const CONTATO_CATEGORIA = `https://wa.me/5544998588389?text=${encodeURIComponent("Olá! Quero que a minha empresa seja a primeira da categoria dela na comunidade Wise Partners.")}`;
+// Logo colhido pela Wise fica no próprio site ("/comunidade/..."); o que a empresa sobe pelo portal fica no balde público "logos"
+const BASE_LOGOS = `${import.meta.env.VITE_SUPABASE_URL ?? ""}/storage/v1/object/public/logos/`;
+const urlLogo = (caminho: string | null) => !caminho ? null : caminho.startsWith("/") || /^https?:/.test(caminho) ? caminho : BASE_LOGOS + caminho.split("/").map(encodeURIComponent).join("/");
 const iniciais = (nome: string) => nome.split(/\s+/).filter((p) => /^[\p{L}\d]/u.test(p)).slice(0, 2).map((p) => p[0]).join("").toUpperCase();
 
 function CarrosselEmpresas({ empresas, rotulo }: { empresas: NonNullable<ResumoComunidade["empresas"]>; rotulo: string }) {
@@ -490,7 +492,7 @@ function CarrosselEmpresas({ empresas, rotulo }: { empresas: NonNullable<ResumoC
         {empresas.map((e) => (
           <li key={e.nome} className="flex w-[132px] shrink-0 snap-start flex-col items-center rounded-[18px] border border-white/10 bg-background/60 p-3 text-center">
             <span className="flex h-[72px] w-[72px] items-center justify-center overflow-hidden rounded-[14px] bg-puro">
-              {e.logo ? <img src={e.logo} alt="" width={72} height={72} loading="lazy" decoding="async" className="h-full w-full object-contain p-1.5" />
+              {e.logo ? <img src={urlLogo(e.logo)!} alt="" width={72} height={72} loading="lazy" decoding="async" className="h-full w-full object-contain p-1.5" />
                 : <span className="font-display text-xl font-bold text-neutro-1000" aria-hidden>{iniciais(e.nome)}</span>}
             </span>
             <span className="mt-3 line-clamp-2 text-sm font-semibold leading-snug">{e.nome}</span>
@@ -514,6 +516,9 @@ function CarrosselEmpresas({ empresas, rotulo }: { empresas: NonNullable<ResumoC
   );
 }
 
+const AREAS_COM_FOTO = new Set(AREAS_CATEGORIA.map((a) => a.id));
+const fotoArea = (id: string) => `/comunidade/_areas/${AREAS_COM_FOTO.has(id) ? id : "outros"}.jpg`;
+
 export function ComunidadeEmpresas({ resumo, nota, aoFazerParte }: { resumo: ResumoComunidade | null | undefined; nota?: string; aoFazerParte: () => void }) {
   const empresas = resumo?.empresas ?? [];
   const categorias = resumo?.categorias_area ?? [];
@@ -522,53 +527,58 @@ export function ComunidadeEmpresas({ resumo, nota, aoFazerParte }: { resumo: Res
     .map((id) => ({ id, empresas: empresas.filter((e) => e.area === id), categorias: categorias.filter((c) => c.area === id) }))
     .filter((a) => a.id !== "outros" || a.empresas.length > 0)
     .sort((a, b) => b.empresas.length - a.empresas.length || rotuloArea(a.id).localeCompare(rotuloArea(b.id)));
+  // Uma área aberta por vez: os cartões ficam todos do mesmo tamanho e o detalhe abre logo abaixo da fileira do cartão
+  const [aberta, setAberta] = useState<string | null>(null);
+  const atual = aberta === null ? areas[0]?.id ?? null : aberta === "" ? null : aberta;
+  const base = useId();
 
   if (!resumo) {
-    return <div className="mt-10 space-y-3" aria-hidden>{[0, 1, 2].map((i) => <div key={i} className="h-16 animate-pulse rounded-[18px] bg-white/[0.06] motion-reduce:animate-none" />)}</div>;
+    return <div className="mt-10 grid grid-cols-2 gap-3 lg:grid-cols-4" aria-hidden>{[0, 1, 2, 3].map((i) => <div key={i} className="aspect-[4/3] animate-pulse rounded-[20px] bg-white/[0.06] motion-reduce:animate-none" />)}</div>;
   }
   if (!empresas.length) {
     return <p className="mt-10 rounded-[18px] border border-white/10 bg-card px-5 py-4 text-sm text-neutro-300">A comunidade está começando: as primeiras empresas estão em validação pela Wise.</p>;
   }
   return (
     <div className="mt-10">
-      <p className="text-sm text-neutro-300">
-        <span className="font-display text-[28px] font-bold tabular-nums text-foreground">{empresas.length}</span> empresas em {areas.filter((a) => a.empresas.length).length} áreas
-      </p>
-      <ul className="mt-5 space-y-3">
-        {areas.map((a, i) => {
+      <ul className="grid grid-flow-row-dense grid-cols-2 gap-3 lg:grid-cols-4">
+        {areas.map((a) => {
           const rotulo = rotuloArea(a.id);
-          return (
-            <li key={a.id}>
-              <details open={i < 3} className="group rounded-[18px] border border-white/10 bg-card open:border-white/15">
-                <summary className="flex min-h-[64px] cursor-pointer list-none items-center gap-4 rounded-[18px] px-4 py-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:px-5 [&::-webkit-details-marker]:hidden">
-                  <span className="min-w-0 flex-1">
-                    <span className="block font-semibold">{rotulo}</span>
-                    <span className="mt-0.5 block truncate text-xs text-neutro-300">{a.categorias.map((c) => c.categoria).join(", ")}</span>
-                  </span>
-                  <span className="shrink-0 text-sm tabular-nums text-neutro-100">
-                    {a.empresas.length ? `${a.empresas.length} ${a.empresas.length === 1 ? "empresa" : "empresas"}` : "Nenhuma ainda"}
-                  </span>
-                  <ChevronDown className="h-4 w-4 shrink-0 text-neutro-300 transition-transform duration-200 group-open:rotate-180 motion-reduce:transition-none" aria-hidden />
-                </summary>
-                <div className="border-t border-white/10 px-4 pb-5 pt-4 sm:px-5">
-                  {a.categorias.length > 0 && (
-                    <ul aria-label={`Categorias de ${rotulo}`} className="mb-4 flex flex-wrap gap-2">
-                      {a.categorias.map((c) => (
-                        <li key={c.categoria} className={cn("rounded-full border px-3 py-1 text-xs",
-                          c.empresas ? "border-white/15 text-neutro-100" : "border-dashed border-menta-500/50 text-neutro-300")}>
-                          {c.categoria}{" "}
-                          <span className="tabular-nums text-neutro-300">{c.empresas ? c.empresas : "vaga aberta"}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                  {a.empresas.length > 0
-                    ? <CarrosselEmpresas empresas={a.empresas} rotulo={rotulo} />
-                    : <p className="text-sm text-neutro-300">Nenhuma empresa nesta área ainda. A sua pode ser a primeira.</p>}
-                </div>
-              </details>
-            </li>
-          );
+          const ativa = atual === a.id;
+          const painel = `${base}-${a.id}`;
+          return [
+            <li key={a.id} className="min-w-0">
+              <button type="button" aria-expanded={ativa} aria-controls={painel} onClick={() => setAberta(ativa ? "" : a.id)}
+                className={cn("group relative isolate flex aspect-[4/3] w-full flex-col justify-end overflow-hidden rounded-[20px] border p-4 text-left transition-[border-color,transform] duration-200 ease-out active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none sm:p-5",
+                  ativa ? "border-menta-500/80" : "border-white/10 hover:border-white/25")}>
+                <img src={fotoArea(a.id)} alt="" width={1200} height={400} loading="lazy" decoding="async"
+                  className="absolute inset-0 -z-30 h-full w-full object-cover grayscale transition-transform duration-500 ease-out group-hover:scale-[1.04] motion-reduce:transition-none" />
+                <span className={cn("absolute inset-0 -z-20 bg-menta-700 mix-blend-multiply transition-opacity duration-200", ativa ? "opacity-70" : "opacity-45")} aria-hidden />
+                <span className="absolute inset-0 -z-10 bg-gradient-to-t from-neutro-1000/95 via-neutro-1000/60 to-neutro-1000/10" aria-hidden />
+                <span className="flex items-end justify-between gap-2">
+                  <span className="min-w-0 text-balance font-display text-lg font-bold leading-tight text-puro sm:text-2xl">{rotulo}</span>
+                  <ChevronDown className={cn("mb-1 h-4 w-4 shrink-0 text-puro/80 transition-transform duration-200 motion-reduce:transition-none", ativa && "rotate-180")} aria-hidden />
+                </span>
+                <span className="mt-1.5 line-clamp-2 text-xs leading-snug text-puro/75 sm:text-sm">{a.categorias.map((c) => c.categoria).join(", ")}</span>
+              </button>
+            </li>,
+            ativa && (
+              <li key={`${a.id}-painel`} id={painel} className="col-span-full rounded-[20px] border border-white/10 bg-card px-4 pb-5 pt-4 sm:px-5" aria-label={rotulo}>
+                {a.categorias.length > 0 && (
+                  <ul aria-label={`Categorias de ${rotulo}`} className="mb-4 flex flex-wrap gap-2">
+                    {a.categorias.map((c) => (
+                      <li key={c.categoria} className={cn("rounded-full border px-3 py-1 text-xs",
+                        c.empresas ? "border-white/15 text-neutro-100" : "border-dashed border-menta-500/50 text-neutro-300")}>
+                        {c.categoria}{!c.empresas && <span className="text-menta-400"> vaga aberta</span>}
+                      </li>
+                    ))}
+                  </ul>
+                )}
+                {a.empresas.length > 0
+                  ? <CarrosselEmpresas empresas={a.empresas} rotulo={rotulo} />
+                  : <p className="text-sm text-neutro-300">Nenhuma empresa nesta área ainda. A sua pode ser a primeira.</p>}
+              </li>
+            ),
+          ];
         })}
       </ul>
       <div className="mt-8 grid gap-4 rounded-[24px] border border-white/10 bg-card p-6 sm:grid-cols-[1fr_auto] sm:items-center sm:p-8">
@@ -576,10 +586,10 @@ export function ComunidadeEmpresas({ resumo, nota, aoFazerParte }: { resumo: Res
           <p className="font-display text-2xl font-bold leading-tight">Venha fazer parte também.</p>
           <p className="mt-2 text-sm text-neutro-300">
             Sua categoria não está aqui ou ainda tem vaga aberta?{" "}
-            <a href={CONTATO_CATEGORIA} target="_blank" rel="noopener noreferrer"
+            <button type="button" onClick={aoFazerParte}
               className="rounded-sm font-medium text-neutro-100 underline decoration-white/30 underline-offset-4 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-              Entre em contato para ser a primeira dela<span className="sr-only"> (abre o WhatsApp)</span>
-            </a>.
+              Entre em contato para ser a primeira dela
+            </button>.
           </p>
         </div>
         <Button size="lg" onClick={aoFazerParte} className="h-12 self-start rounded-full px-7 text-base sm:self-auto">Quero fazer parte</Button>

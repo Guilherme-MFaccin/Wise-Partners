@@ -3234,9 +3234,9 @@
     "semantic_hash": ""
   },
   "src/components/landing/Parceiros.tsx": {
-    "mtime": 1797605532.4251018,
-    "seen": 1797605605.8918626,
-    "ast_hash": "3d0fb73a6efb4122a32737806cf1e9e2",
+    "mtime": 1797609876.5177073,
+    "seen": 1797610077.506579,
+    "ast_hash": "97d43744ac4da64ff685d0afb945985c",
     "semantic_hash": ""
   },
   "supabase/migrations/20261217000076_perfil_300k_precos.sql": {
@@ -3255,6 +3255,12 @@
     "mtime": 1797605337.1029124,
     "seen": 1797605605.8922584,
     "ast_hash": "51acc57f4c09e1834d66db2d95ea62b0",
+    "semantic_hash": ""
+  },
+  "supabase/migrations/20261218000079_resumo_comunidade_automatico.sql": {
+    "mtime": 1797609826.3487935,
+    "seen": 1797610077.506899,
+    "ast_hash": "7c258c8c10c55fb8e5b5808578ee1fdb",
     "semantic_hash": ""
   },
   "package-lock.json": {
