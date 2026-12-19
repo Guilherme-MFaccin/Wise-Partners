@@ -94,3 +94,24 @@ os 3 links antigos de teste agora mostram "Este link não abre mais", que é o c
   robô funciona quando o computador da Wise estiver ligado.
 - **Agenda**: sem link de agenda cadastrado, a tela de quem passa de R$ 300 mil promete contato pelo WhatsApp em até 24
   horas úteis.
+
+## Botão "i" de cada pergunta (19/12/2026)
+
+O "i" no canto de cada pergunta abria uma linha só ("por que perguntamos"). Agora abre um painel: de baixo para cima no
+celular, na lateral direita no computador. Em cada uma das 61 perguntas ele traz:
+
+- um exemplo desenhado com a empresa fictícia Ferragens Horizonte (conta, passo a passo, escada do jeito mais simples ao
+  ideal, divisão em partes, meses do ano ou ficha);
+- três parágrafos: o que a pergunta mede e por que entra no plano, como responder, onde achar a informação e qual é o
+  ideal;
+- "Onde buscar", com ícone para cada fonte (sistema, planilha, banco, contador, WhatsApp, equipe e outras);
+- uma resposta vaga lado a lado com uma resposta que ajuda.
+
+Nos 5 blocos de frases dos pilares, o "i" (Como dar a nota) explica a escala, quando marcar Não sei e o que precisa
+existir para dar 4 ou 5 em cada uma das 5 frases. As frases e as escalas não mudaram.
+
+O conteúdo fica no questionário (`supabase/questionarios/v2.json` e tabela `questionarios`, versão 2), nos campos
+`guia` e `guia_frases`. Os textos podem ser editados em Cadastros, Formulário, Textos do questionário; o desenho e as
+fontes mudam pelo Claude. Componente: `src/components/formulario/Guia.tsx`.
+
+Também corrigido: no painel Formulário da Wise, a tabela "Onde param" fazia a página rolar para o lado no celular.

@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowLeft, ArrowRight, Check, CheckCircle2, ClipboardCopy, Info, WifiOff } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, CheckCircle2, ClipboardCopy, WifiOff } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { EsqueletoPagina, PaginaAviso, useCabecalhoPagina } from "@/components/landing/Secoes";
 import { useEhCelular } from "@/components/landing/cliente/Retomada";
 import { CampoQuestionario } from "@/components/formulario/Campos";
+import { BotaoGuia } from "@/components/formulario/Guia";
 import { MatrizPilar } from "@/components/formulario/Matriz";
 import { Alertas, Grade5x5, MiniRetrato, RadarRetrato } from "@/components/formulario/Graficos";
 import { EtapaDados, enviarArquivo } from "@/components/formulario/Dados";
@@ -62,7 +63,6 @@ function tituloComParte(cfg: Questionario, passo: Passo): string {
 function BlocoPergunta({ p, cfg, resp, mudar, dono, aoAnexar }: {
   p: Pergunta; cfg: Questionario; resp: Respostas; mudar: (id: string, r: Resposta | null) => void; dono: boolean; aoAnexar: (campo: string, f: File) => Promise<string | null>;
 }) {
-  const [porque, setPorque] = useState(false);
   if (!p.campos.some((c) => campoVisivel(c, resp))) return null;
   const feita = perguntaRespondida(p, resp);
   return (
@@ -73,14 +73,8 @@ function BlocoPergunta({ p, cfg, resp, mudar, dono, aoAnexar }: {
           {p.ajuda && <p className="max-w-[62ch] text-[14px] leading-snug text-neutro-300">{p.ajuda}</p>}
         </div>
         {feita && <Check className="mt-1 h-5 w-5 shrink-0 text-menta-400" aria-label="Respondida" />}
-        {p.porque && (
-          <button type="button" aria-expanded={porque} aria-controls={`p-${p.id}-pq`} onClick={() => setPorque(!porque)}
-            className="-m-2 flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-neutro-300 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-            <Info className="h-5 w-5" aria-hidden /><span className="sr-only">Por que perguntamos</span>
-          </button>
-        )}
+        <BotaoGuia titulo={(dono && p.textoSoDono) || p.texto} porque={p.porque} guia={p.guia} />
       </div>
-      {porque && p.porque && <p id={`p-${p.id}-pq`} className="rounded-[12px] bg-white/[0.05] p-3 text-[14px] leading-snug">Por que perguntamos: {p.porque}</p>}
       <div className="space-y-5">
         {p.campos.map((c) => <CampoQuestionario key={c.id} c={c} resp={resp} mudar={mudar} cfg={cfg} aoAnexar={(f) => aoAnexar(c.id, f)} />)}
       </div>

@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
 import { BotaoDitado } from "@/components/formulario/Campos";
+import { BotaoGuia } from "@/components/formulario/Guia";
 import { chaveFrase, notaFrase, type Etapa, type Questionario, type Resposta, type Respostas } from "@shared/diagnostico360";
 
 type Mudar = (id: string, r: Resposta | null) => void;
@@ -61,7 +62,11 @@ export function MatrizPilar({ cfg, etapa, resp, mudar, celular }: { cfg: Questio
   return (
     <section aria-label={`Frases do pilar ${etapa.titulo}`} className="space-y-4">
       <div className="space-y-2 rounded-[18px] border border-primary/40 p-4 sm:p-5">
-        <h3 className="text-[19px] font-semibold">As 5 frases do pilar</h3>
+        <div className="flex items-start gap-3">
+          <h3 className="min-w-0 flex-1 text-[19px] font-semibold">As 5 frases do pilar</h3>
+          <BotaoGuia rotulo="Como dar a nota" titulo={`As 5 frases de ${etapa.titulo}`} guia={etapa.guia_frases}
+            frases={cfg.angulos.map((a) => ({ nome: a.nome, texto: etapa.frases?.[a.chave] ?? "", criterio: etapa.guia_frases?.criterios?.[a.chave] }))} />
+        </div>
         <p className="max-w-[62ch] text-[15px] leading-relaxed text-neutro-100">{cfg.regra_frases}</p>
         <p className="text-[14px] text-neutro-300">{cfg.escala.map((e) => `${e.nota} ${e.rotulo.toLowerCase()}`).join(", ")}.</p>
       </div>

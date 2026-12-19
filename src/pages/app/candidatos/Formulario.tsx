@@ -38,7 +38,7 @@ const virgula = (n: number | null) => (n == null ? "" : String(n).replace(".", "
 
 function Secao({ titulo, pergunta, children }: { titulo: string; pergunta: string; children: React.ReactNode }) {
   return (
-    <section className="space-y-3 rounded-[18px] border border-white/10 bg-card p-4 sm:p-5">
+    <section className="min-w-0 space-y-3 rounded-[18px] border border-white/10 bg-card p-4 sm:p-5">
       <div>
         <h2 className="text-[17px] font-semibold">{titulo}</h2>
         <p className="text-sm text-muted-foreground">{pergunta}</p>
@@ -139,7 +139,7 @@ export default function Formulario() {
             ) : <Vazio titulo="Nenhum cadastro no período" />}
           </Secao>
 
-          <div className="grid gap-5 lg:grid-cols-2">
+          <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
             <Secao titulo="Onde param" pergunta="Em que etapa estão os cadastros parados há mais de 24 horas?">
               {p.abandono.length ? <Tabela cab={["Etapa", "Parados"]} numericas={[1]} linhas={p.abandono.map((a) => [ETAPA[a.etapa] ?? a.etapa, a.parados])} />
                 : <Vazio titulo="Ninguém parado">Todos os cadastros do período andaram nas últimas 24 horas ou concluíram.</Vazio>}

@@ -12,16 +12,27 @@ export type Campo = {
   naoSoDono?: boolean; maximo?: number; comDe?: string;
   se?: { campo: string; em?: string[]; preenchido?: boolean; diferente?: string };
 };
+export type VisualGuia =
+  | { tipo: "conta"; titulo?: string; itens: ({ rotulo: string; valor: string; op?: undefined } | { op: "+" | "−" | "×" | "÷" | "="; rotulo?: undefined; valor?: undefined })[] }
+  | { tipo: "fluxo"; titulo?: string; passos: string[]; destaque?: number }
+  | { tipo: "escada"; titulo?: string; niveis: { rotulo: string; d?: string }[]; ideal?: number }
+  | { tipo: "divisao"; titulo?: string; partes: { rotulo: string; pct: number }[] }
+  | { tipo: "meses"; titulo?: string; valores: ("fraco" | "normal" | "forte")[] }
+  | { tipo: "lista"; titulo?: string; linhas: { rotulo: string; valor: string }[] };
+/** Explicação do "i": por que, como responder, onde buscar, o bom caminho, diagrama e exemplos. */
+export type Guia = { paragrafos: string[]; onde?: { icone: string; texto: string }[]; bom?: string; vago?: string; visual?: VisualGuia };
+/** Explicação das 5 frases de um pilar: como dar a nota e o que conta como 4 ou 5 em cada ângulo. */
+export type GuiaFrases = { paragrafos: string[]; criterios?: Record<string, string> };
 export type Pergunta = {
   id: string; roteiro?: string; essencial?: boolean; minutos?: number; angulo?: string; texto: string;
-  textoSoDono?: string; porque?: string; ajuda?: string; campos: Campo[];
+  textoSoDono?: string; porque?: string; ajuda?: string; campos: Campo[]; guia?: Guia;
 };
 export type ItemDados = { id: string; roteiro?: string; essencial?: boolean; tipo?: string; texto: string; ajuda?: string };
 export type Etapa = {
   id: string; tipo: "combinados" | "perguntas" | "pilar" | "dados"; titulo: string; curto?: string; pergunta?: string;
   descricao?: string; pilar?: string; numero?: number; frases?: Record<string, string>; perguntas?: Pergunta[];
   itens?: ItemDados[]; privacidade?: string; guia?: { sistema: string; passos: string }[]; retrato?: boolean;
-  complementos?: boolean; minutos?: number;
+  complementos?: boolean; minutos?: number; guia_frases?: GuiaFrases;
 };
 export type Questionario = {
   versao: string; titulo: string; roteiro?: string;

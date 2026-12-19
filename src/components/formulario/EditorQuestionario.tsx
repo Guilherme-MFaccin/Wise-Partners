@@ -108,6 +108,18 @@ export function EditorQuestionario({ aoSalvar }: { aoSalvar?: () => void }) {
                 <p className="text-xs text-muted-foreground">As 5 frases vêm do Diagnóstico 360 e não mudam por aqui.</p>
                 {rascunho.angulos.map((a) => etapa.frases?.[a.chave] && <Travado key={a.chave} rotulo={a.nome} texto={etapa.frases[a.chave]} />)}
               </div>
+              {etapa.guia_frases && (
+                <div className="space-y-3 rounded-[12px] border border-white/10 p-3">
+                  <p className="text-xs text-muted-foreground">Explicação do botão i das frases</p>
+                  {etapa.guia_frases.paragrafos.map((t, k) => (
+                    <Campo key={k} id={`gf-${k}`} rotulo={`Parágrafo ${k + 1}`} longo valor={t} aoMudar={(v) => mudar((c) => { c.etapas[ie].guia_frases!.paragrafos[k] = v; })} />
+                  ))}
+                  {rascunho.angulos.map((a) => etapa.guia_frases?.criterios?.[a.chave] !== undefined && (
+                    <Campo key={a.chave} id={`gf-${a.chave}`} rotulo={`Quando marcar 4 ou 5: ${a.nome}`} longo valor={etapa.guia_frases.criterios[a.chave]}
+                      aoMudar={(v) => mudar((c) => { c.etapas[ie].guia_frases!.criterios![a.chave] = v; })} />
+                  ))}
+                </div>
+              )}
             </div>
           ) : (
             <div className="grid gap-3 md:grid-cols-2">
@@ -128,6 +140,18 @@ export function EditorQuestionario({ aoSalvar }: { aoSalvar?: () => void }) {
                 <Campo id={`${p.id}-porque`} rotulo="Por que perguntamos" longo valor={p.porque} aoMudar={(v) => mudar((c) => { c.etapas[ie].perguntas![ip].porque = v; })} />
                 <Campo id={`${p.id}-ajuda`} rotulo="Ajuda" longo valor={p.ajuda} aoMudar={(v) => mudar((c) => { c.etapas[ie].perguntas![ip].ajuda = v; })} />
               </div>
+              {p.guia && (
+                <div className="space-y-3 rounded-[12px] border border-white/10 p-3">
+                  <p className="text-xs text-muted-foreground">Explicação do botão i (o diagrama e as fontes mudam com o Claude)</p>
+                  {p.guia.paragrafos.map((t, k) => (
+                    <Campo key={k} id={`${p.id}-g${k}`} rotulo={`Parágrafo ${k + 1}`} longo valor={t} aoMudar={(v) => mudar((c) => { c.etapas[ie].perguntas![ip].guia!.paragrafos[k] = v; })} />
+                  ))}
+                  <div className="grid gap-3 md:grid-cols-2">
+                    <Campo id={`${p.id}-gvago`} rotulo="Resposta vaga" longo valor={p.guia.vago} aoMudar={(v) => mudar((c) => { c.etapas[ie].perguntas![ip].guia!.vago = v; })} />
+                    <Campo id={`${p.id}-gbom`} rotulo="Resposta que ajuda" longo valor={p.guia.bom} aoMudar={(v) => mudar((c) => { c.etapas[ie].perguntas![ip].guia!.bom = v; })} />
+                  </div>
+                </div>
+              )}
               {p.campos.map((cp, ic) => (
                 <div key={cp.id} className="grid gap-3 rounded-[12px] bg-muted/30 p-3 md:grid-cols-2">
                   <Campo id={`${p.id}-${cp.id}-rotulo`} rotulo="Rótulo do campo" valor={cp.rotulo} aoMudar={(v) => mudar((c) => { c.etapas[ie].perguntas![ip].campos[ic].rotulo = v; })} />

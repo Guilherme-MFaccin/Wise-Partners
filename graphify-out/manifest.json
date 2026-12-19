@@ -3066,9 +3066,9 @@
     "semantic_hash": ""
   },
   "src/pages/publico/FormularioEmpresa.tsx": {
-    "mtime": 1797622767.946362,
-    "seen": 1797623786.0114586,
-    "ast_hash": "7bf07c56d2965489fb76417f36158ec9",
+    "mtime": 1797687448.5412467,
+    "seen": 1797688068.799811,
+    "ast_hash": "2654da94a03afd889ec8b75b01907830",
     "semantic_hash": ""
   },
   "supabase/functions/gerar-plano/index.ts": {
@@ -3306,9 +3306,9 @@
     "semantic_hash": ""
   },
   "src/components/formulario/EditorQuestionario.tsx": {
-    "mtime": 1797623461.5120142,
-    "seen": 1797623786.0110705,
-    "ast_hash": "8169ec7a4ea3ccc50dca65a38221aa99",
+    "mtime": 1797687491.3998866,
+    "seen": 1797688068.7994416,
+    "ast_hash": "578cbf7af27a02ebb34099c6fef5b663",
     "semantic_hash": ""
   },
   "src/components/formulario/Fim.tsx": {
@@ -3324,9 +3324,9 @@
     "semantic_hash": ""
   },
   "src/components/formulario/Matriz.tsx": {
-    "mtime": 1797621187.5442204,
-    "seen": 1797623786.011074,
-    "ast_hash": "e41c1e25ff4a133f67b5dbcc08d82567",
+    "mtime": 1797687448.5415773,
+    "seen": 1797688068.7994502,
+    "ast_hash": "e99e66ad9a342d0cb1627e51baabb4cb",
     "semantic_hash": ""
   },
   "src/components/formulario/Moldura.tsx": {
@@ -3372,15 +3372,15 @@
     "semantic_hash": ""
   },
   "src/pages/app/candidatos/Formulario.tsx": {
-    "mtime": 1797623558.2535748,
-    "seen": 1797623786.0114098,
-    "ast_hash": "adcb96f91132a3a5e2c754d0cb861da0",
+    "mtime": 1797687996.8296592,
+    "seen": 1797688068.7997587,
+    "ast_hash": "0b626dfc1cb2eb00714aac6c91f0987b",
     "semantic_hash": ""
   },
   "supabase/functions/_shared/diagnostico360.ts": {
-    "mtime": 1797623652.033886,
-    "seen": 1797623786.0114686,
-    "ast_hash": "1a631b2ca865830b77c5489706494932",
+    "mtime": 1797687448.5407383,
+    "seen": 1797688068.7998226,
+    "ast_hash": "51dfd14d4b834cb5dc628d2a98ff1054",
     "semantic_hash": ""
   },
   "supabase/functions/_shared/formulario.ts": {
@@ -3426,9 +3426,9 @@
     "semantic_hash": ""
   },
   "supabase/questionarios/v2.json": {
-    "mtime": 1797619905.2782185,
-    "seen": 1797623786.01163,
-    "ast_hash": "74f91341dff8114801663e855fd0fce4",
+    "mtime": 1797687847.7456503,
+    "seen": 1797688068.7999935,
+    "ast_hash": "03d4a5e1e548481120cf81b87cd3cc26",
     "semantic_hash": ""
   },
   "tests/unit/diagnostico360.test.ts": {
@@ -3447,6 +3447,18 @@
     "mtime": 1797619331.911766,
     "seen": 1797623786.0117152,
     "ast_hash": "7199f073814249f7a6b60ef6d121d49a",
+    "semantic_hash": ""
+  },
+  "src/components/formulario/Guia.tsx": {
+    "mtime": 1797687727.5696433,
+    "seen": 1797688068.7994478,
+    "ast_hash": "607cb93fcfa521aae8732e2d902619d2",
+    "semantic_hash": ""
+  },
+  "docs/formulario/REGISTRO_DE_MUDANCAS.md": {
+    "mtime": 1797688060.5096629,
+    "seen": 1797688068.8001287,
+    "ast_hash": "d4ace24c54527dde425d290589a6676d",
     "semantic_hash": ""
   },
   "package-lock.json": {
