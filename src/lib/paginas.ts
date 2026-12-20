@@ -494,7 +494,7 @@ export type BlocoCliente = (typeof BLOCOS_CLIENTE)[number];
 export const PADRAO_CLIENTE: ConteudoPronto<BlocoCliente> = {
   secoes: {
     topo: bloco({
-      titulo: "Consultoria comercial de {valor_total} para a sua empresa.",
+      titulo: "Estruture o processo comercial da sua empresa.",
       texto: "Cortesia {de_parceiro}: um especialista da Wise Makers analisa o seu comercial e monta com você um plano de 6 meses.",
       botao: "Quero minha consultoria",
       nota: "Sem custo, sem compromisso e sem cartão.",

@@ -1,17 +1,17 @@
 # Graph Report - wise-partners  (2026-12-20)
 
 ## Corpus Check
-- 576 files · ~771,931 words
+- 576 files · ~771,958 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 12 file(s) not represented in the graph (top: (none) 4, .bat 3, .command 2)
 
 ## Summary
-- 5312 nodes · 21552 edges · 180 communities (147 shown, 33 thin omitted)
+- 5312 nodes · 21553 edges · 180 communities (147 shown, 33 thin omitted)
 - Extraction: 98% EXTRACTED · 2% INFERRED · 0% AMBIGUOUS · INFERRED: 412 edges (avg confidence: 0.85)
 - Token cost: 751,460 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `d96fdb19`
+- Built from commit: `83a1de23`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -173,7 +173,7 @@
 - 20261120000029_paginas_editaveis.sql
 
 ## God Nodes (most connected - your core abstractions)
-1. `cn()` - 481 edges
+1. `cn()` - 482 edges
 2. `Button` - 426 edges
 3. `public.parceiros` - 300 edges
 4. `toastErro()` - 286 edges
@@ -816,7 +816,7 @@ Nodes (3): public.cases_resultado, public.resumo_cases(), t_upd
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `Button` connect `Button` to `ErroCarga`, `rotulos.ts`, `RegistroContatoDialog.tsx`, `toastErro`, `Detalhe.tsx`, `AbaDiagnostico.tsx`, `empresa/dados.ts`, `react`, `cn`, `api.ts`, `Rotas do App`, `FormularioEmpresa`, `ParceiroBusca.tsx`, `LandingCliente.tsx`, `Pedido.tsx`, `parceiro/Trilha.tsx`, `data`, `oportunidades/dados.ts`, `Campos.tsx`, `EditorPlano.tsx`, `landing/Parceiros.tsx`, `Mensagens.tsx`, `Campanhas.tsx`, `jornada/dados.ts`, `Formulario.tsx`, `AvisoSenhaProvisoria.tsx`, `AppLayout.tsx`, `Componentes.tsx`, `formacao/dados.ts`, `ParceiroLayout.tsx`, `FormularioEmpresa.tsx`, `@tanstack/react-query`, `Pecas.tsx`, `ContratoPadrao`, `Plano.tsx`, `Certificado.tsx`, `Selos.tsx`, `Comissoes.tsx`, `Catalogo.tsx`, `AbaConteudos.tsx`, `contrato.ts`, `hub/Inicio.tsx`, `Pilula`, `ok`, `AutoavaliacaoTela.tsx`?**
-  _High betweenness centrality (0.061) - this node is a cross-community bridge._
+  _High betweenness centrality (0.058) - this node is a cross-community bridge._
 - **Are the 97 inferred relationships involving `toastErro()` (e.g. with `CicloCard()` and `EventoFinalDialog()`) actually correct?**
   _`toastErro()` has 97 INFERRED edges - model-reasoned connections that need verification._
 - **What connects `RFC-6716`, `DATABASE_URL`, `@playwright/mcp` to the rest of the system?**
@@ -824,7 +824,7 @@ _Questions this graph is uniquely positioned to answer:_
 - **Should `ErroCarga` be split into smaller, more focused modules?**
   _Cohesion score 0.04409044193216855 - nodes in this community are weakly interconnected._
 - **Why does `cn()` connect `cn` to `ErroCarga`, `rotulos.ts`, `RegistroContatoDialog.tsx`, `toastErro`, `Detalhe.tsx`, `useAuth`, `AbaDiagnostico.tsx`, `react`, `empresa/dados.ts`, `Button`, `FormularioEmpresa`, `ParceiroBusca.tsx`, `LandingCliente.tsx`, `Pedido.tsx`, `tema.ts`, `Pedido.tsx`, `data`, `oportunidades/dados.ts`, `Campos.tsx`, `EditorPlano.tsx`, `Leitor.tsx`, `ClienteParceiro.tsx`, `landing/Parceiros.tsx`, `navegacao.ts`, `jornada/dados.ts`, `Mensagens.tsx`, `Campanhas.tsx`, `gestao/formato.ts`, `Formulario.tsx`, `AppLayout.tsx`, `Componentes.tsx`, `formacao/dados.ts`, `ParceiroLayout.tsx`, `FormularioEmpresa.tsx`, `@tanstack/react-query`, `Pecas.tsx`, `Plano.tsx`, `Resultados.tsx`, `Selos.tsx`, `Comissoes.tsx`, `BlocoMetas.tsx`, `Catalogo.tsx`, `Empresas.tsx`, `AbaConteudos.tsx`, `contrato.ts`, `Dados.tsx`, `hub/Inicio.tsx`, `chart.tsx`, `Pilula`, `Bolha.tsx`, `AutoavaliacaoTela.tsx`?**
-  _High betweenness centrality (0.051) - this node is a cross-community bridge._
+  _High betweenness centrality (0.058) - this node is a cross-community bridge._
 - **Should `rotulos.ts` be split into smaller, more focused modules?**
   _Cohesion score 0.04811507936507937 - nodes in this community are weakly interconnected._
 

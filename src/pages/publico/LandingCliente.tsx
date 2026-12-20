@@ -49,11 +49,15 @@ type Etapa =
   | { tipo: "retomar" };
 const ICONES_CADASTRO = [Wallet, Unlock, ShieldCheck];
 
-// O valor da oferta aparece na cor de destaque dentro do título do topo
-function destacarValor(titulo: string, valor: string) {
-  const i = titulo.indexOf(valor);
-  if (i < 0) return titulo;
-  return <>{titulo.slice(0, i)}<span className="whitespace-nowrap text-menta-400">{valor}</span>{titulo.slice(i + valor.length)}</>;
+// A primeira expressão encontrada no título do topo aparece na cor de destaque:
+// o processo comercial (título padrão, a dor) ou o valor, se a página editada o citar
+function destacarValor(titulo: string, ...trechos: string[]) {
+  for (const trecho of trechos) {
+    const i = titulo.indexOf(trecho);
+    if (i < 0) continue;
+    return <>{titulo.slice(0, i)}<span className={cn("text-menta-400", trecho.startsWith("R$") && "whitespace-nowrap")}>{trecho}</span>{titulo.slice(i + trecho.length)}</>;
+  }
+  return titulo;
 }
 
 export default function LandingCliente() {
@@ -197,7 +201,7 @@ export default function LandingCliente() {
         {/* 1. Topo: a oferta, o vídeo ao lado e o primeiro botão */}
         <section aria-labelledby="topo-titulo" className="mx-auto grid w-full max-w-6xl gap-8 px-4 pb-10 pt-10 sm:px-6 lg:grid-cols-[1.15fr_1fr] lg:gap-x-12 lg:pb-14 lg:pt-16">
           <div className="min-w-0 lg:self-center">
-            <h1 id="topo-titulo" className="text-balance break-words font-display text-[40px] font-extrabold leading-[1.04] sm:text-[56px]">{destacarValor(s.topo.titulo, reais(valores.total))}</h1>
+            <h1 id="topo-titulo" className="text-balance break-words font-display text-[40px] font-extrabold leading-[1.04] sm:text-[56px]">{destacarValor(s.topo.titulo, "processo comercial", reais(valores.total))}</h1>
             {s.topo.texto && <p className="mt-5 max-w-[44ch] text-lg text-neutro-100 sm:text-xl">{s.topo.texto}</p>}
             <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
               <Button ref={ctaTopo} size="lg" onClick={irParaCadastro} className="h-12 self-start rounded-full px-7 text-base">{botao}</Button>

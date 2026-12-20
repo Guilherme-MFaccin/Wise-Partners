@@ -330,9 +330,9 @@
     "semantic_hash": ""
   },
   "src/components/landing/Blocos.tsx": {
-    "mtime": 1797724502.8135343,
-    "seen": 1797724829.2250476,
-    "ast_hash": "fa036e85edf957857b806e978d8e6994",
+    "mtime": 1797728017.1947458,
+    "seen": 1797728122.8570452,
+    "ast_hash": "25b616ee21b328d32959f6387624f3b7",
     "semantic_hash": ""
   },
   "src/components/landing/Comunidade.tsx": {
@@ -882,9 +882,9 @@
     "semantic_hash": ""
   },
   "src/lib/paginas.ts": {
-    "mtime": 1797620804.926187,
-    "seen": 1797623786.0113723,
-    "ast_hash": "fcb8b6f0ec44f6c050d106813e1c1133",
+    "mtime": 1797727971.4831288,
+    "seen": 1797728122.8572292,
+    "ast_hash": "985cb293cc9676a8a198cbb7a090164e",
     "semantic_hash": ""
   },
   "src/lib/pdf.ts": {
@@ -1104,9 +1104,9 @@
     "semantic_hash": "9c295a2461856d36d0f8fd886284877d"
   },
   "src/pages/publico/LandingCliente.tsx": {
-    "mtime": 1797620769.8510394,
-    "seen": 1797623786.0114605,
-    "ast_hash": "636553df5d06d5dbf673be7fc594ebe1",
+    "mtime": 1797727976.268595,
+    "seen": 1797728122.8573024,
+    "ast_hash": "ec5b7325911d1d64248237f6d80bd3ce",
     "semantic_hash": ""
   },
   "src/pages/publico/LandingParceiros.tsx": {
