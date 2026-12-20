@@ -166,6 +166,8 @@ function carregarApiYT(): Promise<ApiYT> {
 // Se o vídeo da página mudar, volta a capa do YouTube até ter uma capa nova aqui.
 const CAPAS_YOUTUBE: Record<string, string> = {
   VuiajIahb24: "/landing/capa-video-parceiros.webp",
+  TrZBSttntl0: "/landing/capa-video-parceiros.webp", // vídeo editado da página de parceiros (19/12/2026)
+  rxKzlgvb4Mc: "/landing/capa-video-cliente.webp", // vídeo da página do cliente do parceiro (19/12/2026)
 };
 
 function VideoYoutube({ id, quadro }: { id: string; quadro: string }) {

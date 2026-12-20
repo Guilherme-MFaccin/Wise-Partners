@@ -1,7 +1,7 @@
-# Graph Report - wise-partners  (2026-12-19)
+# Graph Report - wise-partners  (2026-12-20)
 
 ## Corpus Check
-- 576 files · ~771,910 words
+- 576 files · ~771,931 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 12 file(s) not represented in the graph (top: (none) 4, .bat 3, .command 2)
 
@@ -11,7 +11,7 @@
 - Token cost: 751,460 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `f1f1e8ed`
+- Built from commit: `d96fdb19`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -191,10 +191,10 @@
   DESIGN.md → .specify/memory/constitution.md
 - `Rascunho de contexto do produto para o init do Impeccable` --semantically_similar_to--> `Cinco principios do produto (pergunta por tela, numero com contexto, registrar rapido)`  [INFERRED] [semantically similar]
   docs/ux/PRODUCT_rascunho.md → PRODUCT.md
-- `enviar()` --indirect_call--> `icp()`  [INFERRED]
-  src/pages/publico/IndicacaoLink.tsx → supabase/functions/_shared/paginas.ts
 - `enviar()` --indirect_call--> `respostas()`  [INFERRED]
   src/pages/parceiro/Trilha.tsx → tests/db/landing_clientes.test.ts
+- `enviar()` --indirect_call--> `icp()`  [INFERRED]
+  src/pages/publico/IndicacaoLink.tsx → supabase/functions/_shared/paginas.ts
 
 ## Import Cycles
 - 2-file cycle: `src/components/catalogo/Componentes.tsx -> src/components/catalogo/PaginaEmpresa.tsx -> src/components/catalogo/Componentes.tsx`
@@ -816,7 +816,7 @@ Nodes (3): public.cases_resultado, public.resumo_cases(), t_upd
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `Button` connect `Button` to `ErroCarga`, `rotulos.ts`, `RegistroContatoDialog.tsx`, `toastErro`, `Detalhe.tsx`, `AbaDiagnostico.tsx`, `empresa/dados.ts`, `react`, `cn`, `api.ts`, `Rotas do App`, `FormularioEmpresa`, `ParceiroBusca.tsx`, `LandingCliente.tsx`, `Pedido.tsx`, `parceiro/Trilha.tsx`, `data`, `oportunidades/dados.ts`, `Campos.tsx`, `EditorPlano.tsx`, `landing/Parceiros.tsx`, `Mensagens.tsx`, `Campanhas.tsx`, `jornada/dados.ts`, `Formulario.tsx`, `AvisoSenhaProvisoria.tsx`, `AppLayout.tsx`, `Componentes.tsx`, `formacao/dados.ts`, `ParceiroLayout.tsx`, `FormularioEmpresa.tsx`, `@tanstack/react-query`, `Pecas.tsx`, `ContratoPadrao`, `Plano.tsx`, `Certificado.tsx`, `Selos.tsx`, `Comissoes.tsx`, `Catalogo.tsx`, `AbaConteudos.tsx`, `contrato.ts`, `hub/Inicio.tsx`, `Pilula`, `ok`, `AutoavaliacaoTela.tsx`?**
-  _High betweenness centrality (0.064) - this node is a cross-community bridge._
+  _High betweenness centrality (0.061) - this node is a cross-community bridge._
 - **Are the 97 inferred relationships involving `toastErro()` (e.g. with `CicloCard()` and `EventoFinalDialog()`) actually correct?**
   _`toastErro()` has 97 INFERRED edges - model-reasoned connections that need verification._
 - **What connects `RFC-6716`, `DATABASE_URL`, `@playwright/mcp` to the rest of the system?**
@@ -824,7 +824,7 @@ _Questions this graph is uniquely positioned to answer:_
 - **Should `ErroCarga` be split into smaller, more focused modules?**
   _Cohesion score 0.04409044193216855 - nodes in this community are weakly interconnected._
 - **Why does `cn()` connect `cn` to `ErroCarga`, `rotulos.ts`, `RegistroContatoDialog.tsx`, `toastErro`, `Detalhe.tsx`, `useAuth`, `AbaDiagnostico.tsx`, `react`, `empresa/dados.ts`, `Button`, `FormularioEmpresa`, `ParceiroBusca.tsx`, `LandingCliente.tsx`, `Pedido.tsx`, `tema.ts`, `Pedido.tsx`, `data`, `oportunidades/dados.ts`, `Campos.tsx`, `EditorPlano.tsx`, `Leitor.tsx`, `ClienteParceiro.tsx`, `landing/Parceiros.tsx`, `navegacao.ts`, `jornada/dados.ts`, `Mensagens.tsx`, `Campanhas.tsx`, `gestao/formato.ts`, `Formulario.tsx`, `AppLayout.tsx`, `Componentes.tsx`, `formacao/dados.ts`, `ParceiroLayout.tsx`, `FormularioEmpresa.tsx`, `@tanstack/react-query`, `Pecas.tsx`, `Plano.tsx`, `Resultados.tsx`, `Selos.tsx`, `Comissoes.tsx`, `BlocoMetas.tsx`, `Catalogo.tsx`, `Empresas.tsx`, `AbaConteudos.tsx`, `contrato.ts`, `Dados.tsx`, `hub/Inicio.tsx`, `chart.tsx`, `Pilula`, `Bolha.tsx`, `AutoavaliacaoTela.tsx`?**
-  _High betweenness centrality (0.063) - this node is a cross-community bridge._
+  _High betweenness centrality (0.051) - this node is a cross-community bridge._
 - **Should `rotulos.ts` be split into smaller, more focused modules?**
   _Cohesion score 0.04811507936507937 - nodes in this community are weakly interconnected._
 
