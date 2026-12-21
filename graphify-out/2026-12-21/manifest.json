@@ -2814,9 +2814,9 @@
     "semantic_hash": ""
   },
   "src/components/hub/empresa/DetalheTarefa.tsx": {
-    "mtime": 1797438638.4268394,
-    "seen": 1797439021.0384288,
-    "ast_hash": "6ee067e1a3e169e2f3de40764bde0214",
+    "mtime": 1797855939.3912172,
+    "seen": 1797857042.6156604,
+    "ast_hash": "a595bb8054327600a173140302c5473c",
     "semantic_hash": ""
   },
   "src/components/hub/empresa/Graficos.tsx": {
@@ -2844,9 +2844,9 @@
     "semantic_hash": ""
   },
   "src/components/hub/empresa/dados.ts": {
-    "mtime": 1797438712.271951,
-    "seen": 1797439021.0384421,
-    "ast_hash": "ebf425fb2032527f618bfe140b37beaf",
+    "mtime": 1797855903.5332236,
+    "seen": 1797857042.6156752,
+    "ast_hash": "1176f1a6f6f0df080857997897549c49",
     "semantic_hash": ""
   },
   "src/components/hub/ferramentas/AutoavaliacaoTela.tsx": {
@@ -2964,9 +2964,9 @@
     "semantic_hash": ""
   },
   "src/lib/hub/plano.ts": {
-    "mtime": 1797621863.5876122,
-    "seen": 1797623786.0113604,
-    "ast_hash": "6133636c1c3064259cbfaf50b4ac3412",
+    "mtime": 1797856169.7911396,
+    "seen": 1797857042.6159694,
+    "ast_hash": "a984380315d9b67f24a78a93ca292578",
     "semantic_hash": ""
   },
   "src/lib/hub/rotas.ts": {
@@ -3024,9 +3024,9 @@
     "semantic_hash": ""
   },
   "src/pages/parceiro/hub/Inicio.tsx": {
-    "mtime": 1797438935.8292356,
-    "seen": 1797439021.0388472,
-    "ast_hash": "a66378e68f62b696ee59bb9e1c6433b0",
+    "mtime": 1797855939.3902671,
+    "seen": 1797857042.6160657,
+    "ast_hash": "b06961ffaec8f306f582389b606544b1",
     "semantic_hash": ""
   },
   "src/pages/parceiro/hub/Metodo.tsx": {
@@ -3042,15 +3042,15 @@
     "semantic_hash": ""
   },
   "src/pages/parceiro/hub/Plano.tsx": {
-    "mtime": 1797622150.1556344,
-    "seen": 1797623786.0114536,
-    "ast_hash": "5f28621e957ae8defd51af8c8d4e9074",
+    "mtime": 1797855939.3970723,
+    "seen": 1797857042.6160693,
+    "ast_hash": "8f48af8c6d0a50e75f5e6d0ea027bc89",
     "semantic_hash": ""
   },
   "src/pages/parceiro/hub/Tarefas.tsx": {
-    "mtime": 1797438616.1398187,
-    "seen": 1797439021.0388517,
-    "ast_hash": "85777ffe61e906628cab6bbbfa39ecf4",
+    "mtime": 1797855939.3908584,
+    "seen": 1797857042.6160705,
+    "ast_hash": "178abce36b457b693674ba1f987cdfc2",
     "semantic_hash": ""
   },
   "src/pages/parceiro/hub/Trilha.tsx": {
@@ -3186,9 +3186,9 @@
     "semantic_hash": ""
   },
   "src/components/hub/empresa/RelatorioPlano.tsx": {
-    "mtime": 1797438638.4277594,
-    "seen": 1797439021.0384405,
-    "ast_hash": "683986c872d4ee3ca16338e622005e50",
+    "mtime": 1797856169.790875,
+    "seen": 1797857042.6156733,
+    "ast_hash": "a16288e47bed2048ea0530927508798b",
     "semantic_hash": ""
   },
   "supabase/migrations/20261215000073_catalogo_codigos.sql": {

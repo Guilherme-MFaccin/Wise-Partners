@@ -3,7 +3,7 @@ import { Link, Navigate, useNavigate } from "react-router-dom";
 import { ArrowLeft, Loader2, Mail } from "lucide-react";
 import { definirManterConectado, supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
-import { mensagemErroAcesso } from "@/lib/senha";
+import { emailDoLogin, mensagemErroAcesso } from "@/lib/senha";
 import { Logo } from "@/components/comum/Logo";
 import { CampoSenha } from "@/components/conta/CamposNovaSenha";
 import { Button } from "@/components/ui/button";
@@ -35,15 +35,17 @@ export default function Login() {
   if (!carregando && session && perfil) return <Navigate to={perfil.papel === "parceiro" ? "/parceiro" : "/app"} replace />;
 
   const emailLimpo = email.trim().toLowerCase();
+  // No campo de entrar vale também o usuário sem @ (vira o endereço interno da conta)
+  const loginLimpo = emailDoLogin(email);
 
   async function entrar(e: React.FormEvent) {
     e.preventDefault();
     setErro(null);
     setEnviando(true);
     definirManterConectado(manter);
-    let { error } = await supabase.auth.signInWithPassword({ email: emailLimpo, password: senha });
+    let { error } = await supabase.auth.signInWithPassword({ email: loginLimpo, password: senha });
     if (error && /invalid login credentials/i.test(error.message) && senha.trim() !== senha && senha.trim()) {
-      ({ error } = await supabase.auth.signInWithPassword({ email: emailLimpo, password: senha.trim() }));
+      ({ error } = await supabase.auth.signInWithPassword({ email: loginLimpo, password: senha.trim() }));
     }
     setEnviando(false);
     if (error) {
@@ -112,11 +114,11 @@ export default function Login() {
             <form onSubmit={entrar} className="space-y-4">
               <div>
                 <h1 className="text-xl font-bold">Entrar</h1>
-                <p className="mt-1 text-sm text-muted-foreground">Use o e-mail e a senha que você recebeu da Wise. Vale para parceiros, empresas e o time da Wise.</p>
+                <p className="mt-1 text-sm text-muted-foreground">Use o e-mail (ou o usuário) e a senha que você recebeu da Wise. Vale para parceiros, empresas e o time da Wise.</p>
               </div>
               <div className="space-y-1.5">
-                <Label htmlFor="email">E-mail</Label>
-                <Input id="email" name="email" type="email" inputMode="email" autoComplete="username" autoCapitalize="none" autoCorrect="off" spellCheck={false} required value={email} onChange={(e) => setEmail(e.target.value)} />
+                <Label htmlFor="email">E-mail ou usuário</Label>
+                <Input id="email" name="email" type="text" inputMode="email" autoComplete="username" autoCapitalize="none" autoCorrect="off" spellCheck={false} required value={email} onChange={(e) => setEmail(e.target.value)} />
               </div>
               <CampoSenha id="senha" rotulo="Senha" valor={senha} onChange={setSenha} autoComplete="current-password" />
               <div className="flex items-center gap-2.5">

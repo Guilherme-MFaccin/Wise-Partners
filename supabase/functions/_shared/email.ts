@@ -2,7 +2,12 @@ import type { SupabaseClient } from "npm:@supabase/supabase-js@2";
 import { escaparHtml, preencher, semTravessao } from "./texto.ts";
 
 // Envio pelo Resend, no domínio da Wise. Sem chave configurada, nada é enviado (e o erro é registrado).
+// Contas com login por usuário (sem e-mail) ficam neste domínio interno, que não recebe mensagens: os envios para ele são ignorados.
+const DOMINIO_USUARIO = "@usuario.wisemakers.com.br";
+
 export async function enviarEmail(para: string | string[], assunto: string, html: string, texto: string) {
+  const destinos = (Array.isArray(para) ? para : [para]).filter((e) => !e.toLowerCase().trim().endsWith(DOMINIO_USUARIO));
+  if (!destinos.length) return { ignorado: "conta sem e-mail (login por usuário)" };
   const chave = Deno.env.get("RESEND_API_KEY");
   if (!chave) throw new Error("RESEND_API_KEY não configurada");
   const r = await fetch("https://api.resend.com/emails", {
@@ -10,7 +15,7 @@ export async function enviarEmail(para: string | string[], assunto: string, html
     headers: { Authorization: `Bearer ${chave}`, "Content-Type": "application/json" },
     body: JSON.stringify({
       from: Deno.env.get("EMAIL_FROM") ?? "Wise Partners <parcerias@wisemakers.com.br>",
-      to: Array.isArray(para) ? para : [para],
+      to: destinos,
       subject: semTravessao(assunto),
       html,
       text: semTravessao(texto),

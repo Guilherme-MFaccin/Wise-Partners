@@ -32,3 +32,14 @@ export function mensagemErroAcesso(mensagem: string | undefined): string {
   if (/weak|at least/i.test(m)) return "A senha é muito fraca. Use pelo menos 8 caracteres.";
   return "Não foi possível concluir agora. Tente de novo em alguns minutos.";
 }
+
+// Login por usuário (21/12/2026): algumas empresas recebem um usuário em vez de e-mail (ex.: odontoexcellence).
+// O Supabase Auth só aceita e-mail, então o usuário vira um endereço interno neste domínio, que não recebe mensagens
+// (os envios para ele são ignorados em supabase/functions/_shared/email.ts).
+export const DOMINIO_USUARIO = "usuario.wisemakers.com.br";
+
+/** O que a pessoa digitou no campo de login, como e-mail: com @ fica como está; sem @ vira o endereço interno do usuário */
+export function emailDoLogin(valor: string): string {
+  const v = valor.trim().toLowerCase();
+  return v && !v.includes("@") ? `${v}@${DOMINIO_USUARIO}` : v;
+}
