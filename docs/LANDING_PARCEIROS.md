@@ -22,7 +22,7 @@ Em `public/landing/`, tiradas do material enviado pelo usuário:
 
 * `igor-capa.webp`: capa com o Igor no lugar do vídeo que ainda vai ser gravado. Aparece enquanto o endereço do vídeo estiver vazio em Configurações; com vídeo em arquivo, vira a capa do player.
 * `cliente-01.webp` a `cliente-28.webp`: logos de clientes, recortados do slide 5 da apresentação de parceria. Faixa logo abaixo do topo (12 no celular, 28 a partir de 640 px).
-* `evento.webp`: foto do slide 4, na chamada do meio.
+* `evento.webp` (1200 px) e `evento-2400.webp` (2400 px): foto do slide 4, na chamada do meio. Em 21/12/2026 a foto foi refeita a partir da imagem do PPTX da apresentação (1360 px), ampliada 2x com o modelo EDSR, sem retoque de conteúdo.
 * `portal-empresa.webp`: Início da empresa no portal (plano de 3 meses e tarefas), em "O que está incluído". Substituiu a tela do antigo Wise Hub em 11/12/2026.
 
 Os casos da Protectpool e da Fusion têm o botão "Ver o caso completo": a página de celular abre em telas até 639 px, a de computador nas demais.

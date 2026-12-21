@@ -624,7 +624,7 @@ function comNumero(t: string) {
 export function FaixaEvento({ titulo, texto, acao }: { titulo: string; texto?: string; acao: ReactNode }) {
   return (
     <section aria-labelledby="evento-titulo" className="cv-auto relative isolate mt-8 overflow-hidden">
-      <img src="/landing/evento.webp" width={1200} height={868} loading="lazy" decoding="async"
+      <img src="/landing/evento.webp" srcSet="/landing/evento.webp 1200w, /landing/evento-2400.webp 2400w" sizes="100vw" width={2400} height={1742} loading="lazy" decoding="async"
         alt="Equipe da Wise Makers com dezenas de profissionais de vendas de clientes num encontro presencial"
         className="absolute inset-0 -z-20 h-full w-full object-cover object-[50%_35%]" />
       <span className="absolute inset-0 -z-10 bg-gradient-to-t from-neutro-1000/85 via-neutro-1000/55 to-transparent" aria-hidden />

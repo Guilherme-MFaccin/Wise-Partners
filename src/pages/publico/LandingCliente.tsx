@@ -38,6 +38,10 @@ import { FormRetomar, TelaConsultor, TelaRetomada, useEhCelular } from "@/compon
 // Formulário simples: no perfil da reunião vira lead e a Wise chama no WhatsApp; fora dele segue para o formulário guiado
 // (/c/:codigo/plano). O código do link atribui o cadastro ao parceiro.
 
+const PAGINA_PROGRAMA = "https://plano.programawise.com.br/";
+const ROTULO_LOGO = "Wise Makers: conhecer o Programa Wise (abre em outra aba)";
+const CLASSE_LINK_LOGO = "-my-3 flex shrink-0 items-center rounded-md py-3 outline-none transition-opacity duration-150 hover:opacity-80 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background motion-reduce:transition-none";
+
 const VAZIO = {
   nome: "", email: "", whatsapp: "", empresa: "", faturamento_faixa: "",
   autoriza_parceiro: false, aceite_privacidade: false, empresa_site: "",
@@ -64,6 +68,8 @@ export default function LandingCliente() {
   const { rolou, escondido } = useCabecalhoRecolhe();
   const aurora = useAuroraPausada();
   const { codigo = "" } = useParams();
+  // Logo da Wise Makers no topo leva à página do Programa Wise, com a origem do parceiro na UTM (21/12/2026).
+  const linkPrograma = `${PAGINA_PROGRAMA}?utm_source=wise-partners&utm_medium=lp-cliente-parceiro&utm_campaign=${encodeURIComponent(codigo)}&utm_content=logo-topo`;
   const navigate = useNavigate();
   const origem = useMemo(() => capturarOrigem(), []);
   const contarClique = useMedicaoPagina("cliente");
@@ -189,10 +195,16 @@ export default function LandingCliente() {
               <LogoParceiro marca={marca} className="shrink-0" />
               <span className="flex shrink-0 items-center gap-2 border-l border-white/15 pl-3">
                 <span className="text-xs text-neutro-300">com</span>
-                <Logo className="h-5 shrink-0" />
+                <a href={linkPrograma} target="_blank" rel="noopener" aria-label={ROTULO_LOGO} className={CLASSE_LINK_LOGO}>
+                  <Logo className="h-5 shrink-0" />
+                </a>
               </span>
             </span>
-          ) : <Logo className="h-7 shrink-0" />}
+          ) : (
+            <a href={linkPrograma} target="_blank" rel="noopener" aria-label={ROTULO_LOGO} className={CLASSE_LINK_LOGO}>
+              <Logo className="h-7 shrink-0" />
+            </a>
+          )}
           <Button size="sm" onClick={irParaCadastro} className="hidden rounded-full sm:inline-flex">{botao}</Button>
         </div>
       </header>

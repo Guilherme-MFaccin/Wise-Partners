@@ -418,7 +418,7 @@ export function FaixaEvento({ titulo, texto, botao, aoClicar, nota }: { titulo: 
   return (
     <section className="border-y border-white/10 bg-card">
       <div className="mx-auto grid max-w-6xl items-center gap-6 px-4 py-10 sm:px-6 md:grid-cols-[1fr_1.1fr] md:gap-10 lg:py-12">
-        <img src="/landing/evento.webp" width={1200} height={868} loading="lazy" decoding="async"
+        <img src="/landing/evento.webp" srcSet="/landing/evento.webp 1200w, /landing/evento-2400.webp 2400w" sizes="(min-width: 768px) 50vw, 100vw" width={2400} height={1742} loading="lazy" decoding="async"
           alt="Equipe da Wise Makers com dezenas de profissionais de vendas de clientes num encontro presencial"
           className="h-auto w-full rounded-[14px] border border-white/10" />
         <div>

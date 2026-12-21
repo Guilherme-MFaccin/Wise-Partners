@@ -330,9 +330,9 @@
     "semantic_hash": ""
   },
   "src/components/landing/Blocos.tsx": {
-    "mtime": 1797728017.1947458,
-    "seen": 1797728122.8570452,
-    "ast_hash": "25b616ee21b328d32959f6387624f3b7",
+    "mtime": 1797877519.0283098,
+    "seen": 1797877740.3184671,
+    "ast_hash": "cd4b64219ad6154af561ff9088c5c108",
     "semantic_hash": ""
   },
   "src/components/landing/Comunidade.tsx": {
@@ -1104,9 +1104,9 @@
     "semantic_hash": "9c295a2461856d36d0f8fd886284877d"
   },
   "src/pages/publico/LandingCliente.tsx": {
-    "mtime": 1797727976.268595,
-    "seen": 1797728122.8573024,
-    "ast_hash": "ec5b7325911d1d64248237f6d80bd3ce",
+    "mtime": 1797877621.3418953,
+    "seen": 1797877740.3187556,
+    "ast_hash": "a8fa65655246f09aa14dc331ae225fd1",
     "semantic_hash": ""
   },
   "src/pages/publico/LandingParceiros.tsx": {
@@ -1776,9 +1776,9 @@
     "semantic_hash": ""
   },
   "docs/LANDING_PARCEIROS.md": {
-    "mtime": 1796984155.6123283,
-    "seen": 1797086774.2624297,
-    "ast_hash": "6da15371f1cd82d66d2ef384249218de",
+    "mtime": 1797877732.4065366,
+    "seen": 1797877740.3190017,
+    "ast_hash": "de3d6f9e3ff2924b0830f7fec8170c1c",
     "semantic_hash": ""
   },
   "docs/dados-reais/COLETA_PARCERIAS.md": {
@@ -2742,9 +2742,9 @@
     "semantic_hash": ""
   },
   "src/components/landing/cliente/Pecas.tsx": {
-    "mtime": 1797620774.4597464,
-    "seen": 1797623786.011196,
-    "ast_hash": "bdd89f3be376efe129be76afd500246b",
+    "mtime": 1797877519.0287964,
+    "seen": 1797877740.3184762,
+    "ast_hash": "2ea65b8f10b39da0c7cc0b2591d7aae3",
     "semantic_hash": ""
   },
   "scripts/comunidade-ajustes/empresas_grupo_20261210.sql": {
@@ -3228,9 +3228,9 @@
     "semantic_hash": ""
   },
   "src/components/landing/Parceiros.tsx": {
-    "mtime": 1797616761.6829517,
-    "seen": 1797616977.8691313,
-    "ast_hash": "cebf240243946e424773219c2152b21c",
+    "mtime": 1797877519.0275838,
+    "seen": 1797877740.318473,
+    "ast_hash": "818f2e7449da2185bfd40d391676309b",
     "semantic_hash": ""
   },
   "supabase/migrations/20261217000076_perfil_300k_precos.sql": {

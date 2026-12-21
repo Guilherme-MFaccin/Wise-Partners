@@ -900,10 +900,10 @@
     "semantic_hash": ""
   },
   "src/lib/senha.ts": {
-    "mtime": 1795372884.6947305,
-    "seen": 1795881291.881175,
-    "ast_hash": "00dc6ccf47ba8277e7749fc4ae63784a",
-    "semantic_hash": "00dc6ccf47ba8277e7749fc4ae63784a"
+    "mtime": 1797857643.7100914,
+    "seen": 1797857837.8809528,
+    "ast_hash": "e30d4ce7a5607531d78ea54cf40aa767",
+    "semantic_hash": ""
   },
   "src/lib/tema.ts": {
     "mtime": 1795726307.9956129,
@@ -1146,10 +1146,10 @@
     "semantic_hash": "099b262093488107f9f8a97002684e3a"
   },
   "supabase/functions/_shared/email.ts": {
-    "mtime": 1795372884.6977038,
-    "seen": 1795881291.8812468,
-    "ast_hash": "a89effa8fe6f422b63bdd2aea996face",
-    "semantic_hash": "a89effa8fe6f422b63bdd2aea996face"
+    "mtime": 1797857643.7325346,
+    "seen": 1797857837.881059,
+    "ast_hash": "245f4ab13699bc384c358ed3ecc2171b",
+    "semantic_hash": ""
   },
   "supabase/functions/_shared/limite.ts": {
     "mtime": 1795372884.6977038,
@@ -3222,9 +3222,9 @@
     "semantic_hash": ""
   },
   "src/pages/Login.tsx": {
-    "mtime": 1797468097.0141103,
-    "seen": 1797468280.2201905,
-    "ast_hash": "6ff987ef309e7dd80e62525d236d1a69",
+    "mtime": 1797857643.731997,
+    "seen": 1797857837.8809593,
+    "ast_hash": "0119a5e6a44220dede116a4a55be1b1a",
     "semantic_hash": ""
   },
   "src/components/landing/Parceiros.tsx": {
