@@ -330,9 +330,9 @@
     "semantic_hash": ""
   },
   "src/components/landing/Blocos.tsx": {
-    "mtime": 1797877519.0283098,
-    "seen": 1797877740.3184671,
-    "ast_hash": "cd4b64219ad6154af561ff9088c5c108",
+    "mtime": 1797884656.9207962,
+    "seen": 1797884773.6056244,
+    "ast_hash": "8e1bbd312c900aca46af049a34cbeb09",
     "semantic_hash": ""
   },
   "src/components/landing/Comunidade.tsx": {
@@ -372,8 +372,8 @@
     "semantic_hash": "d0bfc557788a2fc2097da766bf958100"
   },
   "src/components/layout/ParceiroLayout.tsx": {
-    "mtime": 1797883009.4273148,
-    "seen": 1797883915.8852017,
+    "mtime": 1797883939.160516,
+    "seen": 1797884773.6056435,
     "ast_hash": "e8c496809da60a79e2418dbb180aedfe",
     "semantic_hash": ""
   },
@@ -1680,9 +1680,9 @@
     "semantic_hash": "1f64912e363973d74c5b17831b8f9e27"
   },
   "tests/unit/paginas.test.ts": {
-    "mtime": 1797610929.8955543,
-    "seen": 1797611316.675967,
-    "ast_hash": "572b2d562635c205c3b0592c0ea96151",
+    "mtime": 1797883951.0908847,
+    "seen": 1797884773.6061983,
+    "ast_hash": "1725a22147e39f7a5eacf360d2625c91",
     "semantic_hash": ""
   },
   "tests/unit/senha.test.ts": {
@@ -2742,9 +2742,9 @@
     "semantic_hash": ""
   },
   "src/components/landing/cliente/Pecas.tsx": {
-    "mtime": 1797877519.0287964,
-    "seen": 1797877740.3184762,
-    "ast_hash": "2ea65b8f10b39da0c7cc0b2591d7aae3",
+    "mtime": 1797884656.9220378,
+    "seen": 1797884773.6056345,
+    "ast_hash": "e3e465818b0faeaef0ed0ee3f11c1702",
     "semantic_hash": ""
   },
   "scripts/comunidade-ajustes/empresas_grupo_20261210.sql": {
@@ -2814,8 +2814,8 @@
     "semantic_hash": ""
   },
   "src/components/hub/empresa/DetalheTarefa.tsx": {
-    "mtime": 1797882880.7481494,
-    "seen": 1797883915.8851187,
+    "mtime": 1797883939.1597028,
+    "seen": 1797884773.6055615,
     "ast_hash": "2db9e208f241865594d70c4bc584a374",
     "semantic_hash": ""
   },
@@ -2838,14 +2838,14 @@
     "semantic_hash": ""
   },
   "src/components/hub/empresa/QuadroTarefas.tsx": {
-    "mtime": 1797882916.4528852,
-    "seen": 1797883915.8851302,
+    "mtime": 1797883939.159855,
+    "seen": 1797884773.6055717,
     "ast_hash": "2db5b912f1ca55b02cdcdfc43f7527c8",
     "semantic_hash": ""
   },
   "src/components/hub/empresa/dados.ts": {
-    "mtime": 1797882877.099229,
-    "seen": 1797883915.885137,
+    "mtime": 1797883939.1599967,
+    "seen": 1797884773.6055775,
     "ast_hash": "b50ed423041deac13d3ccf2fac5656d7",
     "semantic_hash": ""
   },
@@ -3048,8 +3048,8 @@
     "semantic_hash": ""
   },
   "src/pages/parceiro/hub/Tarefas.tsx": {
-    "mtime": 1797882895.2245772,
-    "seen": 1797883915.885508,
+    "mtime": 1797883939.1608405,
+    "seen": 1797884773.6059308,
     "ast_hash": "00a5fd42cf62fbab92e97b344b1b2521",
     "semantic_hash": ""
   },
@@ -3126,8 +3126,8 @@
     "semantic_hash": ""
   },
   "src/components/hub/jornada/AbaCliente.tsx": {
-    "mtime": 1797883194.6587524,
-    "seen": 1797883915.8851655,
+    "mtime": 1797883939.1602654,
+    "seen": 1797884773.6056087,
     "ast_hash": "7e80332527806bf23698907edf714733",
     "semantic_hash": ""
   },
@@ -3144,8 +3144,8 @@
     "semantic_hash": ""
   },
   "src/components/hub/jornada/dados.ts": {
-    "mtime": 1797883111.8162556,
-    "seen": 1797883915.8851736,
+    "mtime": 1797883939.1603858,
+    "seen": 1797884773.6056156,
     "ast_hash": "fcb1d31fba8cbaf61a2934b988e6ff12",
     "semantic_hash": ""
   },
@@ -3228,9 +3228,9 @@
     "semantic_hash": ""
   },
   "src/components/landing/Parceiros.tsx": {
-    "mtime": 1797877519.0275838,
-    "seen": 1797877740.318473,
-    "ast_hash": "818f2e7449da2185bfd40d391676309b",
+    "mtime": 1797884664.4399054,
+    "seen": 1797884773.6056318,
+    "ast_hash": "48904fb7da696960accd57fd3736c26b",
     "semantic_hash": ""
   },
   "supabase/migrations/20261217000076_perfil_300k_precos.sql": {
@@ -3462,8 +3462,8 @@
     "semantic_hash": ""
   },
   "src/components/hub/empresa/equipe.ts": {
-    "mtime": 1797882916.4531233,
-    "seen": 1797883915.8851392,
+    "mtime": 1797883939.1599967,
+    "seen": 1797884773.6055796,
     "ast_hash": "3aaba12c05f5fbceed763c08ebb6205e",
     "semantic_hash": ""
   },
@@ -3474,8 +3474,8 @@
     "semantic_hash": ""
   },
   "src/pages/parceiro/hub/Equipe.tsx": {
-    "mtime": 1797883360.9340029,
-    "seen": 1797883915.8854933,
+    "mtime": 1797883939.1606946,
+    "seen": 1797884773.6059208,
     "ast_hash": "0588a0a1be1f6de2938c4e2d08d5c717",
     "semantic_hash": ""
   },

@@ -100,7 +100,7 @@ export function Citacao({ fala, grande = false, className }: { fala: Fala; grand
 export function QuemSomos({ titulo, rotulo, texto, numeros }: { titulo: string; rotulo?: string; texto?: string; numeros: Item[] }) {
   return (
     <div className={cn(GRADE, "grid items-center gap-y-10")}>
-      <img src="/landing/evento.webp" srcSet="/landing/evento.webp 1200w, /landing/evento-2400.webp 2400w" sizes="(min-width: 1024px) 50vw, 100vw" width={2400} height={1742} loading="lazy" decoding="async"
+      <img src="/landing/evento.webp" width={1278} height={795} loading="lazy" decoding="async"
         alt="Equipe da Wise Makers com dezenas de profissionais de vendas de clientes num encontro presencial"
         className="aspect-[4/3] h-auto w-full rounded-[20px] object-cover lg:col-span-6" />
       <div className="min-w-0 lg:col-span-5 lg:col-start-8">
