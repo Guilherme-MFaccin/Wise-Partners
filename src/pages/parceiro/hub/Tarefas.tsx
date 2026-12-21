@@ -9,7 +9,7 @@ import { Segmentado } from "@/components/comum/Visoes";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useAuth } from "@/hooks/useAuth";
-import type { StatusTarefa } from "@/lib/hub/plano";
+import { mesesDoPlano, type StatusTarefa } from "@/lib/hub/plano";
 import {
   donoDe, mesAtual, ordemTarefas, useAtualizarTarefa, useDadosEmpresa, usePlanosEmpresa, useResumoEmpresa, useTarefasEmpresa, type Tarefa,
 } from "@/components/hub/empresa/dados";
@@ -152,12 +152,12 @@ export default function Tarefas() {
       ) : visao === "quadro" ? (
         <QuadroTarefas tarefas={visiveis} abrir={abrir} mudarStatus={mudarStatus} />
       ) : (
-        <Lista tarefas={visiveis} temaMes={temaMes} atual={plano ? mesAtual(plano.inicio) : null} abrir={abrir} mudarStatus={mudarStatus} />
+        <Lista tarefas={visiveis} temaMes={temaMes} atual={plano ? mesAtual(plano.inicio, undefined, mesesDoPlano(plano.conteudo)) : null} abrir={abrir} mudarStatus={mudarStatus} />
       )}
 
       <ListaDonos donos={donos} />
       <DetalheTarefa t={tarefaAberta} aberta={!!tarefaAberta} aoFechar={() => definir({ tarefa: null })} donos={donos} temaMes={temaMes} />
-      <NovaTarefaDialog aberto={criando} aoFechar={() => setCriando(false)} mesInicial={/^\d$/.test(mes) ? Number(mes) : null} />
+      <NovaTarefaDialog aberto={criando} aoFechar={() => setCriando(false)} mesInicial={/^\d$/.test(mes) ? Number(mes) : null} meses={mesesDoPlano(plano?.conteudo)} />
     </div>
   );
 }

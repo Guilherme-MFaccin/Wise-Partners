@@ -7,7 +7,7 @@ import { Pilula } from "@/components/comum/Selos";
 import { Segmentado } from "@/components/comum/Visoes";
 import { useAuth } from "@/hooks/useAuth";
 import { data, moeda } from "@/lib/formato";
-import { ROTULO_ESFORCO, ROTULO_STATUS, type Acao, type MesPlano, type PlanoConteudo } from "@/lib/hub/plano";
+import { mesesDoPlano, ROTULO_ESFORCO, ROTULO_STATUS, type Acao, type MesPlano, type PlanoConteudo } from "@/lib/hub/plano";
 import { useRotasHub } from "@/lib/hub/rotas";
 import { cn } from "@/lib/utils";
 import {
@@ -27,8 +27,9 @@ import { AcoesPlano, CartaoReavaliacao, GradePlano, Hipoteses, MetaEscadaPlano, 
 
 const RadarPilares = lazy(() => import("@/components/hub/empresa/Graficos").then((m) => ({ default: m.RadarPilares })));
 
-// Plano de 3 meses publicado, visto pela empresa (antigo Wise Hub, 11/12/2026).
-// Pergunta da tela: "Para onde a empresa vai nos próximos 3 meses?"
+// Plano publicado, visto pela empresa (antigo Wise Hub, 11/12/2026). Tem 3 meses no padrão; a consultoria
+// pode publicar um de 6 (Odonto Excellence, 21/12/2026), e a tela segue o tamanho do roteiro.
+// Pergunta da tela: "Para onde a empresa vai nos próximos meses?"
 // Ordem: diagnóstico resumido e o radar por pilar, os objetivos em ordem, os 3 meses em sequência (cada ação com o
 // andamento da tarefa que saiu dela) e os números para acompanhar. Planos antigos (arquivados) só como link de histórico.
 // Plano da consultoria com o relatório completo (15/12/2026): três visões. Plano (o que fazer), Diagnóstico (tese, causas,
@@ -64,9 +65,10 @@ export default function Plano() {
   const plano = versao ? arquivados.find((p) => p.id === versao) ?? (publicado?.id === versao ? publicado : null) : publicado;
   const empresa = dadosQ.data?.nome ?? resumoQ.data?.empresa ?? "a empresa";
 
+  const meses = mesesDoPlano(plano?.conteudo);
   const cabecalho = (
-    <Cabecalho titulo={plano?.situacao === "arquivado" ? "Plano anterior" : provisorio && plano ? "Plano provisório de 3 meses" : "Plano de 3 meses"}
-      descricao={`Para onde ${empresa} vai nos próximos 3 meses?`}
+    <Cabecalho titulo={plano?.situacao === "arquivado" ? "Plano anterior" : provisorio && plano ? `Plano provisório de ${meses} meses` : `Plano de ${meses} meses`}
+      descricao={`Para onde ${empresa} vai nos próximos ${meses} meses?`}
       acoes={<SeloParceria marca={marcaQ.data} />} />
   );
 
@@ -91,7 +93,7 @@ export default function Plano() {
 
   const c: PlanoConteudo = plano.conteudo ?? {};
   const tarefas = (tarefasQ.data ?? []).filter((t) => t.plano_id === plano.id);
-  const atual = plano.situacao === "publicado" ? mesAtual(plano.inicio) : null;
+  const atual = plano.situacao === "publicado" ? mesAtual(plano.inicio, undefined, meses) : null;
   const completo = temRelatorio(c);
   const ver: Visao = completo ? visao : "plano";
 
@@ -123,7 +125,7 @@ export default function Plano() {
           <TrilhaPlano c={c} />
           <Indicadores c={c} />
           <Rotina c={c} />
-          {plano.situacao === "publicado" && <ComoUsar />}
+          {plano.situacao === "publicado" && <ComoUsar meses={meses} />}
         </>
       )}
       {ver === "diagnostico" && (
@@ -221,7 +223,7 @@ function Diagnostico({ c, className }: { c: PlanoConteudo; className?: string })
           )}
           {s?.o_que_os_3_meses_resolvem && (
             <div className="rounded-[10px] bg-primary/[0.07] p-3">
-              <h3 className="text-xs font-medium text-menta-400">O que os 3 meses resolvem</h3>
+              <h3 className="text-xs font-medium text-menta-400">O que os {mesesDoPlano(c)} meses resolvem</h3>
               <p className="mt-1 text-sm leading-relaxed">{s.o_que_os_3_meses_resolvem}</p>
             </div>
           )}
@@ -276,16 +278,16 @@ function Maturidade({ c, className }: { c: PlanoConteudo; className?: string }) 
   );
 }
 
-// ------------------------------------------------------------------ os 3 meses
+// ------------------------------------------------------------------ os meses do roteiro
 function Meses({ roteiro, tarefas, atual, carregandoTarefas, resumo }: { roteiro: MesPlano[]; tarefas: Tarefa[]; atual: number | null; carregandoTarefas: boolean; resumo?: string }) {
   const porAcao = useMemo(() => new Map(tarefas.filter((t) => t.acao_id).map((t) => [t.acao_id!, t])), [tarefas]);
   if (!roteiro.length) {
-    return <Cartao titulo="Os 3 meses" id="plano-meses"><Parcial>Este plano ainda não tem o roteiro mês a mês. As tarefas continuam na tela Tarefas.</Parcial></Cartao>;
+    return <Cartao titulo="Os meses do plano" id="plano-meses"><Parcial>Este plano ainda não tem o roteiro mês a mês. As tarefas continuam na tela Tarefas.</Parcial></Cartao>;
   }
   return (
     <section aria-labelledby="plano-meses" className="space-y-3">
       <div className="px-1">
-        <h2 id="plano-meses" className="text-[1.0625rem] font-semibold">Os 3 meses, um de cada vez</h2>
+        <h2 id="plano-meses" className="text-[1.0625rem] font-semibold">Os {roteiro.length} meses, um de cada vez</h2>
         {resumo && <p className="mt-1 max-w-[72ch] text-sm leading-relaxed text-muted-foreground">{resumo}</p>}
       </div>
       <ol className="space-y-4">
@@ -410,7 +412,10 @@ function valorIndicador(v: number | null | undefined, unidade?: string) {
 function Indicadores({ c }: { c: PlanoConteudo }) {
   const lista = (c.indicadores?.tabela ?? []).map((i) => ({
     ...i, hoje: i.linha_base_texto ?? valorIndicador(i.linha_base, i.unidade), meta: i.meta_mes3_texto ?? valorIndicador(i.meta_mes3, i.unidade),
+    meta6: i.meta_mes6_texto ?? (i.meta_mes6 != null ? valorIndicador(i.meta_mes6, i.unidade) : null),
   }));
+  // Plano de 6 meses traz a meta do mês 6 ao lado da do mês 3
+  const comMes6 = lista.some((i) => i.meta6);
   const arv = c.indicadores?.arvore;
   if (!lista.length) return null;
   return (
@@ -434,6 +439,7 @@ function Indicadores({ c }: { c: PlanoConteudo }) {
             <dl className="mt-2 grid grid-cols-2 gap-2 text-sm">
               <div><dt className="text-xs text-muted-foreground">Hoje</dt><dd className="tabular-nums">{i.hoje}</dd></div>
               <div><dt className="text-xs text-muted-foreground">Meta no mês 3</dt><dd className="font-semibold tabular-nums">{i.meta}</dd></div>
+              {comMes6 && <div><dt className="text-xs text-muted-foreground">Meta no mês 6</dt><dd className="font-semibold tabular-nums">{i.meta6 ?? ""}</dd></div>}
               {i.frequencia && <div><dt className="text-xs text-muted-foreground">Olhar</dt><dd className="first-letter:uppercase">{i.frequencia}</dd></div>}
               {i.responsavel && <div><dt className="text-xs text-muted-foreground">Quem acompanha</dt><dd>{i.responsavel}</dd></div>}
             </dl>
@@ -444,7 +450,7 @@ function Indicadores({ c }: { c: PlanoConteudo }) {
         <table className="w-full text-[0.8125rem]">
           <thead>
             <tr className="border-b border-white/10 text-left text-xs text-muted-foreground">
-              <th className="pb-2 font-medium">Indicador</th><th className="pb-2 text-right font-medium">Hoje</th><th className="pb-2 text-right font-medium">Meta no mês 3</th>
+              <th className="pb-2 font-medium">Indicador</th><th className="pb-2 text-right font-medium">Hoje</th><th className="pb-2 text-right font-medium">Meta no mês 3</th>{comMes6 && <th className="pb-2 text-right font-medium">Meta no mês 6</th>}
               <th className="pb-2 pl-6 font-medium">Olhar</th><th className="pb-2 font-medium">Quem acompanha</th>
             </tr>
           </thead>
@@ -454,6 +460,7 @@ function Indicadores({ c }: { c: PlanoConteudo }) {
                 <td className="py-2 pr-4"><span className="font-medium">{i.indicador}</span>{i.formula && <span className="block text-xs text-muted-foreground">{i.formula}</span>}</td>
                 <td className="py-2 pl-3 text-right tabular-nums text-muted-foreground">{i.hoje}</td>
                 <td className="py-2 pl-3 text-right font-semibold tabular-nums">{i.meta}</td>
+                {comMes6 && <td className="py-2 pl-3 text-right font-semibold tabular-nums">{i.meta6 ?? ""}</td>}
                 <td className="py-2 pl-6 pr-3 first-letter:uppercase">{i.frequencia ?? ""}</td>
                 <td className="py-2">{i.responsavel ?? ""}</td>
               </tr>
@@ -490,7 +497,7 @@ function Rotina({ c }: { c: PlanoConteudo }) {
         </Cartao>
       )}
       {depois && (
-        <Cartao titulo="Depois dos 3 meses" id="plano-depois">
+        <Cartao titulo={`Depois dos ${mesesDoPlano(c)} meses`} id="plano-depois">
           <p className="max-w-[60ch] text-sm leading-relaxed">{depois}</p>
         </Cartao>
       )}

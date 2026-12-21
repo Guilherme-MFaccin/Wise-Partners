@@ -6,6 +6,7 @@ import { Cabecalho } from "@/components/comum/Cabecalho";
 import { ErroCarga } from "@/components/comum/Estados";
 import { useAuth } from "@/hooks/useAuth";
 import { data } from "@/lib/formato";
+import { mesesDoPlano } from "@/lib/hub/plano";
 import { useRotasHub } from "@/lib/hub/rotas";
 import { cn } from "@/lib/utils";
 import {
@@ -85,15 +86,16 @@ function Progresso({ resumo }: { resumo: NonNullable<ReturnType<typeof useResumo
   const planosQ = usePlanosEmpresa();
   const rotas = useRotasHub();
   const plano = resumo.plano!;
-  const mes = mesAtual(plano.inicio);
+  const meses = mesesDoPlano(planosQ.data?.publicado?.conteudo);
+  const mes = mesAtual(plano.inicio, undefined, meses);
   const tema = planosQ.data?.publicado?.conteudo?.roteiro?.find((m) => m.mes === mes)?.tema;
   const { total, feitas, atrasadas, semana } = resumo.tarefas;
   const pct = total ? Math.round((feitas / total) * 100) : 0;
   return (
     <section aria-labelledby="progresso-titulo" className="sombra-cartao grid gap-5 rounded-[14px] border border-white/10 bg-card p-5 sm:p-6 md:grid-cols-[1.1fr_1.4fr_1fr] md:items-center md:gap-8">
       <div className="min-w-0">
-        <p className="text-xs font-medium text-muted-foreground">Plano de 3 meses</p>
-        <h2 id="progresso-titulo" className="mt-1 font-display text-[2.25rem] font-bold leading-none tracking-[-0.02em] tabular-nums">Mês {mes} <span className="text-muted-foreground">de 3</span></h2>
+        <p className="text-xs font-medium text-muted-foreground">Plano de {meses} meses</p>
+        <h2 id="progresso-titulo" className="mt-1 font-display text-[2.25rem] font-bold leading-none tracking-[-0.02em] tabular-nums">Mês {mes} <span className="text-muted-foreground">de {meses}</span></h2>
         {tema && <p className="mt-2 truncate text-sm font-medium">{tema}</p>}
         {plano.fim && <p className="mt-0.5 text-xs text-muted-foreground">Vai até {data(plano.fim)}</p>}
       </div>
@@ -106,11 +108,11 @@ function Progresso({ resumo }: { resumo: NonNullable<ReturnType<typeof useResumo
           className="mt-2 h-2 overflow-hidden rounded-full bg-white/[0.08]">
           <div className="h-full rounded-full bg-primary transition-[width] duration-500 ease-out motion-reduce:transition-none" style={{ width: `${pct}%` }} />
         </div>
-        {/* Os três meses, para ver onde a empresa está no caminho */}
-        <ol className="mt-3 grid grid-cols-3 gap-1.5" aria-label="Meses do plano">
-          {[1, 2, 3].map((m) => (
+        {/* Os meses do plano, para ver onde a empresa está no caminho */}
+        <ol className={cn("mt-3 grid gap-1.5", meses > 3 ? "grid-cols-6" : "grid-cols-3")} aria-label="Meses do plano">
+          {Array.from({ length: meses }, (_, i) => i + 1).map((m) => (
             <li key={m} aria-current={m === mes ? "step" : undefined}
-              className={cn("rounded-[6px] px-2 py-1 text-center text-xs font-medium", m === mes ? "bg-primary/10 text-menta-400" : m < mes ? "text-foreground" : "text-muted-foreground")}>
+              className={cn("rounded-[6px] py-1 text-center text-xs font-medium", meses > 3 ? "px-0.5" : "px-2", m === mes ? "bg-primary/10 text-menta-400" : m < mes ? "text-foreground" : "text-muted-foreground")}>
               Mês {m}
             </li>
           ))}

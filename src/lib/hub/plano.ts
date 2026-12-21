@@ -1,4 +1,4 @@
-// Conteúdo do plano de 3 meses (planos_empresa.conteudo). O formato é o da seção 7 do prompt de planejamento
+// Conteúdo do plano (planos_empresa.conteudo), de 3 meses no padrão ou de 6 quando a consultoria pedir. O formato é o da seção 7 do prompt de planejamento
 // (guardado no banco, em prompts_ia); o plano por regras (empresa fora do perfil, sem IA) usa as mesmas chaves.
 // Toda chave pode faltar num plano antigo ou editado: a tela trata cada uma como opcional.
 
@@ -48,12 +48,13 @@ export type PlanoConteudo = {
     sensibilidade?: { elo: string; efeito_percentual?: number | null; efeito_receita?: number | null; destaque?: boolean }[];
     sensibilidade_titulo?: string; titulo_grafico_sensibilidade?: string; sensibilidade_leitura?: string;
     dinheiro_na_mesa_resumo?: string;
-    dinheiro_na_mesa?: { vazamento: string; calculo?: string; valor?: number | null; unidade?: string; fonte?: string; pendente?: boolean }[];
+    dinheiro_na_mesa?: { vazamento: string; calculo?: string; valor?: number | null; valor_texto?: string; unidade?: string; fonte?: string; pendente?: boolean }[];
     capacidade?: string; qualidade_da_receita?: string; referencia_mercado?: string;
   };
   decisoes_criticas_resumo?: string;
   decisoes_criticas?: { decisao: string; quem_decide?: string; por_que_agora?: string; se_nao_decidir_em_30_dias?: string; evidencia?: string; fonte?: string }[];
   antes_do_recesso?: string[];
+  antes_do_recesso_titulo?: string;
   gargalos?: {
     resumo?: string; leitura_arvore?: string;
     tabela?: { sintoma: string; causa_raiz?: string; categoria?: string; confianca?: string; evidencia?: string; fonte?: string }[];
@@ -95,7 +96,7 @@ export type PlanoConteudo = {
   sem_aula_no_catalogo?: string;
   indicadores?: { resumo?: string; leitura?: string; arvore?: { resultado?: string[]; conversao?: string[]; atividade?: string[] };
     tabela?: { indicador: string; formula?: string; linha_base?: number | null; linha_base_texto?: string; unidade?: string; fonte_linha_base?: string;
-      meta_mes3?: number | null; meta_mes3_texto?: string; frequencia?: string; fonte_dados?: string; responsavel?: string }[] };
+      meta_mes3?: number | null; meta_mes3_texto?: string; meta_mes6?: number | null; meta_mes6_texto?: string; frequencia?: string; fonte_dados?: string; responsavel?: string }[] };
   rituais_resumo?: string;
   rituais?: { nome: string; frequencia?: string; objetivo?: string; pauta?: string[]; duracao_min?: number; participantes?: string[]; indicadores?: string[]; entregavel?: string }[];
   alertas_resumo?: string;
@@ -180,3 +181,9 @@ export type Acompanhamento = {
   tarefa_id: string | null;
   enviada_em: string | null;
 };
+
+/** Quantos meses o plano cobre: o maior mês do roteiro, ou 3 quando o roteiro ainda não existe */
+export function mesesDoPlano(c?: PlanoConteudo | null) {
+  const meses = (c?.roteiro ?? []).map((m) => m.mes).filter((m) => Number.isFinite(m));
+  return meses.length ? Math.max(3, ...meses) : 3;
+}

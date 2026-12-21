@@ -300,10 +300,10 @@ export function diasAte(prazo: string, hoje = hojeISO()) {
   return Math.round((a - b) / 86_400_000);
 }
 
-/** Mês do plano em que a empresa está (1 a 3), pela data de início */
-export function mesAtual(inicio: string | null | undefined, hoje = hojeISO()) {
+/** Mês do plano em que a empresa está (1 até o último mês do plano), pela data de início */
+export function mesAtual(inicio: string | null | undefined, hoje = hojeISO(), meses = 3) {
   if (!inicio) return 1;
-  return Math.min(3, Math.max(1, Math.floor(-diasAte(inicio, hoje) / 30) + 1));
+  return Math.min(meses, Math.max(1, Math.floor(-diasAte(inicio, hoje) / 30) + 1));
 }
 
 export const donoDe = (t: Pick<Tarefa, "responsavel_nome" | "responsavel_cargo">) => t.responsavel_nome?.trim() || t.responsavel_cargo?.trim() || null;

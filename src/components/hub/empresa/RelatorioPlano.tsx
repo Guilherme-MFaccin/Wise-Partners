@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { AlertTriangle, ArrowRight, BookOpen, Check, ChevronDown, CircleHelp, ClipboardList, Clock, PlayCircle, Wrench } from "lucide-react";
 import { Pilula } from "@/components/comum/Selos";
 import { mapaProgresso, useConteudos, useProgresso, useTrilhas } from "@/components/hub/formacao/dados";
-import type { PlanoConteudo } from "@/lib/hub/plano";
+import { mesesDoPlano, type PlanoConteudo } from "@/lib/hub/plano";
 import { useRotasHub } from "@/lib/hub/rotas";
 import { cn } from "@/lib/utils";
 
@@ -73,7 +73,7 @@ export function Decisoes({ c }: { c: PlanoConteudo }) {
       </ol>
       {antes.length > 0 && (
         <div className="mt-4 rounded-[10px] border border-warning/30 bg-warning/[0.06] p-4">
-          <h3 className="flex items-center gap-2 text-sm font-semibold"><Clock className="h-4 w-4 text-warning" aria-hidden />Antes do recesso</h3>
+          <h3 className="flex items-center gap-2 text-sm font-semibold"><Clock className="h-4 w-4 text-warning" aria-hidden />{c.antes_do_recesso_titulo ?? "Antes do recesso"}</h3>
           <ul className="mt-2 space-y-1.5 text-sm">{antes.map((a) => <li key={a} className="flex gap-2"><span aria-hidden className="text-warning">•</span>{a}</li>)}</ul>
         </div>
       )}
@@ -224,16 +224,16 @@ export function TrilhaPlano({ c }: { c: PlanoConteudo }) {
   );
 }
 
-// ------------------------------------------------------------------ como usar o portal nos 3 meses
-export function ComoUsar() {
+// ------------------------------------------------------------------ como usar o portal durante o plano
+export function ComoUsar({ meses = 3 }: { meses?: number }) {
   const rotas = useRotasHub();
   const itens = [
     { icone: ClipboardList, titulo: "Tarefas", texto: "Cada ação do plano é uma tarefa, com responsável, prazo e o que entregar. Veja em lista ou em quadro, mude o andamento e conclua.", to: rotas.tarefas, acao: "Abrir as tarefas" },
     { icone: BookOpen, titulo: "Formação", texto: "As aulas da trilha ficam aqui. A tarefa de cada aula abre o vídeo direto, e o portal marca o que você já assistiu.", to: rotas.aulas, acao: "Abrir as aulas" },
-    { icone: Wrench, titulo: "Ferramentas", texto: "Calculadoras e modelos para montar metas, funil e rotina, usados nas tarefas dos meses 2 e 3.", to: rotas.ferramentas, acao: "Abrir as ferramentas" },
+    { icone: Wrench, titulo: "Ferramentas", texto: meses > 3 ? "Calculadoras e modelos para montar metas, funil e rotina, usados nas tarefas a partir do mês 2." : "Calculadoras e modelos para montar metas, funil e rotina, usados nas tarefas dos meses 2 e 3.", to: rotas.ferramentas, acao: "Abrir as ferramentas" },
   ];
   return (
-    <Cartao titulo="Como usar o portal nos 3 meses" id="plano-como-usar">
+    <Cartao titulo={`Como usar o portal nos ${meses} meses`} id="plano-como-usar">
       <ul className="grid gap-3 md:grid-cols-3">
         {itens.map((i) => (
           <li key={i.titulo} className="flex min-w-0 flex-col gap-2 rounded-[10px] bg-white/[0.03] p-4">
@@ -331,7 +331,7 @@ export function Tese({ c }: { c: PlanoConteudo }) {
                     {d.calculo && <p className="mt-0.5 text-xs text-muted-foreground">Como calcular: {d.calculo}</p>}
                     {d.fonte && <p className="mt-0.5 text-xs text-muted-foreground">{d.fonte}</p>}
                   </div>
-                  <span className="shrink-0">{d.valor != null ? <span className="font-semibold tabular-nums">{d.valor.toLocaleString("pt-BR")}{d.unidade ? ` ${d.unidade}` : ""}</span> : <Pilula tom="alerta">A calcular com os dados</Pilula>}</span>
+                  <span className="shrink-0 text-right">{d.valor_texto ? <span className="font-semibold tabular-nums">{d.valor_texto}</span> : d.valor != null ? <span className="font-semibold tabular-nums">{d.valor.toLocaleString("pt-BR")}{d.unidade ? ` ${d.unidade}` : ""}</span> : <Pilula tom="alerta">A calcular com os dados</Pilula>}</span>
                 </li>
               ))}
             </ul>
@@ -355,19 +355,19 @@ export function Gargalos({ c }: { c: PlanoConteudo }) {
   const colunas = arv ? [
     { titulo: "Sintomas", itens: (arv.sintomas ?? []).map((s) => ({ id: s.id, texto: s.texto, extra: undefined as string | undefined })) },
     { titulo: "Causas intermediárias", itens: (arv.causas_intermediarias ?? []).map((s) => ({ id: s.id, texto: s.texto, extra: s.explica?.length ? `Explica ${s.explica.join(", ")}` : undefined })) },
-    { titulo: "Causas raiz", itens: (arv.causas_raiz ?? []).map((s) => ({ id: s.id, texto: s.texto, extra: [s.categoria, s.confianca ? `confiança ${s.confianca.toLowerCase()}` : null, s.explica?.length ? `explica ${s.explica.join(", ")}` : null].filter(Boolean).join(", ") })) },
-  ] : [];
+    { titulo: "Causas raiz", raiz: true, itens: (arv.causas_raiz ?? []).map((s) => ({ id: s.id, texto: s.texto, extra: [s.categoria, s.confianca ? `confiança ${s.confianca.toLowerCase()}` : null, s.explica?.length ? `explica ${s.explica.join(", ")}` : null].filter(Boolean).join(", ") })) },
+  ].filter((col) => col.itens.length) : []; // relatório sem causas intermediárias mostra só duas colunas
   return (
     <>
       {colunas.some((col) => col.itens.length) && (
         <Cartao titulo="Do sintoma à causa raiz" id="plano-arvore" subtitulo={g.resumo}>
-          <div className="grid gap-4 md:grid-cols-3">
-            {colunas.map((col, i) => (
+          <div className={cn("grid gap-4", colunas.length >= 3 ? "md:grid-cols-3" : "md:grid-cols-2")}>
+            {colunas.map((col) => (
               <div key={col.titulo} className="min-w-0">
-                <h3 className={cn("mb-2 text-xs font-medium", i === 2 ? "text-warning" : "text-muted-foreground")}>{col.titulo}</h3>
+                <h3 className={cn("mb-2 text-xs font-medium", "raiz" in col ? "text-warning" : "text-muted-foreground")}>{col.titulo}</h3>
                 <ul className="space-y-1.5">
                   {col.itens.map((it) => (
-                    <li key={it.id} className={cn("rounded-[8px] px-3 py-2 text-sm", i === 2 ? "border border-warning/30 bg-warning/[0.06]" : "bg-white/[0.04]")}>
+                    <li key={it.id} className={cn("rounded-[8px] px-3 py-2 text-sm", "raiz" in col ? "border border-warning/30 bg-warning/[0.06]" : "bg-white/[0.04]")}>
                       <span className="mr-1.5 text-xs font-semibold tabular-nums text-muted-foreground">{it.id}</span>{it.texto}
                       {it.extra && <span className="mt-0.5 block text-xs text-muted-foreground">{it.extra}</span>}
                     </li>
@@ -580,7 +580,7 @@ export function OndeTrava({ c }: { c: PlanoConteudo }) {
       )}
       {depois.length > 0 && (
         <div className="mt-4">
-          <h3 className="text-sm font-semibold">Depois dos 3 meses</h3>
+          <h3 className="text-sm font-semibold">Depois dos {mesesDoPlano(c)} meses</h3>
           <ul className="mt-2 grid gap-2 md:grid-cols-2">
             {depois.map((d) => <li key={d.frente} className="rounded-[8px] bg-white/[0.04] px-3 py-2 text-sm"><span className="font-medium">{d.frente}</span>{d.por_que_depois && <span className="mt-0.5 block text-xs text-muted-foreground">{d.por_que_depois}</span>}</li>)}
           </ul>

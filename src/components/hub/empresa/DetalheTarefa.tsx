@@ -194,7 +194,7 @@ export function DetalheTarefa({ t, aberta, aoFechar, donos, temaMes }: {
 }
 
 // ------------------------------------------------------------------ criar tarefa própria
-export function NovaTarefaDialog({ aberto, aoFechar, mesInicial }: { aberto: boolean; aoFechar: () => void; mesInicial?: number | null }) {
+export function NovaTarefaDialog({ aberto, aoFechar, mesInicial, meses = 3 }: { aberto: boolean; aoFechar: () => void; mesInicial?: number | null; meses?: number }) {
   const criar = useCriarTarefa();
   const [f, setF] = useState({ titulo: "", o_que_produzir: "", responsavel_nome: "", prazo: "", mes: "sem" });
   useEffect(() => {
@@ -243,7 +243,7 @@ export function NovaTarefaDialog({ aberto, aoFechar, mesInicial }: { aberto: boo
                 <SelectTrigger id="nova-mes"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="sem">Nenhum</SelectItem>
-                  {[1, 2, 3].map((m) => <SelectItem key={m} value={String(m)}>Mês {m}</SelectItem>)}
+                  {Array.from({ length: meses }, (_, i) => i + 1).map((m) => <SelectItem key={m} value={String(m)}>Mês {m}</SelectItem>)}
                 </SelectContent>
               </Select>
             </div>
