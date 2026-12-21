@@ -31,6 +31,9 @@ async function buscar(caminho: string): Promise<ArrayBuffer> {
   return r.arrayBuffer();
 }
 
+// Endereço público onde qualquer pessoa confere o código do certificado (página /certificado/:codigo)
+export const ENDERECO_VERIFICACAO = "partners.wisemakers.com.br/certificado";
+
 const limpar = (t: string) => semTravessao(String(t ?? "")).replace(/\s+/g, " ").trim();
 
 // Todos os textos do certificado, na ordem em que são desenhados
@@ -44,7 +47,7 @@ export function textosCertificado(d: DadosCertificado) {
     meio: "concluiu com aprovação a trilha",
     trilha: limpar(d.trilha),
     detalhe: limpar(`Versão ${d.versao} · concluída em ${dataExtenso(d.data)}`),
-    codigo: limpar(`Código de verificação: ${d.codigo}`),
+    codigo: limpar(`Código de verificação: ${d.codigo}. Confira em ${ENDERECO_VERIFICACAO}/${d.codigo}`),
     rodape: "Wise Makers · Trilha oferecida exclusivamente no Portal Wise Partners",
   };
 }

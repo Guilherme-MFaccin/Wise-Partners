@@ -268,6 +268,7 @@ describe("Formação e ferramentas", () => {
       expect((await q.um("select public.formacao_emitir_certificado($1) c", [t])).c).toBe(cod);
       await q.como(null);
       expect((await q.um("select public.formacao_verificar_certificado($1) r", [cod.toLowerCase()])).r).toMatchObject({ nome: "Pessoa da empresa", trilha: "Imersão", minutos: 30 });
+      expect((await q.um("select public.verificar_certificado($1) r", [cod])).r).toMatchObject({ origem: "formacao", nome: "Pessoa da empresa", minutos: 30 });
       expect(await q.sql("select id from public.formacao_conteudos")).toEqual([]);
       await q.como(USUARIO_EMPRESA);
       expect(await q.falha("insert into public.formacao_conteudos (slug, tipo, titulo) values ('x1', 'aula', 'X')")).toMatch(/row-level/);

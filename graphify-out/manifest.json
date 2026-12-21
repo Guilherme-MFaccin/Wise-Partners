@@ -828,10 +828,10 @@
     "semantic_hash": ""
   },
   "src/lib/certificado.ts": {
-    "mtime": 1795372884.6946602,
-    "seen": 1795881291.8811634,
-    "ast_hash": "3de20398c94723f695ca137b83cba46f",
-    "semantic_hash": "3de20398c94723f695ca137b83cba46f"
+    "mtime": 1797887024.5345364,
+    "seen": 1797887972.9048386,
+    "ast_hash": "396646b16f5941913c1ee383c6452d29",
+    "semantic_hash": ""
   },
   "src/lib/contrato.ts": {
     "mtime": 1796484586.37545,
@@ -1650,10 +1650,10 @@
     "semantic_hash": ""
   },
   "tests/unit/certificado.test.ts": {
-    "mtime": 1795372884.7013657,
-    "seen": 1795881291.8813298,
-    "ast_hash": "95d59031d4b7b9f1005d0fca3e9fade6",
-    "semantic_hash": "95d59031d4b7b9f1005d0fca3e9fade6"
+    "mtime": 1797887024.5348656,
+    "seen": 1797887972.905216,
+    "ast_hash": "ed807fc7e1288ca523783393a876f7d9",
+    "semantic_hash": ""
   },
   "tests/unit/contrato.test.ts": {
     "mtime": 1796485121.9154453,
@@ -3060,9 +3060,9 @@
     "semantic_hash": ""
   },
   "src/pages/publico/Certificado.tsx": {
-    "mtime": 1796969336.526526,
-    "seen": 1796983754.685893,
-    "ast_hash": "2005fd7543a21f60c8f2fcc6e5f7e946",
+    "mtime": 1797887128.1662266,
+    "seen": 1797887972.9049644,
+    "ast_hash": "dd856682fcf9c8d0777077a43c9d3487",
     "semantic_hash": ""
   },
   "src/pages/publico/FormularioEmpresa.tsx": {
@@ -3090,9 +3090,9 @@
     "semantic_hash": ""
   },
   "tests/db/hub_integrado.test.ts": {
-    "mtime": 1796984375.988849,
-    "seen": 1797086774.2623875,
-    "ast_hash": "37a0101ddb9cd0d6cc95ed7266722134",
+    "mtime": 1797887113.074226,
+    "seen": 1797887972.9051845,
+    "ast_hash": "b6bf5fd393b328d0e2efabeab4d43f09",
     "semantic_hash": ""
   },
   "docs/hub/INVENTARIO.md": {
@@ -3525,6 +3525,18 @@
     "mtime": 1797883194.6562583,
     "seen": 1797883915.8857822,
     "ast_hash": "a2b3db20d478830c9e635935c26bb8f6",
+    "semantic_hash": ""
+  },
+  "supabase/migrations/20261222000091_verificar_certificado.sql": {
+    "mtime": 1797887006.0942194,
+    "seen": 1797887972.9051511,
+    "ast_hash": "6b9345e7351ffd7f9abe6aa0162789cd",
+    "semantic_hash": ""
+  },
+  "tests/db/verificar_certificado.test.ts": {
+    "mtime": 1797887011.6493602,
+    "seen": 1797887972.9052122,
+    "ast_hash": "4e8d99953af77c9eb66d229608357e94",
     "semantic_hash": ""
   },
   "package-lock.json": {

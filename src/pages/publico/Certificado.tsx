@@ -9,9 +9,10 @@ import { Button } from "@/components/ui/button";
 import { dataExtenso } from "@/lib/formato";
 import { duracao } from "@/components/hub/formacao/dados";
 
-type Verificacao = { nome: string; trilha: string; emitido_em: string; minutos: number };
+type Verificacao = { origem: "formacao" | "parceiro"; nome: string; trilha: string; emitido_em: string; minutos: number; versao?: number };
 
-// Página pública que confere um certificado da Formação pelo código (formacao_verificar_certificado, também para anon).
+// Página pública que confere um certificado pelo código, para qualquer visitante (verificar_certificado, migração 91):
+// o da Formação das empresas e o da trilha do parceiro (Como vender a Wise Makers).
 // Fica no escuro como as outras páginas públicas; ao imprimir, troca para o tema claro e cabe numa folha A4 deitada.
 export default function Certificado() {
   const { codigo = "" } = useParams();
@@ -22,9 +23,13 @@ export default function Certificado() {
     enabled: valido,
     retry: 1,
     queryFn: async () => {
-      const { data, error } = await supabase.rpc("formacao_verificar_certificado" as any, { p_codigo: cod });
-      if (error) throw error;
-      return (data ?? null) as Verificacao | null;
+      const { data, error } = await supabase.rpc("verificar_certificado" as any, { p_codigo: cod });
+      if (!error) return (data ?? null) as Verificacao | null;
+      // Sem a migração 91 aplicada, confere só a Formação, como antes
+      if (!/verificar_certificado|PGRST202|function/i.test(`${error.code ?? ""} ${error.message ?? ""}`)) throw error;
+      const antigo = await supabase.rpc("formacao_verificar_certificado" as any, { p_codigo: cod });
+      if (antigo.error) throw antigo.error;
+      return antigo.data ? ({ origem: "formacao", ...(antigo.data as object) } as Verificacao) : null;
     },
   });
   const [copiado, setCopiado] = useState(false);
@@ -112,7 +117,9 @@ export default function Certificado() {
               <p className="mt-5 text-[0.9375rem] text-muted-foreground">concluiu a trilha</p>
               <p className="mx-auto mt-2 max-w-[32ch] text-[1.25rem] font-semibold leading-snug sm:text-[1.5rem]">{q.data.trilha}</p>
               <p className="mt-3 text-[0.9375rem] text-muted-foreground">
-                da formação da Wise Makers{duracao(q.data.minutos) ? `, com ${duracao(q.data.minutos)} de conteúdo` : ""}.
+                {q.data.origem === "parceiro"
+                  ? `do Programa Wise Partners${q.data.versao ? `, versão ${q.data.versao}` : ""}.`
+                  : `da formação da Wise Makers${duracao(q.data.minutos) ? `, com ${duracao(q.data.minutos)} de conteúdo` : ""}.`}
               </p>
 
               <dl className="mx-auto mt-10 grid max-w-xl grid-cols-1 gap-4 border-t border-white/10 pt-6 text-left sm:grid-cols-2 sm:text-center">

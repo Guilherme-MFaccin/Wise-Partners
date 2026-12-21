@@ -35,6 +35,7 @@ describe("Certificado", () => {
     expect(tudo).toContain("Versão 2");
     expect(tudo).toContain("24 de outubro de 2026");
     expect(tudo).toContain("64FB3D098E");
+    expect(tudo).toContain("partners.wisemakers.com.br/certificado/64FB3D098E");
     expect(tudo).toContain("Parceiro Alfa");
   });
 
