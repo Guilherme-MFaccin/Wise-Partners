@@ -1,4 +1,6 @@
 import { CheckCircle2, Circle, Compass, GraduationCap, ListChecks } from "lucide-react";
+import { PolarAngleAxis, PolarGrid, PolarRadiusAxis, Radar, RadarChart } from "recharts";
+import { ChartContainer, type ChartConfig } from "@/components/ui/chart";
 import { Logo } from "@/components/comum/Logo";
 import { ListaEntregas, Recibo } from "@/components/landing/Parceiros";
 import { CRITERIOS, PILARES } from "@/lib/diagnostico";
@@ -32,40 +34,66 @@ export function LogoParceiro({ marca, className }: { marca: Marca; className?: s
 // ---------------------------------------------------------------------------
 // Visuais dos três blocos de "O que muda"
 // ---------------------------------------------------------------------------
-// Exemplo fictício do resultado da matriz: a nota de cada pilar (de 1 a 5) e por onde começar. Os números são
-// ilustração, marcados como exemplo na própria peça; nunca vêm de uma empresa real.
+// Exemplo fictício do resultado da matriz: a nota de cada pilar (de 1 a 5) num pentágono, por onde começar e quanto
+// vale chegar à nota 5. Os números são ilustração, marcados como exemplo na própria peça; nunca vêm de uma empresa real.
+// O valor do potencial (21/12/2026) foi dado pelo patrocinador como exemplo de ordem de grandeza, sem identificar a empresa.
 const NOTAS_EXEMPLO = [3.4, 2.6, 1.8, 2.9, 2.2];
+const POTENCIAL_EXEMPLO = "R$ 505.300,00";
+const CURTOS = ["Identidade", "Demanda", "Conversão", "Expansão", "Governança"];
 const virgula = (n: number) => n.toFixed(1).replace(".", ",");
+const configPentagono = {
+  hoje: { label: "Hoje", color: "rgb(var(--m-400))" },
+  meta: { label: "Nota 5", color: "hsl(var(--chart-axis))" },
+} satisfies ChartConfig;
+
+// Rótulo de cada ponta do pentágono: o nome curto do pilar e a nota logo abaixo
+function RotuloPilar({ x, y, textAnchor, payload, index, menor }: { x?: number; y?: number; textAnchor?: "start" | "middle" | "end"; payload?: { value: string }; index?: number; menor: number }) {
+  const i = index ?? 0;
+  const foco = i === menor;
+  const acima = i === 0; // a ponta de cima leva o texto para cima, as outras para baixo
+  return (
+    <text x={x} y={y} textAnchor={textAnchor} fontSize={12}>
+      <tspan x={x} dy={acima ? -18 : 2} fill="hsl(var(--chart-axis))">{payload?.value}</tspan>
+      <tspan x={x} dy={15} fontWeight={700} fill={foco ? "rgb(var(--m-400))" : "rgb(var(--n-100))"}>{virgula(NOTAS_EXEMPLO[i])}</tspan>
+    </text>
+  );
+}
+
 function VisualPilares() {
   const menor = NOTAS_EXEMPLO.indexOf(Math.min(...NOTAS_EXEMPLO));
   const comeco = PILARES[menor].nome;
+  const dados = CURTOS.map((pilar, i) => ({ pilar, hoje: NOTAS_EXEMPLO[i], meta: 5 }));
   return (
     <figure className="rounded-[18px] border border-white/10 bg-background/70 p-5"
-      aria-label={`Exemplo fictício de resultado da Matriz de Governança Comercial 5x5. Notas de 1 a 5: ${PILARES.map((p, i) => `${p.nome}, ${virgula(NOTAS_EXEMPLO[i])}`).join("; ")}. Por onde começar: ${comeco}.`}>
+      aria-label={`Exemplo fictício de resultado da Matriz de Governança Comercial 5x5, em pentágono. Notas de 1 a 5: ${PILARES.map((p, i) => `${p.nome}, ${virgula(NOTAS_EXEMPLO[i])}`).join("; ")}. Por onde começar: ${comeco}. Com nota 5 em todos os pilares, ${POTENCIAL_EXEMPLO} a mais de faturamento por mês, dinheiro que hoje fica na mesa por ações comerciais não executadas.`}>
       <div aria-hidden>
         <div className="flex items-baseline justify-between gap-3">
           <p className="text-xs text-neutro-300">Matriz de Governança Comercial 5x5</p>
           <span className="shrink-0 rounded-full border border-white/10 px-2 py-0.5 text-[11px] text-neutro-300">Exemplo fictício</span>
         </div>
-        <ol className="mt-4 space-y-3">
-          {PILARES.map((p, i) => {
-            const foco = i === menor;
-            return (
-              <li key={p.chave} className={cn("rounded-[12px] border px-3 py-2.5", foco ? "border-menta-500/50 bg-menta-500/10" : "border-white/10")}>
-                <div className="flex items-baseline gap-3 text-sm">
-                  <span className="font-display font-bold tabular-nums text-menta-400">{i + 1}</span>
-                  <span className="min-w-0 flex-1">{p.nome}</span>
-                  <span className={cn("shrink-0 font-display font-bold tabular-nums", foco ? "text-menta-400" : "text-neutro-100")}>{virgula(NOTAS_EXEMPLO[i])}</span>
-                </div>
-                <div className="ml-6 mt-2 h-1.5 overflow-hidden rounded-full bg-white/10">
-                  <div className={cn("h-full rounded-full", foco ? "bg-menta-400" : "bg-neutro-300/60")} style={{ width: `${(NOTAS_EXEMPLO[i] / 5) * 100}%` }} />
-                </div>
-              </li>
-            );
-          })}
-        </ol>
+        <ChartContainer config={configPentagono} className="mx-auto mt-2 aspect-square h-[270px] w-full max-w-[360px] sm:h-[300px]">
+          <RadarChart data={dados} outerRadius="64%" margin={{ top: 26, right: 46, bottom: 14, left: 46 }}>
+            <PolarGrid stroke="hsl(var(--chart-grid))" />
+            <PolarRadiusAxis domain={[0, 5]} tick={false} axisLine={false} tickCount={6} />
+            <PolarAngleAxis dataKey="pilar" tick={(props) => <RotuloPilar {...props} menor={menor} />} />
+            <Radar dataKey="meta" stroke="var(--color-meta)" strokeWidth={1.5} strokeDasharray="4 4" fill="none" isAnimationActive={false} />
+            <Radar dataKey="hoje" stroke="var(--color-hoje)" strokeWidth={2} fill="var(--color-hoje)" fillOpacity={0.22}
+              dot={{ r: 3, fill: "var(--color-hoje)", fillOpacity: 1 }} isAnimationActive={false} />
+          </RadarChart>
+        </ChartContainer>
+        <ul className="flex flex-wrap justify-center gap-x-5 gap-y-1 text-[13px] text-neutro-300">
+          <li className="flex items-center gap-2"><span className="h-2.5 w-2.5 rounded-sm bg-menta-400" />Hoje</li>
+          <li className="flex items-center gap-2"><span className="w-5 border-t-2 border-dashed border-neutro-300" />Nota 5</li>
+        </ul>
         <p className="mt-4 text-sm"><span className="text-neutro-300">Por onde começar: </span><span className="font-semibold text-menta-400">{comeco}</span></p>
         <p className="mt-1 text-xs text-neutro-300">Nota de 1 a 5 em cada pilar, vista por {CRITERIOS.length} critérios</p>
+        <div className="mt-4 rounded-[14px] border border-menta-500/40 bg-menta-500/10 p-4">
+          <p className="text-sm text-neutro-100">Com nota 5 em todos os pilares</p>
+          <p className="mt-1 font-display text-[26px] font-extrabold leading-tight tabular-nums text-menta-400 lg:text-[34px]">
+            <span className="whitespace-nowrap">+{POTENCIAL_EXEMPLO}</span>{" "}<span className="whitespace-nowrap text-base font-semibold text-neutro-100">por mês</span>
+          </p>
+          <p className="mt-1.5 text-sm text-neutro-300">de faturamento que hoje fica na mesa por ações comerciais não executadas.</p>
+        </div>
       </div>
     </figure>
   );

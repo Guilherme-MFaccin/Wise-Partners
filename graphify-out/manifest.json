@@ -3258,9 +3258,9 @@
     "semantic_hash": ""
   },
   "src/components/landing/ClienteParceiro.tsx": {
-    "mtime": 1797613872.5265315,
-    "seen": 1797613950.312092,
-    "ast_hash": "6d887e25d1d0a227f7e570aab0959202",
+    "mtime": 1797878652.578621,
+    "seen": 1797878721.5618699,
+    "ast_hash": "e061a2153037226cac834f42692c9dac",
     "semantic_hash": ""
   },
   "supabase/migrations/20261218000080_identidade_parceiro.sql": {
