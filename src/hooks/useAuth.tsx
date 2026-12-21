@@ -16,6 +16,7 @@ export type Perfil = {
   ativo: boolean;
   alertas_desativados: string[];
   foto_caminho?: string | null; // 16/12/2026 (migração 74): foto no bucket logos, pasta perfis/<id>/
+  acesso_ate?: string | null; // 21/12/2026 (migração 89): último dia de acesso; vazio = sem prazo
 };
 
 type AuthCtx = {

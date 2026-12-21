@@ -1,5 +1,5 @@
 import {
-  Award, BarChart3, Building2, ClipboardCheck, ClipboardList, GraduationCap, Store, Handshake, Home, ListChecks, MessageCircle, Send, Settings2, Target, UserPlus, type LucideIcon,
+  Award, BarChart3, Building2, ClipboardCheck, ClipboardList, GraduationCap, Store, Handshake, Home, ListChecks, MessageCircle, Send, Settings2, Target, UserPlus, Users, type LucideIcon,
 } from "lucide-react";
 
 // Arquitetura do portal (v4, 28/11/2026, formulário de simplificação): menos seções, poucas abas, só o que se usa toda semana.
@@ -117,6 +117,8 @@ export type AbaParceiro = Aba & {
   plano?: boolean; empresaHub?: boolean; livre?: boolean;
   // 13/12/2026: cliente do parceiro com diagnóstico (lead da Wise ligado à empresa)
   jornada?: boolean;
+  // 21/12/2026: só a liderança da empresa do link (o acesso responsável)
+  lideranca?: boolean;
 };
 export type SecaoParceiro = Omit<SecaoNav, "abas"> & { abas: AbaParceiro[]; rotuloMembro?: string };
 
@@ -149,6 +151,11 @@ export const SECOES_PARCEIRO: SecaoParceiro[] = [
       { to: "/parceiro/formacao/metodo", rotulo: "Método Wise", livre: true },
       { to: "/parceiro/ferramentas", rotulo: "Ferramentas", livre: true, prefixos: ["/parceiro/ferramentas/"] },
     ],
+  },
+  {
+    // 21/12/2026 (migração 89): a liderança acompanha o estudo e as tarefas de cada acesso da empresa
+    id: "equipe", rotulo: "Equipe", icone: Users, descricao: "O que cada pessoa da empresa estudou e fez no plano",
+    abas: [{ to: "/parceiro/equipe", rotulo: "Equipe", lideranca: true }],
   },
   {
     id: "empresa", rotulo: "Minha empresa", icone: Building2, descricao: "Dados da empresa, quem acompanha e quem trouxe você",
@@ -190,8 +197,8 @@ export const SECOES_PARCEIRO: SecaoParceiro[] = [
 // Notificações e comunicados ficam no sino do topo.
 export const ORDEM_MEMBRO = ["tarefas", "plano", "rfp", "catalogo", "oportunidades", "formacao", "empresa"];
 // Empresa que veio pelo link de um parceiro (antigo Wise Hub), na ordem pedida em 16/12/2026: Início, Tarefas, Formação, Meu plano,
-// Levantamento e Minha empresa; sem Comunidade nem Indicar
-export const SECOES_EMPRESA_HUB = ["inicio", "tarefas", "formacao", "plano", "diagnostico", "empresa", "rfp"];
+// Levantamento e Minha empresa; sem Comunidade nem Indicar. Equipe (21/12/2026) só para a liderança
+export const SECOES_EMPRESA_HUB = ["inicio", "tarefas", "formacao", "plano", "diagnostico", "equipe", "empresa", "rfp"];
 
 // A aba ativa é a de caminho mais específico que casa com a URL
 export function casaAba(aba: Aba, caminho: string) {

@@ -35,6 +35,7 @@ export function useSecoes() {
   const secoes = filtrarSecoes(SECOES_PARCEIRO, (x: AbaParceiro) => {
     if (x.rfp && !temRfp) return false;
     if (x.jornada) return empresaHub && !!a?.jornada;
+    if (x.lideranca) return empresaHub && !!perfil?.is_responsavel_parceiro;
     if (x.livre) return true;
     if (empresaHub && x.to === "/parceiro") return true;
     if (x.plano) return comPlano;

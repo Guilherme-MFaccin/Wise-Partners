@@ -14,6 +14,8 @@ import { Carregando } from "@/components/comum/Estados";
 import Login from "@/pages/Login";
 import RedefinirSenha from "@/pages/RedefinirSenha";
 import SemAcesso from "@/pages/SemAcesso";
+import AcessoEncerrado from "@/pages/AcessoEncerrado";
+import { hojeISO } from "@/lib/formato";
 import NaoEncontrada from "@/pages/NaoEncontrada";
 
 const Parceiros = lazy(() => import("@/pages/app/Parceiros"));
@@ -73,6 +75,7 @@ const HTrilha = lazy(() => import("@/pages/parceiro/hub/Trilha"));
 const HMetodo = lazy(() => import("@/pages/parceiro/hub/Metodo"));
 const HFerramentas = lazy(() => import("@/pages/parceiro/hub/Ferramentas"));
 const HFerramenta = lazy(() => import("@/pages/parceiro/hub/Ferramenta"));
+const HEquipe = lazy(() => import("@/pages/parceiro/hub/Equipe"));
 const HEmpresas = lazy(() => import("@/pages/app/hub/Empresas"));
 const HConteudos = lazy(() => import("@/pages/app/hub/Conteudos"));
 const HRoteiro = lazy(() => import("@/pages/app/hub/Roteiro"));
@@ -104,6 +107,8 @@ function Protegida({ publico, children }: { publico: "interno" | "parceiro"; chi
   if (!perfil) return <SemAcesso />;
   if (publico === "interno" && perfil.papel === "parceiro") return <Navigate to="/parceiro" replace />;
   if (publico === "parceiro" && perfil.papel !== "parceiro") return <Navigate to="/app" replace />;
+  // Acesso com prazo (21/12/2026, migração 89): depois do último dia a área fecha; o banco também deixa de reconhecer a conta
+  if (perfil.acesso_ate && perfil.acesso_ate < hojeISO()) return <AcessoEncerrado ate={perfil.acesso_ate} />;
   // Senha provisória (17/12/2026): a pessoa entra direto; a janela e a faixa de troca ficam nos layouts (AvisoSenhaProvisoria)
   return <>{children}</>;
 }
@@ -223,6 +228,7 @@ export default function App() {
                   <Route path="plano" element={<HPlano />} />
                   <Route path="tarefas" element={<HTarefas />} />
                   <Route path="empresa" element={<HMinhaEmpresa />} />
+                  <Route path="equipe" element={<HEquipe />} />
                   <Route path="formacao" element={<HFormacao />} />
                   <Route path="formacao/metodo" element={<HMetodo />} />
                   <Route path="formacao/trilha/:slug" element={<HTrilha />} />
