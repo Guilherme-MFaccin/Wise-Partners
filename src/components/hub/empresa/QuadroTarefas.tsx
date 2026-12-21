@@ -7,14 +7,18 @@ import { ROTULO_STATUS, type StatusTarefa } from "@/lib/hub/plano";
 import { cn } from "@/lib/utils";
 import { donoDe, type Tarefa } from "./dados";
 import { BotaoConcluir, SeloPrazo } from "./Partes";
+import { SeloConta, useContaDaTarefa } from "./contas";
 
 // Tarefas da empresa: o cartão (usado na lista e no quadro) e o quadro por andamento, com arrastar entre as colunas
 // (mouse, toque com espera curta e teclado). Cada cartão abre o detalhe; o círculo conclui sem abrir.
 
-export function CartaoTarefa({ t, abrir, mudarStatus, arrastando, compacto }: {
+export function CartaoTarefa({ t, abrir, mudarStatus, arrastando, compacto, mostrarConta = true }: {
   t: Tarefa; abrir: (id: string) => void; mudarStatus: (t: Tarefa, s: StatusTarefa) => void; arrastando?: boolean; compacto?: boolean;
+  /** Falso no quadro de uma conta só (Equipe), onde o selo repetiria a mesma conta em todos os cartões */
+  mostrarConta?: boolean;
 }) {
   const dono = donoDe(t);
+  const conta = useContaDaTarefa(t);
   const feita = t.status === "feito";
   return (
     <div className={cn("relative flex items-start gap-3 bg-card text-left", compacto ? "rounded-[10px] border border-white/10 p-3 hover:border-white/20" : "px-4 py-3 hover:bg-white/[0.03]",
@@ -28,6 +32,8 @@ export function CartaoTarefa({ t, abrir, mudarStatus, arrastando, compacto }: {
           {t.titulo}
         </button>
         <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1">
+          {/* A conta dona da tarefa (logo e 7 letras), para cada unidade achar a sua no quadro */}
+          {mostrarConta && conta && <SeloConta conta={conta} className="max-w-[8.5rem]" />}
           <SeloPrazo t={t} />
           <span className={cn("text-xs", dono ? "text-muted-foreground" : "text-warning")}>{dono ?? "Sem responsável"}</span>
           {!compacto && t.status === "fazendo" && <span className="text-xs font-medium text-sky-300">Fazendo</span>}
@@ -66,7 +72,9 @@ function Coluna({ status, n, children }: { status: StatusTarefa; n: number; chil
   );
 }
 
-export function QuadroTarefas({ tarefas, abrir, mudarStatus }: { tarefas: Tarefa[]; abrir: (id: string) => void; mudarStatus: (t: Tarefa, s: StatusTarefa) => void }) {
+export function QuadroTarefas({ tarefas, abrir, mudarStatus, mostrarConta = true }: {
+  tarefas: Tarefa[]; abrir: (id: string) => void; mudarStatus: (t: Tarefa, s: StatusTarefa) => void; mostrarConta?: boolean;
+}) {
   const [ativa, setAtiva] = useState<Tarefa | null>(null);
   const sensores = useSensors(
     useSensor(MouseSensor, { activationConstraint: { distance: 6 } }),
@@ -89,12 +97,12 @@ export function QuadroTarefas({ tarefas, abrir, mudarStatus }: { tarefas: Tarefa
           return (
             <Coluna key={s} status={s} n={lista.length}>
               {lista.length === 0 && <p className="px-2 py-6 text-center text-xs text-muted-foreground">Arraste uma tarefa para cá</p>}
-              {lista.map((t) => <Arrastavel key={t.id} t={t}><CartaoTarefa t={t} abrir={abrir} mudarStatus={mudarStatus} compacto /></Arrastavel>)}
+              {lista.map((t) => <Arrastavel key={t.id} t={t}><CartaoTarefa t={t} abrir={abrir} mudarStatus={mudarStatus} compacto mostrarConta={mostrarConta} /></Arrastavel>)}
             </Coluna>
           );
         })}
       </div>
-      <DragOverlay dropAnimation={null}>{ativa && <div className="w-72"><CartaoTarefa t={ativa} abrir={() => {}} mudarStatus={() => {}} compacto arrastando /></div>}</DragOverlay>
+      <DragOverlay dropAnimation={null}>{ativa && <div className="w-72"><CartaoTarefa t={ativa} abrir={() => {}} mudarStatus={() => {}} compacto arrastando mostrarConta={mostrarConta} /></div>}</DragOverlay>
     </DndContext>
   );
 }

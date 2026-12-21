@@ -16,11 +16,14 @@ import {
 import { DetalheTarefa, ListaDonos, NovaTarefaDialog } from "@/components/hub/empresa/DetalheTarefa";
 import { EsqueletoCartoes, SemAcesso, SemPlano } from "@/components/hub/empresa/Partes";
 import { CartaoTarefa, QuadroTarefas } from "@/components/hub/empresa/QuadroTarefas";
+import { ContasProvider, SeletorConta, useContas } from "@/components/hub/empresa/contas";
 
 // Tarefas da empresa cliente (antigo Wise Hub, 11/12/2026).
 // Pergunta da tela: "Quem faz o quê e até quando?"
 // Saem do plano publicado (uma por ação) e a empresa cria as próprias. Filtros na URL (mês, andamento, responsável, visão)
 // e o detalhe aberto por ?tarefa=. A empresa muda andamento, dono, prazo e notas; o resto da tarefa do plano vem do plano.
+// Contas por unidade (22/12/2026, migração 90): cada cartão mostra a logo e as 7 letras da conta dona. A conta principal vê
+// todas e filtra por conta (?conta=); as outras contas veem só as suas e as da empresa toda.
 
 type FiltroStatus = "todas" | "abertas" | StatusTarefa;
 const STATUS_FILTRO: { id: FiltroStatus; rotulo: string }[] = [
@@ -29,7 +32,13 @@ const STATUS_FILTRO: { id: FiltroStatus; rotulo: string }[] = [
 const SEM_DONO = "__sem";
 
 export default function Tarefas() {
+  return <ContasProvider><TarefasDaConta /></ContasProvider>;
+}
+
+function TarefasDaConta() {
   const { perfil } = useAuth();
+  const { contas, principal } = useContas();
+  const lider = !!perfil?.is_responsavel_parceiro;
   const [params, setParams] = useSearchParams();
   const tarefasQ = useTarefasEmpresa();
   const planosQ = usePlanosEmpresa();
@@ -43,6 +52,8 @@ export default function Tarefas() {
   const status = (params.get("status") as FiltroStatus) || (visao === "quadro" ? "todas" : "abertas");
   const dono = params.get("dono") ?? "todos";
   const aberta = params.get("tarefa");
+  const filtraConta = lider && contas.length > 1;
+  const conta = filtraConta ? params.get("conta") ?? "todas" : "todas";
 
   function definir(mudancas: Record<string, string | null>) {
     const p = new URLSearchParams(params);
@@ -52,17 +63,20 @@ export default function Tarefas() {
 
   const plano = planosQ.data?.publicado ?? null;
   const temaMes = (m: number) => plano?.conteudo?.roteiro?.find((r) => r.mes === m)?.tema;
-  const todas = useMemo(() => tarefasQ.data ?? [], [tarefasQ.data]);
+  // Quem não é a conta principal trabalha só nas próprias tarefas e nas da empresa toda
+  const todas = useMemo(() => (tarefasQ.data ?? []).filter((t) => lider || !t.responsavel_perfil_id || t.responsavel_perfil_id === perfil?.id),
+    [tarefasQ.data, lider, perfil?.id]);
   const donos = useMemo(() => [...new Set(todas.map(donoDe).filter(Boolean) as string[])].sort((a, b) => a.localeCompare(b, "pt-BR")), [todas]);
   const meses = useMemo(() => [...new Set(todas.map((t) => t.mes).filter((m): m is number => m != null))].sort((a, b) => a - b), [todas]);
 
   // Mês e responsável primeiro; o andamento por último, para os contadores das pílulas
   const base = todas.filter((t) =>
+    (conta === "todas" || (t.responsavel_perfil_id ?? principal?.id) === conta) &&
     (mes === "todos" || (mes === "propria" ? !t.plano_id : String(t.mes) === mes)) &&
     (dono === "todos" || (dono === SEM_DONO ? !donoDe(t) : donoDe(t) === dono)));
   const passa = (t: Tarefa, s: FiltroStatus) => s === "todas" || (s === "abertas" ? t.status !== "feito" : t.status === s);
   const visiveis = visao === "quadro" ? base : base.filter((t) => passa(t, status));
-  const filtrando = mes !== "todos" || dono !== "todos" || (visao === "lista" && status !== "abertas");
+  const filtrando = conta !== "todas" || mes !== "todos" || dono !== "todos" || (visao === "lista" && status !== "abertas");
 
   function mudarStatus(t: Tarefa, s: StatusTarefa) {
     mudar.mutate({ id: t.id, mudanca: { status: s } });
@@ -109,6 +123,10 @@ export default function Tarefas() {
 
       <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
         <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
+          {filtraConta && (
+            <SeletorConta rotulo="Conta" valor={conta} todas="Todas as contas" className="col-span-2 h-9 sm:w-64"
+              aoMudar={(v) => definir({ conta: v === "todas" ? null : v })} />
+          )}
           <Select value={mes} onValueChange={(v) => definir({ mes: v === "todos" ? null : v })}>
             <SelectTrigger aria-label="Mês do plano" className="h-9 sm:w-44"><SelectValue /></SelectTrigger>
             <SelectContent>
@@ -146,8 +164,8 @@ export default function Tarefas() {
       {visiveis.length === 0 ? (
         <section className="rounded-[14px] border border-dashed border-white/15 p-8 text-center">
           <p className="font-semibold">{!filtrando ? (visao === "lista" ? "Tudo feito por aqui" : "Nenhuma tarefa ainda") : "Nenhuma tarefa com esses filtros"}</p>
-          <p className="mt-1 text-sm text-muted-foreground">{!filtrando ? (visao === "lista" ? "Todas as tarefas estão concluídas." : "As tarefas do plano aparecem aqui quando ele for publicado.") : "Mude o mês, o responsável ou o andamento."}</p>
-          {filtrando && <Button variant="outline" size="sm" className="mt-4" onClick={() => definir({ mes: null, dono: null, status: null })}>Limpar filtros</Button>}
+          <p className="mt-1 text-sm text-muted-foreground">{!filtrando ? (visao === "lista" ? "Todas as tarefas estão concluídas." : "As tarefas do plano aparecem aqui quando ele for publicado.") : filtraConta ? "Mude a conta, o mês, o responsável ou o andamento." : "Mude o mês, o responsável ou o andamento."}</p>
+          {filtrando && <Button variant="outline" size="sm" className="mt-4" onClick={() => definir({ conta: null, mes: null, dono: null, status: null })}>Limpar filtros</Button>}
         </section>
       ) : visao === "quadro" ? (
         <QuadroTarefas tarefas={visiveis} abrir={abrir} mudarStatus={mudarStatus} />
@@ -157,7 +175,8 @@ export default function Tarefas() {
 
       <ListaDonos donos={donos} />
       <DetalheTarefa t={tarefaAberta} aberta={!!tarefaAberta} aoFechar={() => definir({ tarefa: null })} donos={donos} temaMes={temaMes} />
-      <NovaTarefaDialog aberto={criando} aoFechar={() => setCriando(false)} mesInicial={/^\d$/.test(mes) ? Number(mes) : null} meses={mesesDoPlano(plano?.conteudo)} />
+      <NovaTarefaDialog aberto={criando} aoFechar={() => setCriando(false)} mesInicial={/^\d$/.test(mes) ? Number(mes) : null} meses={mesesDoPlano(plano?.conteudo)}
+        contaInicial={conta !== "todas" ? conta : null} />
     </div>
   );
 }

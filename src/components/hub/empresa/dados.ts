@@ -172,7 +172,8 @@ export function ordemTarefas(a: Tarefa, b: Tarefa) {
 
 // Campos que a empresa pode mudar. Nas tarefas do plano o gatilho trg_tarefa_empresa devolve o resto ao valor do plano;
 // a tela nem oferece. Nas tarefas próprias (sem plano) também dá para mudar o título e a descrição.
-export type MudancaTarefa = Partial<Pick<Tarefa, "status" | "responsavel_nome" | "prazo" | "notas" | "titulo" | "o_que_produzir">>;
+// A conta principal também troca a conta dona (responsavel_perfil_id, migração 90); as outras contas não.
+export type MudancaTarefa = Partial<Pick<Tarefa, "status" | "responsavel_nome" | "responsavel_perfil_id" | "prazo" | "notas" | "titulo" | "o_que_produzir">>;
 
 export function useAtualizarTarefa() {
   const qc = useQueryClient();
@@ -201,11 +202,16 @@ export function useAtualizarTarefa() {
     onSettled: () => {
       qc.invalidateQueries({ queryKey: chave });
       qc.invalidateQueries({ queryKey: [CHAVE, "resumo"] });
+      qc.invalidateQueries({ queryKey: [CHAVE, "equipe"] });
     },
   });
 }
 
-export type NovaTarefa = { titulo: string; o_que_produzir: string | null; responsavel_nome: string | null; prazo: string | null; mes: number | null };
+export type NovaTarefa = {
+  titulo: string; o_que_produzir: string | null; responsavel_nome: string | null; prazo: string | null; mes: number | null;
+  // Conta dona; quem não é a principal fica sempre com a tarefa que cria (o banco garante)
+  responsavel_perfil_id?: string | null;
+};
 export function useCriarTarefa() {
   const qc = useQueryClient();
   const { perfil } = useAuth();
@@ -218,6 +224,7 @@ export function useCriarTarefa() {
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: [CHAVE, "tarefas"] });
       qc.invalidateQueries({ queryKey: [CHAVE, "resumo"] });
+      qc.invalidateQueries({ queryKey: [CHAVE, "equipe"] });
       toast.success("Tarefa criada.");
     },
     onError: toastErro,

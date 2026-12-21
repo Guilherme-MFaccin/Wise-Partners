@@ -159,7 +159,12 @@ export function useRemoverItem() {
 
 export type AcessoClienteLead = {
   empresa_id: string | null; empresa: string | null;
-  contas: { id: string; nome: string; email: string; ativo: boolean; ultimo_acesso: string | null; senha_provisoria: boolean }[];
+  // Migração 90 (22/12/2026): logo da empresa, conta principal e validade de cada conta
+  logo_caminho?: string | null;
+  contas: {
+    id: string; nome: string; email: string; ativo: boolean; ultimo_acesso: string | null; senha_provisoria: boolean;
+    principal?: boolean; acesso_ate?: string | null;
+  }[];
   convites: { email: string; criado_em: string }[];
 };
 export function useAcessoClienteDoLead(indicacaoId: string | undefined) {
@@ -170,13 +175,36 @@ export function useAcessoClienteDoLead(indicacaoId: string | undefined) {
   });
 }
 
-/** Cria a empresa do lead (se ainda não existe) e a conta com senha provisória */
+/** Cria a empresa do lead (se ainda não existe) e a conta com senha provisória.
+ * 22/12/2026 (migração 90): a primeira conta é a principal (vê a Equipe); as seguintes são contas de unidade, com o nome que
+ * as diferencia (a cidade). Cada conta tem validade, e a empresa ganha a logo do site dela quando ainda não tem. */
 export function useCriarAcessoCliente() {
   const invalidar = useInvalidar();
   return useMutation({
-    mutationFn: async (v: { indicacaoId: string; nome: string; email: string; senha: string }) => {
+    mutationFn: async (v: { indicacaoId: string; nome: string; email: string; senha: string; principal: boolean; ate: string | null }) => {
       const empresa = ok(await supabase.rpc("empresa_do_lead" as any, { p_indicacao: v.indicacaoId } as any)) as unknown as string;
-      return convidarUsuario({ email: v.email, nome: v.nome, papel: "parceiro", parceiro_id: empresa, is_responsavel_parceiro: true, senha: v.senha });
+      const r = await convidarUsuario({ email: v.email, nome: v.nome, papel: "parceiro", parceiro_id: empresa, is_responsavel_parceiro: v.principal, senha: v.senha });
+      if (v.ate) {
+        const conta = ok(await supabase.from("perfis").select("id").eq("email", v.email).eq("parceiro_id", empresa).maybeSingle()) as { id: string } | null;
+        if (conta) ok(await supabase.rpc("definir_validade_acesso" as any, { p_perfil: conta.id, p_ate: v.ate } as any));
+      }
+      // Logo automática: não segura a criação do acesso se o site não responder
+      void supabase.functions.invoke("buscar-logo", { body: { parceiro_id: empresa } }).then(() => invalidar()).catch(() => undefined);
+      return r;
+    },
+    onSuccess: invalidar,
+    onError: toastErro,
+  });
+}
+
+/** Procura de novo a logo no site da empresa (o site do cadastro ou o domínio do e-mail das contas). */
+export function useBuscarLogo() {
+  const invalidar = useInvalidar();
+  return useMutation({
+    mutationFn: async (parceiroId: string) => {
+      const { data, error } = await supabase.functions.invoke("buscar-logo", { body: { parceiro_id: parceiroId } });
+      if (error) throw new Error("A busca da logo não respondeu agora.");
+      return data as { situacao: "achou" | "ja_tinha" | "nao_achou" | "sem_site" | "site_fora"; site?: string };
     },
     onSuccess: invalidar,
     onError: toastErro,

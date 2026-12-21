@@ -70,8 +70,9 @@ describe("navegação da área logada", () => {
     expect(doMembro.sort()).toEqual([...ORDEM_MEMBRO].sort());
     // 16/12/2026: com plano, Tarefas e Meu plano vêm primeiro; sem plano, as duas somem e o RFP e a Comunidade abrem a lista
     expect(ORDEM_MEMBRO.slice(0, 4)).toEqual(["tarefas", "plano", "rfp", "catalogo"]);
-    // 16/12/2026: a empresa que veio pelo link do parceiro vê Início, Tarefas, Formação, Meu plano, Levantamento e Minha empresa
-    expect(SECOES_EMPRESA_HUB.slice(0, 6)).toEqual(["inicio", "tarefas", "formacao", "plano", "diagnostico", "empresa"]);
+    // 16/12/2026: a empresa que veio pelo link do parceiro vê Início, Tarefas, Formação, Meu plano, Levantamento e Minha empresa;
+    // 21/12/2026: Equipe (só a conta principal) entra antes de Minha empresa
+    expect(SECOES_EMPRESA_HUB.slice(0, 7)).toEqual(["inicio", "tarefas", "formacao", "plano", "diagnostico", "equipe", "empresa"]);
     const rotulos = SECOES_PARCEIRO.map((s) => s.rotulo);
     expect(rotulos).not.toContain("Diagnóstico");
     const indicar = SECOES_PARCEIRO.flatMap((s) => s.abas).filter((a) => a.indicar).map((a) => a.to);

@@ -9,6 +9,7 @@ import { LogoMarca, useMarcaDoPortal } from "@/components/layout/MarcaParceiro";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger, SheetTitle } from "@/components/ui/sheet";
 import { cn } from "@/lib/utils";
+import { AvatarEmpresa } from "@/components/catalogo/Componentes";
 import { useRolou } from "@/hooks/useRolou";
 import { useMeuParceiro } from "@/components/portal/dados";
 import { useComunicadosNaoLidos, usePlanoOnboarding } from "@/components/portal/dadosV2";
@@ -89,7 +90,10 @@ export function ParceiroLayout() {
   const rodape = (
     <div className="borda-material shrink-0 border-t pt-4">
       <Link to="/parceiro/conta" onClick={() => setMenu(false)} className="pressionavel flex items-center gap-2 rounded-[10px] px-2 py-1.5 hover:bg-white/5">
-        <UserCircle className="h-5 w-5 shrink-0 text-neutro-300" aria-hidden="true" />
+        {/* Foto da conta; nas contas de empresa cliente, a logo da empresa (migração 90) */}
+        {perfil?.foto_caminho
+          ? <AvatarEmpresa nome={perfil.nome ?? ""} caminho={perfil.foto_caminho} tamanho="sm" />
+          : <UserCircle className="h-5 w-5 shrink-0 text-neutro-300" aria-hidden="true" />}
         <span className="min-w-0">
           <span className="block truncate text-sm font-semibold">{perfil?.nome}</span>
           <span className="block truncate text-xs text-muted-foreground">Minha conta</span>

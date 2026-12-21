@@ -4,10 +4,18 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 
 // Equipe da empresa (migração 89, 21/12/2026): a liderança vê, por pessoa, as aulas estudadas e as tarefas do plano que concluiu.
+// Migração 90 (22/12/2026): por conta, o andamento das tarefas (a fazer, fazendo, feitas, atrasadas e a próxima).
 // O banco entrega tudo contado (equipe_empresa); a tela só mostra. Quem não é a liderança recebe erro 42501 (sem permissão).
 
 const Aula = z.object({ titulo: z.string(), slug: z.string(), concluida: z.boolean(), quando: z.string().nullable() });
 const Tarefa = z.object({ titulo: z.string(), quando: z.string().nullable() });
+// Migração 90 (22/12/2026): andamento das tarefas de cada conta
+const Andamento = z.object({
+  total: z.coerce.number(), a_fazer: z.coerce.number(), fazendo: z.coerce.number(), feitas: z.coerce.number(),
+  atrasadas: z.coerce.number(), semana: z.coerce.number(),
+  proxima: z.object({ titulo: z.string(), prazo: z.string().nullable() }).nullable(),
+});
+const ANDAMENTO_VAZIO = { total: 0, a_fazer: 0, fazendo: 0, feitas: 0, atrasadas: 0, semana: 0, proxima: null };
 const Pessoa = z.object({
   id: z.string(),
   nome: z.string(),
@@ -15,16 +23,19 @@ const Pessoa = z.object({
   lideranca: z.boolean(),
   voce: z.boolean(),
   acesso_ate: z.string().nullable(),
+  foto_caminho: z.string().nullable().optional().transform((v) => v ?? null),
   ultimo_acesso: z.string().nullable(),
   aulas_concluidas: z.coerce.number(),
   aulas_abertas: z.coerce.number(),
   aulas_recentes: z.array(Aula),
   tarefas_feitas: z.coerce.number(),
   tarefas_recentes: z.array(Tarefa),
+  tarefas: Andamento.optional().transform((v) => v ?? ANDAMENTO_VAZIO),
 });
 const Equipe = z.object({
   plano: z.object({
     total: z.coerce.number(), feitas: z.coerce.number(), atrasadas: z.coerce.number(), feitas_sem_autor: z.coerce.number(),
+    sem_conta: z.coerce.number().optional().transform((v) => v ?? 0),
   }),
   pessoas: z.array(Pessoa),
 });

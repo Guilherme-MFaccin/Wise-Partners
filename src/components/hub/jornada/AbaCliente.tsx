@@ -1,5 +1,5 @@
 import { useId, useState } from "react";
-import { Check, KeyRound, ListPlus, Loader2, MessageSquareWarning, Pencil, Plus, RotateCcw, Trash2, UserPlus } from "lucide-react";
+import { Check, ImageDown, KeyRound, ListPlus, Loader2, MessageSquareWarning, Pencil, Plus, RotateCcw, Trash2, UserPlus } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -12,10 +12,12 @@ import {
 import { ErroCarga } from "@/components/comum/Estados";
 import { Pilula } from "@/components/comum/Selos";
 import { CLASSE_CARD } from "@/components/painel/Blocos";
-import { data as dataCurta, semTravessao } from "@/lib/formato";
+import { data as dataCurta, hojeISO, semTravessao } from "@/lib/formato";
+import { AvatarEmpresa } from "@/components/catalogo/Componentes";
+import { siglaConta } from "@/lib/hub/contas";
 import { cn } from "@/lib/utils";
 import {
-  agrupar, useAcessoClienteDoLead, useConferirDado, useCriarAcessoCliente, useDadosPedidos, useListaPadrao, useRemoverItem, useSalvarItem,
+  agrupar, useAcessoClienteDoLead, useBuscarLogo, useConferirDado, useCriarAcessoCliente, useDadosPedidos, useListaPadrao, useRemoverItem, useSalvarItem,
   type DadoPedido, type NovoItem,
 } from "./dados";
 import { ArquivosDoItem, SeloStatusDado } from "./ListaDados";
@@ -35,26 +37,63 @@ export function AbaCliente({ indicacaoId, cliente, podeEditar }: { indicacaoId: 
 }
 
 // ------------------------------------------------------------------ acesso ao portal
+// 22/12/2026 (migração 90): a primeira conta é a principal (com o nome da empresa, vê a Equipe e as tarefas de todas);
+// as seguintes são contas de unidade, com o nome "<Cidade> <Empresa>" para cada uma ser reconhecida no quadro pelas
+// 7 primeiras letras. Toda conta nasce com validade (6 meses por padrão) e com a logo da empresa como foto.
+function seisMeses() {
+  const [a, m, d] = hojeISO().split("-").map(Number);
+  const fim = new Date(Date.UTC(a, m - 1 + 6, d));
+  return fim.toISOString().slice(0, 10);
+}
+
 function AcessoPortal({ indicacaoId, cliente, podeEditar }: { indicacaoId: string; cliente: string; podeEditar: boolean }) {
   const id = useId();
   const q = useAcessoClienteDoLead(indicacaoId);
   const criar = useCriarAcessoCliente();
+  const buscarLogo = useBuscarLogo();
   const [abrir, setAbrir] = useState(false);
   const [nome, setNome] = useState("");
+  const [unidade, setUnidade] = useState("");
   const [email, setEmail] = useState("");
   const [senha, setSenha] = useState("");
+  const [ate, setAte] = useState(seisMeses);
   const contas = q.data?.contas ?? [];
+  const empresa = q.data?.empresa?.trim() || cliente;
+  const temPrincipal = contas.some((c) => c.principal);
+  const principal = !temPrincipal;
+  const nomeConta = principal ? (nome.trim() || empresa) : unidade.trim() ? `${unidade.trim()} ${empresa}` : "";
   const mostrarForm = podeEditar && (abrir || (!q.isLoading && !contas.length));
   const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
+  const dataOk = !ate || ate >= hojeISO();
+
+  function limpar() { setAbrir(false); setNome(""); setUnidade(""); setEmail(""); setSenha(""); setAte(seisMeses()); }
 
   return (
     <section aria-labelledby={`${id}-t`} className={cn(CLASSE_CARD, "space-y-4 p-4")}>
-      <div>
-        <h2 id={`${id}-t`} className="font-semibold">Acesso ao portal</h2>
-        <p className="mt-0.5 text-sm text-muted-foreground">
-          Com a conta, {cliente} acompanha o diagnóstico, manda os dados pedidos e vê o plano quando ele for publicado.
-        </p>
+      <div className="flex items-start gap-3">
+        <AvatarEmpresa nome={empresa} caminho={q.data?.logo_caminho ?? null} tamanho="md" />
+        <div className="min-w-0">
+          <h2 id={`${id}-t`} className="font-semibold">Acesso ao portal</h2>
+          <p className="mt-0.5 text-sm text-muted-foreground">
+            Com a conta, {cliente} acompanha o diagnóstico, manda os dados pedidos e vê o plano quando ele for publicado.
+          </p>
+        </div>
       </div>
+      {podeEditar && q.data?.empresa_id && !q.data.logo_caminho && (
+        <div className="flex flex-wrap items-center gap-2 rounded-[10px] bg-muted/50 px-3 py-2 text-xs text-muted-foreground">
+          <span className="min-w-0 flex-1">Sem logo ainda. As contas usam a logo da empresa como foto.</span>
+          <Button type="button" variant="outline" size="sm" disabled={buscarLogo.isPending}
+            onClick={() => buscarLogo.mutate(q.data!.empresa_id!, {
+              onSuccess: (r) => toast[r.situacao === "achou" ? "success" : "info"](
+                r.situacao === "achou" ? "Logo encontrada no site e aplicada às contas."
+                  : r.situacao === "sem_site" ? "A empresa não tem site cadastrado nem e-mail com domínio próprio."
+                  : r.situacao === "site_fora" ? `O site ${r.site ?? ""} não respondeu.`
+                  : "Não achamos uma logo no site. Peça o arquivo ao cliente."),
+            })}>
+            {buscarLogo.isPending ? <Loader2 className="animate-spin" aria-hidden /> : <ImageDown aria-hidden />}Buscar no site
+          </Button>
+        </div>
+      )}
       {q.isLoading ? <div className="h-16 animate-pulse rounded-[10px] bg-muted motion-reduce:animate-none" aria-busy="true" aria-label="Carregando" />
         : q.error ? <ErroCarga erro={q.error} aoTentar={() => q.refetch()} />
         : contas.length > 0 && (
@@ -64,7 +103,9 @@ function AcessoPortal({ indicacaoId, cliente, podeEditar }: { indicacaoId: strin
                 <p className="truncate font-medium">{c.nome}</p>
                 <p className="truncate text-xs text-muted-foreground">{c.email}</p>
                 <div className="mt-1.5 flex flex-wrap gap-1.5">
+                  {c.principal ? <Pilula tom="menta">Principal</Pilula> : <Pilula>Unidade</Pilula>}
                   {!c.ativo && <Pilula tom="perigo">Desativada</Pilula>}
+                  {c.acesso_ate && <Pilula tom={c.acesso_ate < hojeISO() ? "perigo" : "neutro"}>Até {dataCurta(c.acesso_ate)}</Pilula>}
                   {c.ultimo_acesso ? <Pilula tom="menta">Entrou em {dataCurta(c.ultimo_acesso)}</Pilula> : <Pilula>Ainda não entrou</Pilula>}
                   {c.senha_provisoria && <Pilula tom="alerta">Senha provisória</Pilula>}
                 </div>
@@ -76,32 +117,55 @@ function AcessoPortal({ indicacaoId, cliente, podeEditar }: { indicacaoId: strin
       {mostrarForm ? (
         <form className="space-y-3 border-t border-border pt-4 first:border-t-0 first:pt-0" onSubmit={(e) => {
           e.preventDefault();
-          criar.mutate({ indicacaoId, nome: nome.trim(), email: email.trim().toLowerCase(), senha }, {
-            onSuccess: () => { toast.success(`Acesso criado. Passe a ${nome.trim().split(" ")[0]} o e-mail e a senha provisória.`); setAbrir(false); setNome(""); setEmail(""); setSenha(""); },
+          criar.mutate({ indicacaoId, nome: nomeConta, email: email.trim().toLowerCase(), senha, principal, ate: ate || null }, {
+            onSuccess: () => { toast.success(`Acesso de ${nomeConta} criado. Passe o e-mail e a senha provisória para quem vai usar.`); limpar(); },
           });
         }}>
-          <div className="space-y-1.5">
-            <Label htmlFor={`${id}-nome`}>Nome de quem vai usar</Label>
-            <Input id={`${id}-nome`} value={nome} maxLength={120} autoComplete="off" onChange={(e) => setNome(semTravessao(e.target.value))} />
+          <div>
+            <h3 className="text-sm font-semibold">{principal ? "Conta principal" : "Conta de unidade"}</h3>
+            <p className="text-xs text-muted-foreground">
+              {principal ? "Vê a Equipe e as tarefas de todas as contas da empresa." : "Vê e conclui só as tarefas dela e as da empresa toda."}
+            </p>
           </div>
+          {principal ? (
+            <div className="space-y-1.5">
+              <Label htmlFor={`${id}-nome`}>Nome da conta</Label>
+              <Input id={`${id}-nome`} value={nome} placeholder={empresa} maxLength={120} autoComplete="off" onChange={(e) => setNome(semTravessao(e.target.value))} />
+            </div>
+          ) : (
+            <div className="space-y-1.5">
+              <Label htmlFor={`${id}-unidade`}>Cidade ou unidade</Label>
+              <Input id={`${id}-unidade`} value={unidade} placeholder="Ex.: Sarandi" maxLength={60} autoComplete="off" onChange={(e) => setUnidade(semTravessao(e.target.value))} />
+              <p className="text-xs text-muted-foreground">
+                {nomeConta ? <>A conta se chama <span className="text-foreground">{nomeConta}</span> e aparece como <span className="text-foreground">{siglaConta(nomeConta)}</span> no quadro.</>
+                  : "O que diferencia esta conta das outras. Vem antes do nome da empresa."}
+              </p>
+            </div>
+          )}
           <div className="space-y-1.5">
             <Label htmlFor={`${id}-email`}>E-mail (é o login)</Label>
             <Input id={`${id}-email`} type="email" inputMode="email" value={email} autoComplete="off" onChange={(e) => setEmail(e.target.value)} />
           </div>
-          <div className="space-y-1.5">
-            <Label htmlFor={`${id}-senha`}>Senha provisória</Label>
-            <Input id={`${id}-senha`} value={senha} minLength={6} autoComplete="new-password" onChange={(e) => setSenha(e.target.value)} />
-            <p className="text-xs text-muted-foreground">Pelo menos 6 caracteres. No primeiro acesso, o portal pede para a pessoa trocar.</p>
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-1">
+            <div className="space-y-1.5">
+              <Label htmlFor={`${id}-senha`}>Senha provisória</Label>
+              <Input id={`${id}-senha`} value={senha} minLength={6} autoComplete="new-password" onChange={(e) => setSenha(e.target.value)} />
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor={`${id}-ate`}>Acesso até</Label>
+              <Input id={`${id}-ate`} type="date" value={ate} min={hojeISO()} onChange={(e) => setAte(e.target.value)} aria-invalid={!dataOk} />
+            </div>
           </div>
+          <p className="text-xs text-muted-foreground">Senha com pelo menos 6 caracteres; no primeiro acesso, o portal pede a troca. Depois da data, a conta para de entrar e o cliente fala com a Wise.</p>
           <div className="flex flex-wrap gap-2">
-            <Button type="submit" disabled={!nome.trim() || !emailOk || senha.length < 6 || criar.isPending}>
+            <Button type="submit" disabled={!nomeConta || !emailOk || senha.length < 6 || !dataOk || criar.isPending}>
               {criar.isPending ? <Loader2 className="animate-spin" aria-hidden /> : <KeyRound aria-hidden />}Criar acesso
             </Button>
-            {contas.length > 0 && <Button type="button" variant="ghost" onClick={() => setAbrir(false)}>Cancelar</Button>}
+            {contas.length > 0 && <Button type="button" variant="ghost" onClick={limpar}>Cancelar</Button>}
           </div>
         </form>
       ) : podeEditar && contas.length > 0 && (
-        <Button variant="outline" size="sm" onClick={() => setAbrir(true)}><UserPlus aria-hidden />Dar acesso a mais uma pessoa</Button>
+        <Button variant="outline" size="sm" onClick={() => setAbrir(true)}><UserPlus aria-hidden />{temPrincipal ? "Criar conta de unidade" : "Criar conta principal"}</Button>
       )}
       {!podeEditar && !contas.length && !q.isLoading && <p className="text-sm text-muted-foreground">O cliente ainda não tem conta no portal.</p>}
     </section>

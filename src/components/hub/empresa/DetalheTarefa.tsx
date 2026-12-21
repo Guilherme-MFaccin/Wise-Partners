@@ -21,6 +21,9 @@ import {
   useApagarTarefa, useAtualizarTarefa, useCriarTarefa, useGerarSugestao, type MudancaTarefa, type Tarefa,
 } from "./dados";
 import { SeloPrazo } from "./Partes";
+import { useContas } from "./contas";
+import { AvatarEmpresa } from "@/components/catalogo/Componentes";
+import { useAuth } from "@/hooks/useAuth";
 
 // Detalhe de uma tarefa da empresa (11/12/2026), numa folha lateral: andamento, dono (texto livre) e prazo, o que entregar,
 // a aula ligada, o "Como fazer" (sugestão da IA, gerada na hora quando ainda não existe) e as notas da empresa.
@@ -29,6 +32,7 @@ import { SeloPrazo } from "./Partes";
 
 const STATUS: { id: StatusTarefa; rotulo: string }[] = (["a_fazer", "fazendo", "feito"] as StatusTarefa[]).map((id) => ({ id, rotulo: ROTULO_STATUS[id] }));
 const ID_DONOS = "donos-tarefas-empresa";
+const SEM_CONTA = "__empresa";
 
 export function ListaDonos({ donos }: { donos: string[] }) {
   return <datalist id={ID_DONOS}>{donos.map((d) => <option key={d} value={d} />)}</datalist>;
@@ -41,12 +45,17 @@ export function DetalheTarefa({ t, aberta, aoFechar, donos, temaMes }: {
   const sugerir = useGerarSugestao();
   const apagar = useApagarTarefa();
   const rotas = useRotasHub();
-  const [form, setForm] = useState({ titulo: "", o_que_produzir: "", responsavel_nome: "", prazo: "", notas: "" });
+  const { perfil } = useAuth();
+  const { contas } = useContas();
+  // Só a conta principal escolhe de qual conta é a tarefa, e só quando a empresa tem mais de uma
+  const escolheConta = !!perfil?.is_responsavel_parceiro && contas.length > 1;
+  const [form, setForm] = useState({ titulo: "", o_que_produzir: "", responsavel_nome: "", prazo: "", notas: "", conta: SEM_CONTA });
 
   // Recarrega o formulário quando abre outra tarefa (não a cada atualização da lista, para não apagar o que está sendo escrito)
   useEffect(() => {
     if (!t) return;
-    setForm({ titulo: t.titulo, o_que_produzir: t.o_que_produzir ?? "", responsavel_nome: t.responsavel_nome ?? "", prazo: t.prazo ?? "", notas: t.notas ?? "" });
+    setForm({ titulo: t.titulo, o_que_produzir: t.o_que_produzir ?? "", responsavel_nome: t.responsavel_nome ?? "", prazo: t.prazo ?? "", notas: t.notas ?? "",
+      conta: t.responsavel_perfil_id ?? SEM_CONTA });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [t?.id]);
 
@@ -55,6 +64,7 @@ export function DetalheTarefa({ t, aberta, aoFechar, donos, temaMes }: {
   const mudanca: MudancaTarefa = {};
   if ((form.responsavel_nome.trim() || null) !== (t.responsavel_nome ?? null)) mudanca.responsavel_nome = form.responsavel_nome.trim() || null;
   if ((form.prazo || null) !== (t.prazo ?? null)) mudanca.prazo = form.prazo || null;
+  if (escolheConta && (form.conta === SEM_CONTA ? null : form.conta) !== (t.responsavel_perfil_id ?? null)) mudanca.responsavel_perfil_id = form.conta === SEM_CONTA ? null : form.conta;
   if ((form.notas.trim() || null) !== (t.notas?.trim() || null)) mudanca.notas = form.notas.trim() || null;
   if (propria && form.titulo.trim() !== t.titulo) mudanca.titulo = form.titulo.trim();
   if (propria && (form.o_que_produzir.trim() || null) !== (t.o_que_produzir ?? null)) mudanca.o_que_produzir = form.o_que_produzir.trim() || null;
@@ -86,6 +96,20 @@ export function DetalheTarefa({ t, aberta, aoFechar, donos, temaMes }: {
             <p id="andamento-rotulo" className="text-sm font-medium">Andamento</p>
             <Segmentado rotulo="Andamento" opcoes={STATUS} valor={t.status} onChange={(s) => mudar.mutate({ id: t.id, mudanca: { status: s } })} />
           </div>
+
+          {escolheConta && (
+            <div className="space-y-1.5">
+              <Label htmlFor="tarefa-conta">Conta</Label>
+              <Select value={form.conta} onValueChange={(v) => setForm((f) => ({ ...f, conta: v }))}>
+                <SelectTrigger id="tarefa-conta"><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value={SEM_CONTA}>Empresa toda (todas as contas veem)</SelectItem>
+                  {contas.map((c) => <SelectItem key={c.id} value={c.id}><span className="flex items-center gap-2"><AvatarEmpresa nome={c.nome} caminho={c.foto_caminho} tamanho="xs" />{c.nome}</span></SelectItem>)}
+                </SelectContent>
+              </Select>
+              <p className="text-xs text-muted-foreground">A conta escolhida vê a tarefa no quadro dela e conclui por lá.</p>
+            </div>
+          )}
 
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-1.5">
@@ -194,12 +218,18 @@ export function DetalheTarefa({ t, aberta, aoFechar, donos, temaMes }: {
 }
 
 // ------------------------------------------------------------------ criar tarefa própria
-export function NovaTarefaDialog({ aberto, aoFechar, mesInicial, meses = 3 }: { aberto: boolean; aoFechar: () => void; mesInicial?: number | null; meses?: number }) {
+export function NovaTarefaDialog({ aberto, aoFechar, mesInicial, meses = 3, contaInicial }: {
+  aberto: boolean; aoFechar: () => void; mesInicial?: number | null; meses?: number; contaInicial?: string | null;
+}) {
   const criar = useCriarTarefa();
-  const [f, setF] = useState({ titulo: "", o_que_produzir: "", responsavel_nome: "", prazo: "", mes: "sem" });
+  const { perfil } = useAuth();
+  const { contas, principal } = useContas();
+  const escolheConta = !!perfil?.is_responsavel_parceiro && contas.length > 1;
+  const contaPadrao = contaInicial ?? principal?.id ?? SEM_CONTA;
+  const [f, setF] = useState({ titulo: "", o_que_produzir: "", responsavel_nome: "", prazo: "", mes: "sem", conta: contaPadrao });
   useEffect(() => {
-    if (aberto) setF({ titulo: "", o_que_produzir: "", responsavel_nome: "", prazo: "", mes: mesInicial ? String(mesInicial) : "sem" });
-  }, [aberto, mesInicial]);
+    if (aberto) setF({ titulo: "", o_que_produzir: "", responsavel_nome: "", prazo: "", mes: mesInicial ? String(mesInicial) : "sem", conta: contaPadrao });
+  }, [aberto, mesInicial, contaPadrao]);
   const valido = f.titulo.trim().length >= 2;
 
   function enviar(e: React.FormEvent) {
@@ -208,6 +238,7 @@ export function NovaTarefaDialog({ aberto, aoFechar, mesInicial, meses = 3 }: { 
     criar.mutate({
       titulo: f.titulo.trim(), o_que_produzir: f.o_que_produzir.trim() || null, responsavel_nome: f.responsavel_nome.trim() || null,
       prazo: f.prazo || null, mes: f.mes === "sem" ? null : Number(f.mes),
+      ...(escolheConta ? { responsavel_perfil_id: f.conta === SEM_CONTA ? null : f.conta } : {}),
     }, { onSuccess: aoFechar });
   }
 
@@ -229,6 +260,18 @@ export function NovaTarefaDialog({ aberto, aoFechar, mesInicial, meses = 3 }: { 
             <Textarea id="nova-descricao" rows={3} maxLength={2000} value={f.o_que_produzir} onChange={(e) => setF((x) => ({ ...x, o_que_produzir: e.target.value }))} />
           </div>
           <div className="grid gap-4 sm:grid-cols-3">
+            {escolheConta && (
+              <div className="space-y-1.5 sm:col-span-3">
+                <Label htmlFor="nova-conta">Conta</Label>
+                <Select value={f.conta} onValueChange={(v) => setF((x) => ({ ...x, conta: v }))}>
+                  <SelectTrigger id="nova-conta"><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value={SEM_CONTA}>Empresa toda (todas as contas veem)</SelectItem>
+                    {contas.map((c) => <SelectItem key={c.id} value={c.id}><span className="flex items-center gap-2"><AvatarEmpresa nome={c.nome} caminho={c.foto_caminho} tamanho="xs" />{c.nome}</span></SelectItem>)}
+                  </SelectContent>
+                </Select>
+              </div>
+            )}
             <div className="space-y-1.5 sm:col-span-3">
               <Label htmlFor="nova-dono">Quem faz</Label>
               <Input id="nova-dono" list={ID_DONOS} maxLength={120} value={f.responsavel_nome} onChange={(e) => setF((x) => ({ ...x, responsavel_nome: e.target.value }))} />
