@@ -61,12 +61,11 @@ describe("Página do cliente do parceiro", () => {
       expect(r.icp).toBe(false);
     }));
 
-  it("recusa link inválido, sem aceite, CNPJ inválido e campo obrigatório vazio (o desafio é opcional desde 11/12/2026)", () =>
+  it("recusa link inválido, sem aceite e campo obrigatório vazio (o cadastro v2 não pede CNPJ)", () =>
     transacao(async (q) => {
       const c = await link(q);
       await q.falha("select public.cadastrar_cliente_parceiro($1::jsonb)", [JSON.stringify(dados("naoexiste"))]);
       await q.falha("select public.cadastrar_cliente_parceiro($1::jsonb)", [JSON.stringify(dados(c, { aceite_privacidade: false }))]);
-      await q.falha("select public.cadastrar_cliente_parceiro($1::jsonb)", [JSON.stringify(dados(c, { cnpj: "123" }))]);
       await q.falha("select public.cadastrar_cliente_parceiro($1::jsonb)", [JSON.stringify(dados(c, { empresa: " " }))]);
       await q.falha("select public.cadastrar_cliente_parceiro($1::jsonb)", [JSON.stringify(dados(c, { faturamento_faixa: "x" }))]);
     }));

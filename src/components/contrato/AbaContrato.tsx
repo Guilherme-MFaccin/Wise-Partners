@@ -418,7 +418,7 @@ function TermosAceitos({ parceiro, aceites, contatos, podeEditar }: { parceiro: 
       ) : (
         <p className="text-sm text-muted-foreground">
           Ainda não aceitou. No primeiro acesso ao portal, a empresa lê os termos e toca em Aceito os termos de serviço; nesse momento a
-          parceria começa, no nível Select, e o onboarding também. Não pede CNPJ.
+          parceria e o onboarding começam. O nível Select e o link de afiliado vêm depois, com o curso e a prova. Não pede CNPJ.
         </p>
       )}
       {podeEditar && !perdida && (

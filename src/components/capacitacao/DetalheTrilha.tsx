@@ -169,7 +169,7 @@ export function DetalheTrilha({ trilha, onVoltar }: { trilha: Trilha; onVoltar: 
         {perguntas.error && <ErroCarga erro={perguntas.error} />}
         {perguntas.isSuccess && !listaPerguntas.length && (
           <Vazio titulo="Nenhuma pergunta.">
-            {trilha.chave === "como_vender" ? "O roteiro prevê 10 perguntas com nota mínima de 70%." : "Sem perguntas, o teste não pode ser feito."}
+            {trilha.chave === "como_vender" ? "O roteiro prevê 18 perguntas com nota mínima de 70%." : "Sem perguntas, o teste não pode ser feito."}
           </Vazio>
         )}
         {semGabarito > 0 && (

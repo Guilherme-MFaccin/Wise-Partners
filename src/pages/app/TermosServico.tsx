@@ -53,7 +53,8 @@ export default function TermosServico() {
 
       <p className="max-w-[72ch] text-sm text-muted-foreground">
         A empresa recebe o acesso ao portal e, no primeiro login, lê os termos e toca em Aceito os termos de serviço. No aceite, a parceria
-        começa: data de início, nível Select e onboarding. Não pede CNPJ, então vale para empresas de outros países.
+        começa: data de início e onboarding. O nível Select e o link de afiliado vêm depois, quando alguém da empresa conclui o curso Como vender
+        a Wise Makers e passa na prova. Não pede CNPJ, então vale para empresas de outros países.
       </p>
 
       <section aria-labelledby="t-aceites" className="rounded-[18px] border bg-card p-5 sm:p-6">

@@ -7,7 +7,7 @@ import { useRegistroRapido } from "@/hooks/useRegistroRapido";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Pilula, SeloNivel, SeloStatus } from "@/components/comum/Selos";
+import { Pilula, SeloNivelParceiro, SeloStatus } from "@/components/comum/Selos";
 import { baixarBlob } from "@/lib/pdf";
 import { toastErro } from "@/lib/erros";
 import { data, haQuanto } from "@/lib/formato";
@@ -78,7 +78,7 @@ export function CabecalhoFicha({ parceiro: p, estrategico }: { parceiro: Parceir
           <h1 className="break-words text-2xl font-bold sm:text-3xl">{p.nome_fantasia}</h1>
           {p.razao_social && <p className="break-words text-sm text-muted-foreground">{p.razao_social}</p>}
           <div className="flex flex-wrap items-center gap-1.5">
-            <SeloNivel tipo={p.tipo_parceria} nivel={p.nivel} />
+            <SeloNivelParceiro p={p} />
             <SeloStatus status={p.status_atividade} />
             <Pilula tom={etapaPerda(etapas, p.etapa) ? "perigo" : "menta"}>{rotulo(ETAPAS, p.etapa)}</Pilula>
             {estrategico && <Pilula tom="info">Estratégico</Pilula>}

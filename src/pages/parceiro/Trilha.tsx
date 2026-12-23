@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { useEffect, useRef, useState } from "react";
+import { Link, useLocation, useParams } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import {
@@ -8,13 +8,15 @@ import {
 import { supabase } from "@/integrations/supabase/client";
 import { mensagemErro, toastErro } from "@/lib/erros";
 import { dataHora } from "@/lib/formato";
-import { TIPOS_MODULO, rotulo } from "@/lib/rotulos";
+import { TIPOS_MODULO, nomeNivel, rotulo } from "@/lib/rotulos";
 import { Button } from "@/components/ui/button";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Cabecalho } from "@/components/comum/Cabecalho";
 import { Carregando, ErroCarga, Vazio } from "@/components/comum/Estados";
 import { Pilula } from "@/components/comum/Selos";
 import { useMeuParceiro } from "@/components/portal/dados";
+import { CHAVE_CAMINHO } from "@/components/portal/CaminhoSelect";
+import { LinkAfiliado } from "@/components/portal/LinkAfiliado";
 import {
   HORAS_NOVA_TENTATIVA, baixarCertificadoPdf, liberaNovaTentativaEm, useProgresso, useTrilha, useUltimaTentativa,
   type Certificado, type Modulo, type Pergunta, type Trilha as TTrilha,
@@ -40,6 +42,18 @@ export function ConteudoTrilha({ param, embutido }: { param?: string; embutido?:
   const tentativaQ = useUltimaTentativa(q.data?.trilha.id);
   const [aberto, setAberto] = useState<string | null>(null);
   const [concluindo, setConcluindo] = useState<string | null>(null);
+  const [aprovou, setAprovou] = useState(false);
+  const topo = useRef<HTMLDivElement>(null);
+  const { hash } = useLocation();
+  const pronta = !!q.data && !meuQ.isLoading;
+  // O botão "Fazer a prova" do caminho até o Select abre direto na prova
+  useEffect(() => {
+    if (pronta && hash === "#prova") document.getElementById("prova")?.scrollIntoView({ block: "start" });
+  }, [pronta, hash]);
+  // Passou na prova: leva para o topo, onde aparecem o certificado e o link
+  useEffect(() => {
+    if (aprovou) topo.current?.focus();
+  }, [aprovou]);
 
   if (q.isLoading || meuQ.isLoading) return <Carregando />;
   if (q.error || meuQ.error) return <ErroCarga erro={q.error || meuQ.error} />;
@@ -68,9 +82,11 @@ export function ConteudoTrilha({ param, embutido }: { param?: string; embutido?:
       const { error } = await supabase.rpc("concluir_modulo", { p_modulo: m.id });
       if (error) throw error;
       await qc.invalidateQueries({ queryKey: ["portal-trilha-progresso"] });
+      qc.invalidateQueries({ queryKey: [CHAVE_CAMINHO] });
+      qc.invalidateQueries({ queryKey: ["etapas-onboarding"] });
       const seguinte = modulos.find((x) => x.ordem > m.ordem && !feitos.has(x.id) && x.id !== m.id);
       setAberto(seguinte?.id ?? "teste");
-      toast.success("Módulo concluído.");
+      toast.success(seguinte ? "Aula concluída." : "Curso concluído. Falta só a prova.");
     } catch (e) {
       toastErro(e);
     } finally {
@@ -83,25 +99,31 @@ export function ConteudoTrilha({ param, embutido }: { param?: string; embutido?:
       {embutido ? (
         <div>
           <h2 className="text-lg font-semibold">{trilha.titulo}</h2>
-          <p className="mt-1 text-sm text-muted-foreground">{modulos.length} módulos{trilha.descricao ? ` · ${trilha.descricao}` : ""}</p>
+          <p className="mt-1 text-sm text-muted-foreground">{modulos.length} aulas{trilha.descricao ? ` · ${trilha.descricao}` : ""}</p>
         </div>
       ) : (
         <>
           <Voltar />
           <Cabecalho titulo={trilha.titulo}
-            descricao={<>Versão {trilha.versao} · {modulos.length} módulos · teste final com nota mínima de {trilha.nota_minima}%</>} />
+            descricao={<>Versão {trilha.versao} · {modulos.length} aulas · prova final com nota mínima de {trilha.nota_minima}%</>} />
           {trilha.descricao && <p className="-mt-3 text-sm text-muted-foreground">{trilha.descricao}</p>}
         </>
       )}
 
       <section className="rounded-[14px] border border-white/10 bg-card p-4 sm:p-5">
-        <div className="flex justify-between text-sm"><span className="font-semibold">Seu progresso</span><span className="text-muted-foreground">{nFeitos} de {modulos.length} módulos</span></div>
+        <div className="flex justify-between text-sm"><span className="font-semibold">Seu progresso</span><span className="text-muted-foreground">{nFeitos} de {modulos.length} aulas</span></div>
         <div className="mt-2 h-2 overflow-hidden rounded-full bg-white/10">
           <div className="h-full rounded-full bg-menta-500 transition-all" style={{ width: `${modulos.length ? Math.round((nFeitos / modulos.length) * 100) : 0}%` }} />
         </div>
       </section>
 
+      <div ref={topo} tabIndex={-1} className="space-y-6 outline-none empty:hidden">
       {cert && <BlocoCertificado cert={cert} atual={!!certAtual} versaoTrilha={trilha.versao} parceiro={parceiroQ.data?.nome_fantasia} />}
+      {cert && trilha.chave === "como_vender" && parceiroQ.data?.tipo_parceria === "comercial" && !!parceiroQ.data.select_desde && (
+        <LinkAfiliado titulo={`${parceiroQ.data.nome_fantasia} é parceira ${nomeNivel("comercial", parceiroQ.data.nivel)}`}
+          texto="O link de afiliado da sua empresa está liberado. Copie e mande para um cliente que pode precisar de uma consultoria comercial." />
+      )}
+      </div>
 
       <ol className="space-y-3">
         {modulos.map((m, i) => (
@@ -112,13 +134,13 @@ export function ConteudoTrilha({ param, embutido }: { param?: string; embutido?:
       </ol>
 
       {!certAtual && embutido && !parceiroQ.data?.data_assinatura && (
-        <p className="rounded-[14px] border border-white/10 bg-card p-4 text-sm text-muted-foreground">O teste final e o certificado são para parceiros do programa com contrato.</p>
+        <p className="rounded-[14px] border border-white/10 bg-card p-4 text-sm text-muted-foreground">A prova final e o certificado são para parceiros do programa, depois do aceite dos termos.</p>
       )}
       {!certAtual && (!embutido || !!parceiroQ.data?.data_assinatura) && (
         <Teste trilha={trilha} perguntas={perguntas} liberado={todos} tentativa={tentativaQ.data ?? null}
           onAprovado={() => {
-            qc.invalidateQueries({ queryKey: ["portal-trilha-progresso"] });
-            qc.invalidateQueries({ queryKey: ["portal-meu-nivel"] });
+            // A aprovação muda a parceria (Select, link, etapas): recarrega tudo antes de mostrar o resultado no topo
+            qc.invalidateQueries().then(() => setAprovou(true));
           }}
           onTentativa={() => qc.invalidateQueries({ queryKey: ["portal-trilha-tentativa"] })} />
       )}
@@ -296,8 +318,8 @@ function Teste({ trilha, perguntas, liberado, tentativa, onAprovado, onTentativa
   }
 
   return (
-    <section className="rounded-[14px] border border-white/10 bg-card p-4 sm:p-5">
-      <h2 className="font-semibold">Teste final</h2>
+    <section id="prova" className="scroll-mt-20 rounded-[14px] border border-white/10 bg-card p-4 sm:p-5">
+      <h2 className="font-semibold">Prova final</h2>
       <p className="mt-1 text-sm text-muted-foreground">
         {perguntas.length} perguntas · nota mínima {trilha.nota_minima}%. Se não passar, você pode refazer depois de {HORAS_NOVA_TENTATIVA} horas, sem limite de tentativas.
       </p>
@@ -310,23 +332,23 @@ function Teste({ trilha, perguntas, liberado, tentativa, onAprovado, onTentativa
           <p className="mt-1 text-muted-foreground">
             {resultado.aprovado
               ? "O certificado já está disponível para download nesta página."
-              : `A nota mínima é ${resultado.nota_minima}%. Revise os módulos e tente de novo a partir de ${dataHora(new Date(Date.now() + HORAS_NOVA_TENTATIVA * 3_600_000))}.`}
+              : `A nota mínima é ${resultado.nota_minima}%. Reveja as aulas e tente de novo a partir de ${dataHora(new Date(Date.now() + HORAS_NOVA_TENTATIVA * 3_600_000))}.`}
           </p>
         </div>
       )}
 
       {!liberado ? (
         <p className="mt-4 flex items-center gap-2 rounded-[10px] bg-white/5 px-3 py-2 text-sm text-muted-foreground">
-          <Lock className="h-4 w-4 shrink-0" /> O teste é liberado depois que você concluir todos os módulos.
+          <Lock className="h-4 w-4 shrink-0" /> A prova abre depois que você concluir todas as aulas.
         </p>
       ) : perguntas.length === 0 ? (
-        <p className="mt-4 text-sm text-muted-foreground">O teste desta trilha ainda está em preparação.</p>
+        <p className="mt-4 text-sm text-muted-foreground">A prova desta trilha ainda está em preparação.</p>
       ) : resultado?.aprovado ? null : libera || aguardar || (resultado && !resultado.aprovado) ? (
         !resultado && (
           <p className="mt-4 flex items-center gap-2 rounded-[10px] bg-warning/10 px-3 py-2 text-sm">
             <Clock className="h-4 w-4 shrink-0 text-warning" />
             {libera
-              ? <>Última nota: {Number(tentativa?.nota ?? 0).toLocaleString("pt-BR")}%. Você poderá refazer o teste a partir de {dataHora(libera)}.</>
+              ? <>Última nota: {Number(tentativa?.nota ?? 0).toLocaleString("pt-BR")}%. Você pode refazer a prova a partir de {dataHora(libera)}.</>
               : aguardar}
           </p>
         )

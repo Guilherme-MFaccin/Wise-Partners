@@ -5,7 +5,7 @@ import {
   type Announcements, type DragEndEvent, type DragStartEvent,
 } from "@dnd-kit/core";
 import { CalendarClock } from "lucide-react";
-import { Pilula, SeloNivel, SeloStatus } from "@/components/comum/Selos";
+import { Pilula, SeloNivelParceiro, SeloStatus } from "@/components/comum/Selos";
 import { BotaoGrupo, useGruposDasEmpresas, type GrupoAtalho } from "@/components/mensagens/BotaoGrupo";
 import { data } from "@/lib/formato";
 import { ETAPAS, ETAPAS_FUNIL, ETAPAS_PAUSA, ETAPAS_PERDA, rotulo } from "@/lib/rotulos";
@@ -202,7 +202,7 @@ function CartaoFunil({
       </Link>
       {categoria && <p className="truncate text-xs text-muted-foreground">{categoria}</p>}
       <div className="mt-2 flex flex-wrap gap-1.5">
-        {p.nivel && <SeloNivel tipo={p.tipo_parceria} nivel={p.nivel} />}
+        <SeloNivelParceiro p={p} />
         <SeloStatus status={p.status_atividade} />
         {etapaNome && <Pilula tom="perigo">{etapaNome}</Pilula>}
       </div>

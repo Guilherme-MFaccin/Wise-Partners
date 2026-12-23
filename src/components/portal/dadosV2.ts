@@ -18,6 +18,7 @@ export type MeuNivel = {
   entregas: string[] | null;
   wise_hub: boolean;
   assinado?: boolean;
+  select_desde?: string | null;
   atual: CumpreNivel | null;
   acima: CumpreNivel | null;
   // Números da regra de 13/12/2026, desde o início da parceria (só indicações para a Wise Makers)

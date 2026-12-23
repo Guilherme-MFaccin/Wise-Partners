@@ -9,14 +9,14 @@ import { data as fmtData, dataHora } from "@/lib/formato";
 import { FRASE_TERMOS, useAceitarTermos, type AceiteTermos, type Termos } from "./termos";
 
 // O texto dos termos e o botão de aceite. O texto rola dentro do cartão; o botão fica sempre à vista, embaixo.
-export function AceitarTermos({ termos, nova = false }: { termos: Termos; nova?: boolean }) {
+export function AceitarTermos({ termos, nova = false, comercial = false }: { termos: Termos; nova?: boolean; comercial?: boolean }) {
   const aceitar = useAceitarTermos();
   const [erro, setErro] = useState<string | null>(null);
 
   function aceitarAgora() {
     setErro(null);
     aceitar.mutate(termos.versao, {
-      onSuccess: () => toast.success(nova ? "Versão nova aceita. Obrigado." : "Termos aceitos. A parceria começou."),
+      onSuccess: () => toast.success(nova ? "Versão nova aceita. Obrigado." : comercial ? "Termos aceitos. Agora faça o curso e a prova para liberar o seu link." : "Termos aceitos. A parceria começou."),
       onError: (e) => setErro(mensagemErro(e)),
     });
   }

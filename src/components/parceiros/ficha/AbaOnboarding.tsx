@@ -186,7 +186,8 @@ function LinkExclusivo({ parceiro: p }: { parceiro: Parceiro }) {
   const anteriores = (q.data ?? []).filter((l) => !l.ativo);
   useEffect(() => { if (ativo) setEscolhidas(ativo.empresas); }, [ativo?.id]); // eslint-disable-line react-hooks/exhaustive-deps
   const url = ativo ? `${window.location.origin}/i/${ativo.token}` : "";
-  const assinado = isAssinado(p, etapas);
+  // Na parceria comercial, o link só sai no nível Select (23/12/2026)
+  const assinado = isAssinado(p, etapas) && (p.tipo_parceria !== "comercial" || !!p.select_desde);
 
   async function executar() {
     setSalvando(true);
@@ -221,7 +222,7 @@ function LinkExclusivo({ parceiro: p }: { parceiro: Parceiro }) {
             </>
           ) : (
             <p className="flex items-center gap-2 text-sm text-muted-foreground">
-              <Link2 className="h-4 w-4" /> {assinado ? "Nenhum link ativo." : "O link é exclusivo de parceiros com contrato assinado."}
+              <Link2 className="h-4 w-4" /> {assinado ? "Nenhum link ativo." : "O link sai quando o parceiro aceita os termos, conclui o curso e passa na prova."}
             </p>
           )}
 

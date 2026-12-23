@@ -9,7 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { SeloNivel, SeloStatus } from "@/components/comum/Selos";
+import { Pilula, SeloNivelParceiro, SeloStatus } from "@/components/comum/Selos";
 import { toastErro } from "@/lib/erros";
 import { data, hojeISO, minutosParaHoras } from "@/lib/formato";
 import { NIVEIS_COMERCIAL, NIVEIS_INSTITUCIONAL, nomeNivel } from "@/lib/rotulos";
@@ -65,7 +65,7 @@ export function Classificacao({ parceiro: p }: { parceiro: Parceiro }) {
   }
 
   return (
-    <Secao titulo="Classificação" descricao="Toda parceria começa no Select e sobe pelo resultado com a Wise. O nível nunca muda por inatividade.">
+    <Secao titulo="Classificação" descricao="O Select vem com os termos aceitos, o curso concluído e a prova aprovada. Depois, o nível sobe pelo resultado com a Wise e nunca muda por inatividade.">
       <div className="grid gap-4 sm:grid-cols-2">
         <Campo
           rotulo={comercial ? "Clientes da carteira no ICP da Wise" : "Empresas no ICP da Wise (estimativa)"}
@@ -86,13 +86,13 @@ export function Classificacao({ parceiro: p }: { parceiro: Parceiro }) {
         </Campo>
         {ajusteManual && (
           <Campo rotulo="Motivo do ajuste manual" obrigatorio className="sm:col-span-2"
-            dica="Pela regra, o nível vem do aceite dos termos e do resultado com a Wise. Diga por que ajustar.">
+            dica="Pela regra, o nível vem do curso e da prova (Select) e do resultado com a Wise (Premium e Elite). Diga por que ajustar.">
             <Textarea rows={2} value={f.motivo} disabled={!isParcerias}
               className={cn(!f.motivo.trim() && "border-warning")}
               onChange={(e) => setF((x) => ({ ...x, motivo: e.target.value }))} />
           </Campo>
         )}
-        <Info rotulo="Nível atual"><SeloNivel tipo={p.tipo_parceria} nivel={p.nivel} /></Info>
+        <Info rotulo="Nível atual">{comercial && !p.data_assinatura ? <Pilula>Ainda não é parceira</Pilula> : <SeloNivelParceiro p={p} />}</Info>
       </div>
       {isParcerias && mudou && (
         <div className="mt-4 flex flex-wrap justify-end gap-2">

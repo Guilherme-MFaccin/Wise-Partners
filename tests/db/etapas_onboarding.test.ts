@@ -11,13 +11,13 @@ const cliente = (pid: string, cnpj: string) => `insert into public.cadastros_cli
   values ('${pid}', 'Rui', 'rui@x.com', '44999990000', 'Cliente SA', '${cnpj}', 'Diretor', '250k_500k', 5, 'Indústria', 'Vender mais', 'v1', true, 'agenda', 'k')`;
 
 describe("Etapas do onboarding", () => {
-  it("o parceiro vê as seis etapas e marca as duas manuais; outro parceiro não vê", () =>
+  it("o parceiro vê as oito etapas e marca as duas manuais; outro parceiro não vê", () =>
     transacao(async (q) => {
       await q.sistema();
       await q.sql(plano(P.A));
       await q.como(U.parceiroA);
       const e = await q.sql(`select chave, automatica, feita from public.etapas_onboarding('${P.A}') order by ordem`);
-      expect(e.map((x: any) => x.chave)).toEqual(["acesso", "minicurso", "anuncio", "link_enviado", "primeiro_cliente", "primeiro_diagnostico"]);
+      expect(e.map((x: any) => x.chave)).toEqual(["acesso", "termos", "minicurso", "prova", "anuncio", "link_enviado", "primeiro_cliente", "primeiro_diagnostico"]);
       expect(e.filter((x: any) => !x.automatica).map((x: any) => x.chave)).toEqual(["anuncio", "link_enviado"]);
       await q.sql(`insert into public.marcas_onboarding (parceiro_id, etapa) values ('${P.A}', 'anuncio')`);
       expect((await q.um(`select feita from public.etapas_onboarding('${P.A}') where chave = 'anuncio'`)).feita).toBe(true);

@@ -1,20 +1,21 @@
 import { Check } from "lucide-react";
 import { Cabecalho } from "@/components/comum/Cabecalho";
 import { Carregando, ErroCarga } from "@/components/comum/Estados";
-import { SeloNivel } from "@/components/comum/Selos";
+import { SeloNivelParceiro } from "@/components/comum/Selos";
 import { useMeuParceiro } from "@/components/portal/dados";
 import { useMeuNivel, type MeuNivel } from "@/components/portal/dadosV2";
+import { CaminhoSelect } from "@/components/portal/CaminhoSelect";
 import { nomeNivel } from "@/lib/rotulos";
 
 // Regras do programa (28/11/2026): ficam no código, não no banco. O parceiro vê o próprio nível e as regras, em texto curto.
-// Mudança de regra é feita pela Wise e publicada aqui. Regra de níveis de 13/12/2026: Select pelo aceite dos termos,
+// Mudança de regra é feita pela Wise e publicada aqui. Regra de níveis de 23/12/2026: Select com termos, curso e prova,
 // Premium pela primeira reunião de um indicado com a Wise, Elite por 5 contratos com a Wise e carteira de 50 no perfil.
 // O caminho até o próximo nível vem do banco (meu_nivel), com os requisitos vigentes.
 const REGRAS: { titulo: string; itens: string[] }[] = [
   {
     titulo: "Como indicar",
     itens: [
-      "Mande o seu link de afiliado ou registre a indicação no portal, com a empresa, a pessoa e a necessidade.",
+      "Mande o seu link de afiliado, liberado no nível Select, ou registre a indicação no portal, com a empresa, a pessoa e a necessidade.",
       "A Wise confere se o cliente está no perfil e faz o primeiro contato em até 2 dias úteis.",
       "Você acompanha cada indicação em Minhas indicações.",
     ],
@@ -22,7 +23,7 @@ const REGRAS: { titulo: string; itens: string[] }[] = [
   {
     titulo: "Níveis",
     itens: [
-      "Select: toda parceria começa aqui, com o aceite dos termos de serviço.",
+      "Select: quando a sua empresa aceita os termos de serviço, conclui o curso Como vender a Wise Makers e passa na prova final, com 70% de acertos. O Select libera o link de afiliado. Basta uma pessoa da empresa fazer o curso e a prova.",
       "Premium: quando um cliente indicado por você faz a primeira reunião com a Wise. A partir daí, a Wise também indica a sua empresa aos clientes dela.",
       "Elite: quando a Wise fecha contrato com 5 clientes indicados por você e a sua carteira tem pelo menos 50 empresas no perfil da Wise. O Elite dá acesso ao programa Base Ativa.",
       "Contam as indicações para a Wise Makers. O nível sobe sozinho; descer de nível é uma decisão da Wise, conversada com você.",
@@ -123,6 +124,7 @@ export default function Regras() {
   const p = q.data;
   const comercialAssinado = p?.tipo_parceria === "comercial" && !!p.data_assinatura;
   const n = useMeuNivel();
+  const emFormacao = comercialAssinado && !p?.select_desde;
   return (
     <div className="space-y-6">
       <Cabecalho titulo="Regras" descricao="Em que nível a sua empresa está, o que falta para o próximo e como funciona o programa?" />
@@ -130,11 +132,11 @@ export default function Regras() {
         <div className="flex flex-wrap items-center gap-3">
           <h2 id="seu-nivel" className="text-sm font-normal text-muted-foreground">Seu nível</h2>
           {q.isLoading ? <Carregando /> : comercialAssinado
-            ? <SeloNivel tipo="comercial" nivel={p!.nivel} className="text-sm" />
-            : <span className="text-sm font-semibold">{p?.tipo_parceria === "comercial" ? "Começa com o aceite dos termos de serviço" : "Parceria institucional, sem nível"}</span>}
+            ? <SeloNivelParceiro p={p!} className="text-sm" />
+            : <span className="text-sm font-semibold">{p?.tipo_parceria === "comercial" ? "Começa com os termos, o curso e a prova" : "Parceria institucional, sem nível"}</span>}
         </div>
         {q.isError && <div className="mt-4"><ErroCarga erro={q.error} aoTentar={() => q.refetch()} /></div>}
-        {comercialAssinado && (
+        {comercialAssinado && !emFormacao && (
           <div className="mt-5">
             {n.isLoading ? <Carregando texto="Carregando o seu caminho..." />
               : n.isError ? <ErroCarga erro={n.error} aoTentar={() => n.refetch()} />
@@ -142,6 +144,7 @@ export default function Regras() {
           </div>
         )}
       </section>
+      {emFormacao && <CaminhoSelect parceiroId={p!.id} titulo="O que falta para o Select" />}
       <div className="grid gap-4 lg:grid-cols-2">
         {REGRAS.map((r) => (
           <section key={r.titulo} className={cartao}>

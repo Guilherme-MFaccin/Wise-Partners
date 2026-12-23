@@ -7,7 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Pilula, SeloNivel, SeloStatus } from "@/components/comum/Selos";
+import { Pilula, SeloNivelParceiro, SeloStatus } from "@/components/comum/Selos";
 import { Vazio } from "@/components/comum/Estados";
 import { data, somenteDigitos } from "@/lib/formato";
 import { ETAPAS, STATUS_ATIVIDADE, TIPOS_PARCERIA, rotulo } from "@/lib/rotulos";
@@ -91,7 +91,11 @@ export function ListaParceiros({
       }
       if (f.tipo !== TODOS && p.tipo_parceria !== f.tipo) return false;
       if (f.categoria !== TODOS && !vinculos.some((v) => v.parceiro_id === p.id && v.categoria_id === f.categoria)) return false;
-      if (f.nivel !== TODOS && (f.nivel === "sem" ? !!p.nivel : p.nivel !== f.nivel)) return false;
+      if (f.nivel !== TODOS) {
+        // Comercial sem o Select: em formação (já aceitou os termos) ou sem nível (ainda em conversa)
+        const nivel = p.tipo_parceria === "comercial" && !p.select_desde ? (p.data_assinatura ? "formacao" : "sem") : p.nivel ?? "sem";
+        if (nivel !== f.nivel) return false;
+      }
       if (f.etapa !== TODOS && p.etapa !== f.etapa) return false;
       if (f.status !== TODOS && p.status_atividade !== f.status) return false;
       if (f.responsavel !== TODOS && (f.responsavel === "sem" ? !!p.responsavel_id : p.responsavel_id !== f.responsavel)) return false;
@@ -149,7 +153,7 @@ export function ListaParceiros({
               </SelectContent>
             </Select>
           </Campo>
-          {seletor("nivel", "Nível", [["A", "Elite / Institucional A"], ["B", "Premium / Institucional B"], ["C", "Select / Institucional C"]], ["sem", "Sem nível"])}
+          {seletor("nivel", "Nível", [["formacao", "Em formação"], ["A", "Elite / Institucional A"], ["B", "Premium / Institucional B"], ["C", "Select / Institucional C"]], ["sem", "Sem nível"])}
           {seletor("etapa", "Etapa", etapas.map((e) => [e.codigo, e.nome]))}
           {seletor("status", "Status de atividade", Object.entries(STATUS_ATIVIDADE))}
           {seletor("responsavel", "Responsável", perfisInternos(perfis).map((p) => [p.id, p.nome]), ["sem", "Sem responsável"])}
@@ -224,7 +228,7 @@ export function ListaParceiros({
                     <TableCell className="max-w-[180px] truncate text-sm">{principalDe(p.id)}</TableCell>
                     <TableCell>
                       <div className="flex flex-wrap gap-1">
-                        {p.nivel && <SeloNivel tipo={p.tipo_parceria} nivel={p.nivel} />}
+                        <SeloNivelParceiro p={p} />
                       </div>
                     </TableCell>
                     <TableCell className="text-sm">{rotulo(ETAPAS, p.etapa)}</TableCell>
@@ -247,7 +251,7 @@ export function ListaParceiros({
                   {[principalDe(p.id), [p.cidade, p.uf].filter(Boolean).join("/")].filter(Boolean).join(" · ")}
                 </p>
                 <div className="mt-2 flex flex-wrap gap-1.5">
-                  {p.nivel && <SeloNivel tipo={p.tipo_parceria} nivel={p.nivel} />}
+                  <SeloNivelParceiro p={p} />
                   <Pilula>{rotulo(ETAPAS, p.etapa)}</Pilula>
                   <SeloStatus status={p.status_atividade} />
                 </div>

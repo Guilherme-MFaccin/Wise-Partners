@@ -10,19 +10,20 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Textarea } from "@/components/ui/textarea";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Carregando, ErroCarga } from "@/components/comum/Estados";
-import { Pilula, SeloNivel } from "@/components/comum/Selos";
+import { Pilula, SeloNivelParceiro } from "@/components/comum/Selos";
 import { ok, toastErro } from "@/lib/erros";
 import { data, dataHora } from "@/lib/formato";
 import { FAIXAS, GRUPOS_REQUISITO, RESULTADOS_REVISAO, rotulo } from "@/lib/rotulos";
 import { cn } from "@/lib/utils";
 import { Info, Numero, Secao } from "../ui";
 import { invalidarParceiro, nomePerfil, usePerfis, type Parceiro } from "../dados";
+import { CaminhoSelectFicha } from "@/components/portal/CaminhoSelect";
 import { nivelInterno } from "./v2";
 
 type Grupo = { cumprido: boolean; descricao: string | null; faltante: string[] };
 type CumpreNivel = { nivel: string; cumpre: boolean; grupos: Record<string, Grupo> };
 type Situacao = {
-  nivel: string | null; nivel_entrada: string | null; em_observacao_ate: string | null;
+  nivel: string | null; select_desde: string | null; nivel_entrada: string | null; em_observacao_ate: string | null;
   niveis: Record<string, CumpreNivel>;
   regua: { aplica: boolean; cadencia_dias?: number; tolerancia_dias?: number; ultima_reuniao?: string | null; proxima_ate?: string; atrasada?: boolean };
   faixa: { faixa: string; pontos_ano: number; posicao: number; calculada_em: string } | null;
@@ -73,10 +74,12 @@ export function AbaNivel({ parceiro: p }: { parceiro: Parceiro }) {
         </div>
       ))}
 
+      <CaminhoSelectFicha parceiroId={p.id} />
+
       <Secao titulo="Situação do nível">
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          <Numero rotulo="Nível atual" valor={<SeloNivel tipo="comercial" nivel={s.nivel} className="text-sm" />} detalhe={nivelInterno(s.nivel)} />
-          <Numero rotulo="Nível de entrada" valor={nivelInterno(s.nivel_entrada)} detalhe="Toda parceria começa no Select" />
+          <Numero rotulo="Nível atual" valor={<SeloNivelParceiro p={{ ...p, select_desde: s.select_desde }} className="text-sm" />} detalhe={s.select_desde ? nivelInterno(s.nivel) : "Faltam passos até o Select"} />
+          <Numero rotulo="Nível de entrada" valor={nivelInterno(s.nivel_entrada)} detalhe="Com termos, curso e prova" />
           <Numero rotulo="Em observação" valor={s.em_observacao_ate ? `Até ${data(s.em_observacao_ate)}` : "Não"}
             detalhe={s.em_observacao_ate ? "Sem cumprir na próxima revisão, gera proposta de rebaixamento" : undefined} />
           <Numero rotulo="Faixa" valor={s.faixa ? rotulo(FAIXAS, s.faixa.faixa) : "Sem faixa"}
@@ -101,7 +104,7 @@ export function AbaNivel({ parceiro: p }: { parceiro: Parceiro }) {
         {["C", "B", "A"].map((n) => {
           const c = s.niveis?.[n];
           if (!c) return null;
-          const atual = s.nivel === n;
+          const atual = !!s.select_desde && s.nivel === n;
           return (
             <section key={n} className={cn("min-w-0 rounded-[14px] border bg-card p-4", atual ? "border-menta-500/60" : "border-white/10")}>
               <header className="mb-3 flex flex-wrap items-center justify-between gap-2">

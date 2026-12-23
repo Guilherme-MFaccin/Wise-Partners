@@ -200,6 +200,13 @@ begin
     if d.assinatura_dias is not null then
       update public.parceiros set data_assinatura = current_date - d.assinatura_dias where id = d.id;
       update public.parceiros set etapa = 'onboarding' where id = d.id;
+      -- Select com termos, curso e prova (23/12/2026): a Pinhão Software e a Energia Certa ainda estão no caminho; as demais já passaram
+      if d.tipo = 'comercial' and d.n not in (10, 12) then
+        perform pg_temp.como(null);
+        update public.parceiros set select_desde = (current_date - d.assinatura_dias)::timestamptz + interval '3 days' where id = d.id;
+        perform public.garantir_link_indicacao(d.id);
+        perform pg_temp.como(pg_temp.uid(1));
+      end if;
       -- O plano de 90 dias começa na assinatura
       update public.planos_onboarding set inicio = current_date - d.assinatura_dias, prazo_final = current_date - d.assinatura_dias + 90
        where parceiro_id = d.id;
@@ -664,7 +671,7 @@ update public.indicacoes set etapa = 'fechada', data_fechamento = current_date -
               where e.codigo = 'wise' and i.sentido = 'parceiro_para_grupo' and i.etapa = 'proposta' order by i.created_at limit 1);
 insert into public.links_cliente (parceiro_id, codigo)
 select p.id, 'demo' || substr(md5(p.id::text), 1, 6) from public.parceiros p
- where p.data_assinatura is not null and p.tipo_parceria = 'comercial' order by p.nome_fantasia limit 1
+ where p.select_desde is not null and p.tipo_parceria = 'comercial' order by p.nome_fantasia limit 1
 on conflict do nothing;
 
 -- -------------------------------------------------------------------------------------
@@ -786,6 +793,13 @@ select pf.parceiro_id, pf.id, pf.nome, pf.email, t.versao, t.hash, 'Aceito os te
   from public.perfis pf cross join public.termos_servico t
  where pf.email = 'fabio@pinhao.demo' and t.versao = 1
 on conflict (parceiro_id, versao) do nothing;
+
+-- Caminho até o Select (23/12/2026, migração 92): a pessoa da Pinhão já fez duas das seis aulas do curso
+insert into public.trilha_progresso (perfil_id, modulo_id, concluido_em)
+select pf.id, m.id, now() - make_interval(days => 3 - m.ordem)
+  from public.perfis pf join public.trilhas t on t.chave = 'como_vender' join public.trilha_modulos m on m.trilha_id = t.id and m.ordem <= 2
+ where pf.email = 'fabio@pinhao.demo'
+on conflict do nothing;
 
 commit;
 

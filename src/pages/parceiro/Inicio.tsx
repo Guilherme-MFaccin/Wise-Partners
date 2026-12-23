@@ -11,7 +11,9 @@ import { data } from "@/lib/formato";
 import { Button } from "@/components/ui/button";
 import { Cabecalho } from "@/components/comum/Cabecalho";
 import { Carregando, ErroCarga } from "@/components/comum/Estados";
-import { SeloNivel } from "@/components/comum/Selos";
+import { SeloNivelParceiro } from "@/components/comum/Selos";
+import { CaminhoSelect } from "@/components/portal/CaminhoSelect";
+import { LinkAfiliado } from "@/components/portal/LinkAfiliado";
 import { useMeuParceiro } from "@/components/portal/dados";
 import { useTermosParceiro } from "@/components/contrato/termos";
 import { TelaAceitarTermos } from "@/pages/parceiro/Contrato";
@@ -40,13 +42,6 @@ function InicioParceiro() {
     queryKey: ["portal-responsavel", p?.responsavel_id],
     queryFn: async () => ok<any>(await supabase.from("perfis").select("nome, email").eq("id", p!.responsavel_id).maybeSingle()) as { nome: string; email: string } | null,
   });
-  // Entregas da Wise e Wise Hub seguem o nível da parceria comercial (os pacotes saíram em 26/11/2026)
-  const beneficiosQ = useQuery({
-    enabled: p?.tipo_parceria === "comercial" && !!p?.nivel,
-    queryKey: ["beneficios-nivel", p?.nivel],
-    queryFn: async () => ok<any>(await supabase.from("niveis").select("codigo, nome, entregas, wise_hub").eq("tipo_parceria", "comercial").eq("codigo", p!.nivel).maybeSingle()) as
-      { codigo: string; nome: string; entregas: string[]; wise_hub: boolean } | null,
-  });
   const indicacoesQ = useQuery({
     enabled: !!perfil?.parceiro_id,
     queryKey: ["portal-indicacoes-contagem", perfil?.parceiro_id],
@@ -63,6 +58,8 @@ function InicioParceiro() {
   const assinado = !!p.data_assinatura;
   // 11/12/2026: o antigo Wise Hub está dentro do portal (Formação), livre para todas as empresas; o atalho fica depois da assinatura
   const mostraHub = assinado;
+  // 23/12/2026: na parceria comercial, o Select e o link só vêm com os termos, o curso e a prova; até lá, o Início mostra o caminho
+  const emFormacao = p.tipo_parceria === "comercial" && assinado && !p.select_desde;
 
   // Empresa só cliente: a área dela é o Catálogo de parceiros (FO-19); com um RFP aberto, o RFP vem primeiro (09/12/2026)
   if (p.tipo_parceria === "cliente") return <Navigate to={rfpQ.data ? "/parceiro/rfp" : "/parceiro/catalogo"} replace />;
@@ -70,8 +67,9 @@ function InicioParceiro() {
 
   return (
     <div className="space-y-6">
-      <Cabecalho titulo={`Olá, ${perfil?.nome?.split(" ")[0] ?? ""}`} descricao={`O que ${p.nome_fantasia} tem para fazer agora no Wise Partners?`}
-        acoes={mostraHub && (
+      <Cabecalho titulo={`Olá, ${perfil?.nome?.split(" ")[0] ?? ""}`} descricao={emFormacao ? `O que falta para ${p.nome_fantasia} virar parceira Select e receber o link de afiliado?`
+        : `O que ${p.nome_fantasia} tem para fazer agora no Wise Partners?`}
+        acoes={mostraHub && !emFormacao && (
           <Button asChild>
             <Link to="/parceiro/formacao"><GraduationCap /> Aulas e ferramentas</Link>
           </Button>
@@ -90,9 +88,12 @@ function InicioParceiro() {
         </div>
       )}
 
+      {emFormacao && <CaminhoSelect parceiroId={p.id} />}
+      {p.tipo_parceria === "comercial" && !!p.select_desde && <LinkAfiliado />}
+
       <section className="grid gap-4 rounded-[14px] border border-white/10 bg-card p-4 sm:grid-cols-2 sm:p-5 lg:grid-cols-3">
         <Info titulo="Parceria">{p.nome_fantasia}</Info>
-        <Info titulo="Nível"><SeloNivel tipo={p.tipo_parceria} nivel={p.nivel} /></Info>
+        <Info titulo="Nível">{p.tipo_parceria === "comercial" ? <SeloNivelParceiro p={p} /> : "Parceria institucional"}</Info>
         <Info titulo="Início">{assinado ? data(p.data_assinatura) : "Após o aceite dos termos"}</Info>
         <div className="sm:col-span-2 lg:col-span-3">
           <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Responsável na Wise</p>
@@ -114,7 +115,8 @@ function InicioParceiro() {
         </Link>
       )}
 
-      <PrimeirosPassos parceiroId={perfil!.parceiro_id!} />
+      {/* No caminho até o Select, o cartão de cima já diz o próximo passo; a lista completa volta depois dele */}
+      {!emFormacao && <PrimeirosPassos parceiroId={perfil!.parceiro_id!} />}
 
       <section className="grid gap-3 sm:grid-cols-2">
         <Contador to="/parceiro/indicacoes" icone={Handshake} titulo="Indicações" valor={String(indicacoesQ.data ?? 0)} detalhe="feitas e recebidas" />

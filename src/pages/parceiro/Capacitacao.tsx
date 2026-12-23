@@ -11,6 +11,7 @@ import { Cabecalho } from "@/components/comum/Cabecalho";
 import { Carregando, ErroCarga, Vazio } from "@/components/comum/Estados";
 import { Pilula } from "@/components/comum/Selos";
 import { useMeuParceiro } from "@/components/portal/dados";
+import { CaminhoSelect } from "@/components/portal/CaminhoSelect";
 import { baixarCertificadoPdf, useProgresso, useTrilhas, type Certificado, type Trilha } from "@/components/capacitacao-parceiro/dados";
 
 // Capacitação: trilhas publicadas com o progresso da pessoa; o responsável vê também a equipe e os certificados da empresa.
@@ -35,8 +36,10 @@ export default function Capacitacao() {
       <Cabecalho titulo="Capacitação"
         descricao="Trilhas da Wise para a sua equipe vender melhor. Cada pessoa faz a trilha com o próprio login e recebe o próprio certificado." />
 
+      {assinado && parceiroQ.data?.tipo_parceria === "comercial" && !parceiroQ.data.select_desde && <CaminhoSelect parceiroId={parceiroQ.data.id} />}
+
       {!assinado ? (
-        <Vazio titulo="Capacitação disponível após a assinatura">As trilhas ficam disponíveis para parceiros com contrato assinado.</Vazio>
+        <Vazio titulo="Primeiro, aceite os termos de serviço">O curso e a prova abrem depois do aceite. Os termos estão em <Link to="/parceiro/contrato" className="font-medium text-foreground underline underline-offset-4">Termos de serviço</Link>.</Vazio>
       ) : trilhas.length === 0 ? (
         <Vazio titulo="Nenhuma trilha publicada">Quando a Wise publicar uma trilha, ela aparece aqui.</Vazio>
       ) : (
@@ -151,7 +154,7 @@ function Equipe({ trilhas, modulos, parceiro }: { trilhas: Trilha[]; modulos: { 
     <section className="rounded-[14px] border border-white/10 bg-card p-4 sm:p-5">
       <h2 className="font-semibold">Equipe</h2>
       <p className="mt-1 text-sm text-muted-foreground">
-        Progresso das pessoas da empresa. Pessoas certificadas contam para os requisitos de nível. Convide a equipe em Usuários.
+        Progresso das pessoas da empresa. Uma pessoa certificada no curso Como vender a Wise Makers já conta para o nível Select.
       </p>
       <ul className="mt-4 space-y-3">
         {linhas.map(({ pessoa, porTrilha }) => (

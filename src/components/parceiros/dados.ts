@@ -34,6 +34,7 @@ export type Parceiro = {
   pausado_ate: string | null;
   ultimo_contato: string | null;
   data_assinatura: string | null;
+  select_desde: string | null;
   data_encerramento: string | null;
   autorizacao_marca: boolean;
   created_at: string;
@@ -300,12 +301,12 @@ export function normalizar(t: string | null | undefined) {
 export type ParceiroLista = Pick<
   Parceiro,
   | "id" | "nome_fantasia" | "razao_social" | "cnpj" | "cidade" | "uf" | "tipo_parceria" | "perfil_institucional" | "natureza_juridica"
-  | "etapa" | "nivel" | "status_atividade" | "responsavel_id" | "data_assinatura" | "ultimo_contato" | "motivo_perda"
+  | "etapa" | "nivel" | "status_atividade" | "responsavel_id" | "data_assinatura" | "select_desde" | "ultimo_contato" | "motivo_perda"
   | "nutricao_ate" | "origem_tipo"
 >;
 
 const COLUNAS_LISTA =
-  "id, nome_fantasia, razao_social, cnpj, cidade, uf, tipo_parceria, perfil_institucional, natureza_juridica, etapa, nivel, status_atividade, responsavel_id, data_assinatura, ultimo_contato, motivo_perda, nutricao_ate, origem_tipo";
+  "id, nome_fantasia, razao_social, cnpj, cidade, uf, tipo_parceria, perfil_institucional, natureza_juridica, etapa, nivel, status_atividade, responsavel_id, data_assinatura, select_desde, ultimo_contato, motivo_perda, nutricao_ate, origem_tipo";
 
 export function useCarteira() {
   const parceiros = useQuery({

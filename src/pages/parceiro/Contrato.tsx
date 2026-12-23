@@ -1,3 +1,5 @@
+import { PassosSelect, useCaminhoSelect } from "@/components/portal/CaminhoSelect";
+import { useAuth } from "@/hooks/useAuth";
 import { Link } from "react-router-dom";
 import { Cabecalho } from "@/components/comum/Cabecalho";
 import { Carregando, ErroCarga, Vazio } from "@/components/comum/Estados";
@@ -10,11 +12,19 @@ import { data as fmtData } from "@/lib/formato";
 // "Aceito os termos de serviço". Sem aceite, a mesma tela abre no Início.
 
 export function TelaAceitarTermos({ t }: { t: TermosDoParceiro }) {
+  const { perfil } = useAuth();
+  const { data: caminho } = useCaminhoSelect(perfil?.parceiro_id, t.tipo === "comercial");
   return (
     <div className="space-y-6">
       <Cabecalho titulo="Termos de serviço"
         descricao={`O que falta para a parceria de ${t.empresa} começar? Leia os termos do programa e toque em Aceito os termos de serviço.`} />
-      {t.termos && <AceitarTermos termos={t.termos} />}
+      {t.tipo === "comercial" && caminho && (
+        <section aria-labelledby="t-passos-select" className="rounded-[18px] border bg-card p-5 sm:p-6">
+          <h2 id="t-passos-select" className="mb-5 font-semibold">Três passos para ser parceiro Select e receber o seu link de afiliado</h2>
+          <PassosSelect caminho={caminho} />
+        </section>
+      )}
+      {t.termos && <AceitarTermos termos={t.termos} comercial={t.tipo === "comercial"} />}
       <p className="text-sm text-muted-foreground">
         Dúvidas sobre os termos? Fale com o seu responsável na Wise antes de aceitar. As regras do dia a dia ficam em <Link to="/parceiro/regras" className="font-medium text-foreground underline underline-offset-4">Regras</Link>.
       </p>

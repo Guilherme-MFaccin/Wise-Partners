@@ -1,9 +1,8 @@
 import { useRef, useState } from "react";
 import { urlImagemEmpresa } from "@/lib/imagens";
-import { Link } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { Check, Copy, ImagePlus, Loader2, Plus } from "lucide-react";
+import { ImagePlus, Loader2, Plus } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { ok, toastErro } from "@/lib/erros";
@@ -12,6 +11,8 @@ import { Cabecalho } from "@/components/comum/Cabecalho";
 import { ErroCarga } from "@/components/comum/Estados";
 import { useMeuParceiro } from "@/components/portal/dados";
 import { NovaIndicacaoDialog } from "@/components/portal/NovaIndicacaoDialog";
+import { CaminhoSelect } from "@/components/portal/CaminhoSelect";
+import { LinkAfiliado } from "@/components/portal/LinkAfiliado";
 import { CorDaMarca } from "@/components/portal/CorDaMarca";
 
 // Indicar (28/11/2026): um botão para copiar o link de afiliado, o logo da empresa e o registro de indicação. Mais nada.
@@ -22,14 +23,9 @@ export default function Indicar() {
   const qc = useQueryClient();
   const parceiroQ = useMeuParceiro();
   const [nova, setNova] = useState(false);
-  const [copiado, setCopiado] = useState(false);
   const [enviando, setEnviando] = useState(false);
   const arquivo = useRef<HTMLInputElement>(null);
 
-  const linkQ = useQuery({
-    enabled: !!pid, queryKey: ["portal-link-cliente", pid], retry: false,
-    queryFn: async () => ok<any>(await supabase.rpc("garantir_link_cliente", { p_parceiro: pid })) as string,
-  });
   const logoQ = useQuery({
     enabled: !!pid, queryKey: ["portal-logo", pid],
     queryFn: async () => {
@@ -37,17 +33,6 @@ export default function Indicar() {
       return urlImagemEmpresa(r.logo_caminho);
     },
   });
-
-  async function copiar() {
-    if (!linkQ.data) return;
-    try {
-      await navigator.clipboard.writeText(`${window.location.origin}/c/${linkQ.data}`);
-      setCopiado(true);
-      setTimeout(() => setCopiado(false), 2000);
-    } catch {
-      toast.error("Não foi possível copiar agora. Tente de novo.");
-    }
-  }
 
   async function trocarLogo(f: File | undefined) {
     if (!f || !pid) return;
@@ -66,24 +51,19 @@ export default function Indicar() {
     qc.invalidateQueries({ queryKey: ["comunidade"] });
   }
 
-  const nome = parceiroQ.data?.nome_fantasia ?? "sua empresa";
+  // 23/12/2026: na parceria comercial, o link só existe no nível Select; antes disso a tela mostra o que falta
+  const p = parceiroQ.data;
+  const semLink = p?.tipo_parceria === "comercial" && !p.select_desde;
+  const nome = p?.nome_fantasia ?? "sua empresa";
   return (
     <div className="space-y-6">
-      <Cabecalho titulo="Indicar" descricao="Mande o seu link para os seus clientes. Quem se cadastrar por ele fica registrado como seu." />
+      <Cabecalho titulo="Indicar" descricao={semLink ? "O que falta para receber o seu link de afiliado e indicar os seus clientes?"
+        : "Mande o seu link para os seus clientes. Quem se cadastrar por ele fica registrado como seu."} />
 
-      <section className="rounded-[18px] border border-menta-500/30 bg-card p-5 sm:p-6">
-        <h2 className="text-lg font-semibold">Seu link de afiliado</h2>
-        <p className="mt-1 text-sm text-muted-foreground">Leva o cliente para a página do diagnóstico gratuito da Wise Makers.</p>
-        {linkQ.error ? (
-          <div className="mt-4"><ErroCarga erro={linkQ.error} aoTentar={() => linkQ.refetch()} /></div>
-        ) : (
-          <Button size="lg" className="mt-4 w-full sm:w-auto" onClick={copiar} disabled={!linkQ.data}>
-            {linkQ.isLoading ? <Loader2 className="animate-spin" /> : copiado ? <Check /> : <Copy />}
-            {copiado ? "Link copiado" : "Copiar link de afiliado"}
-          </Button>
-        )}
-        <p className="mt-3 text-xs text-muted-foreground">Acompanhe quem entrou em <Link to="/parceiro/indicacoes" className="text-menta-400 hover:underline">Minhas indicações</Link>.</p>
-      </section>
+      {parceiroQ.isLoading ? <div className="h-44 rounded-[18px] border bg-card motion-safe:animate-pulse" aria-busy="true" aria-label="Carregando o seu link" />
+        : parceiroQ.error ? <ErroCarga erro={parceiroQ.error} aoTentar={() => parceiroQ.refetch()} />
+        : semLink ? <CaminhoSelect parceiroId={pid!} titulo="Falta pouco para o seu link de afiliado" />
+        : <LinkAfiliado />}
 
       <div className="grid gap-4 sm:grid-cols-2">
         <section className="rounded-[18px] border border-white/10 bg-card p-5">
@@ -108,7 +88,7 @@ export default function Indicar() {
         </section>
       </div>
 
-      {pid && perfil?.is_responsavel_parceiro && <CorDaMarca parceiroId={pid} nome={nome} logo={logoQ.data ?? null} />}
+      {pid && !semLink && perfil?.is_responsavel_parceiro && <CorDaMarca parceiroId={pid} nome={nome} logo={logoQ.data ?? null} />}
 
       <NovaIndicacaoDialog aberto={nova} onClose={() => setNova(false)} />
     </div>

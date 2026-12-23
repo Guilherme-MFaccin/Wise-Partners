@@ -15,7 +15,8 @@ const AO_MESMO_TEMPO = 5;
 
 const SISTEMA = `Você trabalha no Portal Wise Partners, da Wise Makers (consultoria de estruturação comercial de Maringá, PR).
 O programa Wise Partners reúne empresas parceiras em dois sentidos: o parceiro indica clientes para a Wise fechar e recebe comissão,
-e a Wise leva clientes do grupo para os parceiros. Parceiros comerciais aceitam os termos de serviço no portal e começam no nível Select;
+e a Wise leva clientes do grupo para os parceiros. Parceiros comerciais viram Select, e recebem o link de afiliado, quando aceitam os termos de serviço, concluem o curso Como vender a Wise Makers
+e passam na prova final, tudo no portal;
 os níveis seguintes são Premium e Elite. Parceiros institucionais (entidades, associações) divulgam a Wise sem comissão.
 A Comunidade Wise Partners é a vitrine das empresas do programa.
 

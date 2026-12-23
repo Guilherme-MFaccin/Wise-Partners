@@ -128,7 +128,7 @@ export async function prepararDados() {
       if (!assina) continue;
       await c.query("insert into public.aprovacoes (parceiro_id, aprovado_por) values ($1, $2)", [id, U.diretor]);
       await c.query("update public.parceiros set etapa = 'proposta_decisor' where id = $1", [id]);
-      await c.query("update public.parceiros set etapa = 'fechamento', data_assinatura = current_date - 10 where id = $1", [id]);
+      await c.query("update public.parceiros set etapa = 'fechamento', data_assinatura = current_date - 10, select_desde = now() - interval '10 days' where id = $1", [id]);
       await c.query("update public.parceiros set etapa = 'onboarding' where id = $1", [id]);
     }
     // Ficha publicada (campos de RFP) para todos, inclusive D, que não pode aparecer por não ter contrato

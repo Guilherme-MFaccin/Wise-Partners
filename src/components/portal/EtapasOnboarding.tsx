@@ -17,7 +17,9 @@ import { cn } from "@/lib/utils";
 export type Etapa = { ordem: number; chave: string; titulo: string; quem: "parceiro" | "cliente"; automatica: boolean; feita: boolean; feita_em: string | null };
 
 const ACAO_PARCEIRO: Record<string, { to: string; texto: string }> = {
-  minicurso: { to: "/parceiro/capacitacao", texto: "Fazer o minicurso" },
+  termos: { to: "/parceiro/contrato", texto: "Ler e aceitar os termos" },
+  minicurso: { to: "/parceiro/capacitacao/como_vender", texto: "Fazer o curso" },
+  prova: { to: "/parceiro/capacitacao/como_vender#prova", texto: "Fazer a prova" },
   link_enviado: { to: "/parceiro/indicar", texto: "Copiar o seu link" },
   primeiro_cliente: { to: "/parceiro/indicar", texto: "Ver quem entrou pelo link" },
   primeiro_diagnostico: { to: "/parceiro/indicar", texto: "Ver quem entrou pelo link" },

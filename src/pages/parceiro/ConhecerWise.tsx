@@ -8,6 +8,7 @@ import { Cabecalho } from "@/components/comum/Cabecalho";
 import { ErroCarga } from "@/components/comum/Estados";
 import { Button } from "@/components/ui/button";
 import { useAcessoHub } from "@/components/catalogo/dados";
+import { useMeuParceiro } from "@/components/portal/dados";
 import { DialogoParceria } from "@/components/catalogo/Componentes";
 import { AulasWise } from "@/components/comum/AulasWise";
 
@@ -70,6 +71,7 @@ function JornadaComPrecos({ indicar }: { indicar: boolean }) {
 
 export default function ConhecerWise() {
   const acesso = useAcessoHub();
+  const parceiroQ = useMeuParceiro();
   const [parceria, setParceria] = useState(false);
   const cab = <Cabecalho titulo="O que a Wise faz" descricao="O que a Wise Makers entrega ao seu cliente, para quem é, e como indicar?" />;
   if (acesso.isLoading) {
@@ -85,6 +87,8 @@ export default function ConhecerWise() {
   if (acesso.error) return <div>{cab}<ErroCarga erro={acesso.error} aoTentar={() => acesso.refetch()} /></div>;
   const indicar = !!acesso.data?.indicar;
   const a = acesso.data;
+  // Parceiro do programa ainda sem o Select: o link depende do curso e da prova
+  const semSelect = !!a?.parceiro_programa && parceiroQ.data?.tipo_parceria === "comercial" && !parceiroQ.data.select_desde;
   const naFila = !!a?.pedido_parceria && ["fila", "contatado", "reuniao_marcada"].includes(a.pedido_parceria);
 
   return (
@@ -99,7 +103,7 @@ export default function ConhecerWise() {
           Por você, o seu cliente faz um diagnóstico comercial gratuito e sai com um plano para vender mais nos próximos seis meses.
         </p>
         <div className="mt-5 flex flex-wrap gap-2">
-          {indicar ? <Button asChild><Link to="/parceiro/indicar">Copiar o meu link<ArrowRight className="ml-1.5 h-4 w-4" aria-hidden /></Link></Button>
+          {indicar ? <Button asChild><Link to="/parceiro/indicar">{semSelect ? "Ver como liberar o meu link" : "Copiar o meu link"}<ArrowRight className="ml-1.5 h-4 w-4" aria-hidden /></Link></Button>
             : a?.vinculo_cliente !== "a_confirmar" && !naFila && <Button variant="outline" onClick={() => setParceria(true)}>Quero ser parceiro</Button>}
         </div>
         {!indicar && (
