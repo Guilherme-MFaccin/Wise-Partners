@@ -99,12 +99,12 @@ function Saldo({ d }: { d: DadosInicio }) {
   const g = d.ganhos;
   const vazio = g.a_receber === 0 && g.recebido === 0;
   return (
-    <section aria-labelledby="t-saldo" className="rounded-[22px] border border-border bg-card p-5 sm:p-6">
+    <section aria-labelledby="t-saldo" className="rounded-[22px] border border-border bg-card p-5 sm:p-6 baixa:!p-4">
       <div className="-mr-2 -mt-2 flex items-center justify-between gap-2">
         <h2 id="t-saldo" className="text-[0.9375rem] font-medium text-muted-foreground">A receber</h2>
         <BotaoEsconderValores />
       </div>
-      <p className="font-display text-[2.5rem] font-bold leading-none tracking-[-0.03em] sm:text-5xl"><Dinheiro valor={g.a_receber} /></p>
+      <p className="font-display text-[clamp(1.75rem,10vw,2.5rem)] font-bold leading-none tracking-[-0.03em] sm:text-5xl"><Dinheiro valor={g.a_receber} /></p>
       {g.a_receber > 0 && (
         <p className="mt-2 text-sm text-muted-foreground">
           {g.falta_nota > 0 ? "Já tem comissão liberada. Falta a sua nota fiscal."
@@ -118,7 +118,7 @@ function Saldo({ d }: { d: DadosInicio }) {
         </p>
       )}
       {(g.recebido > 0 || (g.abertos > 0 && g.estimativa_min)) && (
-        <dl className="mt-5 grid grid-cols-2 gap-4 border-t border-border pt-4">
+        <dl className="mt-5 flex flex-wrap gap-x-4 gap-y-3 border-t border-border pt-4 [&>div]:min-w-[7.5rem] [&>div]:flex-1">
           <div>
             <dt className="text-[0.8125rem] text-muted-foreground">Já recebido</dt>
             <dd className="mt-0.5 text-lg font-semibold"><Dinheiro valor={g.recebido} /></dd>

@@ -79,7 +79,7 @@ function Recebido({ p }: { p: Pedido }) {
             {contato.telefone && !fone && <span className="inline-flex items-center gap-1 text-sm"><Phone className="h-4 w-4" />{contato.telefone}</span>}
           </>
         ) : <span className="text-sm text-neutro-300">Contato indisponível.</span>}
-        <span className="flex gap-2 sm:ml-auto">
+        <span className="flex flex-wrap gap-2 sm:ml-auto">
           <Button size="sm" variant={p.resultado === "fechado" ? "default" : "outline"} disabled={marcar.isPending} onClick={() => marcar.mutate({ id: p.id, resultado: p.resultado === "fechado" ? "enviado" : "fechado" })}>Fechou negócio</Button>
           <Button size="sm" variant={p.resultado === "nao_avancou" ? "default" : "ghost"} disabled={marcar.isPending} onClick={() => marcar.mutate({ id: p.id, resultado: p.resultado === "nao_avancou" ? "enviado" : "nao_avancou" })}>Não avançou</Button>
         </span>

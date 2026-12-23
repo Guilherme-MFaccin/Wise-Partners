@@ -27,10 +27,10 @@ function ItemBarra({ s, ativa }: { s: SecaoApp; ativa: boolean }) {
   return (
     <li className="flex-1">
       <Link to={s.abas[0].to} aria-current={ativa ? "page" : undefined}
-        className={cn("pressionavel flex min-h-14 flex-col items-center justify-end gap-1 rounded-[14px] pb-1.5 pt-1 text-[0.6875rem] font-medium leading-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
+        className={cn("pressionavel flex min-h-14 flex-col items-center justify-end gap-1 rounded-[14px] pb-1.5 pt-1 text-[0.6875rem] font-medium leading-none baixa:min-h-11 baixa:flex-row baixa:justify-center baixa:gap-1.5 baixa:py-0 baixa:text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
           ativa ? "text-foreground" : "text-muted-foreground")}>
-        <span className={cn("grid place-items-center rounded-full",
-          s.destaque ? "h-8 w-12 bg-primary text-primary-foreground" : cn("h-8 w-12", ativa && "bg-foreground/10"))}>
+        <span className={cn("grid place-items-center rounded-full baixa:max-[479px]:hidden",
+          s.destaque ? "h-8 w-12 bg-primary text-primary-foreground baixa:h-7 baixa:w-9" : cn("h-8 w-12 baixa:h-7 baixa:w-7", ativa && "bg-foreground/10"))}>
           <s.icone className="size-5" strokeWidth={ativa ? 2.4 : 2} aria-hidden />
         </span>
         {s.rotulo}
@@ -58,7 +58,7 @@ export function AppParceiro() {
   const classeVoltar = "pressionavel -ml-2 inline-flex min-h-11 items-center gap-1 rounded-full pl-1 pr-3 text-[0.9375rem] font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
 
   return (
-    <div className="min-h-dvh [--barra-app:calc(4.25rem+env(safe-area-inset-bottom,0px))] lg:grid lg:grid-cols-[240px_1fr] lg:[--barra-app:0px] print:block">
+    <div className="app-parceiro min-h-dvh lg:grid lg:grid-cols-[240px_1fr] print:block">
       <PularParaConteudo anuncio={anuncio} />
 
       <aside className="material-lateral borda-material sticky top-0 hidden h-dvh flex-col border-r p-4 lg:flex print:!hidden">
@@ -96,8 +96,8 @@ export function AppParceiro() {
       </aside>
 
       <div className="min-w-0">
-        <header className={cn("material-barra sticky top-0 z-30 border-b pb-2 pt-[calc(0.5rem+env(safe-area-inset-top,0px))] transition-colors duration-200 print:hidden", rolou ? "borda-material" : "border-transparent")}>
-          <div className="mx-auto flex w-full max-w-5xl items-center justify-between gap-2 px-4 sm:px-6">
+        <header className={cn("material-barra sticky top-0 z-30 border-b pb-2 pt-[calc(0.5rem+env(safe-area-inset-top,0px))] transition-colors duration-200 baixa:static baixa:pb-0 baixa:pt-[env(safe-area-inset-top,0px)] print:hidden", rolou ? "borda-material" : "border-transparent")}>
+          <div className="lados-seguros mx-auto flex w-full max-w-5xl items-center justify-between gap-2">
           {volta && passo > 1 ? (
             <button type="button" onClick={() => navigate(-1)} className={classeVoltar}><ChevronLeft className="size-5" aria-hidden /> Voltar</button>
           ) : volta ? (
@@ -109,15 +109,15 @@ export function AppParceiro() {
           </div>
         </header>
         <AvisoSenhaProvisoria />
-        <main id="conteudo" ref={conteudo} tabIndex={-1} className="mx-auto w-full max-w-5xl px-4 pb-[calc(var(--barra-app)+2rem)] pt-3 outline-none sm:px-6 lg:pb-12 print:pb-0">
+        <main id="conteudo" ref={conteudo} tabIndex={-1} className="lados-seguros mx-auto w-full max-w-5xl pb-[calc(var(--barra-app)+2rem)] pt-3 outline-none lg:pb-12 print:pb-0">
           {/* Aulas, Método e Ferramentas são três visões do mesmo lugar: as únicas abas que ficaram */}
           <div className="print:hidden"><BarraAbas secoes={FORMACAO} /></div>
           <Outlet />
         </main>
       </div>
 
-      <nav aria-label="Principal" className="material-barra borda-material fixed inset-x-0 bottom-0 z-40 border-t pb-[env(safe-area-inset-bottom,0px)] lg:hidden print:hidden">
-        <ul className="mx-auto flex h-[4.25rem] max-w-lg items-center px-1">
+      <nav aria-label="Principal" className="material-barra borda-material fixed inset-x-0 bottom-0 z-40 border-t pb-[env(safe-area-inset-bottom,0px)] pl-[env(safe-area-inset-left,0px)] pr-[env(safe-area-inset-right,0px)] lg:hidden print:hidden">
+        <ul className="mx-auto flex h-[4.25rem] max-w-lg items-center px-1 baixa:h-11 baixa:max-w-3xl">
           {secoes.map((s) => <ItemBarra key={s.id} s={s} ativa={s.id === secao?.id} />)}
         </ul>
       </nav>

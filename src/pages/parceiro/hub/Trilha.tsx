@@ -30,7 +30,7 @@ export default function Trilha() {
   const progresso = useMemo(() => mapaProgresso(progressoQ.data), [progressoQ.data]);
 
   const voltar = (
-    <Link to={r.aulas} className="inline-flex min-h-9 items-center gap-1 rounded-[8px] text-sm font-medium text-muted-foreground hover:text-foreground">
+    <Link to={r.aulas} className="inline-flex min-h-11 items-center gap-1 rounded-[8px] text-sm font-medium text-muted-foreground hover:text-foreground">
       <ArrowLeft className="h-4 w-4" aria-hidden /> Formação
     </Link>
   );

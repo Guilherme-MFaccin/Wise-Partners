@@ -178,7 +178,7 @@ function Filtros({ contar, tipo, setTipo, nivel, setNivel, area, categoria, setA
   const porTipo = (id: string) => semTipo.filter((p) => p.tipo === id).length;
   const opcao = (ativo: boolean, rotulo: string, n: number | null, aoClicar: () => void) => (
     <button type="button" onClick={aoClicar} aria-pressed={ativo}
-      className={cn("pressionavel flex min-h-9 w-full items-center justify-between gap-2 rounded-[10px] px-3 text-left text-sm hover:bg-white/5",
+      className={cn("pressionavel flex min-h-9 [@media(pointer:coarse)]:min-h-11 w-full items-center justify-between gap-2 rounded-[10px] px-3 text-left text-sm hover:bg-white/5",
         ativo ? "bg-menta-500/10 font-semibold text-foreground" : "text-muted-foreground")}>
       <span className="min-w-0 break-words">{rotulo}</span>
       {n !== null && <span className="shrink-0 tabular-nums text-xs">{n}</span>}
@@ -298,7 +298,7 @@ export default function Catalogo({ interno = false, acoes }: { interno?: boolean
         <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 [scrollbar-width:none]" role="group" aria-label="Comece pela sua dor">
           {DORES.map((d) => (
             <button key={d.id} type="button" aria-pressed={dor === d.id} onClick={() => mudar("dor", dor === d.id ? "" : d.id)}
-              className={cn("pressionavel min-h-9 shrink-0 rounded-full border px-4 text-sm", dor === d.id ? "border-menta-500 bg-menta-500/10 font-semibold text-foreground" : "border-white/15 text-muted-foreground hover:text-foreground")}>
+              className={cn("pressionavel min-h-9 [@media(pointer:coarse)]:min-h-11 shrink-0 rounded-full border px-4 text-sm", dor === d.id ? "border-menta-500 bg-menta-500/10 font-semibold text-foreground" : "border-white/15 text-muted-foreground hover:text-foreground")}>
               {d.rotulo}
             </button>
           ))}
@@ -317,7 +317,7 @@ export default function Catalogo({ interno = false, acoes }: { interno?: boolean
             )}
             {ativos.map((f) => (
               <button key={f.k} type="button" onClick={() => mudar(f.k, "")} aria-label={`Tirar o filtro ${f.rotulo}`}
-                className="pressionavel inline-flex min-h-8 items-center gap-1.5 rounded-full border border-menta-500/40 bg-menta-500/10 px-3 text-sm">
+                className="pressionavel inline-flex min-h-8 [@media(pointer:coarse)]:min-h-11 items-center gap-1.5 rounded-full border border-menta-500/40 bg-menta-500/10 px-3 text-sm">
                 {f.rotulo}<X className="h-3.5 w-3.5" aria-hidden />
               </button>
             ))}

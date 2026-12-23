@@ -18,7 +18,7 @@ export function SeletorAparencia({ className }: { className?: string }) {
         return (
           <button key={o.id} type="button" role="radio" aria-checked={ativo} onClick={() => definirPreferencia(o.id)}
             className={cn(
-              "pressionavel flex min-h-10 items-center justify-center gap-1.5 rounded-[9px] px-3 text-sm font-medium text-neutro-300 transition-colors hover:text-white",
+              "pressionavel flex min-h-10 items-center justify-center gap-1.5 rounded-[9px] px-1.5 [@media(pointer:coarse)]:min-h-11 sm:px-3 text-sm font-medium text-neutro-300 transition-colors hover:text-white",
               ativo && "bg-card text-white sombra-cartao dark:bg-white/[0.12]",
             )}>
             <o.icone className="hidden h-4 w-4 sm:block" aria-hidden />

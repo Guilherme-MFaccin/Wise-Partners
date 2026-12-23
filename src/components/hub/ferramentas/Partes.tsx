@@ -17,7 +17,7 @@ export function VoltarFerramentas() {
   const rotas = useRotasHub();
   return (
     <Link to={rotas.ferramentas}
-      className="-ml-1 mb-3 inline-flex min-h-9 items-center gap-1 rounded-md px-1 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+      className="-ml-1 mb-3 inline-flex min-h-11 items-center gap-1 rounded-md px-1 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
       <ChevronLeft className="h-4 w-4" aria-hidden /> Ferramentas
     </Link>
   );

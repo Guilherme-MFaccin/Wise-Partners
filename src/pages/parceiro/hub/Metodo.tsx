@@ -145,7 +145,7 @@ export default function Metodo() {
                           {duracao(e.minutos) && <span className="tabular-nums">{duracao(e.minutos)}</span>}
                           {aulaFeita && !feita && <span className="inline-flex items-center gap-1 text-menta-400"><Check className="h-3 w-3" aria-hidden /> Aula concluída</span>}
                           {d && (
-                            <Link to={d.para} className="inline-flex min-h-8 items-center gap-1 font-semibold text-foreground underline-offset-4 hover:underline">
+                            <Link to={d.para} aria-label={`${d.rotulo}: ${e.titulo}`} className="inline-flex min-h-8 [@media(pointer:coarse)]:min-h-11 items-center gap-1 font-semibold text-foreground underline-offset-4 hover:underline">
                               {d.rotulo} <ArrowRight className="h-3.5 w-3.5" aria-hidden />
                             </Link>
                           )}

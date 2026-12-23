@@ -27,7 +27,7 @@ export function Linha({ titulo, detalhe, icone: Icone, frente, direita, to, href
         <span className="grid size-10 shrink-0 place-items-center rounded-full bg-muted text-foreground"><Icone className="size-[1.125rem]" aria-hidden /></span>
       ))}
       <span className="min-w-0 flex-1">
-        <span className="block break-words text-[0.9375rem] font-medium leading-snug">{titulo}</span>
+        <span className="block break-words text-[0.9375rem] font-medium leading-snug">{titulo}{href?.startsWith("http") && <span className="sr-only"> (abre em outra aba)</span>}</span>
         {detalhe && <span className="mt-0.5 block text-[0.8125rem] leading-snug text-muted-foreground">{detalhe}</span>}
       </span>
       {direita && <span className="shrink-0 text-right text-[0.9375rem]">{direita}</span>}

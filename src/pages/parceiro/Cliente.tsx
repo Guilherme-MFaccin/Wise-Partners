@@ -84,7 +84,7 @@ function Mensagem({ texto }: { texto: string }) {
       <h2 id="t-mensagem" className="text-lg font-semibold">Dê uma força para o cliente</h2>
       <p className="mt-3 rounded-[16px] rounded-tl-[4px] bg-muted px-4 py-3 text-[0.9375rem] leading-relaxed">{texto}</p>
       <div className="mt-4 flex gap-2">
-        <Button asChild size="lg" className="flex-1 px-4"><a href={linkWhatsApp(texto)} target="_blank" rel="noreferrer"><MessageCircle aria-hidden /> Mandar no WhatsApp</a></Button>
+        <Button asChild size="lg" className="flex-1 px-4"><a href={linkWhatsApp(texto)} target="_blank" rel="noreferrer"><MessageCircle aria-hidden /> Mandar no WhatsApp<span className="sr-only"> (abre em outra aba)</span></a></Button>
         <Button size="icon" variant="outline" onClick={copiar} aria-label={copiada ? "Mensagem copiada" : "Copiar a mensagem"}>{copiada ? <Check aria-hidden /> : <Copy aria-hidden />}</Button>
       </div>
     </section>

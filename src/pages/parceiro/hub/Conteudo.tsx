@@ -184,7 +184,7 @@ export default function Conteudo() {
 
 function VoltarPara({ to, rotulo }: { to: string; rotulo: string }) {
   return (
-    <Link to={to} className="inline-flex min-h-9 max-w-full items-center gap-1 rounded-[8px] text-sm font-medium text-muted-foreground hover:text-foreground">
+    <Link to={to} className="inline-flex min-h-11 max-w-full items-center gap-1 rounded-[8px] text-sm font-medium text-muted-foreground hover:text-foreground">
       <ArrowLeft className="h-4 w-4 shrink-0" aria-hidden /> <span className="truncate">{rotulo}</span>
     </Link>
   );

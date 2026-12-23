@@ -12,7 +12,7 @@ export function Atalho({ icone: Icone, rotulo, to, href }: { icone: LucideIcon; 
   const dentro = (
     <>
       <span className="grid size-14 place-items-center rounded-full border border-border bg-card"><Icone className="size-[1.375rem]" aria-hidden /></span>
-      <span className="text-[0.8125rem] font-medium leading-tight">{rotulo}</span>
+      <span className="text-[0.8125rem] font-medium leading-tight">{rotulo}{href?.startsWith("http") && <span className="sr-only"> (abre em outra aba)</span>}</span>
     </>
   );
   return (

@@ -1,4 +1,5 @@
 import type { Config } from "tailwindcss";
+import plugin from "tailwindcss/plugin";
 import animate from "tailwindcss-animate";
 import typography from "@tailwindcss/typography";
 
@@ -84,5 +85,6 @@ export default {
       animation: { "accordion-down": "accordion-down 0.2s ease-out", "accordion-up": "accordion-up 0.2s ease-out", marquee: "marquee 60s linear infinite" },
     },
   },
-  plugins: [animate, typography],
+  // baixa: celular deitado, dobrável fechado e janela muito curta, onde barra alta esconde o conteúdo
+  plugins: [animate, typography, plugin(({ addVariant }) => addVariant("baixa", "@media (max-height: 480px)"))],
 } satisfies Config;

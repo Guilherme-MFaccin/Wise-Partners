@@ -46,11 +46,11 @@ export function AceitarTermos({ termos, nova = false, comercial = false }: { ter
         </div>
       )}
       {/* No celular o texto corre na página e o botão fica preso embaixo da tela; do tablet para cima, o texto rola no cartão */}
-      <div className="sticky bottom-[var(--barra-app,0px)] z-10 flex flex-col gap-3 rounded-b-[18px] border-t bg-card/95 px-5 py-4 backdrop-blur supports-[backdrop-filter]:bg-card/80 sm:static sm:flex-row sm:items-center sm:justify-between sm:bg-muted/40 sm:px-6 sm:backdrop-blur-none">
+      <div className="sticky bottom-[var(--barra-app,0px)] z-10 baixa:static flex flex-col gap-3 rounded-b-[18px] border-t bg-card/95 px-5 py-4 backdrop-blur supports-[backdrop-filter]:bg-card/80 sm:static sm:flex-row sm:items-center sm:justify-between sm:bg-muted/40 sm:px-6 sm:backdrop-blur-none">
         <p className="text-xs text-muted-foreground sm:max-w-[46ch] sm:text-sm">
           Ao tocar no botão, ficam registrados o seu nome, o seu e-mail, a data e a hora. O aceite vale como assinatura.
         </p>
-        <Button size="lg" onClick={aceitarAgora} disabled={aceitar.isPending} className="sm:shrink-0">
+        <Button size="lg" onClick={aceitarAgora} disabled={aceitar.isPending} className="h-auto min-h-11 whitespace-normal py-2 sm:shrink-0">
           {aceitar.isPending ? <Loader2 className="animate-spin" aria-hidden /> : <ShieldCheck aria-hidden />} {FRASE_TERMOS}
         </Button>
       </div>

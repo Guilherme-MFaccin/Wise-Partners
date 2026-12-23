@@ -95,7 +95,7 @@ export default function Conta() {
 
   return (
     <div className="mx-auto max-w-3xl lg:mx-0">
-      <Cabecalho titulo="Minha conta" descricao={`${PAPEIS[perfil.papel]}${perfil.is_diretor ? " · Diretor" : ""}`} />
+      <Cabecalho titulo="Minha conta" descricao={perfil.papel === "parceiro" ? "Como estão os seus dados, a sua senha e a aparência?" : `${PAPEIS[perfil.papel]}${perfil.is_diretor ? " · Diretor" : ""}`} />
 
       <form
         className="space-y-6"
@@ -110,16 +110,16 @@ export default function Conta() {
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-1.5">
               <Label htmlFor="nome" className="text-xs text-muted-foreground">Nome</Label>
-              <Input id="nome" value={nome} onChange={(e) => setNome(e.target.value)} required />
+              <Input id="nome" autoComplete="name" value={nome} onChange={(e) => setNome(e.target.value)} required />
             </div>
             <div className="space-y-1.5">
               <Label htmlFor="telefone" className="text-xs text-muted-foreground">Telefone</Label>
-              <Input id="telefone" type="tel" value={telefone} onChange={(e) => setTelefone(e.target.value)} />
+              <Input id="telefone" type="tel" autoComplete="tel" value={telefone} onChange={(e) => setTelefone(e.target.value)} />
             </div>
             <div className="space-y-1.5 sm:col-span-2">
               <Label htmlFor="conta-email" className="text-xs text-muted-foreground">E-mail de acesso</Label>
-              <Input id="conta-email" value={perfil.email} disabled />
-              <p className="text-xs text-muted-foreground">Para trocar o e-mail ou o papel, fale com um administrador.</p>
+              <Input id="conta-email" type="email" autoComplete="email" value={perfil.email} disabled />
+              <p className="text-xs text-muted-foreground">{perfil.papel === "parceiro" ? "Para trocar o e-mail, fale com a Wise." : "Para trocar o e-mail ou o papel, fale com um administrador."}</p>
             </div>
           </div>
         </section>

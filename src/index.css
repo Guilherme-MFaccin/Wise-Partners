@@ -170,6 +170,11 @@
     -webkit-backdrop-filter: blur(24px) saturate(160%);
     backdrop-filter: blur(24px) saturate(160%);
   }
+  /* Respiro dos lados que também desvia do entalhe com o celular deitado */
+  .lados-seguros { padding-left: max(1rem, env(safe-area-inset-left, 0px)); padding-right: max(1rem, env(safe-area-inset-right, 0px)); }
+  @media (min-width: 640px) {
+    .lados-seguros { padding-left: max(1.5rem, env(safe-area-inset-left, 0px)); padding-right: max(1.5rem, env(safe-area-inset-right, 0px)); }
+  }
   .borda-material { border-color: rgb(var(--material-borda)); }
   /* Carrossel que rola de lado sem barra visível (o dedo, o mouse e o teclado continuam rolando) */
   .sem-barra { scrollbar-width: none; }
@@ -202,6 +207,27 @@
   :root { --border: 240 3% 12% / 0.32; --muted-foreground: 240 3% 32%; --n-300: 72 72 76; }
   .dark { --border: 0 0% 100% / 0.32; --muted-foreground: 240 5% 82%; --n-300: 210 210 214; }
   .material-barra, .material-lateral { -webkit-backdrop-filter: none; backdrop-filter: none; background: hsl(var(--background)); }
+}
+
+/* Área do parceiro: altura da barra de baixo e margem de rolagem, para o foco do teclado nunca parar atrás das barras */
+/* As medidas ficam na moldura (para o conteúdo) e na página (para a rolagem); as outras áreas do portal não têm barra embaixo */
+.app-parceiro { --barra-app: calc(4.25rem + env(safe-area-inset-bottom, 0px)); }
+html:has(.app-parceiro) { --barra-app: calc(4.25rem + env(safe-area-inset-bottom, 0px)); --topo-app: calc(4.25rem + env(safe-area-inset-top, 0px)); }
+@media (max-height: 480px) {
+  .app-parceiro { --barra-app: calc(2.75rem + env(safe-area-inset-bottom, 0px)); }
+  html:has(.app-parceiro) { --barra-app: calc(2.75rem + env(safe-area-inset-bottom, 0px)); --topo-app: 0px; }
+}
+@media (min-width: 1024px) { .app-parceiro { --barra-app: 0px; } html:has(.app-parceiro) { --barra-app: 0px; } }
+html:has(.app-parceiro) { scroll-padding: calc(var(--topo-app) + 0.5rem) 0 calc(var(--barra-app) + 0.75rem); }
+
+/* Cores forçadas (alto contraste do Windows): o sistema apaga os fundos, então o que está escolhido e o que é botão ganham cor do sistema */
+@media (forced-colors: active) {
+  .bg-primary, .bg-menta-500, [aria-current="page"], [aria-pressed="true"], [role="radio"][aria-checked="true"], [role="tab"][aria-selected="true"] {
+    forced-color-adjust: none; background: Highlight !important; color: HighlightText !important; border-color: Highlight !important;
+  }
+  .bg-primary *, .bg-menta-500 *, [aria-current="page"] *, [aria-pressed="true"] *, [role="radio"][aria-checked="true"] * { color: HighlightText !important; background: transparent !important; }
+  [role="progressbar"] { outline: 1px solid CanvasText; }
+  [role="group"]:has(> [aria-pressed]), [role="radiogroup"] { outline: 1px solid CanvasText; outline-offset: 2px; }
 }
 
 /* ---------------------------------------------------------------------------------------------------------------

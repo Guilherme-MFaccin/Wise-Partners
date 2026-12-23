@@ -61,7 +61,7 @@ export default function Clientes() {
               <div role="group" aria-label="Situação" className="flex rounded-full bg-muted p-1">
                 {SITUACOES.map((s) => (
                   <button key={s.id} type="button" aria-pressed={situacao === s.id} onClick={() => setSituacao(s.id)}
-                    className={cn("min-h-11 flex-1 rounded-full px-1.5 text-sm font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                    className={cn("min-h-11 min-w-0 flex-1 rounded-full px-1.5 text-sm max-[359px]:px-0 max-[359px]:text-xs font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                       situacao === s.id ? "bg-card font-semibold text-foreground sombra-cartao" : "text-muted-foreground")}>
                     {s.rotulo}{n(s.id) > 0 && <span className="ml-1 tabular-nums">{n(s.id)}</span>}
                   </button>

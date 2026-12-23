@@ -71,12 +71,11 @@ export function ListaNotificacoes({ embutido = false, aoAbrir }: { embutido?: bo
   const novas = todas.filter((n) => !n.lida);
   const lidas = todas.filter((n) => n.lida);
   const naoLidas = novas.length;
-  // O texto longo aparece inteiro quando o aviso não leva a lugar nenhum; quando leva, bastam duas linhas
   const linha = (n: Notificacao) => (
     <Linha key={n.id} onClick={n.link || !n.lida ? () => abrir(n) : undefined} seta={!!n.link} className="items-start"
       frente={<span className={n.lida ? "mt-1.5 size-2 shrink-0" : "mt-1.5 size-2 shrink-0 rounded-full bg-menta-500"} aria-hidden />}
       titulo={<>{!n.lida && <span className="sr-only">Novo: </span>}{n.titulo}</>}
-      detalhe={<>{n.mensagem && <span className={n.link ? "line-clamp-2 break-words" : "block break-words"}>{n.mensagem}</span>}<span className="mt-1 block text-xs">{haQuanto(n.created_at)}</span></>} />
+      detalhe={<>{n.mensagem && <span className="block break-words">{n.mensagem}</span>}<span className="mt-1 block text-xs">{haQuanto(n.created_at)}</span></>} />
   );
 
   return (

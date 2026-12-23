@@ -11,7 +11,7 @@ export function BotaoContato({ contato, texto, rotulo, ...resto }: { contato: Co
   return (
     <Button asChild {...resto}>
       <a href={href} target={whats ? "_blank" : undefined} rel="noreferrer">
-        {whats ? <MessageCircle aria-hidden /> : <Mail aria-hidden />} {rotulo ?? `Falar com ${contato!.nome.split(" ")[0]}`}
+        {whats ? <MessageCircle aria-hidden /> : <Mail aria-hidden />} {rotulo ?? `Falar com ${contato!.nome.split(" ")[0]}`}{whats && <span className="sr-only"> (abre o WhatsApp)</span>}
       </a>
     </Button>
   );
@@ -24,7 +24,7 @@ export function CartaoContato({ contato, texto }: { contato: Contato | undefined
     <section aria-label="Seu contato na Wise" className="flex flex-wrap items-center gap-3 rounded-[18px] border border-border bg-card p-4">
       <FotoPessoa nome={contato.nome} caminho={contato.foto} className="size-11 text-sm" />
       <div className="min-w-0 flex-1">
-        <p className="truncate text-[0.9375rem] font-medium">{contato.nome}</p>
+        <p className="break-words text-[0.9375rem] font-medium">{contato.nome}</p>
         <p className="text-[0.8125rem] text-muted-foreground">Atende você</p>
       </div>
       <BotaoContato contato={contato} texto={texto} rotulo="Conversar" variant="outline" />

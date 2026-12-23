@@ -150,7 +150,7 @@ export function ConteudoTrilha({ param, embutido }: { param?: string; embutido?:
 
 function Voltar() {
   return (
-    <Link to="/parceiro/capacitacao" className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-white">
+    <Link to="/parceiro/capacitacao" className="inline-flex min-h-11 items-center gap-1 rounded-[8px] text-sm text-muted-foreground hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
       <ArrowLeft className="h-4 w-4" /> Capacitação
     </Link>
   );

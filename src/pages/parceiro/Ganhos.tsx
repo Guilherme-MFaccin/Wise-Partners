@@ -36,13 +36,13 @@ function Extrato({ d }: { d: DadosGanhos }) {
   const liberadas = abertas.some((i) => i.estado === "a_pagar");
   return (
     <div className="space-y-5">
-      <section aria-label="Resumo" className="rounded-[22px] border border-border bg-card p-5 sm:p-6">
+      <section aria-label="Resumo" className="rounded-[22px] border border-border bg-card p-5 sm:p-6 baixa:!p-4">
         <div className="-mr-2 -mt-2 flex items-center justify-between gap-2">
           <h2 className="text-[0.9375rem] font-medium text-muted-foreground">A receber</h2>
           <BotaoEsconderValores />
         </div>
-        <p className="font-display text-[2.5rem] font-bold leading-none tracking-[-0.03em] sm:text-5xl"><Dinheiro valor={g.a_receber} /></p>
-        <p className="mt-4 flex items-baseline justify-between border-t border-border pt-4 text-[0.9375rem]"><span className="text-muted-foreground">Já recebido</span><span className="font-semibold"><Dinheiro valor={g.recebido} /></span></p>
+        <p className="font-display text-[clamp(1.75rem,10vw,2.5rem)] font-bold leading-none tracking-[-0.03em] sm:text-5xl"><Dinheiro valor={g.a_receber} /></p>
+        <p className="mt-4 flex flex-wrap items-baseline justify-between gap-x-3 border-t border-border pt-4 text-[0.9375rem]"><span className="text-muted-foreground">Já recebido</span><span className="font-semibold"><Dinheiro valor={g.recebido} /></span></p>
         {liberadas && (
           <BotaoContato size="lg" className="mt-5 w-full" contato={d.contato} rotulo="Mandar a nota fiscal" texto={`Oi! Aqui é da ${p?.nome_fantasia ?? "empresa"}. Segue a nota fiscal da minha comissão.`} />
         )}

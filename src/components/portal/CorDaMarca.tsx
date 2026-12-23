@@ -70,7 +70,7 @@ export function CorDaMarca({ parceiroId, nome, logo }: { parceiroId: string; nom
               <div className="flex items-center gap-2">
                 <input type="color" aria-label={`Escolher a ${c.rotulo.toLowerCase()}`} value={corValida(v) ? v : "#000000"}
                   onChange={(e) => setCores((x) => ({ ...x, [c.chave]: e.target.value }))}
-                  className="h-10 w-12 shrink-0 cursor-pointer rounded-[10px] border border-white/10 bg-transparent p-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" />
+                  className="h-10 w-12 [@media(pointer:coarse)]:h-11 shrink-0 cursor-pointer rounded-[10px] border border-white/10 bg-transparent p-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" />
                 <Input id={`marca-${c.chave}`} value={v} onChange={(e) => setCores((x) => ({ ...x, [c.chave]: e.target.value.trim() }))}
                   placeholder={c.exemplo} maxLength={7} className="w-full min-w-0 font-mono" aria-invalid={!ok} aria-describedby={`marca-${c.chave}-ajuda`} />
               </div>

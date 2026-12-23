@@ -79,7 +79,7 @@ function MandarLink({ empresa, cliente }: { empresa: string; cliente: boolean })
           {semLinkNoTexto && <p role="status" className="mt-2 text-sm text-warning">O link saiu da mensagem. Sem ele, o cliente não fica registrado como seu.</p>}
         </>
       ) : <p className="mt-3 break-words rounded-[16px] rounded-tl-[4px] bg-muted px-4 py-3 text-[0.9375rem] leading-relaxed">{texto}</p>}
-      <Button asChild size="lg" className="mt-5 h-12 w-full text-base"><a href={linkWhatsApp(texto)} target="_blank" rel="noreferrer"><MessageCircle aria-hidden /> Mandar no WhatsApp</a></Button>
+      <Button asChild size="lg" className="mt-5 h-12 w-full text-base"><a href={linkWhatsApp(texto)} target="_blank" rel="noreferrer"><MessageCircle aria-hidden /> Mandar no WhatsApp<span className="sr-only"> (abre em outra aba)</span></a></Button>
       <div className="mt-2 grid grid-cols-2 gap-2">
         <Button size="lg" variant="outline" className="px-3" onClick={copiar}>{copiado ? <Check aria-hidden /> : <Copy aria-hidden />}<span aria-live="polite">{copiado ? "Copiado" : "Copiar link"}</span></Button>
         <Button size="lg" variant="outline" className="px-3" onClick={() => setQr(true)}><QrCode aria-hidden /> QR Code</Button>

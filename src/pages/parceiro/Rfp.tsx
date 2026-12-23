@@ -91,7 +91,7 @@ function Consultor({ c }: { c: { nome: string; email: string | null } | null }) 
   return (
     <p className="flex flex-wrap items-center gap-x-2 text-sm text-muted-foreground">
       Quem acompanha pela Wise: <span className="font-medium text-foreground">{c.nome}</span>
-      {c.email && <a href={`mailto:${c.email}`} className="inline-flex items-center gap-1 underline-offset-2 hover:underline"><Mail className="size-3.5" aria-hidden />{c.email}</a>}
+      {c.email && <a href={`mailto:${c.email}`} className="inline-flex min-h-11 min-w-0 items-center gap-1 break-all underline-offset-2 hover:underline"><Mail className="size-3.5 shrink-0" aria-hidden />{c.email}</a>}
     </p>
   );
 }

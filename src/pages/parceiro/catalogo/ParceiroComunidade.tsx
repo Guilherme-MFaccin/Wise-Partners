@@ -10,7 +10,7 @@ export default function ParceiroComunidade({ interno = false }: { interno?: bool
   const q = useComunidadeParceiro(id);
   const base = interno ? "/app/comunidade" : "/parceiro/catalogo";
   const voltar = (
-    <Link to={base} className="mb-4 inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
+    <Link to={base} className="mb-2 inline-flex min-h-11 items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
       <ArrowLeft className="h-4 w-4" aria-hidden />Voltar para a Comunidade
     </Link>
   );

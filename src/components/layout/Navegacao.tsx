@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Link, useLocation } from "react-router-dom";
 import type { LucideIcon } from "lucide-react";
 import { casaAba, localizar, type Aba } from "@/lib/navegacao";
+import { useTituloTela } from "@/lib/tituloTela";
 import { cn } from "@/lib/utils";
 
 type Secao<A extends Aba> = { id: string; rotulo: string; icone: LucideIcon; abas: A[] };
@@ -79,7 +80,12 @@ export function useTrocaDeTela<A extends Aba>(secoes: Secao<A>[], produto = "Wis
   const conteudo = useRef<HTMLElement>(null);
   const anterior = useRef(pathname);
   const [anuncio, setAnuncio] = useState("");
-  const nome = TITULOS_FORA_DO_MENU.find(([fim]) => pathname.endsWith(fim))?.[1] ?? localizar(secoes, pathname)?.aba.rotulo;
+  const trocou = useRef(false);
+  const tela = useTituloTela();
+  const aba = localizar(secoes, pathname)?.aba;
+  const doMenu = TITULOS_FORA_DO_MENU.find(([fim]) => pathname.endsWith(fim))?.[1] ?? aba?.rotulo;
+  // Tela do menu leva o nome do menu; tela de dentro (um cliente, uma aula) leva o próprio título
+  const nome = aba && aba.to !== pathname && tela ? tela : doMenu;
   useEffect(() => {
     const titulo = document.title;
     return () => { document.title = titulo; };
@@ -88,11 +94,11 @@ export function useTrocaDeTela<A extends Aba>(secoes: Secao<A>[], produto = "Wis
   useEffect(() => {
     if (anterior.current === pathname) return;
     anterior.current = pathname;
-    setAnuncio(nome ?? "");
+    trocou.current = true;
     conteudo.current?.focus({ preventScroll: true });
-    // Só na troca de endereço: o nome pode chegar depois, com o menu, e não deve roubar o foco
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pathname]);
+  // O nome pode chegar depois do endereço, com os dados da tela: o anúncio acompanha, sem mexer no foco
+  useEffect(() => { if (trocou.current) setAnuncio(nome ?? ""); }, [nome, pathname]);
   return { conteudo, anuncio };
 }
 
