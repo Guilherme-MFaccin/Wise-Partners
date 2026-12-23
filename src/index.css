@@ -285,3 +285,13 @@
   body { background: #fff; color: #000; }
   .no-print { display: none !important; }
 }
+
+/* Letra muito aumentada pela pessoa em tela estreita (em rem, a tela passa a valer menos de 19 letras).
+   No tamanho normal nada muda: um celular de 320 px vale 20rem. Aqui os botões quebram linha em vez de sair da tela. */
+@media (max-width: 19rem) {
+  main { overflow-wrap: anywhere; }
+  main .whitespace-nowrap { white-space: normal; }
+  main :is(button, a, label).inline-flex { height: auto; min-height: 2.5rem; max-width: 100%; }
+  main .grid > *, main .flex > * { min-width: 0; }
+  main .grid { grid-template-columns: minmax(0, 1fr); }
+}
