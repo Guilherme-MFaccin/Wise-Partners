@@ -103,9 +103,9 @@ export const DESCRICAO_MARCOS: Record<string, string> = {
 export const ACAO_MARCOS: Record<string, { texto: string; to: string } | null> = {
   encontro_alinhamento: null,
   encontro_vendas: { texto: "Ver o link de indicação", to: "/parceiro/indicar" },
-  marco_30: { texto: "Começar a trilha", to: "/parceiro/capacitacao" },
+  marco_30: { texto: "Começar a trilha", to: "/parceiro/curso" },
   encontro_produto: null,
-  marco_60: { texto: "Concluir a trilha e o teste", to: "/parceiro/capacitacao" },
+  marco_60: { texto: "Concluir a trilha e o teste", to: "/parceiro/curso" },
   encontro_pos_venda: null,
   marco_90: { texto: "Indicar um cliente", to: "/parceiro/indicar" },
 };

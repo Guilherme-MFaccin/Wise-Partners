@@ -1,7 +1,7 @@
 import { lazy, Suspense, type ReactNode } from "react";
 import { MODO_VER_COMO } from "@/integrations/supabase/client";
 import { FaixaVerComo } from "@/components/layout/FaixaVerComo";
-import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
+import { BrowserRouter, Navigate, Route, Routes, useLocation, useParams } from "react-router-dom";
 import { SincronizarTema } from "@/lib/tema";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/sonner";
@@ -57,14 +57,11 @@ const PPedidos = lazy(() => import("@/pages/parceiro/catalogo/Pedidos"));
 const PInicio = lazy(() => import("@/pages/parceiro/Inicio"));
 const PClientes = lazy(() => import("@/pages/parceiro/Clientes"));
 const PCliente = lazy(() => import("@/pages/parceiro/Cliente"));
-const PGanhos = lazy(() => import("@/pages/parceiro/Ganhos"));
 const PParceria = lazy(() => import("@/pages/parceiro/Parceria"));
 const PMarca = lazy(() => import("@/pages/parceiro/Marca"));
-const PRegistrar = lazy(() => import("@/pages/parceiro/RegistrarCliente"));
 const Vitrine = lazy(() => import("@/pages/app/Vitrine"));
 const PFicha = lazy(() => import("@/pages/parceiro/Ficha"));
-const PCapacitacao = lazy(() => import("@/pages/parceiro/Capacitacao"));
-const PTrilha = lazy(() => import("@/pages/parceiro/Trilha"));
+const PCurso = lazy(() => import("@/pages/parceiro/Curso"));
 const PIndicar = lazy(() => import("@/pages/parceiro/Indicar"));
 const PRegras = lazy(() => import("@/pages/parceiro/Regras"));
 const PContrato = lazy(() => import("@/pages/parceiro/Contrato"));
@@ -126,6 +123,13 @@ function Inicio() {
   if (!session) return <Navigate to="/parceiros" replace />;
   if (!perfil) return <SemAcesso />;
   return <Navigate to={perfil.papel === "parceiro" ? "/parceiro" : "/app"} replace />;
+}
+
+// Endereços do curso até 25/12/2026, ainda em avisos e mensagens já enviados
+function CursoAntigo() {
+  const { trilha } = useParams();
+  const { hash } = useLocation();
+  return <Navigate to={`/parceiro/curso${trilha && trilha !== "como_vender" ? `/${trilha}` : ""}${hash === "#prova" ? "?aula=prova" : ""}`} replace />;
 }
 
 export default function App() {
@@ -223,16 +227,15 @@ export default function App() {
                   <Route path="wise-makers" element={<PConhecer />} />
                   <Route path="pedidos" element={<PPedidos />} />
                   <Route path="onboarding" element={<Navigate to="/parceiro" replace />} />
-                  <Route path="capacitacao" element={<PCapacitacao />} />
-                  <Route path="capacitacao/:trilha" element={<PTrilha />} />
+                  <Route path="curso" element={<PCurso />} />
+                  <Route path="curso/:trilha" element={<PCurso />} />
+                  <Route path="capacitacao/:trilha" element={<CursoAntigo />} />
                   <Route path="indicar" element={<PIndicar />} />
                   <Route path="regras" element={<PRegras />} />
                   <Route path="contrato" element={<PContrato />} />
                   <Route path="comunicados" element={<PComunicados />} />
                   <Route path="clientes" element={<PClientes />} />
                   <Route path="clientes/:id" element={<PCliente />} />
-                  <Route path="indicar/registrar" element={<PRegistrar />} />
-                  <Route path="ganhos" element={<PGanhos />} />
                   <Route path="parceria" element={<PParceria />} />
                   <Route path="marca" element={<PMarca />} />
                   <Route path="rfp" element={<PRfp />} />
@@ -248,7 +251,7 @@ export default function App() {
                   <Route path="ferramentas" element={<HFerramentas />} />
                   <Route path="ferramentas/:slug" element={<HFerramenta />} />
                   {[["rfps", "/parceiro/rfp"], ["ranking", "/parceiro"], ["pesquisa", "/parceiro"], ["cruzamento", "/parceiro"], ["ofertas", "/parceiro/ficha"],
-                    ["nivel", "/parceiro/regras"], ["indicacoes", "/parceiro/clientes"], ["acoes", "/parceiro"], ["contrapartidas", "/parceiro/parceria"], ["materiais", "/parceiro/capacitacao"], ["usuarios", "/parceiro"]]
+                    ["nivel", "/parceiro/regras"], ["indicacoes", "/parceiro/clientes"], ["acoes", "/parceiro"], ["contrapartidas", "/parceiro/parceria"], ["materiais", "/parceiro/curso"], ["capacitacao", "/parceiro/curso"], ["ganhos", "/parceiro/clientes"], ["indicar/registrar", "/parceiro/indicar"], ["usuarios", "/parceiro"]]
                     .map(([de, para]) => <Route key={de} path={de} element={<Navigate to={para} replace />} />)}
                   <Route path="ficha" element={<PFicha />} />
                   <Route path="notificacoes" element={<Notificacoes />} />

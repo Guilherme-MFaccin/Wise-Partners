@@ -55,7 +55,7 @@
     --v-300: 124 58 237;
 
     /* Materiais (barras e folhas translúcidas) */
-    --material-barra: 245 245 247 / 0.78;
+    --material-barra: 245 245 247 / 0.9;
     --material-lateral: 246 246 248 / 0.8;
     --material-borda: 0 0 0 / 0.08;
     --sombra-cartao: 0 1px 2px rgb(0 0 0 / 0.04), 0 1px 1px rgb(0 0 0 / 0.03);

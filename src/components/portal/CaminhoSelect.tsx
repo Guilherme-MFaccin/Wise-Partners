@@ -50,11 +50,10 @@ function passosDe(c: Caminho, interno: boolean): Passo[] {
 
 // O próximo passo vira o único botão do cartão
 function acaoDe(c: Caminho): { to: string; texto: string } {
-  const trilha = `/parceiro/capacitacao/${c.curso.trilha_id ?? "como_vender"}`;
-  if (!c.termos.feito) return { to: "/parceiro/contrato", texto: "Ler e aceitar os termos" };
-  if (!c.curso.feito) return { to: trilha, texto: c.curso.feitos ? "Continuar o curso" : "Começar o curso" };
-  if (c.prova.libera_em) return { to: trilha, texto: "Rever as aulas" };
-  return { to: `${trilha}#prova`, texto: "Fazer a prova" };
+  if (!c.termos.feito) return { to: "/parceiro", texto: "Ler e aceitar os termos" };
+  if (!c.curso.feito) return { to: "/parceiro/curso", texto: c.curso.feitos ? "Continuar o curso" : "Começar o curso" };
+  if (c.prova.libera_em) return { to: "/parceiro/curso", texto: "Rever as aulas" };
+  return { to: "/parceiro/curso?aula=prova", texto: "Fazer a prova" };
 }
 
 export function PassosSelect({ caminho, interno = false }: { caminho: Caminho; interno?: boolean }) {

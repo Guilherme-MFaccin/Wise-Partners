@@ -150,12 +150,14 @@ function carregarApiYT(): Promise<ApiYT> {
   const w = window as unknown as { YT?: ApiYT & { Player?: unknown }; onYouTubeIframeAPIReady?: () => void };
   if (w.YT?.Player) return Promise.resolve(w.YT as ApiYT);
   if (!apiYT) {
-    apiYT = new Promise((ok) => {
+    apiYT = new Promise((ok, falhou) => {
       const antes = w.onYouTubeIframeAPIReady;
       w.onYouTubeIframeAPIReady = () => { antes?.(); ok(w.YT as ApiYT); };
       const s = document.createElement("script");
       s.src = "https://www.youtube.com/iframe_api";
       s.async = true;
+      // Rede que bloqueia o YouTube: quem chamou mostra o caminho alternativo, e a próxima tentativa carrega de novo
+      s.onerror = () => { apiYT = null; s.remove(); falhou(new Error("YouTube indisponível")); };
       document.head.appendChild(s);
     });
   }
@@ -164,17 +166,37 @@ function carregarApiYT(): Promise<ApiYT> {
 
 // Capas próprias para vídeos do YouTube (17/12/2026): no formato do vídeo, sem a legenda que o quadro automático do YouTube traz.
 // Se o vídeo da página mudar, volta a capa do YouTube até ter uma capa nova aqui.
+export const CAPA_PAGINA_CLIENTE = "/landing/capa-video-cliente-2.webp";
 const CAPAS_YOUTUBE: Record<string, string> = {
   VuiajIahb24: "/landing/capa-video-parceiros.webp",
   TrZBSttntl0: "/landing/capa-video-parceiros.webp", // vídeo editado da página de parceiros (19/12/2026)
-  rxKzlgvb4Mc: "/landing/capa-video-cliente-2.webp", // vídeo da página do cliente do parceiro (19/12/2026)
+  rxKzlgvb4Mc: CAPA_PAGINA_CLIENTE, // vídeo da página do cliente do parceiro (19/12/2026)
+  // As seis aulas do curso Como vender a Wise Makers (26/12/2026), sem a legenda gravada no quadro
+  "8YAQWHJV1cE": "/curso/aula-1.webp", "MT-Wq17Lg5w": "/curso/aula-2.webp", qqyV8DsHSzw: "/curso/aula-3.webp",
+  "tGJSx8pM-LU": "/curso/aula-4.webp", "49q53qVDSzg": "/curso/aula-5.webp", y6vnQndLWlY: "/curso/aula-6.webp",
 };
 
-function VideoYoutube({ id, quadro }: { id: string; quadro: string }) {
+/** A capa pequena de um vídeo do YouTube, para as listas. */
+export function capaPequena(url: string | null | undefined): string | null {
+  const id = fonteVideo(url ?? null)?.youtube;
+  if (!id) return null;
+  const propria = CAPAS_YOUTUBE[id];
+  return propria?.startsWith("/curso/") ? propria.replace(".webp", "-mini.webp") : propria ?? `https://i.ytimg.com/vi/${id}/mqdefault.jpg`;
+}
+
+const LINK_CAPA = "inline-flex min-h-11 items-center rounded-full px-4 text-sm font-medium text-puro underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-puro";
+
+// `aula` (26/12/2026): no curso, com os controles do YouTube (avançar, tela cheia), porque a pessoa volta para rever um trecho.
+// No fim, avisa quem usa e mostra `fim` sobre a capa, no lugar de recomeçar.
+export function VideoYoutube({ id, quadro, aula, tocar, titulo, aoTerminar, fim }: {
+  id: string; quadro: string; aula?: boolean; tocar?: boolean; titulo?: string; aoTerminar?: () => void; fim?: ReactNode;
+}) {
   const caixa = useRef<HTMLDivElement>(null);
   const estadoAtual = useRef("capa");
   const player = useRef<PlayerYT | null>(null);
-  const [estado, setEstado] = useState<"capa" | "carregando" | "tocando" | "pausado">("capa");
+  const [estado, setEstado] = useState<"capa" | "carregando" | "tocando" | "pausado" | "fim" | "falhou">("capa");
+  const terminou = useRef(aoTerminar);
+  useEffect(() => { terminou.current = aoTerminar; });
   const [livre, setLivre] = useState(false); // se o navegador não deixar começar sozinho, libera o toque no próprio player
   const [capa, setCapa] = useState(CAPAS_YOUTUBE[id] ?? `https://i.ytimg.com/vi/${id}/maxresdefault.jpg`);
 
@@ -184,7 +206,8 @@ function VideoYoutube({ id, quadro }: { id: string; quadro: string }) {
   async function assistir() {
     if (player.current) { player.current.playVideo(); return; }
     setEstado("carregando");
-    const YT = await carregarApiYT();
+    let YT: ApiYT;
+    try { YT = await carregarApiYT(); } catch { setEstado("falhou"); return; }
     if (!caixa.current) return;
     // O YouTube troca este elemento por um iframe: ele é criado fora do React para não confundir a árvore
     const el = document.createElement("div");
@@ -194,13 +217,20 @@ function VideoYoutube({ id, quadro }: { id: string; quadro: string }) {
       videoId: id,
       width: "100%",
       height: "100%",
-      playerVars: { autoplay: 1, controls: 0, rel: 0, playsinline: 1, modestbranding: 1, iv_load_policy: 3, disablekb: 1, fs: 0, cc_load_policy: 0 },
+      playerVars: { autoplay: 1, controls: aula ? 1 : 0, rel: 0, playsinline: 1, modestbranding: 1, iv_load_policy: 3, disablekb: aula ? 0 : 1, fs: aula ? 1 : 0, cc_load_policy: 0 },
       events: {
         onReady: (e: { target: PlayerYT }) => { semLegenda(e.target); e.target.playVideo(); },
         onApiChange: (e: { target: PlayerYT }) => semLegenda(e.target),
         onStateChange: (e: { data: number; target: PlayerYT }) => {
           if (e.data === 1) { semLegenda(e.target); setEstado("tocando"); setLivre(false); }
           if (e.data === 2) setEstado("pausado");
+          if (e.data === 0 && aula) {
+            // Em tela cheia o aviso do fim ficaria escondido atrás do vídeo
+            if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+            setEstado("fim");
+            terminou.current?.();
+            return;
+          }
           if (e.data === 0) { e.target.seekTo(0, false); e.target.pauseVideo(); setEstado("capa"); }
         },
       },
@@ -208,17 +238,36 @@ function VideoYoutube({ id, quadro }: { id: string; quadro: string }) {
     window.setTimeout(() => { if (estadoAtual.current === "carregando") setLivre(true); }, 2500);
   }
 
-  const coberto = estado !== "tocando" && !livre;
+  // Quem tocou em "próxima aula" já escolheu assistir: o vídeo seguinte começa sem outro toque
+  const comecar = useRef(tocar);
+  useEffect(() => { if (comecar.current) { comecar.current = false; assistir(); } });
+
+  const coberto = aula ? (estado === "capa" || (estado === "carregando" && !livre)) : estado !== "tocando" && !livre;
+  const fundo = (
+    <img src={capa} alt="" width={1920} height={1080} onError={() => setCapa(`https://i.ytimg.com/vi/${id}/hqdefault.jpg`)} decoding="async" {...{ fetchpriority: "high" }}
+      className="absolute inset-0 h-full w-full object-cover" />
+  );
   return (
     <div className={`${quadro} relative overflow-hidden rounded-[14px] border border-white/10 bg-black`}>
       <div ref={caixa} className="absolute inset-0 [&_iframe]:h-full [&_iframe]:w-full" />
-      {estado === "tocando" && (
+      {estado === "tocando" && !aula && (
         <button type="button" onClick={() => player.current?.pauseVideo()} aria-label="Pausar o vídeo" className="absolute inset-0 cursor-pointer" />
       )}
-      {coberto && (
-        <button type="button" onClick={assistir} aria-label="Assistir ao vídeo" className="group absolute inset-0 cursor-pointer">
-          <img src={capa} alt="" width={1920} height={1080} onError={() => setCapa(`https://i.ytimg.com/vi/${id}/hqdefault.jpg`)} decoding="async" {...{ fetchpriority: "high" }}
-            className="absolute inset-0 h-full w-full object-cover" />
+      {(estado === "fim" || estado === "falhou") && (
+        <div className="absolute inset-0 grid place-items-center overflow-y-auto">
+          {fundo}
+          <span className="absolute inset-0 bg-neutro-1000/85" aria-hidden />
+          <div className="relative flex max-w-[34rem] flex-col items-center gap-3 p-4 text-center text-puro">
+            {estado === "fim" ? fim : <p className="text-[0.9375rem]">O vídeo não abriu por aqui.</p>}
+            {estado === "fim"
+              ? <button type="button" onClick={() => { player.current?.seekTo(0, true); player.current?.playVideo(); }} className={LINK_CAPA}>Ver de novo</button>
+              : <a href={`https://youtu.be/${id}`} target="_blank" rel="noopener noreferrer" className={LINK_CAPA}>Abrir no YouTube<span className="sr-only"> (abre em outra aba)</span></a>}
+          </div>
+        </div>
+      )}
+      {coberto && estado !== "falhou" && (
+        <button type="button" onClick={assistir} aria-label={titulo ? `Assistir: ${titulo}` : "Assistir ao vídeo"} className="group absolute inset-0 cursor-pointer">
+          {fundo}
           <span className="absolute inset-0 bg-black/10 transition-colors group-hover:bg-black/20" aria-hidden />
           <span className="absolute left-1/2 top-1/2 flex h-16 w-16 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-menta-500 text-primary-foreground shadow-lg transition-transform duration-150 ease-out group-hover:scale-105 motion-reduce:transition-none sm:h-20 sm:w-20" aria-hidden>
             {estado === "carregando" ? <span className="h-6 w-6 animate-spin rounded-full border-2 border-current border-t-transparent" /> : <Play className="ml-1 h-7 w-7 fill-current sm:h-8 sm:w-8" />}

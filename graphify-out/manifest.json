@@ -78,9 +78,9 @@
     "semantic_hash": "72b660096249b46464e1079002166845"
   },
   "src/App.tsx": {
-    "mtime": 1798052312.59359,
-    "seen": 1798053178.859124,
-    "ast_hash": "0c11c03fee10a263bd0287311f5646e6",
+    "mtime": 1798060829.2182076,
+    "seen": 1798061461.1144292,
+    "ast_hash": "b34f9a624326f44fce37db924e97db8b",
     "semantic_hash": ""
   },
   "src/components/base-ativa/CicloCard.tsx": {
@@ -330,9 +330,9 @@
     "semantic_hash": ""
   },
   "src/components/landing/Blocos.tsx": {
-    "mtime": 1798049108.60469,
-    "seen": 1798049214.1746864,
-    "ast_hash": "50240cac6de85ce934bf08134de3e366",
+    "mtime": 1798060701.8760574,
+    "seen": 1798061461.1146789,
+    "ast_hash": "f75bced143e08dfdd9f74bd28ea06a9f",
     "semantic_hash": ""
   },
   "src/components/landing/Comunidade.tsx": {
@@ -558,9 +558,9 @@
     "semantic_hash": "ec0cad76b74c27c942d44d5c55536d58"
   },
   "src/components/portal/EtapasOnboarding.tsx": {
-    "mtime": 1798052644.6607559,
-    "seen": 1798053178.8596303,
-    "ast_hash": "7f4e4e0c618ee4c10a251a9ec77f674a",
+    "mtime": 1798060829.2191377,
+    "seen": 1798061461.1147864,
+    "ast_hash": "0d4e4e36494560ffc2b763667dec4fd0",
     "semantic_hash": ""
   },
   "src/components/portal/dados.ts": {
@@ -570,9 +570,9 @@
     "semantic_hash": ""
   },
   "src/components/portal/dadosV2.ts": {
-    "mtime": 1798035354.633098,
-    "seen": 1798035978.6062593,
-    "ast_hash": "c9f4d27eee3f5edae11d3b2ceaf57b20",
+    "mtime": 1798060829.2195117,
+    "seen": 1798061461.1147897,
+    "ast_hash": "3b3d510d6b3493d3821f21bed66326a1",
     "semantic_hash": ""
   },
   "src/components/rfp/ConteudoPaginaRfp.tsx": {
@@ -804,9 +804,9 @@
     "semantic_hash": "9046bda74eabc21178bc0dbbab266841"
   },
   "src/index.css": {
-    "mtime": 1798054340.3097515,
-    "seen": 1798054920.2994285,
-    "ast_hash": "eb2474647c6dffacc4d30c82dd6ca382",
+    "mtime": 1798061245.6171572,
+    "seen": 1798061461.1148643,
+    "ast_hash": "69f55d0aa565b3177d3c629260580701",
     "semantic_hash": ""
   },
   "src/integrations/supabase/client.ts": {
@@ -864,9 +864,9 @@
     "semantic_hash": ""
   },
   "src/lib/navegacao.ts": {
-    "mtime": 1798052938.1461508,
-    "seen": 1798053178.8597293,
-    "ast_hash": "49f066ca3bc8c3e5d02b599c4f17229f",
+    "mtime": 1798060829.2214515,
+    "seen": 1798061461.1148958,
+    "ast_hash": "a241c6a0c7b32a2892013d063bd41a77",
     "semantic_hash": ""
   },
   "src/lib/paginas.ts": {
@@ -1019,12 +1019,6 @@
     "ast_hash": "eee56330793ac957eca1a8108351efb4",
     "semantic_hash": ""
   },
-  "src/pages/parceiro/Capacitacao.tsx": {
-    "mtime": 1798052938.1469545,
-    "seen": 1798053178.8597913,
-    "ast_hash": "710e26368e1b8c2d626c1c6ed0eb52aa",
-    "semantic_hash": ""
-  },
   "src/pages/parceiro/Comunicados.tsx": {
     "mtime": 1797964903.0387044,
     "seen": 1798035978.606562,
@@ -1032,9 +1026,9 @@
     "semantic_hash": "67758bb3e1e6d3625715b1bea0d6528e"
   },
   "src/pages/parceiro/ConhecerWise.tsx": {
-    "mtime": 1798035414.0721574,
-    "seen": 1798035978.6065645,
-    "ast_hash": "14005d5ee9ce2d29724cc4b9e59b209b",
+    "mtime": 1798060829.2209938,
+    "seen": 1798061461.11497,
+    "ast_hash": "25945e984b80f17ab1650f7fd9995acb",
     "semantic_hash": ""
   },
   "src/pages/parceiro/Ficha.tsx": {
@@ -1044,27 +1038,21 @@
     "semantic_hash": ""
   },
   "src/pages/parceiro/Indicar.tsx": {
-    "mtime": 1798054304.631702,
-    "seen": 1798054920.2995336,
-    "ast_hash": "3b3e094534193202bb28e66638e119c7",
+    "mtime": 1798061245.618472,
+    "seen": 1798061461.1149762,
+    "ast_hash": "f4717f1a527f4a7d19f70f21188ebc1b",
     "semantic_hash": ""
   },
   "src/pages/parceiro/Inicio.tsx": {
-    "mtime": 1798054541.298519,
-    "seen": 1798054920.2995346,
-    "ast_hash": "00ac8d2c793567f71f191d6f5d9923f4",
+    "mtime": 1798060701.8937604,
+    "seen": 1798061461.1149776,
+    "ast_hash": "da7f2a6d39491c15bc9dd259fc8e7021",
     "semantic_hash": ""
   },
   "src/pages/parceiro/Regras.tsx": {
-    "mtime": 1798052938.1519585,
-    "seen": 1798053178.8598099,
-    "ast_hash": "341fc54e5f23da5ca148229ee6a1ba23",
-    "semantic_hash": ""
-  },
-  "src/pages/parceiro/Trilha.tsx": {
-    "mtime": 1798054304.6195304,
-    "seen": 1798054920.2995427,
-    "ast_hash": "368cb4e21d1ed842e786ecca6ac1a078",
+    "mtime": 1798060829.2206454,
+    "seen": 1798061461.1149826,
+    "ast_hash": "7f32435ebd46b91c2ca6db11c381b957",
     "semantic_hash": ""
   },
   "src/pages/parceiro/catalogo/Catalogo.tsx": {
@@ -2958,9 +2946,9 @@
     "semantic_hash": ""
   },
   "src/lib/marca.ts": {
-    "mtime": 1797966108.7018874,
-    "seen": 1798035978.606429,
-    "ast_hash": "d62b79b705298f23a8142f488803d246",
+    "mtime": 1798060530.7672968,
+    "seen": 1798061461.114893,
+    "ast_hash": "4bb01be791ecba8988c3b11c17ce36f2",
     "semantic_hash": ""
   },
   "src/pages/app/hub/Conteudos.tsx": {
@@ -3516,15 +3504,9 @@
     "semantic_hash": ""
   },
   "src/components/portal/CaminhoSelect.tsx": {
-    "mtime": 1798052312.589315,
-    "seen": 1798053178.859627,
-    "ast_hash": "f1da30e3d57597944b2edc2fa517a21c",
-    "semantic_hash": ""
-  },
-  "src/components/portal/LinkAfiliado.tsx": {
-    "mtime": 1798052312.5897756,
-    "seen": 1798053178.859632,
-    "ast_hash": "90af2c24928aede667ead140f37bd535",
+    "mtime": 1798060829.2202535,
+    "seen": 1798061461.1147828,
+    "ast_hash": "eefe4f06f5eefbfadaa823bb8d189bcf",
     "semantic_hash": ""
   },
   "tests/db/select_caminho.test.ts": {
@@ -3563,12 +3545,6 @@
     "ast_hash": "1d25a37a9faf7fe37135e10969a3b752",
     "semantic_hash": ""
   },
-  "src/components/app-parceiro/ProximoPasso.tsx": {
-    "mtime": 1798052176.227228,
-    "seen": 1798053178.859131,
-    "ast_hash": "b16c04ba910eed7c0d19530ed8b3ab39",
-    "semantic_hash": ""
-  },
   "src/components/app-parceiro/dados.ts": {
     "mtime": 1798052446.4015026,
     "seen": 1798053178.8591328,
@@ -3579,12 +3555,6 @@
     "mtime": 1798052723.9714453,
     "seen": 1798053178.859134,
     "ast_hash": "4cef190bd2c2d1dde128849551f10884",
-    "semantic_hash": ""
-  },
-  "src/components/kit/Atalho.tsx": {
-    "mtime": 1798054544.7759793,
-    "seen": 1798054920.2991788,
-    "ast_hash": "8e39be037d2b99441fb7205ba3b7fdd2",
     "semantic_hash": ""
   },
   "src/components/kit/Dinheiro.tsx": {
@@ -3630,9 +3600,9 @@
     "semantic_hash": ""
   },
   "src/components/layout/AppParceiro.tsx": {
-    "mtime": 1798054488.6680627,
-    "seen": 1798054920.2992017,
-    "ast_hash": "2638396be11fc76ed762aab2f24fc505",
+    "mtime": 1798061245.6168432,
+    "seen": 1798061461.1146948,
+    "ast_hash": "57c4845f0c3c01a2ba12a5fcc1f50dc1",
     "semantic_hash": ""
   },
   "src/lib/whatsapp.ts": {
@@ -3642,27 +3612,21 @@
     "semantic_hash": ""
   },
   "src/pages/app/Vitrine.tsx": {
-    "mtime": 1798052644.6620038,
-    "seen": 1798053178.8597715,
-    "ast_hash": "61d38635c0863367064591fc91363afe",
+    "mtime": 1798060829.2236583,
+    "seen": 1798061461.1149435,
+    "ast_hash": "f8b732f20e75ae456d592d0ab0a21f20",
     "semantic_hash": ""
   },
   "src/pages/parceiro/Cliente.tsx": {
-    "mtime": 1798054304.6320796,
-    "seen": 1798054920.299524,
-    "ast_hash": "9884c8cf9f5e6d0575e76c735b0bc8fc",
+    "mtime": 1798060829.2198205,
+    "seen": 1798061461.1149657,
+    "ast_hash": "399dade35f88313d7185363b0c6d8c7b",
     "semantic_hash": ""
   },
   "src/pages/parceiro/Clientes.tsx": {
-    "mtime": 1798054304.6232128,
-    "seen": 1798054920.2995257,
-    "ast_hash": "37ff5f9245936999e68e08668ea9a784",
-    "semantic_hash": ""
-  },
-  "src/pages/parceiro/Ganhos.tsx": {
-    "mtime": 1798054541.2979305,
-    "seen": 1798054920.2995322,
-    "ast_hash": "b72aedaf5adf81328959a9c4f61fd0d0",
+    "mtime": 1798060829.2220745,
+    "seen": 1798061461.114967,
+    "ast_hash": "45b9fbd7e3562b9bcc2c50ec05390574",
     "semantic_hash": ""
   },
   "src/pages/parceiro/Marca.tsx": {
@@ -3672,15 +3636,9 @@
     "semantic_hash": ""
   },
   "src/pages/parceiro/Parceria.tsx": {
-    "mtime": 1798053002.1174753,
-    "seen": 1798053178.8598073,
-    "ast_hash": "80660a7a5752b9058672ace5dd1682e7",
-    "semantic_hash": ""
-  },
-  "src/pages/parceiro/RegistrarCliente.tsx": {
-    "mtime": 1798052938.1506612,
-    "seen": 1798053178.8598084,
-    "ast_hash": "056b657fe490a2d3eb35bfcc17e74242",
+    "mtime": 1798060829.2231882,
+    "seen": 1798061461.1149817,
+    "ast_hash": "1be6e4b518472762cbf86dc70f1156eb",
     "semantic_hash": ""
   },
   "supabase/migrations/20261223000092_select_termos_curso_prova.sql": {
@@ -3717,6 +3675,66 @@
     "mtime": 1798054304.6166384,
     "seen": 1798054920.299466,
     "ast_hash": "998d6959909191eb2dc19029522f45c6",
+    "semantic_hash": ""
+  },
+  "src/components/app-parceiro/PassarContato.tsx": {
+    "mtime": 1798061245.617668,
+    "seen": 1798061461.1144395,
+    "ast_hash": "542269e877b41af1664debb35177c86c",
+    "semantic_hash": ""
+  },
+  "src/components/app-parceiro/PreviaPagina.tsx": {
+    "mtime": 1798061355.6823192,
+    "seen": 1798061461.1144426,
+    "ast_hash": "e2bbed780619b693c818b8d050b16dfb",
+    "semantic_hash": ""
+  },
+  "src/components/app-parceiro/momento.ts": {
+    "mtime": 1798060701.8834999,
+    "seen": 1798061461.1144495,
+    "ast_hash": "105f3ed541cb208070112436d0770072",
+    "semantic_hash": ""
+  },
+  "src/components/curso/BlocoDaAula.tsx": {
+    "mtime": 1798060778.5467587,
+    "seen": 1798061461.1145437,
+    "ast_hash": "b218fdbeb8f943f530c7b4a304d458f3",
+    "semantic_hash": ""
+  },
+  "src/components/curso/Equipe.tsx": {
+    "mtime": 1798060701.8764913,
+    "seen": 1798061461.1145456,
+    "ast_hash": "c937af9bca7aea3695d9307d1b3d953b",
+    "semantic_hash": ""
+  },
+  "src/components/curso/MaterialAula.tsx": {
+    "mtime": 1798060701.876319,
+    "seen": 1798061461.1145473,
+    "ast_hash": "b68da3046623a6bf79df9160443f3455",
+    "semantic_hash": ""
+  },
+  "src/components/curso/Prova.tsx": {
+    "mtime": 1798061306.0562594,
+    "seen": 1798061461.1145487,
+    "ast_hash": "5047b25468288da42a445f0dde32d720",
+    "semantic_hash": ""
+  },
+  "src/components/kit/LinkCopiavel.tsx": {
+    "mtime": 1798060701.8854802,
+    "seen": 1798061461.1146748,
+    "ast_hash": "3a5f618cdda2c26e0176a855c2a9d436",
+    "semantic_hash": ""
+  },
+  "src/pages/parceiro/Curso.tsx": {
+    "mtime": 1798061245.606971,
+    "seen": 1798061461.1149738,
+    "ast_hash": "2760de8a2d77a69b998bc29723020cec",
+    "semantic_hash": ""
+  },
+  "tests/unit/menuParceiro.test.ts": {
+    "mtime": 1798061355.6848626,
+    "seen": 1798061461.1153173,
+    "ast_hash": "45cf00416234bd19255b3361324c21d9",
     "semantic_hash": ""
   },
   "package-lock.json": {

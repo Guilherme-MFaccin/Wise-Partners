@@ -56,7 +56,7 @@ const REGRAS: { titulo: string; itens: string[] }[] = [
     itens: [
       "Sem exclusividade e sem meta de indicação.",
       "Para sair, basta avisar com 30 dias, sem multa. Comissões já geradas continuam sendo pagas.",
-      "As condições completas estão nos termos de serviço, em Parceria.",
+      "As condições completas estão nos termos de serviço, em Empresa.",
     ],
   },
 ];

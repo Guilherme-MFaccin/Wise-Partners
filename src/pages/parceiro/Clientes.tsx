@@ -1,20 +1,24 @@
 import { useMemo, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, Navigate } from "react-router-dom";
 import { Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Cabecalho } from "@/components/comum/Cabecalho";
 import { ErroCarga } from "@/components/comum/Estados";
 import { AvatarEmpresa } from "@/components/catalogo/Componentes";
-import { Dinheiro } from "@/components/kit/Dinheiro";
+import { BotaoContato } from "@/components/app-parceiro/FalarComWise";
+import { useMeuParceiro } from "@/components/portal/dados";
+import { BotaoEsconderValores, Dinheiro } from "@/components/kit/Dinheiro";
+import { Dobra, Dobras } from "@/components/kit/Dobra";
 import { EsqueletoTela } from "@/components/kit/Esqueleto";
 import { GrupoLinhas, Linha } from "@/components/kit/Lista";
-import { useClientes, type Cliente } from "@/components/app-parceiro/dados";
+import { useClientes, useGanhos, type Cliente, type ItemGanho } from "@/components/app-parceiro/dados";
 import { COMISSAO, fraseDoCliente } from "@/components/app-parceiro/jornada";
+import { diaCurto } from "@/lib/formato";
 import { cn } from "@/lib/utils";
 
-// Clientes (25/12/2026): uma lista só. Quem a empresa indicou, quem a Wise apresentou e quem chegou pelo link, juntos;
-// a origem aparece no detalhe. Quem espera uma resposta do parceiro fica no topo.
+// Clientes: uma lista só. Quem a empresa indicou, quem a Wise apresentou e quem chegou pelo link, juntos; a origem aparece no
+// detalhe. Quem espera uma resposta do parceiro fica no topo. A comissão mora aqui e só aparece quando existe (26/12/2026).
 
 const SITUACOES = [
   { id: "andamento", rotulo: "Abertos", vazio: "Nenhum cliente em andamento" },
@@ -26,6 +30,7 @@ const semAcento = (t: string) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, 
 
 export default function Clientes() {
   const q = useClientes();
+  const { data: p } = useMeuParceiro();
   const [situacao, setSituacao] = useState<Cliente["situacao"]>("andamento");
   const [busca, setBusca] = useState("");
   const todos = useMemo(() => q.data?.clientes ?? [], [q.data]);
@@ -36,6 +41,9 @@ export default function Clientes() {
   const precisam = lista.filter((c) => c.precisa);
   const demais = lista.filter((c) => !c.precisa);
   const n = (s: string) => todos.filter((c) => c.situacao === s).length;
+
+  // O parceiro do programa sem cliente nenhum não vê uma tela vazia: vai para onde o primeiro cliente nasce
+  if (q.data && todos.length === 0 && p && p.tipo_parceria !== "cliente") return <Navigate to="/parceiro/indicar" replace />;
 
   return (
     <div className="mx-auto max-w-2xl lg:mx-0">
@@ -50,6 +58,7 @@ export default function Clientes() {
           </div>
         ) : (
           <div className="space-y-5">
+            <Comissoes />
             {todos.length > 8 && (
               <div className="relative">
                 <Search className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
@@ -90,5 +99,47 @@ function ItemCliente({ c }: { c: Cliente }) {
         <><span className="block font-semibold"><Dinheiro valor={c.comissao_valor} /></span>
           <span className="text-[0.8125rem] text-muted-foreground">{COMISSAO[c.comissao_estado].curto}</span></>
       ) : undefined} />
+  );
+}
+
+const PARCELA: Record<string, string> = { pontual: "projeto", continuo: "primeira mensalidade" };
+
+// O dinheiro, quando há: quanto falta cair, quanto já caiu e o extrato para quem quiser abrir
+function Comissoes() {
+  const q = useGanhos();
+  const { data: p } = useMeuParceiro();
+  if (q.error) return <ErroCarga erro={q.error} aoTentar={() => q.refetch()} />;
+  const d = q.data;
+  if (!d?.resumo.recebe_comissao || d.itens.length === 0) return null;
+  return (
+    <section id="comissoes" aria-labelledby="t-comissoes" className="scroll-mt-24 space-y-3">
+      <div className="rounded-[22px] border border-border bg-card p-5">
+        <div className="-mr-2 -mt-2 flex items-center justify-between gap-2">
+          <h2 id="t-comissoes" className="text-[0.9375rem] font-medium text-muted-foreground">Comissão a receber</h2>
+          <BotaoEsconderValores />
+        </div>
+        <p className="font-display text-[clamp(1.75rem,10vw,2.5rem)] font-bold leading-none tracking-[-0.03em]"><Dinheiro valor={d.resumo.a_receber} /></p>
+        {d.resumo.recebido > 0 && <p className="mt-2 text-sm text-muted-foreground"><Dinheiro valor={d.resumo.recebido} /> já caíram</p>}
+        {d.itens.some((i) => i.estado === "a_pagar") && (
+          <BotaoContato size="lg" className="mt-5 w-full" contato={d.contato} rotulo="Mandar a nota fiscal" texto={`Oi! Aqui é da ${p?.nome_fantasia ?? "empresa"}. Segue a nota fiscal da minha comissão.`} />
+        )}
+      </div>
+      <Dobras>
+        <Dobra titulo="Extrato">
+          <ul className="divide-y divide-border">{d.itens.map((i) => <ItemExtrato key={i.id} i={i} />)}</ul>
+          <p className="mt-3 border-t border-border pt-3">A comissão cai depois que o pagamento do cliente compensar e a sua nota fiscal chegar.</p>
+        </Dobra>
+      </Dobras>
+    </section>
+  );
+}
+
+function ItemExtrato({ i }: { i: ItemGanho }) {
+  const parte = i.parcela ? PARCELA[i.parcela] : undefined;
+  return (
+    <li className="flex items-start justify-between gap-4 py-3 text-[0.9375rem]">
+      <span className="min-w-0"><span className="block break-words font-medium text-foreground">{i.cliente}</span><span className="text-[0.8125rem]">{parte ? `${i.destino}, ${parte}` : i.destino}</span></span>
+      <span className="shrink-0 text-right"><Dinheiro valor={i.valor} className="block font-semibold text-foreground" /><span className="text-[0.8125rem]">{i.estado === "paga" ? diaCurto(i.em) : COMISSAO[i.estado].curto}</span></span>
+    </li>
   );
 }

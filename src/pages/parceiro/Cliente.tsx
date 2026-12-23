@@ -99,7 +99,7 @@ function Comissao({ c }: { c: ClienteDetalhe }) {
         <h2 id="t-comissao" className="text-[0.9375rem] font-medium text-muted-foreground">Sua comissão</h2>
         <p className="mt-1 text-2xl font-semibold tracking-[-0.02em]"><Dinheiro valor={c.comissao_valor} /></p>
         <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">{COMISSAO[c.comissao_estado].longo}</p>
-        <Link to="/parceiro/ganhos" className="mt-1 inline-flex min-h-11 items-center text-[0.9375rem] font-medium text-menta-400 underline-offset-4 hover:underline">Ver em Ganhos</Link>
+        <Link to="/parceiro/clientes#comissoes" className="mt-1 inline-flex min-h-11 items-center text-[0.9375rem] font-medium text-menta-400 underline-offset-4 hover:underline">Ver todas as comissões</Link>
       </section>
     );
   }

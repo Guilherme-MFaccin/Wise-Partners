@@ -181,6 +181,12 @@ export function cssIdentidade(m: Marca | null | undefined): string {
   return partes.join(" ");
 }
 
+/** Os mesmos tokens da página do link (sempre escura), para vestir só um pedaço da tela: a prévia da página em Indicar. */
+export function estiloDaMarca(m: Marca | null | undefined): Record<string, string> {
+  const dark = /\.dark\{([^}]*)\}/.exec(cssIdentidade(m))?.[1] ?? "";
+  return Object.fromEntries(dark.split(";").map((d) => d.split(":").map((x) => x.trim())).filter((d) => d.length === 2 && d[0].startsWith("--")));
+}
+
 /** Aplica a identidade do parceiro enquanto o componente está na tela e devolve o padrão da Wise ao sair. */
 export function useIdentidadeDaMarca(m: Marca | null | undefined) {
   const css = cssIdentidade(m);

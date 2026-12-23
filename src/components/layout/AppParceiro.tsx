@@ -1,26 +1,38 @@
-import { Link, Outlet, useLocation, useNavigate, useSearchParams } from "react-router-dom";
-import { ChevronLeft, LogOut, UserCircle } from "lucide-react";
+import { Link, Outlet, useLocation, useNavigate } from "react-router-dom";
+import { ChevronLeft, ClipboardList, FileText, LogOut, MessageCircleQuestion, UserCircle } from "lucide-react";
 import { PainelAvisos } from "@/components/comum/PainelAvisos";
 import { AvisoSenhaProvisoria } from "@/components/conta/AvisoSenhaProvisoria";
 import { AvatarEmpresa } from "@/components/catalogo/Componentes";
 import { BarraAbas, PularParaConteudo, useTrocaDeTela } from "@/components/layout/Navegacao";
 import { Logo } from "@/components/comum/Logo";
-import { useMeuParceiro } from "@/components/portal/dados";
+import { GrupoLinhas, Linha } from "@/components/kit/Lista";
+import { useMomento } from "@/components/app-parceiro/momento";
+import { useTemRfp } from "@/components/rfp/funil";
 import { useAuth } from "@/hooks/useAuth";
 import { useRolou } from "@/hooks/useRolou";
-import { SECOES_APP, SECOES_PARCEIRO, localizar, type SecaoApp } from "@/lib/navegacao";
+import { SECOES_PARCEIRO, localizar, type SecaoApp } from "@/lib/navegacao";
 import { cn } from "@/lib/utils";
 
-// Área do parceiro do programa (25/12/2026): cinco lugares, sempre à vista. No celular, uma barra embaixo, ao alcance do polegar;
-// no computador, o mesmo menu na lateral. Sem menu escondido e sem fileira de abas: as telas de dentro têm o botão Voltar.
+// Área do parceiro do programa. O menu traz só o que serve agora (26/12/2026, useMomento): no celular, uma barra embaixo, ao alcance
+// do polegar; no computador, o mesmo menu na lateral. As telas de dentro têm o botão Voltar.
 
 const FORMACAO = SECOES_PARCEIRO.filter((s) => s.id === "formacao");
+const NENHUMA: SecaoApp[] = [];
 
-export function useSecoesApp(): SecaoApp[] {
-  const { data: p } = useMeuParceiro();
-  // Instituição pública participa sem comissão
-  const semComissao = p?.tipo_parceria === "institucional" && p.natureza_juridica === "publica";
-  return semComissao ? SECOES_APP.filter((s) => s.id !== "ganhos") : SECOES_APP;
+// O que espera uma resposta do parceiro, em cima da primeira tela. Sem nada esperando, não aparece nada.
+function Pendencias({ momento }: { momento: ReturnType<typeof useMomento> }) {
+  const { data: rfp } = useTemRfp();
+  const esperam = momento.clientesQ.data?.clientes.filter((c) => c.precisa) ?? [];
+  const termos = !!momento.termosQ.data?.nova_versao;
+  if (!esperam.length && !termos && !rfp) return null;
+  return (
+    <GrupoLinhas className="relative z-[1] mb-6">
+      {esperam.length > 0 && <Linha icone={MessageCircleQuestion} titulo={esperam.length === 1 ? `${esperam[0].cliente} espera uma resposta sua` : `${esperam.length} clientes esperam uma resposta sua`}
+        to={esperam.length === 1 ? `/parceiro/clientes/${esperam[0].id}` : "/parceiro/clientes"} />}
+      {rfp && <Linha icone={ClipboardList} titulo="A sua empresa está num RFP" detalhe="Veja o que o cliente precisa" to="/parceiro/rfp" />}
+      {termos && <Linha icone={FileText} titulo="Os termos têm uma versão nova" detalhe="Leia e aceite quando puder" to="/parceiro/contrato" />}
+    </GrupoLinhas>
+  );
 }
 
 function ItemBarra({ s, ativa }: { s: SecaoApp; ativa: boolean }) {
@@ -30,7 +42,7 @@ function ItemBarra({ s, ativa }: { s: SecaoApp; ativa: boolean }) {
         className={cn("pressionavel flex min-h-14 flex-col items-center justify-end gap-1 rounded-[14px] pb-1.5 pt-1 text-[0.6875rem] font-medium leading-none baixa:min-h-11 baixa:flex-row baixa:justify-center baixa:gap-1.5 baixa:py-0 baixa:text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
           ativa ? "text-foreground" : "text-muted-foreground")}>
         <span className={cn("grid place-items-center rounded-full baixa:max-[479px]:hidden",
-          s.destaque ? "h-8 w-12 bg-primary text-primary-foreground baixa:h-7 baixa:w-9" : cn("h-8 w-12 baixa:h-7 baixa:w-7", ativa && "bg-foreground/10"))}>
+          "h-8 w-12 baixa:h-7 baixa:w-7", ativa && "bg-foreground/10")}>
           <s.icone className="size-5" strokeWidth={ativa ? 2.4 : 2} aria-hidden />
         </span>
         {s.rotulo}
@@ -42,19 +54,17 @@ function ItemBarra({ s, ativa }: { s: SecaoApp; ativa: boolean }) {
 export function AppParceiro() {
   const { perfil, sair } = useAuth();
   const navigate = useNavigate();
-  const { pathname } = useLocation();
-  const [busca] = useSearchParams();
-  const secoes = useSecoesApp();
+  const { pathname, search } = useLocation();
+  const momento = useMomento();
+  const secoes = momento.carregando ? NENHUMA : momento.secoes;
   const rolou = useRolou();
   const { conteudo, anuncio } = useTrocaDeTela(secoes);
   const atual = localizar(secoes, pathname);
   const secao = atual ? secoes[atual.secao] : undefined;
   // Tela de dentro (Regras, Termos, Comunidade...): volta para a tela do menu. As que ficam um nível abaixo já têm o próprio Voltar
   const dentro = !!secao && secao.abas[0].to !== pathname
-    && (secao.abas.some((a) => a.to === pathname) || pathname.startsWith("/parceiro/clientes/") || pathname === "/parceiro/indicar/registrar");
+    && (secao.abas.some((a) => a.to === pathname) || pathname.startsWith("/parceiro/clientes/"));
   const volta = dentro ? secao!.abas[0] : null;
-  // No registro em passos, voltar leva ao passo anterior
-  const passo = pathname === "/parceiro/indicar/registrar" ? Number(busca.get("passo")) || 1 : 1;
   const classeVoltar = "pressionavel -ml-2 inline-flex min-h-11 items-center gap-1 rounded-full pl-1 pr-3 text-[0.9375rem] font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
 
   return (
@@ -62,7 +72,7 @@ export function AppParceiro() {
       <PularParaConteudo anuncio={anuncio} />
 
       <aside className="material-lateral borda-material sticky top-0 hidden h-dvh flex-col border-r p-4 lg:flex print:!hidden">
-        <Link to="/parceiro" aria-label="Wise Partners, Início" className="mb-6 block w-fit rounded-[8px] px-2 pt-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"><Logo /></Link>
+        <Link to="/parceiro" aria-label="Wise Partners, primeira tela" className="mb-6 block w-fit rounded-[8px] px-2 pt-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"><Logo /></Link>
         <nav aria-label="Principal" className="min-h-0 flex-1 overflow-y-auto">
           <ul className="space-y-1">
             {secoes.map((s) => {
@@ -96,11 +106,9 @@ export function AppParceiro() {
       </aside>
 
       <div className="min-w-0">
-        <header className={cn("material-barra sticky top-0 z-30 border-b pb-2 pt-[calc(0.5rem+env(safe-area-inset-top,0px))] transition-colors duration-200 baixa:static baixa:pb-0 baixa:pt-[env(safe-area-inset-top,0px)] print:hidden", rolou ? "borda-material" : "border-transparent")}>
+        <header className={cn("sticky top-0 z-30 border-b pb-2 pt-[calc(0.5rem+env(safe-area-inset-top,0px))] transition-colors duration-200 baixa:static baixa:pb-0 baixa:pt-[env(safe-area-inset-top,0px)] print:hidden", rolou ? "material-barra borda-material" : "border-transparent")}>
           <div className="lados-seguros mx-auto flex w-full max-w-5xl items-center justify-between gap-2">
-          {volta && passo > 1 ? (
-            <button type="button" onClick={() => navigate(-1)} className={classeVoltar}><ChevronLeft className="size-5" aria-hidden /> Voltar</button>
-          ) : volta ? (
+          {volta ? (
             <Link to={volta.to} className={classeVoltar}>
               <ChevronLeft className="size-5" aria-hidden /> {volta.rotulo}
             </Link>
@@ -112,6 +120,7 @@ export function AppParceiro() {
         <main id="conteudo" ref={conteudo} tabIndex={-1} className="lados-seguros mx-auto w-full max-w-5xl pb-[calc(var(--barra-app)+2rem)] pt-3 outline-none lg:pb-12 print:pb-0">
           {/* Aulas, Método e Ferramentas são três visões do mesmo lugar: as únicas abas que ficaram */}
           <div className="print:hidden"><BarraAbas secoes={FORMACAO} /></div>
+          {pathname === momento.inicio && !search && !momento.carregando && <Pendencias momento={momento} />}
           <Outlet />
         </main>
       </div>

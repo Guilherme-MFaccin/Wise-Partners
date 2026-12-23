@@ -19,11 +19,11 @@ export type Etapa = { ordem: number; chave: string; titulo: string; quem: "parce
 
 const ACAO_PARCEIRO: Record<string, { to: string; texto: string }> = {
   termos: { to: "/parceiro/contrato", texto: "Ler e aceitar os termos" },
-  minicurso: { to: "/parceiro/capacitacao/como_vender", texto: "Fazer o curso" },
-  prova: { to: "/parceiro/capacitacao/como_vender#prova", texto: "Fazer a prova" },
+  minicurso: { to: "/parceiro/curso", texto: "Fazer o curso" },
+  prova: { to: "/parceiro/curso?aula=prova", texto: "Fazer a prova" },
   link_enviado: { to: "/parceiro/indicar", texto: "Copiar o seu link" },
-  primeiro_cliente: { to: "/parceiro/indicar", texto: "Ver quem entrou pelo link" },
-  primeiro_diagnostico: { to: "/parceiro/indicar", texto: "Ver quem entrou pelo link" },
+  primeiro_cliente: { to: "/parceiro/clientes", texto: "Ver quem entrou pelo link" },
+  primeiro_diagnostico: { to: "/parceiro/clientes", texto: "Ver quem entrou pelo link" },
 };
 
 export function useEtapasOnboarding(parceiroId: string | null | undefined) {

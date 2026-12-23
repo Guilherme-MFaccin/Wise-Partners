@@ -1,5 +1,5 @@
 import {
-  Award, BarChart3, Building2, ClipboardCheck, ClipboardList, GraduationCap, Store, Handshake, Home, ListChecks, MessageCircle, Send, Settings2, Target, UserPlus, Users, Wallet, type LucideIcon } from "lucide-react";
+  Award, BarChart3, Building2, ClipboardCheck, ClipboardList, FileText, GraduationCap, Store, Handshake, Home, ListChecks, MessageCircle, Send, Settings2, Target, UserPlus, Users, type LucideIcon } from "lucide-react";
 
 // Arquitetura do portal (v4, 28/11/2026, formulário de simplificação): menos seções, poucas abas, só o que se usa toda semana.
 // O menu lateral mostra as seções; a barra de abas no topo da página mostra as abas da seção atual.
@@ -183,10 +183,9 @@ export const SECOES_PARCEIRO: SecaoParceiro[] = [
     ],
   },
   {
-    id: "parceria", rotulo: "Minha parceria", icone: Award, descricao: "Termos de serviço, capacitação e as regras do programa",
+    id: "parceria", rotulo: "Minha parceria", icone: Award, descricao: "Termos de serviço e as regras do programa",
     abas: [
       { to: "/parceiro/contrato", rotulo: "Termos de serviço" },
-      { to: "/parceiro/capacitacao", rotulo: "Capacitação", prefixos: ["/parceiro/capacitacao/"] },
       { to: "/parceiro/regras", rotulo: "Regras" },
     ],
   },
@@ -217,29 +216,29 @@ export function localizar<T extends Aba>(secoes: { abas: T[] }[], caminho: strin
 }
 
 
-// 25/12/2026: a área do parceiro do programa virou um aplicativo de cinco lugares, com barra embaixo no celular e o mesmo menu
-// curto no computador. Tudo o que não é do dia a dia fica dentro de Parceria. A empresa cliente e a empresa do link seguem com
-// SECOES_PARCEIRO. A primeira aba de cada seção é a tela do menu; as outras são telas de dentro, com o botão Voltar.
-export type SecaoApp = SecaoNav & { destaque?: boolean };
-export const SECOES_APP: SecaoApp[] = [
-  { id: "inicio", rotulo: "Início", icone: Home, descricao: "Quanto há para receber e o que fazer agora", abas: [
-    { to: "/parceiro", rotulo: "Início", exato: true }, { to: "/parceiro/notificacoes", rotulo: "Avisos" }, { to: "/parceiro/comunicados", rotulo: "Comunicados" },
-  ] },
-  { id: "clientes", rotulo: "Clientes", icone: Users, descricao: "Em que pé está cada cliente", abas: [{ to: "/parceiro/clientes", rotulo: "Clientes" }] },
-  {
-    id: "indicar", rotulo: "Indicar", icone: Send, descricao: "Mandar o link ou registrar um cliente", destaque: true,
-    abas: [{ to: "/parceiro/indicar", rotulo: "Indicar" }],
-  },
-  { id: "ganhos", rotulo: "Ganhos", icone: Wallet, descricao: "O que já caiu e o que vai cair", abas: [{ to: "/parceiro/ganhos", rotulo: "Ganhos" }] },
-  {
-    id: "parceria", rotulo: "Parceria", icone: Award, descricao: "Nível, curso, a sua empresa e as regras",
+// Área do parceiro do programa (26/12/2026): o menu acompanha o momento da empresa. A maior parte dos parceiros passa semanas sem
+// cliente e sem comissão, então nenhuma tela existe só para mostrar zero. Quem ainda não tem o link vê o Curso primeiro; quem já
+// tem vê Indicar primeiro; Clientes só entra com o primeiro cliente e traz a comissão junto. A empresa cliente e a empresa do link
+// seguem com SECOES_PARCEIRO. A primeira aba de cada seção é a tela do menu; as outras são telas de dentro, com o botão Voltar.
+export type SecaoApp = SecaoNav;
+type ChaveApp = "termos" | "curso" | "indicar" | "clientes" | "empresa";
+const APP: Record<ChaveApp, SecaoApp> = {
+  termos: { id: "termos", rotulo: "Termos", icone: FileText, descricao: "Ler e aceitar os termos de serviço", abas: [{ to: "/parceiro", rotulo: "Termos", exato: true }] },
+  curso: {
+    id: "curso", rotulo: "Curso", icone: GraduationCap, descricao: "As aulas em vídeo, a prova e o certificado",
     abas: [
-      { to: "/parceiro/parceria", rotulo: "Parceria" },
-      { to: "/parceiro/capacitacao", rotulo: "Curso" },
+      { to: "/parceiro/curso", rotulo: "Curso", prefixos: ["/parceiro/curso/"] },
       { to: "/parceiro/formacao", rotulo: "Aulas e ferramentas" },
       { to: "/parceiro/ferramentas", rotulo: "Ferramentas" },
-      { to: "/parceiro/wise-makers", rotulo: "O que a Wise faz" },
-      { to: "/parceiro/ficha", rotulo: "Minha página" },
+    ],
+  },
+  indicar: { id: "indicar", rotulo: "Indicar", icone: Send, descricao: "O link, a página da empresa e o formulário", abas: [{ to: "/parceiro/indicar", rotulo: "Indicar" }] },
+  clientes: { id: "clientes", rotulo: "Clientes", icone: Users, descricao: "Em que pé está cada cliente e a comissão", abas: [{ to: "/parceiro/clientes", rotulo: "Clientes" }] },
+  empresa: {
+    id: "empresa", rotulo: "Empresa", icone: Building2, descricao: "Nível, marca, Comunidade e conta",
+    abas: [
+      { to: "/parceiro/parceria", rotulo: "Empresa" },
+      { to: "/parceiro/ficha", rotulo: "Página na Comunidade" },
       { to: "/parceiro/marca", rotulo: "Logo e cores" },
       { to: "/parceiro/catalogo", rotulo: "Comunidade" },
       { to: "/parceiro/pedidos", rotulo: "Pedidos" },
@@ -249,4 +248,15 @@ export const SECOES_APP: SecaoApp[] = [
       { to: "/parceiro/conta", rotulo: "Minha conta" },
     ],
   },
-];
+};
+// Abertas pelo sino, de qualquer lugar: voltam para a primeira tela do menu
+const DO_SINO: Aba[] = [{ to: "/parceiro/notificacoes", rotulo: "Avisos" }, { to: "/parceiro/comunicados", rotulo: "Comunicados" }];
+
+export type MomentoParceiro = { faltaAceite: boolean; temLink: boolean; temClientes: boolean };
+export function secoesDoApp({ faltaAceite, temLink, temClientes }: MomentoParceiro): SecaoApp[] {
+  const clientes: ChaveApp[] = temClientes ? ["clientes"] : [];
+  const chaves: ChaveApp[] = faltaAceite ? ["termos", "curso", ...clientes, "empresa"]
+    : temLink ? ["indicar", ...clientes, "curso", "empresa"]
+    : ["curso", "indicar", ...clientes, "empresa"];
+  return chaves.map((c, i) => (i === 0 ? { ...APP[c], abas: [...APP[c].abas, ...DO_SINO] } : APP[c]));
+}
