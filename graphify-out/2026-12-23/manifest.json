@@ -564,9 +564,9 @@
     "semantic_hash": "d85d22cad73361afff33cd0a6b578a80"
   },
   "src/components/portal/EtapasOnboarding.tsx": {
-    "mtime": 1798050609.046244,
-    "seen": 1798050913.040359,
-    "ast_hash": "56b35654a3c6d6acab69c15571122771",
+    "mtime": 1798051176.6173048,
+    "seen": 1798051209.961853,
+    "ast_hash": "c921f0587645708c8dcfb633f7700f52",
     "semantic_hash": ""
   },
   "src/components/portal/NovaIndicacaoDialog.tsx": {
@@ -816,9 +816,9 @@
     "semantic_hash": "9046bda74eabc21178bc0dbbab266841"
   },
   "src/index.css": {
-    "mtime": 1797966108.6999383,
-    "seen": 1798035978.6063802,
-    "ast_hash": "8287e6f44a93a6b3a81f7731c7459630",
+    "mtime": 1798050960.035199,
+    "seen": 1798051209.962983,
+    "ast_hash": "85157627278c98d2b35933c697bf80d0",
     "semantic_hash": ""
   },
   "src/integrations/supabase/client.ts": {

@@ -26,7 +26,7 @@ begin
   v_empresa := coalesce(v_empresa, 'Wise Makers');
 
   case new.etapa
-    when 'em_contato' then v_titulo := 'Já falamos com o seu cliente'; v_texto := format('A %s começou a conversar com %s.', v_empresa, v_cliente);
+    -- 'em_contato' não avisa: é onde todo lead da Wise nasce (agendar o diagnóstico), e não prova que alguém já falou com o cliente
     when 'reuniao' then
       v_titulo := 'Reunião com o seu cliente';
       v_texto := case when new.data_reuniao is not null then format('%s tem reunião com a %s em %s.', v_cliente, v_empresa, to_char(new.data_reuniao, 'DD/MM/YYYY'))
@@ -35,12 +35,12 @@ begin
     when 'plano' then v_titulo := 'Plano de ação em preparação'; v_texto := format('A %s está montando o plano de ação de %s.', v_empresa, v_cliente);
     when 'proposta' then v_titulo := 'Proposta na mesa'; v_texto := format('%s está avaliando a proposta da %s.', v_cliente, v_empresa);
     when 'negociacao' then v_titulo := 'Em negociação'; v_texto := format('%s e a %s estão acertando os detalhes.', v_cliente, v_empresa);
-    when 'fechada' then v_titulo := 'Negócio fechado'; v_texto := format('%s fechou com a %s. Acompanhe a sua comissão em Minhas indicações.', v_cliente, v_empresa);
+    when 'fechada' then v_titulo := 'Negócio fechado'; v_texto := format('%s fechou com a %s. Acompanhe a sua comissão em Ganhos.', v_cliente, v_empresa);
     when 'nutricao' then v_titulo := 'Conversa em pausa'; v_texto := format('%s pediu para retomar mais para a frente. A %s volta a falar com a empresa.', v_cliente, v_empresa);
     when 'perdida' then v_titulo := 'Indicação encerrada'; v_texto := format('Desta vez %s não seguiu com a %s.', v_cliente, v_empresa);
     else return null;
   end case;
-  perform public.notificar_parceiro(new.parceiro_id, 'indicacao_andamento', v_titulo, v_texto, '/parceiro/indicacoes',
+  perform public.notificar_parceiro(new.parceiro_id, 'indicacao_andamento', v_titulo, v_texto, '/parceiro/clientes/' || new.id,
     jsonb_build_object('indicacao_id', new.id, 'etapa', new.etapa));
   return null;
 end $$;
@@ -68,7 +68,7 @@ begin
     case new.estado
       when 'a_pagar' then format('A sua comissão%s pela indicação de %s foi liberada. Envie a nota fiscal (ou a fatura, fora do Brasil) para receber.', v_valor, coalesce(v_cliente, 'um cliente'))
       else format('A sua comissão%s pela indicação de %s foi paga.', v_valor, coalesce(v_cliente, 'um cliente')) end,
-    '/parceiro/indicacoes', jsonb_build_object('comissao_id', new.id, 'estado', new.estado));
+    '/parceiro/ganhos', jsonb_build_object('comissao_id', new.id, 'estado', new.estado));
   return null;
 end $$;
 

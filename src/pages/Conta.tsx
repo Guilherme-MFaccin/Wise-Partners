@@ -94,7 +94,7 @@ export default function Conta() {
     setDesativados((atual) => (receber ? atual.filter((t) => t !== tipo) : [...new Set([...atual, tipo])]));
 
   return (
-    <div className="mx-auto max-w-3xl">
+    <div className="mx-auto max-w-3xl lg:mx-0">
       <Cabecalho titulo="Minha conta" descricao={`${PAPEIS[perfil.papel]}${perfil.is_diretor ? " · Diretor" : ""}`} />
 
       <form

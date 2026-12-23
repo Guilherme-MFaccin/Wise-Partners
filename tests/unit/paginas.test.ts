@@ -76,6 +76,6 @@ describe("navegação da área logada", () => {
     const rotulos = SECOES_PARCEIRO.map((s) => s.rotulo);
     expect(rotulos).not.toContain("Diagnóstico");
     const indicar = SECOES_PARCEIRO.flatMap((s) => s.abas).filter((a) => a.indicar).map((a) => a.to);
-    expect(indicar).toEqual(["/parceiro/indicar", "/parceiro/indicacoes"]);
+    expect(indicar).toEqual(["/parceiro/indicar", "/parceiro/clientes"]);
   });
 });

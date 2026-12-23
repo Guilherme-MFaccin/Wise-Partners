@@ -1,6 +1,5 @@
 import {
-  Award, BarChart3, Building2, ClipboardCheck, ClipboardList, GraduationCap, Store, Handshake, Home, ListChecks, MessageCircle, Send, Settings2, Target, UserPlus, Users, type LucideIcon,
-} from "lucide-react";
+  Award, BarChart3, Building2, ClipboardCheck, ClipboardList, GraduationCap, Store, Handshake, Home, ListChecks, MessageCircle, Send, Settings2, Target, UserPlus, Users, Wallet, type LucideIcon } from "lucide-react";
 
 // Arquitetura do portal (v4, 28/11/2026, formulário de simplificação): menos seções, poucas abas, só o que se usa toda semana.
 // O menu lateral mostra as seções; a barra de abas no topo da página mostra as abas da seção atual.
@@ -170,7 +169,7 @@ export const SECOES_PARCEIRO: SecaoParceiro[] = [
     id: "oportunidades", rotulo: "Indicar", icone: Send, descricao: "Indicar a Wise Makers e acompanhar quem você indicou",
     abas: [
       { to: "/parceiro/indicar", rotulo: "Indicar", membro: true, indicar: true },
-      { to: "/parceiro/indicacoes", rotulo: "Minhas indicações", membro: true, indicar: true },
+      { to: "/parceiro/clientes", rotulo: "Meus clientes", membro: true, indicar: true },
       { to: "/parceiro/wise-makers", rotulo: "O que a Wise faz", membro: true },
     ],
   },
@@ -217,3 +216,37 @@ export function localizar<T extends Aba>(secoes: { abas: T[] }[], caminho: strin
   return melhor as { secao: number; aba: T; peso: number } | null;
 }
 
+
+// 25/12/2026: a área do parceiro do programa virou um aplicativo de cinco lugares, com barra embaixo no celular e o mesmo menu
+// curto no computador. Tudo o que não é do dia a dia fica dentro de Parceria. A empresa cliente e a empresa do link seguem com
+// SECOES_PARCEIRO. A primeira aba de cada seção é a tela do menu; as outras são telas de dentro, com o botão Voltar.
+export type SecaoApp = SecaoNav & { destaque?: boolean };
+export const SECOES_APP: SecaoApp[] = [
+  { id: "inicio", rotulo: "Início", icone: Home, descricao: "Quanto há para receber e o que fazer agora", abas: [
+    { to: "/parceiro", rotulo: "Início", exato: true }, { to: "/parceiro/notificacoes", rotulo: "Avisos" }, { to: "/parceiro/comunicados", rotulo: "Comunicados" },
+  ] },
+  { id: "clientes", rotulo: "Clientes", icone: Users, descricao: "Em que pé está cada cliente", abas: [{ to: "/parceiro/clientes", rotulo: "Clientes" }] },
+  {
+    id: "indicar", rotulo: "Indicar", icone: Send, descricao: "Mandar o link ou registrar um cliente", destaque: true,
+    abas: [{ to: "/parceiro/indicar", rotulo: "Indicar" }],
+  },
+  { id: "ganhos", rotulo: "Ganhos", icone: Wallet, descricao: "O que já caiu e o que vai cair", abas: [{ to: "/parceiro/ganhos", rotulo: "Ganhos" }] },
+  {
+    id: "parceria", rotulo: "Parceria", icone: Award, descricao: "Nível, curso, a sua empresa e as regras",
+    abas: [
+      { to: "/parceiro/parceria", rotulo: "Parceria" },
+      { to: "/parceiro/capacitacao", rotulo: "Curso" },
+      { to: "/parceiro/formacao", rotulo: "Aulas e ferramentas" },
+      { to: "/parceiro/ferramentas", rotulo: "Ferramentas" },
+      { to: "/parceiro/wise-makers", rotulo: "O que a Wise faz" },
+      { to: "/parceiro/ficha", rotulo: "Minha página" },
+      { to: "/parceiro/marca", rotulo: "Logo e cores" },
+      { to: "/parceiro/catalogo", rotulo: "Comunidade" },
+      { to: "/parceiro/pedidos", rotulo: "Pedidos" },
+      { to: "/parceiro/rfp", rotulo: "RFP" },
+      { to: "/parceiro/regras", rotulo: "Nível e regras" },
+      { to: "/parceiro/contrato", rotulo: "Termos de serviço" },
+      { to: "/parceiro/conta", rotulo: "Minha conta" },
+    ],
+  },
+];

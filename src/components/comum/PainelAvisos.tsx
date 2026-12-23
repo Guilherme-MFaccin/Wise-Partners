@@ -13,11 +13,11 @@ export function PainelAvisos({ comunicados }: { comunicados?: string }) {
   return (
     <Sheet open={aberto} onOpenChange={setAberto}>
       <SheetTrigger asChild>
-        <button type="button" className="pressionavel relative rounded-full p-2 hover:bg-white/[0.06]"
+        <button type="button" className="pressionavel relative grid size-11 place-items-center rounded-full hover:bg-white/[0.06]"
           aria-label={n > 0 ? `Avisos: ${n} não lidos` : "Avisos"}>
           <Bell className="h-5 w-5" />
           {n > 0 && (
-            <span className="absolute -right-0.5 -top-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-menta-500 px-1 text-[11px] font-bold text-primary-foreground">
+            <span className="absolute right-0 top-0.5 flex h-[1.125rem] min-w-[1.125rem] items-center justify-center rounded-full bg-menta-500 px-1 text-[11px] font-bold text-primary-foreground">
               {n > 99 ? "99+" : n}
             </span>
           )}

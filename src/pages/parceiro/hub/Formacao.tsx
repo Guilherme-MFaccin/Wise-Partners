@@ -7,6 +7,8 @@ import { ErroCarga, Vazio } from "@/components/comum/Estados";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { AulasParceiro } from "@/components/app-parceiro/Aulas";
+import { useAcessoHub } from "@/components/catalogo/dados";
 import { useRotasHub } from "@/lib/hub/rotas";
 import { cn } from "@/lib/utils";
 import {
@@ -24,6 +26,14 @@ function normalizar(t: string) {
 // Biblioteca da Formação (antigo Wise Hub): continuar de onde parou, trilhas (só para o time da Wise) e o catálogo com busca e filtros.
 // A mesma tela serve à empresa (/parceiro/formacao) e ao time da Wise (/app/formacao/aulas).
 export default function Formacao() {
+  const r = useRotasHub();
+  const { data: acesso } = useAcessoHub();
+  // O parceiro do programa vê a versão curta, uma lista só
+  if (!r.interno && acesso?.parceiroPrograma && !acesso.cliente_hub) return <AulasParceiro />;
+  return <Biblioteca />;
+}
+
+function Biblioteca() {
   const r = useRotasHub();
   const conteudosQ = useConteudos();
   const trilhasQ = useTrilhas();

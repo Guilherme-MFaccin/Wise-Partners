@@ -17,20 +17,20 @@ export default function Pedidos() {
   const recebidos = usePedidos({ ofertanteId: pid });
   const feitos = usePedidos({ solicitanteId: pid });
   return (
-    <div className="space-y-8">
-      <Cabecalho titulo="Pedidos do catálogo" descricao="Quem pediu as suas condições e quais condições a sua empresa pediu?" />
+    <div className="mx-auto max-w-2xl space-y-8 lg:mx-0">
+      <Cabecalho titulo="Pedidos" descricao="Quem quer falar com a sua empresa?" />
       {acesso.data?.ofertar && (
         <section aria-labelledby="recebidos">
           <h2 id="recebidos" className="mb-3 font-semibold">Recebidos</h2>
           {recebidos.isLoading ? <Carregando /> : recebidos.error ? <ErroCarga erro={recebidos.error} /> : (recebidos.data ?? []).length === 0
-            ? <Vazio titulo="Nenhum pedido recebido">Quando alguém pedir uma condição sua, o contato aparece aqui e você recebe um aviso.</Vazio>
+            ? <Vazio titulo="Nenhum pedido recebido">Quando alguém pedir uma oferta sua, o contato aparece aqui e você recebe um aviso.</Vazio>
             : <ul className="space-y-3">{recebidos.data!.map((p) => <Recebido key={p.id} p={p} />)}</ul>}
         </section>
       )}
       <section aria-labelledby="feitos">
         <h2 id="feitos" className="mb-3 font-semibold">Feitos pela sua empresa</h2>
         {feitos.isLoading ? <Carregando /> : feitos.error ? <ErroCarga erro={feitos.error} /> : (feitos.data ?? []).length === 0
-          ? <Vazio titulo="Nenhum pedido feito">Peça uma condição no catálogo e o protocolo aparece aqui.</Vazio>
+          ? <Vazio titulo="Nenhum pedido feito">Peça uma oferta na Comunidade e o protocolo aparece aqui.</Vazio>
           : (
             <ul className="divide-y divide-white/10 rounded-[14px] border border-white/10 bg-card">
               {feitos.data!.map((p) => (
@@ -79,7 +79,7 @@ function Recebido({ p }: { p: Pedido }) {
             {contato.telefone && !fone && <span className="inline-flex items-center gap-1 text-sm"><Phone className="h-4 w-4" />{contato.telefone}</span>}
           </>
         ) : <span className="text-sm text-neutro-300">Contato indisponível.</span>}
-        <span className="ml-auto flex gap-2">
+        <span className="flex gap-2 sm:ml-auto">
           <Button size="sm" variant={p.resultado === "fechado" ? "default" : "outline"} disabled={marcar.isPending} onClick={() => marcar.mutate({ id: p.id, resultado: p.resultado === "fechado" ? "enviado" : "fechado" })}>Fechou negócio</Button>
           <Button size="sm" variant={p.resultado === "nao_avancou" ? "default" : "ghost"} disabled={marcar.isPending} onClick={() => marcar.mutate({ id: p.id, resultado: p.resultado === "nao_avancou" ? "enviado" : "nao_avancou" })}>Não avançou</Button>
         </span>

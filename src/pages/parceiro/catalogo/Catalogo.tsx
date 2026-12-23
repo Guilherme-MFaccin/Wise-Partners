@@ -116,30 +116,32 @@ function CartaoParceiro({ p, base, mapa }: { p: ParceiroComunidade; base: string
   return (
     <li className="flex min-w-0">
       <Link to={`${base}/${p.parceiro_id}`}
-        className="pressionavel group flex w-full min-w-0 flex-col overflow-hidden rounded-[18px] border border-white/10 bg-card transition-colors hover:border-menta-500/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-        <CapaEmpresa caminho={p.banner_caminho} area={p.categoria ? infoCategoria(mapa, p.categoria).area : null} className="h-24 shrink-0" />
-        <div className="flex flex-1 flex-col px-5 pb-5">
-          <div className="-mt-7 flex items-end justify-between gap-3">
+        className="pressionavel group flex w-full min-w-0 flex-row items-center gap-3 overflow-hidden rounded-[18px] border border-white/10 bg-card p-4 transition-colors hover:border-menta-500/40 md:flex-col md:items-stretch md:gap-0 md:p-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+        <CapaEmpresa caminho={p.banner_caminho} area={p.categoria ? infoCategoria(mapa, p.categoria).area : null} className="hidden h-24 shrink-0 md:block" />
+        {/* No celular a empresa é uma linha: logo, nome e o que faz. O cartão completo fica do tablet para cima */}
+        <AvatarEmpresa nome={p.nome} caminho={p.logo_caminho} tamanho="md" className="md:hidden" />
+        <div className="flex min-w-0 flex-1 flex-col md:px-5 md:pb-5">
+          <div className="-mt-7 hidden items-end justify-between gap-3 md:flex">
             <AvatarEmpresa nome={p.nome} caminho={p.logo_caminho} tamanho="lg" className="relative shadow-sm ring-[3px] ring-card" />
             <SeloNivelComunidade nivel={p.nivel} tipo={p.tipo} />
           </div>
-          {p.categoria && <p className="mt-4 text-[11px] font-semibold uppercase tracking-[0.08em] text-muted-foreground">{infoCategoria(mapa, p.categoria).curto}</p>}
-          <h3 className="mt-1 break-words text-[1.1875rem] font-semibold leading-snug tracking-[-0.014em]">{p.nome}</h3>
-          {p.chamada && p.chamada !== p.categoria && <p className="mt-0.5 line-clamp-2 text-sm text-muted-foreground">{p.chamada}</p>}
+          {p.categoria && <p className="order-2 mt-0.5 text-[0.8125rem] text-muted-foreground md:order-none md:mt-4">{infoCategoria(mapa, p.categoria).curto}</p>}
+          <h3 className="break-words text-base md:mt-1 md:text-[1.1875rem] font-semibold leading-snug tracking-[-0.014em]">{p.nome}</h3>
+          {p.chamada && p.chamada !== p.categoria && <p className="mt-0.5 hidden text-sm text-muted-foreground md:line-clamp-2">{p.chamada}</p>}
           {(p.cliente_grupo || p.ofertas > 0 || p.propria) && (
-            <div className="mt-2 flex flex-wrap gap-1.5">
+            <div className="order-3 mt-2 flex flex-wrap gap-1.5 md:order-none">
               {p.propria && <Pilula tom="info">Sua empresa</Pilula>}
               {p.cliente_grupo && <Pilula tom="alerta">Cliente do Grupo Tríade</Pilula>}
               {p.ofertas > 0 && <Pilula tom="menta">Ofertas especiais</Pilula>}
             </div>
           )}
-          {p.o_que_faz && <p className="mt-3 line-clamp-3 text-sm text-muted-foreground">{p.o_que_faz}</p>}
-          <dl className="mt-auto grid gap-1 pt-4 text-xs">
+          {p.o_que_faz && <p className="mt-3 hidden text-sm text-muted-foreground md:line-clamp-3">{p.o_que_faz}</p>}
+          <dl className="mt-auto hidden gap-1 pt-4 text-xs md:grid">
             {anos !== null && <div className="flex gap-2"><dt className="font-semibold uppercase tracking-[0.06em] text-muted-foreground">Mercado</dt><dd>{anos === 0 ? "Desde este ano" : `${anos} ${anos === 1 ? "ano" : "anos"}`}</dd></div>}
             {p.clientes_ativos ? <div className="flex gap-2"><dt className="font-semibold uppercase tracking-[0.06em] text-muted-foreground">Clientes</dt><dd>{p.clientes_ativos.toLocaleString("pt-BR")} ativos</dd></div> : null}
             {(p.cidade || p.uf) && <div className="flex gap-2"><dt className="font-semibold uppercase tracking-[0.06em] text-muted-foreground">Base</dt><dd>{[p.cidade, p.uf].filter(Boolean).join(", ")}</dd></div>}
           </dl>
-          <span className="mt-4 inline-flex items-center gap-1 self-end text-sm font-semibold text-menta-400">Ver parceiro<ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none" aria-hidden /></span>
+          <span className="mt-4 hidden items-center gap-1 self-end text-sm font-semibold text-menta-400 md:inline-flex">Ver parceiro<ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none" aria-hidden /></span>
         </div>
       </Link>
     </li>
@@ -228,6 +230,7 @@ export default function Catalogo({ interno = false, acoes }: { interno?: boolean
   const [params, setParams] = useSearchParams();
   const [parceria, setParceria] = useState(false);
   const [filtrosAbertos, setFiltrosAbertos] = useState(false);
+  const [quantas, setQuantas] = useState(12);
   const busca = params.get("busca") ?? "";
   const categoria = params.get("categoria") ?? "";
   const area = params.get("area") ?? "";
@@ -291,7 +294,7 @@ export default function Catalogo({ interno = false, acoes }: { interno?: boolean
           <Input type="search" value={busca} onChange={(e) => mudar("busca", e.target.value)} placeholder="Busque soluções, empresas ou categorias"
             aria-label="Buscar na comunidade" className="h-12 rounded-full pl-12 text-base" />
         </div>
-        <p className="mb-2 mt-4 text-[11px] font-semibold uppercase tracking-[0.08em] text-muted-foreground">Comece pela sua dor</p>
+        <p className="mb-2 mt-4 text-sm font-medium text-muted-foreground">Comece pela sua dor</p>
         <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 [scrollbar-width:none]" role="group" aria-label="Comece pela sua dor">
           {DORES.map((d) => (
             <button key={d.id} type="button" aria-pressed={dor === d.id} onClick={() => mudar("dor", dor === d.id ? "" : d.id)}
@@ -305,6 +308,7 @@ export default function Catalogo({ interno = false, acoes }: { interno?: boolean
       <div className="grid gap-6 lg:grid-cols-[260px_minmax(0,1fr)]">
         <aside className="hidden lg:block" aria-label="Filtros">{filtros}</aside>
         <div className="min-w-0">
+          <h2 className="sr-only">Empresas</h2>
           <div className="mb-4 flex flex-wrap items-center gap-3">
             {lista.isSuccess && (
               <p className="text-sm text-muted-foreground" aria-live="polite">
@@ -325,7 +329,7 @@ export default function Catalogo({ interno = false, acoes }: { interno?: boolean
                 {filtros}
               </SheetContent>
             </Sheet>
-            {!interno && podeOfertar && <Button asChild size="sm" variant="outline" className="lg:ml-auto"><Link to="/parceiro/ficha">Minha página</Link></Button>}
+            {!interno && podeOfertar && !acesso.data?.parceiroPrograma && <Button asChild size="sm" variant="outline" className="lg:ml-auto"><Link to="/parceiro/ficha">Minha página</Link></Button>}
           </div>
 
           {lista.isLoading && <EsqueletoCatalogo />}
@@ -339,7 +343,10 @@ export default function Catalogo({ interno = false, acoes }: { interno?: boolean
             </Vazio>
           )}
           {lista.isSuccess && visiveis.length > 0 && (
-            <ul className="grid gap-4 sm:grid-cols-2 2xl:grid-cols-3">{visiveis.map((p) => <CartaoParceiro key={p.parceiro_id} p={p} base={base} mapa={mapa} />)}</ul>
+            <>
+              <ul className="grid gap-2.5 md:grid-cols-2 md:gap-4 2xl:grid-cols-3">{visiveis.slice(0, quantas).map((p) => <CartaoParceiro key={p.parceiro_id} p={p} base={base} mapa={mapa} />)}</ul>
+              {visiveis.length > quantas && <Button variant="outline" size="lg" className="mx-auto mt-6 flex" onClick={() => setQuantas((n) => n + 12)}>Mostrar mais</Button>}
+            </>
           )}
         </div>
       </div>

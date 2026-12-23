@@ -29,7 +29,7 @@ describe("Avisos ao parceiro", () => {
       const a = await avisos(q, "indicacao_andamento", id);
       expect(a.filter((x: any) => x.titulo === "Plano de ação em preparação")).toHaveLength(1);
       expect(a[0].mensagem).toContain("Metalúrgica Aviso Ltda");
-      expect(a[0].link).toBe("/parceiro/indicacoes");
+      expect(a[0].link).toBe(`/parceiro/clientes/${id}`);
       expect(await avisos(q, "indicacao_andamento", id, U.parceiroA2)).toHaveLength(a.length);
       expect(await avisos(q, "indicacao_andamento", id, U.parceiroB)).toHaveLength(0);
       expect(JSON.stringify(a)).not.toMatch(/[\u2013\u2014]/);

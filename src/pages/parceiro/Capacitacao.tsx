@@ -30,20 +30,21 @@ export default function Capacitacao() {
   const modulos = trilhasQ.data?.modulos ?? [];
   const feitos = new Set((meuQ.data?.progresso ?? []).map((p) => p.modulo_id));
   const certificados = meuQ.data?.certificados ?? [];
+  const noCartao = new Set(trilhas.map((t) => certificados.find((c) => c.trilha_id === t.id)?.id));
+  const antigos = certificados.filter((c) => !noCartao.has(c.id));
 
   return (
-    <div className="space-y-6">
-      <Cabecalho titulo="Capacitação"
-        descricao="Trilhas da Wise para a sua equipe vender melhor. Cada pessoa faz a trilha com o próprio login e recebe o próprio certificado." />
+    <div className="mx-auto max-w-2xl space-y-6 lg:mx-0">
+      <Cabecalho titulo="Curso" descricao="Quanto falta para o seu certificado?" />
 
       {assinado && parceiroQ.data?.tipo_parceria === "comercial" && !parceiroQ.data.select_desde && <CaminhoSelect parceiroId={parceiroQ.data.id} />}
 
       {!assinado ? (
         <Vazio titulo="Primeiro, aceite os termos de serviço">O curso e a prova abrem depois do aceite. Os termos estão em <Link to="/parceiro/contrato" className="font-medium text-foreground underline underline-offset-4">Termos de serviço</Link>.</Vazio>
       ) : trilhas.length === 0 ? (
-        <Vazio titulo="Nenhuma trilha publicada">Quando a Wise publicar uma trilha, ela aparece aqui.</Vazio>
+        <Vazio titulo="Nenhum curso publicado">Quando a Wise publicar um curso, ele aparece aqui.</Vazio>
       ) : (
-        <ul className="grid gap-4 md:grid-cols-2">
+        <ul className="grid gap-4">
           {trilhas.map((t) => {
             const ids = modulos.filter((m) => m.trilha_id === t.id).map((m) => m.id);
             const n = ids.filter((id) => feitos.has(id)).length;
@@ -53,10 +54,11 @@ export default function Capacitacao() {
         </ul>
       )}
 
-      {certificados.length > 0 && (
+      {/* O certificado de cada curso já está no cartão dele; aqui só os de cursos que saíram do ar */}
+      {antigos.length > 0 && (
         <section className="rounded-[14px] border border-white/10 bg-card p-4 sm:p-5">
-          <h2 className="flex items-center gap-2 font-semibold"><Award className="h-4 w-4 text-menta-400" /> Meus certificados</h2>
-          <ListaCertificados certificados={certificados} parceiro={parceiroQ.data?.nome_fantasia} />
+          <h2 className="flex items-center gap-2 font-semibold"><Award className="h-4 w-4 text-menta-400" /> Outros certificados</h2>
+          <ListaCertificados certificados={antigos} parceiro={parceiroQ.data?.nome_fantasia} />
         </section>
       )}
 
@@ -81,7 +83,7 @@ function CartaoTrilha({ t, total, feitos, cert, parceiro }: { t: Trilha; total: 
               : cert ? <Pilula tom="info">Certificado da versão {cert.versao}</Pilula>
               : feitos > 0 ? <Pilula tom="info">Em andamento</Pilula> : <Pilula>Não iniciada</Pilula>}
           </div>
-          <p className="text-xs text-muted-foreground">Versão {t.versao} · {total} módulos · nota mínima {t.nota_minima}%</p>
+          <p className="text-xs text-muted-foreground">{total} aulas e uma prova, com nota mínima de {t.nota_minima}%</p>
         </div>
       </div>
       {t.descricao && <p className="mt-3 text-sm text-muted-foreground">{t.descricao}</p>}
@@ -92,11 +94,11 @@ function CartaoTrilha({ t, total, feitos, cert, parceiro }: { t: Trilha; total: 
         </div>
       </div>
       <div className="mt-4 flex flex-wrap gap-2 sm:mt-auto sm:pt-4">
-        <Button asChild size="sm">
-          <Link to={`/parceiro/capacitacao/${t.id}`}>{feitos === 0 ? "Começar" : certAtual ? "Rever a trilha" : "Continuar"} <ChevronRight /></Link>
+        <Button asChild className="h-11 flex-1 sm:flex-none">
+          <Link to={`/parceiro/capacitacao/${t.id}`}>{feitos === 0 ? "Começar" : certAtual ? "Rever o curso" : "Continuar"} <ChevronRight /></Link>
         </Button>
         {cert && (
-          <Button size="sm" variant="outline" onClick={() => baixarCertificadoPdf(cert, parceiro)}><Download /> Certificado</Button>
+          <Button variant="outline" className="h-11 flex-1 sm:flex-none" onClick={() => baixarCertificadoPdf(cert, parceiro)}><Download /> Certificado</Button>
         )}
       </div>
     </li>
@@ -149,6 +151,8 @@ function Equipe({ trilhas, modulos, parceiro }: { trilhas: Trilha[]; modulos: { 
   if (empresaQ.isLoading || pessoasQ.isLoading) return <Carregando />;
   if (empresaQ.error || pessoasQ.error) return <ErroCarga erro={empresaQ.error || pessoasQ.error} />;
   const certs = (empresaQ.data?.certificados ?? []).filter((c) => c.ativo);
+  // Quem trabalha sem outra pessoa no portal não precisa de um quadro da equipe com o próprio nome
+  if (linhas.length < 2 && !certs.some((c) => c.perfil_id !== perfil?.id)) return null;
 
   return (
     <section className="rounded-[14px] border border-white/10 bg-card p-4 sm:p-5">

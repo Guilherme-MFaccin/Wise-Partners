@@ -61,3 +61,17 @@ export function useAceitarTermos() {
     onSuccess: () => qc.invalidateQueries(),
   });
 }
+
+// Resumo de cada versão, para ler antes do texto completo (25/12/2026). Uma versão sem resumo mostra direto o texto inteiro, para o
+// resumo nunca descrever termos que já mudaram. `soComercial`: não vale para entidades, que entram sem níveis e sem comissão.
+export const RESUMO_TERMOS: Record<number, { titulo: string; texto: string; soComercial?: boolean }[]> = {
+  3: [
+    { titulo: "Não custa nada", texto: "Sem mensalidade, sem taxa, sem exclusividade e sem meta de indicação." },
+    { titulo: "Você indica, a Wise vende", texto: "A Wise fala com o cliente em até 2 dias úteis e cuida da venda e da entrega. Você acompanha tudo aqui." },
+    { titulo: "Quanto você ganha", texto: "Wise Makers: 6% do projeto de 1 ou 2 meses e 40% da primeira mensalidade do contrato contínuo. Tríade: 40% da primeira parcela. Swallow: 6% do projeto. Uma vez por cliente novo, depois que o pagamento dele compensar e com a sua nota fiscal.", soComercial: true },
+    { titulo: "O cliente fica protegido como seu", texto: "Por 180 dias desde a última conversa registrada, vale quem indicou primeiro." },
+    { titulo: "A Wise também indica você", texto: "Nesse caso a venda é sua. Você conta aqui como ela está em até 5 dias úteis." },
+    { titulo: "O seu link", texto: "É liberado depois do curso Como vender a Wise Makers e da prova final, com 70% de acertos.", soComercial: true },
+    { titulo: "Sair é simples", texto: "Aviso de 30 dias, sem multa. As comissões já geradas continuam sendo pagas." },
+  ],
+};

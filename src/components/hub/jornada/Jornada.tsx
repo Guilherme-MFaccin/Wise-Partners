@@ -5,7 +5,8 @@ import { AvatarEmpresa } from "@/components/catalogo/Componentes";
 import { data as dataCurta } from "@/lib/formato";
 import { cn } from "@/lib/utils";
 import { PASSOS_JORNADA, type Jornada } from "./dados";
-import { numeroWhatsApp, telefoneLegivel } from "./Consultor";
+import { numeroWhatsApp } from "@/lib/whatsapp";
+import { telefoneLegivel } from "./Consultor";
 
 // Jornada do cliente do parceiro (13/12/2026): os quatro passos do diagnóstico gratuito, com a data de cada um quando
 // existe, e quem acompanha (consultor da Wise, parceiro que indicou e o grupo de WhatsApp).

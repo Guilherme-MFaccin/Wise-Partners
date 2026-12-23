@@ -2,7 +2,8 @@ import { Link } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowRight, Check, CheckCircle2, Circle, Copy, HelpCircle, Loader2 } from "lucide-react";
 import { useState } from "react";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Dialog, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Folha } from "@/components/kit/Folha";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -118,14 +119,14 @@ Por sermos parceiros, nossos clientes podem fazer um diagnóstico comercial grat
 
 Quer saber onde o seu comercial trava e o que fazer para vender mais? Fale com a gente.`;
 
-function ComoFazerAnuncio() {
+export function ComoFazerAnuncio({ rotulo = "Como fazer", cheio = false }: { rotulo?: string; cheio?: boolean }) {
   const [aberto, setAberto] = useState(false);
   const [copiado, setCopiado] = useState(false);
   return (
     <>
-      <Button size="sm" variant="outline" onClick={() => setAberto(true)}><HelpCircle /> Como fazer</Button>
+      <Button size={cheio ? "lg" : "sm"} variant={cheio ? "default" : "outline"} onClick={() => setAberto(true)}>{!cheio && <HelpCircle />} {rotulo}</Button>
       <Dialog open={aberto} onOpenChange={setAberto}>
-        <DialogContent className="max-h-[92dvh] overflow-y-auto sm:max-w-lg">
+        <Folha className="sm:max-w-lg">
           <DialogHeader>
             <DialogTitle>Como publicar o anúncio da parceria</DialogTitle>
             <DialogDescription>Um post contando aos seus clientes que a sua empresa agora é parceira da Wise Makers.</DialogDescription>
@@ -143,7 +144,7 @@ function ComoFazerAnuncio() {
             </Button>
             <Button onClick={() => setAberto(false)}>Entendi</Button>
           </DialogFooter>
-        </DialogContent>
+        </Folha>
       </Dialog>
     </>
   );

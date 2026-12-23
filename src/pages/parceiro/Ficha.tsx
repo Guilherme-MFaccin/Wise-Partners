@@ -5,10 +5,11 @@ import { Cabecalho } from "@/components/comum/Cabecalho";
 import { Carregando, ErroCarga, Vazio } from "@/components/comum/Estados";
 import { Pilula } from "@/components/comum/Selos";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Dialog, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { Folha } from "@/components/kit/Folha";
 import { DialogoOferta } from "@/components/catalogo/Componentes";
 import { PaginaEmpresa } from "@/components/catalogo/PaginaEmpresa";
 import {
@@ -27,7 +28,7 @@ function DialogoAjuste({ aberto, fechar, chamada, solucoes }: { aberto: boolean;
   const mudar = (i: number, k: keyof Solucao, v: string) => setLista((l) => l.map((s, j) => (j === i ? { ...s, [k]: v } : s)));
   return (
     <Dialog open={aberto} onOpenChange={(v) => !v && fechar()}>
-      <DialogContent className="max-h-[92dvh] overflow-y-auto sm:max-w-xl">
+      <Folha className="sm:max-w-xl">
         <DialogHeader>
           <DialogTitle>Ajustar a página</DialogTitle>
           <DialogDescription>A chamada e as soluções são suas. O resto da página vem do seu cadastro e é revisado pela Wise.</DialogDescription>
@@ -60,7 +61,7 @@ function DialogoAjuste({ aberto, fechar, chamada, solucoes }: { aberto: boolean;
             {salvar.isPending && <Loader2 className="animate-spin" />}Salvar
           </Button>
         </DialogFooter>
-      </DialogContent>
+      </Folha>
     </Dialog>
   );
 }
@@ -106,11 +107,11 @@ export default function MinhaPagina() {
   const [ajuste, setAjuste] = useState(false);
   const [oferta, setOferta] = useState<{ aberta: boolean; o: Oferta | null }>({ aberta: false, o: null });
   const cab = (
-    <Cabecalho titulo="Minha página" descricao="É assim que a sua empresa aparece na Comunidade. Você ajusta a chamada e as soluções e publica ofertas especiais."
+    <Cabecalho titulo="Minha página" descricao="Como as outras empresas veem a sua?"
       acoes={pid && q.data ? (
         <>
-          <Button variant="outline" onClick={() => setAjuste(true)}><Pencil /> Ajustar a página</Button>
-          <Button onClick={() => setOferta({ aberta: true, o: null })}><Plus /> Nova oferta especial</Button>
+          <Button variant="outline" onClick={() => setAjuste(true)}><Pencil /> Ajustar</Button>
+          <Button onClick={() => setOferta({ aberta: true, o: null })}><Plus /> Nova oferta</Button>
         </>
       ) : undefined} />
   );
@@ -123,7 +124,7 @@ export default function MinhaPagina() {
     <div>
       {cab}
       <MinhasOfertas pid={pid} aoEditar={(o) => setOferta({ aberta: true, o })} />
-      <p className="mb-3 flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.08em] text-muted-foreground"><Eye className="h-4 w-4" aria-hidden />Como os outros veem</p>
+      <p className="mb-3 flex items-center gap-2 text-sm font-medium text-muted-foreground"><Eye className="h-4 w-4" aria-hidden />Como os outros veem</p>
       <div className="rounded-[22px] border border-dashed border-white/15 p-4 sm:p-6">
         <PaginaEmpresa p={p} modo="propria" />
       </div>

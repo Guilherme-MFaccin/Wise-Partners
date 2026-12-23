@@ -3,18 +3,12 @@ import { Mail, MessageCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { urlImagemEmpresa } from "@/lib/imagens";
 import { cn } from "@/lib/utils";
+import { numeroWhatsApp } from "@/lib/whatsapp";
 
 // Quem acompanha a empresa na Wise (16/12/2026): foto, nome, e-mail, telefone e o botão que abre a conversa no WhatsApp.
 // Sem foto (ou se ela não abrir), as iniciais. Sem telefone, só o e-mail.
 
 export type ConsultorContato = { nome?: string | null; email?: string | null; telefone?: string | null; foto_caminho?: string | null };
-
-/** Só os dígitos, com o 55 do Brasil quando o número vier sem ele */
-export function numeroWhatsApp(telefone: string | null | undefined) {
-  const d = (telefone ?? "").replace(/\D/g, "");
-  if (!d) return null;
-  return /^\d{10,11}$/.test(d) ? `55${d}` : d;
-}
 
 /** 5544998588389 vira (44) 99858-8389 */
 export function telefoneLegivel(telefone: string | null | undefined) {

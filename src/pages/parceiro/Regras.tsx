@@ -5,6 +5,7 @@ import { SeloNivelParceiro } from "@/components/comum/Selos";
 import { useMeuParceiro } from "@/components/portal/dados";
 import { useMeuNivel, type MeuNivel } from "@/components/portal/dadosV2";
 import { CaminhoSelect } from "@/components/portal/CaminhoSelect";
+import { Dobra, Dobras } from "@/components/kit/Dobra";
 import { nomeNivel } from "@/lib/rotulos";
 
 // Regras do programa (28/11/2026): ficam no código, não no banco. O parceiro vê o próprio nível e as regras, em texto curto.
@@ -17,7 +18,7 @@ const REGRAS: { titulo: string; itens: string[] }[] = [
     itens: [
       "Mande o seu link de afiliado, liberado no nível Select, ou registre a indicação no portal, com a empresa, a pessoa e a necessidade.",
       "A Wise confere se o cliente está no perfil e faz o primeiro contato em até 2 dias úteis.",
-      "Você acompanha cada indicação em Minhas indicações.",
+      "Você acompanha cada cliente em Clientes.",
     ],
   },
   {
@@ -55,7 +56,7 @@ const REGRAS: { titulo: string; itens: string[] }[] = [
     itens: [
       "Sem exclusividade e sem meta de indicação.",
       "Para sair, basta avisar com 30 dias, sem multa. Comissões já geradas continuam sendo pagas.",
-      "As condições completas estão nos termos de serviço, em Minha parceria.",
+      "As condições completas estão nos termos de serviço, em Parceria.",
     ],
   },
 ];
@@ -126,8 +127,8 @@ export default function Regras() {
   const n = useMeuNivel();
   const emFormacao = comercialAssinado && !p?.select_desde;
   return (
-    <div className="space-y-6">
-      <Cabecalho titulo="Regras" descricao="Em que nível a sua empresa está, o que falta para o próximo e como funciona o programa?" />
+    <div className="mx-auto max-w-2xl lg:mx-0 space-y-6">
+      <Cabecalho titulo="Nível e regras" descricao="Em que nível a sua empresa está e o que falta para o próximo?" />
       <section className={cartao} aria-labelledby="seu-nivel">
         <div className="flex flex-wrap items-center gap-3">
           <h2 id="seu-nivel" className="text-sm font-normal text-muted-foreground">Seu nível</h2>
@@ -145,16 +146,16 @@ export default function Regras() {
         )}
       </section>
       {emFormacao && <CaminhoSelect parceiroId={p!.id} titulo="O que falta para o Select" />}
-      <div className="grid gap-4 lg:grid-cols-2">
-        {REGRAS.map((r) => (
-          <section key={r.titulo} className={cartao}>
-            <h2 className="text-lg font-semibold">{r.titulo}</h2>
-            <ul className="mt-3 space-y-2">
-              {r.itens.map((i) => <li key={i} className="flex gap-2 text-sm"><Ponto />{i}</li>)}
-            </ul>
-          </section>
-        ))}
-      </div>
+      <section aria-labelledby="t-regras">
+        <h2 id="t-regras" className="mb-2 px-1 text-[0.9375rem] font-semibold">Como funciona o programa</h2>
+        <Dobras>
+          {REGRAS.map((r) => (
+            <Dobra key={r.titulo} titulo={r.titulo}>
+              <ul className="space-y-2.5">{r.itens.map((i) => <li key={i} className="flex gap-2.5"><Ponto />{i}</li>)}</ul>
+            </Dobra>
+          ))}
+        </Dobras>
+      </section>
     </div>
   );
 }

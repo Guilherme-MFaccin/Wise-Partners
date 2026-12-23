@@ -47,7 +47,7 @@
     --wise-500: 0 225 147;            /* verde menta fixo da Wise: a identidade do parceiro nunca troca este */
     --m-200: 0 107 67;                /* menta para texto, com 4,5:1 ou mais sobre branco */
     --m-300: 0 115 72;
-    --m-400: 0 122 77;
+    --m-400: 0 117 74;
     --r-200: 150 25 18;
     --r-300: 168 30 22;
     --s-300: 2 88 138;
@@ -135,6 +135,9 @@
 @layer base {
   * { @apply border-border; }
   html { -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; }
+  /* Toque: sem espera pelo segundo toque e sem selecionar o texto de um controle ao segurar o dedo */
+  a, button, summary, label, [role="button"] { touch-action: manipulation; }
+  button, summary, [role="button"], [role="radio"] { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
   body {
     @apply bg-background text-foreground font-sans antialiased;
     font-size: 0.875rem;

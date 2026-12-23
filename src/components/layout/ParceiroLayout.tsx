@@ -17,6 +17,8 @@ import { ORDEM_MEMBRO, SECOES_EMPRESA_HUB, SECOES_PARCEIRO, type AbaParceiro } f
 import { useAcessoHub, usePedidosAbertos } from "@/components/catalogo/dados";
 import { BarraAbas, MenuSecoes, PularParaConteudo, filtrarSecoes, useTrocaDeTela } from "@/components/layout/Navegacao";
 import { useTemRfp } from "@/components/rfp/funil";
+import { AppParceiro } from "@/components/layout/AppParceiro";
+import { Carregando } from "@/components/comum/Estados";
 
 // Seções da área logada (src/lib/navegacao.ts), filtradas pelo acesso que o banco devolve (acesso_comunidade):
 // parceiro do programa vê as suas seções; empresa sem parceria (cliente do grupo ou cadastrada) vê Catálogo, Indicar e Conhecer.
@@ -77,7 +79,15 @@ function AbasDaSecao() {
   return <BarraAbas secoes={useSecoes()} rotuloExtra={(a: AbaParceiro) => (a.contador ? <Contador n={c[a.contador]} /> : null)} />;
 }
 
+// Porta de entrada da área logada: o parceiro do programa vê o aplicativo de cinco lugares; a empresa cliente e a que veio pelo link
+// de um parceiro continuam com o menu de seções
 export function ParceiroLayout() {
+  const hub = useAcessoHub();
+  if (hub.isLoading) return <div className="grid min-h-dvh place-items-center"><Carregando /></div>;
+  return hub.data?.parceiroPrograma && !hub.data.cliente_hub ? <AppParceiro /> : <LayoutEmpresa />;
+}
+
+function LayoutEmpresa() {
   const { perfil, sair } = useAuth();
   const navigate = useNavigate();
   const [menu, setMenu] = useState(false);

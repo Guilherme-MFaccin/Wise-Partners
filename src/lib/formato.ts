@@ -75,3 +75,20 @@ export function formatarCnpj(t: string | null | undefined) {
   if (d.length !== 14) return t ?? "";
   return d.replace(/^(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})$/, "$1.$2.$3/$4-$5");
 }
+
+// Data curta para listas do dia a dia: "hoje", "ontem", "12 dez", "12 dez 2025"
+export function diaCurto(d: string | Date | null | undefined, hoje = hojeISO()) {
+  if (!d) return "";
+  const dia = paraData(d);
+  const iso = format(dia, "yyyy-MM-dd");
+  if (iso === hoje) return "hoje";
+  const ontem = paraData(hoje);
+  ontem.setDate(ontem.getDate() - 1);
+  if (iso === format(ontem, "yyyy-MM-dd")) return "ontem";
+  return format(dia, iso.slice(0, 4) === hoje.slice(0, 4) ? "d MMM" : "d MMM yyyy", { locale: ptBR });
+}
+
+// Nome da empresa sem o tipo de sociedade no fim, para listas e títulos: "Metal Forte Ltda." vira "Metal Forte"
+export function nomeCurto(t: string) {
+  return t.replace(/(?:[\s,.-]+(?:ltda|eireli|epp|me|mei|s\/a|s\.a|sa)\.?)+$/i, "").trim() || t;
+}

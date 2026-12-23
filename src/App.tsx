@@ -55,7 +55,13 @@ const PParceiroComunidade = lazy(() => import("@/pages/parceiro/catalogo/Parceir
 const PPedidos = lazy(() => import("@/pages/parceiro/catalogo/Pedidos"));
 
 const PInicio = lazy(() => import("@/pages/parceiro/Inicio"));
-const PIndicacoes = lazy(() => import("@/pages/parceiro/Indicacoes"));
+const PClientes = lazy(() => import("@/pages/parceiro/Clientes"));
+const PCliente = lazy(() => import("@/pages/parceiro/Cliente"));
+const PGanhos = lazy(() => import("@/pages/parceiro/Ganhos"));
+const PParceria = lazy(() => import("@/pages/parceiro/Parceria"));
+const PMarca = lazy(() => import("@/pages/parceiro/Marca"));
+const PRegistrar = lazy(() => import("@/pages/parceiro/RegistrarCliente"));
+const Vitrine = lazy(() => import("@/pages/app/Vitrine"));
 const PFicha = lazy(() => import("@/pages/parceiro/Ficha"));
 const PCapacitacao = lazy(() => import("@/pages/parceiro/Capacitacao"));
 const PTrilha = lazy(() => import("@/pages/parceiro/Trilha"));
@@ -207,6 +213,7 @@ export default function App() {
                   <Route path="notificacoes" element={<Notificacoes />} />
                   <Route path="capacitacao" element={<Capacitacao />} />
                   <Route path="comunicados" element={<Comunicados />} />
+                  <Route path="vitrine" element={<Vitrine />} />
                   <Route path="modelo-e-processos" element={<ModeloProcessos />} />
                 </Route>
                 <Route path="/parceiro" element={<Protegida publico="parceiro"><ParceiroLayout /></Protegida>}>
@@ -222,7 +229,12 @@ export default function App() {
                   <Route path="regras" element={<PRegras />} />
                   <Route path="contrato" element={<PContrato />} />
                   <Route path="comunicados" element={<PComunicados />} />
-                  <Route path="indicacoes" element={<PIndicacoes />} />
+                  <Route path="clientes" element={<PClientes />} />
+                  <Route path="clientes/:id" element={<PCliente />} />
+                  <Route path="indicar/registrar" element={<PRegistrar />} />
+                  <Route path="ganhos" element={<PGanhos />} />
+                  <Route path="parceria" element={<PParceria />} />
+                  <Route path="marca" element={<PMarca />} />
                   <Route path="rfp" element={<PRfp />} />
                   <Route path="diagnostico" element={<HDiagnostico />} />
                   <Route path="plano" element={<HPlano />} />
@@ -236,7 +248,7 @@ export default function App() {
                   <Route path="ferramentas" element={<HFerramentas />} />
                   <Route path="ferramentas/:slug" element={<HFerramenta />} />
                   {[["rfps", "/parceiro/rfp"], ["ranking", "/parceiro"], ["pesquisa", "/parceiro"], ["cruzamento", "/parceiro"], ["ofertas", "/parceiro/ficha"],
-                    ["nivel", "/parceiro/regras"], ["parceria", "/parceiro"], ["acoes", "/parceiro"], ["contrapartidas", "/parceiro"], ["materiais", "/parceiro/capacitacao"], ["usuarios", "/parceiro"]]
+                    ["nivel", "/parceiro/regras"], ["indicacoes", "/parceiro/clientes"], ["acoes", "/parceiro"], ["contrapartidas", "/parceiro/parceria"], ["materiais", "/parceiro/capacitacao"], ["usuarios", "/parceiro"]]
                     .map(([de, para]) => <Route key={de} path={de} element={<Navigate to={para} replace />} />)}
                   <Route path="ficha" element={<PFicha />} />
                   <Route path="notificacoes" element={<Notificacoes />} />

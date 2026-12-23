@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowRight, Check, Link2, Lock } from "lucide-react";
+import { Check, Link2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { ok } from "@/lib/erros";
 import { data, dataHora } from "@/lib/formato";
@@ -85,29 +85,48 @@ export function PassosSelect({ caminho, interno = false }: { caminho: Caminho; i
   );
 }
 
-// O cartão do parceiro: os três passos, o próximo botão e o que cada um libera
-export function CaminhoSelect({ parceiroId, titulo = "Seu caminho até o Select" }: { parceiroId: string; titulo?: string }) {
+// O cartão do parceiro (25/12/2026): um passo por vez. O passo de agora em destaque com o único botão; os outros, em uma linha cada
+export function CaminhoSelect({ parceiroId, titulo = "Libere o seu link" }: { parceiroId: string; titulo?: string }) {
   const q = useCaminhoSelect(parceiroId);
-  if (q.isLoading) return <div className="h-64 rounded-[18px] border bg-card motion-safe:animate-pulse" aria-busy="true" aria-label="Carregando o seu caminho" />;
+  if (q.isLoading) return <div className="h-72 rounded-[22px] border bg-card motion-safe:animate-pulse" role="status" aria-label="Carregando o seu caminho" />;
   if (q.error) return <ErroCarga erro={q.error} aoTentar={() => q.refetch()} />;
   const c = q.data;
   if (!c?.aplica || c.select) return null;
+  const passos = passosDe(c, false);
+  const atual = passos.find((p) => !p.feito);
   const acao = acaoDe(c);
+  const n = passos.filter((p) => p.feito).length;
   return (
-    <section className="rounded-[18px] border border-menta-500/30 bg-card p-5 sm:p-6" aria-labelledby="t-caminho">
-      <h2 id="t-caminho" className="text-xl font-semibold tracking-[-0.015em]">{titulo}</h2>
-      <p className="mt-1 max-w-[62ch] text-sm text-muted-foreground">
-        Com os três passos feitos, a sua empresa vira parceira Select e o link de afiliado é liberado na hora. Basta uma pessoa da empresa fazer o curso e a prova.
-      </p>
-      <div className="mt-6"><PassosSelect caminho={c} /></div>
-      <div className="mt-6 flex flex-col gap-4 border-t pt-5 sm:flex-row sm:items-center sm:justify-between">
-        <p className="flex items-center gap-2.5 text-sm text-muted-foreground">
-          <Lock className="size-4 shrink-0" aria-hidden /> Link de afiliado: liberado depois da prova
-        </p>
-        <Button asChild size="lg" className="w-full sm:w-auto sm:shrink-0">
-          <Link to={acao.to}>{acao.texto} <ArrowRight aria-hidden /></Link>
-        </Button>
+    <section className="rounded-[22px] border border-menta-500/40 bg-card p-5 sm:p-6" aria-labelledby="t-caminho">
+      <div className="flex items-baseline justify-between gap-3">
+        <h2 id="t-caminho" className="text-xl font-semibold tracking-[-0.015em]">{titulo}</h2>
+        <span className="shrink-0 text-sm tabular-nums text-muted-foreground">{n} de {passos.length}</span>
       </div>
+      <div className="mt-3 flex gap-1.5" aria-hidden>
+        {passos.map((p) => (
+          <span key={p.chave} className="h-1.5 flex-1 overflow-hidden rounded-full bg-foreground/15">
+            <span className="block h-full rounded-full bg-menta-500" style={{ width: p.feito ? "100%" : p === atual ? `${Math.round((p.progresso ?? 0) * 100)}%` : 0 }} />
+          </span>
+        ))}
+      </div>
+      <ol className="mt-5 space-y-3">
+        {passos.map((p, i) => (
+          <li key={p.chave} className="flex items-start gap-3" aria-current={p === atual ? "step" : undefined}>
+            <span aria-hidden className={cn("mt-0.5 grid size-6 shrink-0 place-items-center rounded-full text-xs font-semibold tabular-nums",
+              p.feito ? "bg-menta-500 text-primary-foreground" : p === atual ? "border-2 border-menta-500" : "bg-muted text-muted-foreground")}>
+              {p.feito ? <Check className="size-3.5" strokeWidth={3} /> : i + 1}
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className={cn("block leading-7", p === atual ? "text-base font-semibold" : "text-[0.9375rem] text-muted-foreground")}>
+                {p.titulo}<span className="sr-only">{p.feito ? ", feito" : p === atual ? ", passo atual" : ", depois"}</span>
+              </span>
+              {p === atual && <span className="block text-sm leading-relaxed text-muted-foreground">{p.detalhe}</span>}
+            </span>
+          </li>
+        ))}
+      </ol>
+      <Button asChild size="lg" className="mt-6 h-12 w-full text-base"><Link to={acao.to}>{acao.texto}</Link></Button>
+      <p className="mt-3 text-center text-sm text-muted-foreground">Basta uma pessoa da empresa fazer o curso e a prova.</p>
     </section>
   );
 }

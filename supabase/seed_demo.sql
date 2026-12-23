@@ -61,6 +61,9 @@ insert into auth.users (id, email) values
   (pg_temp.uid(1), 'guilherme@demo.wisemakers.local'),
   (pg_temp.uid(2), 'igor@demo.wisemakers.local'),
   (pg_temp.uid(3), 'mariana@demo.wisemakers.local');
+-- Telefones fictícios, para o botão de falar com a Wise na área do parceiro
+update public.perfis set telefone = case id when pg_temp.uid(1) then '(44) 99999 0001' when pg_temp.uid(2) then '(44) 99999 0002' else '(44) 99999 0000' end
+ where id in (pg_temp.uid(1), pg_temp.uid(2), pg_temp.uid(3));
 
 -- Remuneração de referência do Gerente de Parcerias de demonstração (custo-hora do ROI)
 insert into public.remuneracoes (perfil_id, valor_mensal, horas_mensais, fator_encargos, vigente_desde)
