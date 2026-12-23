@@ -90,7 +90,7 @@ export function EtapasOnboarding({ parceiroId, area, podeMarcar }: { parceiroId:
                 </p>
                 <div className="mt-2 flex flex-wrap gap-2">
                   {!e.automatica && podeMarcar && (
-                    <Button size="sm" variant={e.feita ? "ghost" : "default"} disabled={marcar.isPending}
+                    <Button size="sm" variant={e.feita ? "ghost" : "outline"} disabled={marcar.isPending}
                       onClick={() => marcar.mutate({ etapa: e.chave, feita: !e.feita })}>
                       {marcar.isPending && marcar.variables?.etapa === e.chave ? <Loader2 className="animate-spin" /> : e.feita ? null : <Check />}
                       {e.feita ? "Desfazer" : "Marcar como feito"}
