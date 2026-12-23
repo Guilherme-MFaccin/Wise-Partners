@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Pilula, SeloNivelParceiro, SeloStatus } from "@/components/comum/Selos";
-import { baixarBlob } from "@/lib/pdf";
+import { baixarBlob } from "@/lib/baixar";
 import { toastErro } from "@/lib/erros";
 import { data, haQuanto } from "@/lib/formato";
 import { ETAPAS, rotulo } from "@/lib/rotulos";

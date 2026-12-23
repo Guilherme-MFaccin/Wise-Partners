@@ -216,14 +216,3 @@ export class DocumentoPdf {
     return new Blob([bytes], { type: "application/pdf" });
   }
 }
-
-export function baixarBlob(blob: Blob, nome: string) {
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = nome;
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 2000);
-}

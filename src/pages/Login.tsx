@@ -76,7 +76,7 @@ export default function Login() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center px-4 py-10">
+    <main className="flex min-h-screen items-center justify-center px-4 py-10">
       <div className="w-full max-w-sm">
         <div className="mb-8 text-center">
           <Logo className="mx-auto h-9" />
@@ -143,6 +143,6 @@ export default function Login() {
           <p>Ainda não tem acesso? <Link to="/parceiros#cadastro" className="font-semibold text-menta-400 underline-offset-4 hover:underline">Cadastre a sua empresa</Link></p>
         </div>
       </div>
-    </div>
+    </main>
   );
 }

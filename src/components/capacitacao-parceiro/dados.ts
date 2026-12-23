@@ -3,7 +3,6 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { ok, toastErro } from "@/lib/erros";
-import { baixarCertificado } from "@/lib/certificado";
 
 // Capacitação no portal do parceiro (História 10). A RLS entrega só trilhas publicadas a parceiros assinados,
 // o progresso e os certificados da própria pessoa e, ao responsável, os da empresa.
@@ -115,6 +114,8 @@ export function liberaNovaTentativaEm(t: Tentativa | null | undefined): Date | n
 
 export async function baixarCertificadoPdf(c: Certificado, parceiro?: string | null) {
   try {
+    // O gerador de PDF só é carregado quando a pessoa baixa o certificado
+    const { baixarCertificado } = await import("@/lib/certificado");
     await baixarCertificado({
       nome: c.nome_pessoa, trilha: c.titulo_trilha, versao: c.versao, data: c.emitido_em, codigo: c.codigo, parceiro: parceiro ?? null,
     });

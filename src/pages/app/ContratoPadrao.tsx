@@ -10,7 +10,7 @@ import { Segmentado } from "@/components/comum/Visoes";
 import { carregarModelo } from "@/components/contrato/modelo";
 import { LeitorContrato } from "@/components/contrato/Leitor";
 import { lerDocx, marcadoresDoModelo, minutaPadrao, rotuloMarcador, type TipoContrato } from "@/lib/contrato";
-import { baixarBlob } from "@/lib/pdf";
+import { baixarBlob } from "@/lib/baixar";
 import { data as fmtData } from "@/lib/formato";
 import { toastErro } from "@/lib/erros";
 

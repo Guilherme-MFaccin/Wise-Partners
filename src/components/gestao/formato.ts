@@ -1,6 +1,6 @@
 import Papa from "papaparse";
 import { moeda } from "@/lib/formato";
-import { baixarBlob } from "@/lib/pdf";
+import { baixarBlob } from "@/lib/baixar";
 import {
   CATEGORIAS_CUSTO, CATEGORIAS_MATURIDADE, ETAPAS, ETAPAS_JORNADA, FAIXAS, ORIGENS_PARCEIRO, TIPOS_LINHA_CUSTO, rotulo,
 } from "@/lib/rotulos";

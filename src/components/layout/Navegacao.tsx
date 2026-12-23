@@ -1,4 +1,4 @@
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Link, useLocation } from "react-router-dom";
 import type { LucideIcon } from "lucide-react";
 import { casaAba, localizar, type Aba } from "@/lib/navegacao";
@@ -64,5 +64,46 @@ export function BarraAbas<A extends Aba>({ secoes, rotuloExtra }: { secoes: Seca
         })}
       </nav>
     </div>
+  );
+}
+
+// Telas fora do menu, para o título da aba do navegador
+const TITULOS_FORA_DO_MENU: [string, string][] = [
+  ["/conta", "Minha conta"], ["/notificacoes", "Notificações"], ["/comunicados", "Comunicados"],
+];
+
+// Troca de tela para quem usa teclado ou leitor de tela (23/12/2026): a aba do navegador leva o nome da tela, o foco vai para o
+// conteúdo (antes voltava ao começo da página) e o nome da tela é anunciado. Devolve o que o layout precisa ligar.
+export function useTrocaDeTela<A extends Aba>(secoes: Secao<A>[], produto = "Wise Partners") {
+  const { pathname } = useLocation();
+  const conteudo = useRef<HTMLElement>(null);
+  const anterior = useRef(pathname);
+  const [anuncio, setAnuncio] = useState("");
+  const nome = TITULOS_FORA_DO_MENU.find(([fim]) => pathname.endsWith(fim))?.[1] ?? localizar(secoes, pathname)?.aba.rotulo;
+  useEffect(() => {
+    const titulo = document.title;
+    return () => { document.title = titulo; };
+  }, []);
+  useEffect(() => { document.title = nome ? `${nome} | ${produto}` : `Portal ${produto}`; }, [nome, produto]);
+  useEffect(() => {
+    if (anterior.current === pathname) return;
+    anterior.current = pathname;
+    setAnuncio(nome ?? "");
+    conteudo.current?.focus({ preventScroll: true });
+    // Só na troca de endereço: o nome pode chegar depois, com o menu, e não deve roubar o foco
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pathname]);
+  return { conteudo, anuncio };
+}
+
+// Primeiro item do Tab: pula o menu e vai direto ao conteúdo. Só aparece com o foco do teclado.
+export function PularParaConteudo({ anuncio }: { anuncio: string }) {
+  return (
+    <>
+      <a href="#conteudo" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-primary focus:px-4 focus:py-2.5 focus:text-sm focus:font-semibold focus:text-primary-foreground">
+        Pular para o conteúdo
+      </a>
+      <p role="status" className="sr-only">{anuncio}</p>
+    </>
   );
 }

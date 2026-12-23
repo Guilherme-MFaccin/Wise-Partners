@@ -70,7 +70,7 @@ function InicioParceiro() {
       <Cabecalho titulo={`Olá, ${perfil?.nome?.split(" ")[0] ?? ""}`} descricao={emFormacao ? `O que falta para ${p.nome_fantasia} virar parceira Select e receber o link de afiliado?`
         : `O que ${p.nome_fantasia} tem para fazer agora no Wise Partners?`}
         acoes={mostraHub && !emFormacao && (
-          <Button asChild>
+          <Button asChild variant="outline">
             <Link to="/parceiro/formacao"><GraduationCap /> Aulas e ferramentas</Link>
           </Button>
         )} />
@@ -118,7 +118,7 @@ function InicioParceiro() {
       {/* No caminho até o Select, o cartão de cima já diz o próximo passo; a lista completa volta depois dele */}
       {!emFormacao && <PrimeirosPassos parceiroId={perfil!.parceiro_id!} />}
 
-      <section className="grid gap-3 sm:grid-cols-2">
+      <section className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <Contador to="/parceiro/indicacoes" icone={Handshake} titulo="Indicações" valor={String(indicacoesQ.data ?? 0)} detalhe="feitas e recebidas" />
         <Contador to="/parceiro/ficha" icone={Store} titulo="Minha página" valor="Na Comunidade" detalhe="como as empresas veem a sua" />
       </section>
@@ -152,12 +152,5 @@ function PrimeirosPassos({ parceiroId }: { parceiroId: string }) {
   const q = useEtapasOnboarding(parceiroId);
   const etapas = q.data ?? [];
   if (q.isLoading || q.error || etapas.length === 0 || etapas.every((e) => e.feita)) return null;
-  const feitas = etapas.filter((e) => e.feita).length;
-  return (
-    <section className="rounded-[14px] border border-menta-500/30 bg-card p-4 sm:p-5" aria-labelledby="t-passos">
-      <h2 id="t-passos" className="font-semibold">Primeiros passos</h2>
-      <p className="mb-3 mt-1 text-sm text-muted-foreground">{feitas} de {etapas.length} feitos. A parceria fica ativa no primeiro cliente que se cadastra pelo seu link.</p>
-      <EtapasOnboarding parceiroId={parceiroId} area="parceiro" podeMarcar />
-    </section>
-  );
+  return <EtapasOnboarding parceiroId={parceiroId} area="parceiro" podeMarcar />;
 }

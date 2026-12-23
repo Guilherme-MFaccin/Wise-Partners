@@ -1,0 +1,7 @@
+# Arquivos com código no nome nunca mudam de conteúdo: o navegador guarda e a segunda visita abre sem baixar de novo
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin

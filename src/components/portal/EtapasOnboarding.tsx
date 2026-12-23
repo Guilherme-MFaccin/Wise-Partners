@@ -65,9 +65,10 @@ export function EtapasOnboarding({ parceiroId, area, podeMarcar }: { parceiroId:
   return (
     <section className="rounded-[14px] border border-white/10 bg-card p-4 sm:p-5" aria-labelledby={`etapas-${parceiroId}`}>
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 id={`etapas-${parceiroId}`} className="font-semibold">Etapas do onboarding</h2>
+        <h2 id={`etapas-${parceiroId}`} className="font-semibold">{area === "parceiro" ? "Primeiros passos" : "Etapas do onboarding"}</h2>
         <span className="text-sm tabular-nums text-muted-foreground">{feitas} de {etapas.length}{ativo ? " · parceria ativa" : ""}</span>
       </div>
+      {area === "parceiro" && !ativo && <p className="mt-1 text-sm text-muted-foreground">A parceria fica ativa no primeiro cliente que se cadastra pelo seu link.</p>}
       <div className="mt-3 h-2 overflow-hidden rounded-full bg-white/10" aria-hidden>
         <div className="h-full rounded-full bg-menta-500 transition-[width]" style={{ width: `${etapas.length ? Math.round((feitas / etapas.length) * 100) : 0}%` }} />
       </div>

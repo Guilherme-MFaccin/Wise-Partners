@@ -5,7 +5,6 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Textarea } from "@/components/ui/textarea";
 import { supabase } from "@/integrations/supabase/client";
 import { arquivoParaBase64 } from "@/lib/ia";
-import { extrairTexto } from "@/lib/contrato";
 import { data as fmtData } from "@/lib/formato";
 import { ETAPAS, rotulo } from "@/lib/rotulos";
 
@@ -37,7 +36,7 @@ export async function lerContatoComIA(arquivo: File | null, textoColado: string,
   let textoExtraido: string | null = null;
   if (arquivo) {
     if (arquivo.size > 16 * 1024 * 1024) throw new Error("O arquivo passa de 16 MB.");
-    if (ehDocx(arquivo)) textoExtraido = extrairTexto(await arquivo.arrayBuffer());
+    if (ehDocx(arquivo)) textoExtraido = (await import("@/lib/contrato")).extrairTexto(await arquivo.arrayBuffer()); // leitor de Word só quando há um .docx
     else if (ehTexto(arquivo)) textoExtraido = await arquivo.text();
     else if (arquivo.type === "application/pdf" || /\.pdf$/i.test(arquivo.name) || arquivo.type.startsWith("image/")) {
       enviar = { nome: arquivo.name, mime: arquivo.type || "application/pdf", base64: await arquivoParaBase64(arquivo) };

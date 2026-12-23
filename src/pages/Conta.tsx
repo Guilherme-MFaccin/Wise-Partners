@@ -117,8 +117,8 @@ export default function Conta() {
               <Input id="telefone" type="tel" value={telefone} onChange={(e) => setTelefone(e.target.value)} />
             </div>
             <div className="space-y-1.5 sm:col-span-2">
-              <Label className="text-xs text-muted-foreground">E-mail de acesso</Label>
-              <Input value={perfil.email} disabled />
+              <Label htmlFor="conta-email" className="text-xs text-muted-foreground">E-mail de acesso</Label>
+              <Input id="conta-email" value={perfil.email} disabled />
               <p className="text-xs text-muted-foreground">Para trocar o e-mail ou o papel, fale com um administrador.</p>
             </div>
           </div>
@@ -235,7 +235,7 @@ function FotoPerfil() {
           <label className="cursor-pointer">
             {enviar.isPending ? <Loader2 className="animate-spin motion-reduce:animate-none" aria-hidden /> : <Camera aria-hidden />}
             {perfil.foto_caminho ? "Trocar a foto" : "Enviar uma foto"}
-            <input type="file" accept="image/jpeg,image/png,image/webp" className="sr-only"
+            <input type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" aria-label={perfil.foto_caminho ? "Trocar a foto" : "Enviar uma foto"}
               onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) enviar.mutate(f); }} />
           </label>
         </Button>

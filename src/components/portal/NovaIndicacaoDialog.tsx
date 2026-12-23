@@ -73,8 +73,8 @@ export function NovaIndicacaoDialog({ aberto, onClose }: { aberto: boolean; onCl
         </DialogHeader>
         <div className="space-y-4">
           <div className="space-y-2">
-            <Label>Empresa de destino</Label>
-            <RadioGroup value={f.empresa_grupo_id} onValueChange={(v) => set("empresa_grupo_id", v)} className="gap-2">
+            <Label id="destino">Empresa de destino</Label>
+            <RadioGroup aria-labelledby="destino" value={f.empresa_grupo_id} onValueChange={(v) => set("empresa_grupo_id", v)} className="gap-2">
               {empresas.map((e) => (
                 <label key={e.id} className="flex cursor-pointer gap-3 rounded-[10px] border border-white/10 p-3 has-[[data-state=checked]]:border-menta-500">
                   <RadioGroupItem value={e.id} className="mt-0.5" />
@@ -98,10 +98,13 @@ export function NovaIndicacaoDialog({ aberto, onClose }: { aberto: boolean; onCl
           </div>
           <fieldset className="space-y-3 rounded-[10px] border border-white/10 p-3">
             <legend className="px-1 text-sm font-semibold">Contato no cliente (opcional)</legend>
-            <Input placeholder="Nome" value={f.contato_nome} onChange={(e) => set("contato_nome", e.target.value)} />
+            <div className="space-y-1.5"><Label htmlFor="contato-nome">Nome</Label>
+            <Input id="contato-nome" autoComplete="off" value={f.contato_nome} onChange={(e) => set("contato_nome", e.target.value)} /></div>
             <div className="grid gap-3 sm:grid-cols-2">
-              <Input placeholder="E-mail" type="email" value={f.contato_email} onChange={(e) => set("contato_email", e.target.value)} />
-              <Input placeholder="Telefone" inputMode="tel" value={f.contato_telefone} onChange={(e) => set("contato_telefone", e.target.value)} />
+              <div className="space-y-1.5"><Label htmlFor="contato-email">E-mail</Label>
+              <Input id="contato-email" autoComplete="off" type="email" value={f.contato_email} onChange={(e) => set("contato_email", e.target.value)} /></div>
+              <div className="space-y-1.5"><Label htmlFor="contato-telefone">Telefone ou WhatsApp</Label>
+              <Input id="contato-telefone" autoComplete="off" type="tel" inputMode="tel" value={f.contato_telefone} onChange={(e) => set("contato_telefone", e.target.value)} /></div>
             </div>
             {temDadosPessoais && (
               <label className="flex gap-2 text-sm">

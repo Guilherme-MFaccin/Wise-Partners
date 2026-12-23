@@ -45,7 +45,7 @@ export function LinkAfiliado({ titulo = "Seu link de afiliado", texto = "Leva o 
           <span aria-live="polite">{copiado ? "Link copiado" : "Copiar link de afiliado"}</span>
         </Button>
       )}
-      <p className="mt-3 text-xs text-muted-foreground">Acompanhe quem entrou em <Link to="/parceiro/indicacoes" className="text-menta-400 hover:underline">Minhas indicações</Link>.</p>
+      <p className="mt-3 text-xs text-muted-foreground">Acompanhe quem entrou em <Link to="/parceiro/indicacoes" className="text-menta-400 underline underline-offset-4">Minhas indicações</Link>.</p>
     </section>
   );
 }

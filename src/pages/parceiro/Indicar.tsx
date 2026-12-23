@@ -65,7 +65,7 @@ export default function Indicar() {
         : semLink ? <CaminhoSelect parceiroId={pid!} titulo="Falta pouco para o seu link de afiliado" />
         : <LinkAfiliado />}
 
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <section className="rounded-[18px] border border-white/10 bg-card p-5">
           <h2 className="font-semibold">Registrar uma indicação</h2>
           <p className="mt-1 text-sm text-muted-foreground">Já falou com o cliente? Passe o contato e a Wise fala com ele.</p>

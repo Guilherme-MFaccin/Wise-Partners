@@ -13,7 +13,7 @@ import { cn } from "@/lib/utils";
 import { useRolou } from "@/hooks/useRolou";
 import { PAPEIS } from "@/lib/rotulos";
 import { SECOES_INTERNAS } from "@/lib/navegacao";
-import { BarraAbas, MenuSecoes, filtrarSecoes } from "@/components/layout/Navegacao";
+import { BarraAbas, MenuSecoes, filtrarSecoes, PularParaConteudo, useTrocaDeTela } from "@/components/layout/Navegacao";
 
 // Seções pela cadeia de valor do to-be (src/lib/navegacao.ts), filtradas pelo papel de quem entrou
 function useSecoes() {
@@ -79,6 +79,7 @@ function AbasDaSecao() {
 function Estrutura() {
   const [menu, setMenu] = useState(false);
   const rolou = useRolou();
+  const { conteudo, anuncio } = useTrocaDeTela(useSecoes());
   const { abrir } = useRegistroRapido();
   const { perfil } = useAuth();
   const podeRegistrar = !!perfil && ["admin", "parcerias"].includes(perfil.papel);
@@ -86,6 +87,7 @@ function Estrutura() {
   const emMensagens = useLocation().pathname.startsWith("/app/mensagens");
   return (
     <div className="min-h-screen lg:grid lg:grid-cols-[240px_1fr]">
+      <PularParaConteudo anuncio={anuncio} />
       <aside className="material-lateral borda-material sticky top-0 hidden h-screen flex-col justify-between border-r p-4 lg:flex">
         <div className="space-y-6 overflow-y-auto">
           <Link to="/app" className="block px-2 pt-1">
@@ -119,7 +121,7 @@ function Estrutura() {
           <Sino />
         </header>
         <AvisoSenhaProvisoria />
-        <main className="mx-auto w-full max-w-7xl px-4 pb-24 pt-4 sm:px-6">
+        <main id="conteudo" ref={conteudo} tabIndex={-1} className="outline-none mx-auto w-full max-w-7xl px-4 pb-24 pt-4 sm:px-6">
           <AbasDaSecao />
           <Outlet />
         </main>

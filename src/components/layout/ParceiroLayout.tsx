@@ -15,7 +15,7 @@ import { useMeuParceiro } from "@/components/portal/dados";
 import { useComunicadosNaoLidos, usePlanoOnboarding } from "@/components/portal/dadosV2";
 import { ORDEM_MEMBRO, SECOES_EMPRESA_HUB, SECOES_PARCEIRO, type AbaParceiro } from "@/lib/navegacao";
 import { useAcessoHub, usePedidosAbertos } from "@/components/catalogo/dados";
-import { BarraAbas, MenuSecoes, filtrarSecoes } from "@/components/layout/Navegacao";
+import { BarraAbas, MenuSecoes, PularParaConteudo, filtrarSecoes, useTrocaDeTela } from "@/components/layout/Navegacao";
 import { useTemRfp } from "@/components/rfp/funil";
 
 // Seções da área logada (src/lib/navegacao.ts), filtradas pelo acesso que o banco devolve (acesso_comunidade):
@@ -87,6 +87,7 @@ export function ParceiroLayout() {
   const hub = useAcessoHub();
   const ehMembroSemParceria = !!hub.data && !hub.data.parceiroPrograma;
   const marca = useMarcaDoPortal();
+  const { conteudo, anuncio } = useTrocaDeTela(useSecoes());
   const rodape = (
     <div className="borda-material shrink-0 border-t pt-4">
       <Link to="/parceiro/conta" onClick={() => setMenu(false)} className="pressionavel flex items-center gap-2 rounded-[10px] px-2 py-1.5 hover:bg-white/5">
@@ -106,6 +107,7 @@ export function ParceiroLayout() {
   );
   return (
     <div className="min-h-screen lg:grid lg:grid-cols-[250px_1fr] print:block">
+      <PularParaConteudo anuncio={anuncio} />
       <aside className="material-lateral borda-material sticky top-0 hidden h-screen print:!hidden flex-col gap-4 border-r p-4 lg:flex">
         <Link to="/parceiro" className="block shrink-0 px-2 pt-1">
           <LogoMarca marca={marca} />
@@ -135,7 +137,7 @@ export function ParceiroLayout() {
           <PainelAvisos comunicados={ehMembroSemParceria ? undefined : "/parceiro/comunicados"} />
         </header>
         <AvisoSenhaProvisoria />
-        <main className="mx-auto w-full max-w-6xl px-4 pb-10 pt-4 sm:px-6"><div className="print:hidden"><AbasDaSecao /></div><Outlet /></main>
+        <main id="conteudo" ref={conteudo} tabIndex={-1} className="outline-none mx-auto w-full max-w-6xl px-4 pb-10 pt-4 sm:px-6"><div className="print:hidden"><AbasDaSecao /></div><Outlet /></main>
       </div>
     </div>
   );

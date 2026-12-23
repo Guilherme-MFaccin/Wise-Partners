@@ -1,7 +1,7 @@
 import { PDFDocument, rgb, type PDFFont, type PDFPage } from "pdf-lib";
 import fontkit from "@pdf-lib/fontkit";
 import { dataExtenso, semTravessao } from "@/lib/formato";
-import { baixarBlob } from "@/lib/pdf";
+import { baixarBlob } from "@/lib/baixar";
 
 // Certificado da trilha de capacitação (FR-153): nome da pessoa, trilha, versão, data e código,
 // com a identidade da Wise (faixa escura com a logo clara e acento menta), em A4 paisagem.
