@@ -225,11 +225,11 @@ function embedVideo(link: string): string | null {
     const host = u.hostname.replace(/^www\./, "");
     if (host === "youtube.com" || host === "m.youtube.com") {
       const v = u.searchParams.get("v");
-      if (v) return `https://www.youtube-nocookie.com/embed/${v}`;
+      if (v) return `https://www.youtube-nocookie.com/embed/${v}?rel=0`;
       const m = u.pathname.match(/^\/(?:embed|shorts)\/([\w-]+)/);
-      if (m) return `https://www.youtube-nocookie.com/embed/${m[1]}`;
+      if (m) return `https://www.youtube-nocookie.com/embed/${m[1]}?rel=0`;
     }
-    if (host === "youtu.be") return `https://www.youtube-nocookie.com/embed/${u.pathname.slice(1)}`;
+    if (host === "youtu.be") return `https://www.youtube-nocookie.com/embed/${u.pathname.slice(1)}?rel=0`;
     if (host === "vimeo.com") {
       const m = u.pathname.match(/^\/(\d+)/);
       if (m) return `https://player.vimeo.com/video/${m[1]}`;

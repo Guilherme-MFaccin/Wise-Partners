@@ -61,8 +61,8 @@ export function SemPlano({ gerando, caminho, consultor }: { gerando: boolean; ca
           <h2 className="text-lg font-semibold leading-tight">{consultoria ? "O plano está com o consultor" : "Estamos montando o seu plano"}</h2>
           <p className="max-w-[60ch] text-sm leading-relaxed text-muted-foreground">
             {consultoria
-              ? `${consultor ?? "O consultor da Wise Makers"} está revisando o plano de 3 meses e vai apresentar tudo na segunda reunião. Esta tela atualiza sozinha quando ele for publicado.`
-              : "Com as suas respostas, o portal está escrevendo o plano de 3 meses e as tarefas de cada semana. Leva poucos minutos. Pode deixar esta tela aberta: ela atualiza sozinha."}
+              ? `${consultor ?? "O consultor da Wise Makers"} está revisando o plano de 6 meses e vai apresentar tudo na segunda reunião. Esta tela atualiza sozinha quando ele for publicado.`
+              : "Com as suas respostas, o portal está escrevendo o seu plano e as tarefas de cada semana. Leva poucos minutos. Pode deixar esta tela aberta: ela atualiza sozinha."}
           </p>
           {!consultoria && <p className="text-xs text-muted-foreground">Enquanto isso, dá para assistir às aulas da Formação.</p>}
         </div>
@@ -78,8 +78,8 @@ export function SemPlano({ gerando, caminho, consultor }: { gerando: boolean; ca
         <h2 className="text-lg font-semibold leading-tight">O seu plano ainda não foi publicado</h2>
         <p className="max-w-[60ch] text-sm leading-relaxed text-muted-foreground">
           {caminho === "lead"
-            ? "A consultoria está em andamento. Depois da reunião de diagnóstico, a Wise Makers recebe os dados pelo grupo de WhatsApp, monta o plano de 3 meses e apresenta tudo na segunda reunião. O plano e as tarefas aparecem aqui nesse dia."
-            : "Assim que o plano de 3 meses for publicado, ele e as tarefas de cada semana aparecem aqui. Se você parou o formulário no meio, use o link que chegou por e-mail para continuar."}
+            ? "A consultoria está em andamento. Depois da reunião de diagnóstico, a Wise Makers recebe os dados pelo grupo de WhatsApp, monta o plano de 6 meses e apresenta tudo na segunda reunião. O plano e as tarefas aparecem aqui nesse dia."
+            : "Assim que o plano for publicado, ele e as tarefas de cada semana aparecem aqui. Se você parou o formulário no meio, use o link que chegou por e-mail para continuar."}
         </p>
         {consultor && <p className="text-sm">Quem acompanha: <span className="font-semibold">{consultor}</span></p>}
       </div>

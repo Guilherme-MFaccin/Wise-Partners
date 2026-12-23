@@ -134,7 +134,7 @@ export const SECOES_PARCEIRO: SecaoParceiro[] = [
   },
   {
     // 11/12/2026: o plano de ação de 3 meses (antigo Wise Hub); dentro dele, Plano, Diagnóstico e Riscos
-    id: "plano", rotulo: "Meu plano", icone: Target, descricao: "O plano de 3 meses, o porquê de cada decisão e os riscos",
+    id: "plano", rotulo: "Meu plano", icone: Target, descricao: "O plano de ação, o porquê de cada decisão e os riscos",
     abas: [{ to: "/parceiro/plano", rotulo: "Meu plano", membro: true, plano: true }],
   },
   {

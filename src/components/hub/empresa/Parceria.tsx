@@ -10,7 +10,7 @@ import type { MarcaAtual } from "./dados";
 // parceiro, o que ele faz e por que ele trabalha junto com a Wise. O texto do parceiro vem da página dele na Comunidade
 // (migração 75); o da Wise é fixo. Sem marca de parceiro (empresa que veio direto), nada aparece.
 
-const TEXTO_WISE = "Aceleradora comercial: faz o diagnóstico, monta o plano de 3 meses e acompanha a execução com consultor e aulas.";
+const TEXTO_WISE = "Aceleradora comercial: faz o diagnóstico, monta o plano de 6 meses e acompanha a execução com consultor e aulas.";
 
 function hrefSite(site?: string | null) {
   if (!site) return null;

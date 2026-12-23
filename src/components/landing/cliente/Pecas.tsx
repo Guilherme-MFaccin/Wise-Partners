@@ -204,7 +204,7 @@ export function LinhasPilares() {
 // O recibo que zera: os valores de referência do diagnóstico e do Hub, a soma riscada e o "pra você"
 export function Recibo({ valores, perfil }: { valores: Valores; perfil: string }) {
   const linhas = [
-    { titulo: "Reunião de diagnóstico e plano de ação", texto: `Cerca de 2 horas, online ou presencial, com a equipe da Wise Makers, pela Matriz de Governança Comercial 5x5, e o plano de ação de 3 meses. Para empresas ${perfil}.`, valor: reais(valores.diagnostico) },
+    { titulo: "Reunião de diagnóstico e plano de ação", texto: `Cerca de 2 horas, online ou presencial, com a equipe da Wise Makers, pela Matriz de Governança Comercial 5x5, e o plano de ação de 6 meses. Para empresas ${perfil}.`, valor: reais(valores.diagnostico) },
     { titulo: "Acesso ao portal", texto: "Plano em tarefas, Método Wise em 22 etapas, mais de 20 horas de aulas, calculadoras, planilhas e checklists.", valor: reais(valores.hub) },
   ];
   return (

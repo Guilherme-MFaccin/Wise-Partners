@@ -113,7 +113,7 @@ export function EtapasOnboarding({ parceiroId, area, podeMarcar }: { parceiroId:
 // O anúncio da parceria (28/11/2026): o que é, como a Wise recomenda fazer e um texto pronto para adaptar
 const TEXTO_ANUNCIO = `Temos uma novidade para os nossos clientes: agora somos parceiros da Wise Makers, consultoria de estrutura e gestão comercial do Grupo Tríade.
 
-Por sermos parceiros, nossos clientes podem fazer um diagnóstico comercial gratuito, com um plano de ação de 3 meses e acesso ao portal da Wise Makers, com aulas e ferramentas de gestão comercial.
+Por sermos parceiros, nossos clientes podem fazer um diagnóstico comercial gratuito, com um plano de ação de 6 meses e acesso ao portal da Wise Makers, com aulas e ferramentas de gestão comercial.
 
 Quer saber onde o seu comercial trava e o que fazer para vender mais? Fale com a gente.`;
 

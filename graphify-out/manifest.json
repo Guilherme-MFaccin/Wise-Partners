@@ -330,9 +330,9 @@
     "semantic_hash": ""
   },
   "src/components/landing/Blocos.tsx": {
-    "mtime": 1797966108.6877325,
-    "seen": 1798035978.6060834,
-    "ast_hash": "8e1bbd312c900aca46af049a34cbeb09",
+    "mtime": 1798049108.60469,
+    "seen": 1798049214.1746864,
+    "ast_hash": "50240cac6de85ce934bf08134de3e366",
     "semantic_hash": ""
   },
   "src/components/landing/Comunidade.tsx": {
@@ -564,9 +564,9 @@
     "semantic_hash": "d85d22cad73361afff33cd0a6b578a80"
   },
   "src/components/portal/EtapasOnboarding.tsx": {
-    "mtime": 1798035354.6826842,
-    "seen": 1798035978.6062498,
-    "ast_hash": "b98f0c612f71f468fa39d4bf26db3b6e",
+    "mtime": 1798049108.6027138,
+    "seen": 1798049214.1762254,
+    "ast_hash": "f3016ce08da0fd73a27805d892a927fd",
     "semantic_hash": ""
   },
   "src/components/portal/NovaIndicacaoDialog.tsx": {
@@ -876,9 +876,9 @@
     "semantic_hash": ""
   },
   "src/lib/navegacao.ts": {
-    "mtime": 1797966108.7018874,
-    "seen": 1798035978.6064348,
-    "ast_hash": "e6fa500e3ad69b8bcb5a8195baafaf96",
+    "mtime": 1798049108.6051967,
+    "seen": 1798049214.1777596,
+    "ast_hash": "a6f07e11fb89e8b8aa5bf91316c4a929",
     "semantic_hash": ""
   },
   "src/lib/paginas.ts": {
@@ -1080,9 +1080,9 @@
     "semantic_hash": ""
   },
   "src/pages/parceiro/Trilha.tsx": {
-    "mtime": 1798035354.6927338,
-    "seen": 1798035978.6065865,
-    "ast_hash": "45c4833ec6ae42335fc0e1aa57803180",
+    "mtime": 1798049123.786497,
+    "seen": 1798049214.179135,
+    "ast_hash": "dba5c8c59904556b8a628efb2f336836",
     "semantic_hash": ""
   },
   "src/pages/parceiro/catalogo/Catalogo.tsx": {
@@ -2742,9 +2742,9 @@
     "semantic_hash": ""
   },
   "src/components/landing/cliente/Pecas.tsx": {
-    "mtime": 1797966108.6890454,
-    "seen": 1798035978.6060991,
-    "ast_hash": "e3e465818b0faeaef0ed0ee3f11c1702",
+    "mtime": 1798049108.6049874,
+    "seen": 1798049214.1747992,
+    "ast_hash": "5ca24f225754ea035b7c3bc347b588bc",
     "semantic_hash": ""
   },
   "scripts/comunidade-ajustes/empresas_grupo_20261210.sql": {
@@ -2832,9 +2832,9 @@
     "semantic_hash": ""
   },
   "src/components/hub/empresa/Partes.tsx": {
-    "mtime": 1797966108.685926,
-    "seen": 1798035978.6059866,
-    "ast_hash": "0ddceb15027701df7404bae10d6c1d2e",
+    "mtime": 1798049108.6022587,
+    "seen": 1798049214.173772,
+    "ast_hash": "64d9f40c6e5e78f7f5d26813fba3587b",
     "semantic_hash": ""
   },
   "src/components/hub/empresa/QuadroTarefas.tsx": {
@@ -3210,9 +3210,9 @@
     "semantic_hash": ""
   },
   "src/components/hub/empresa/Parceria.tsx": {
-    "mtime": 1797966108.685926,
-    "seen": 1798035978.605977,
-    "ast_hash": "4dd870f60f854adf31c0ab2233ecd723",
+    "mtime": 1798049108.6024425,
+    "seen": 1798049214.1737695,
+    "ast_hash": "8ed6507647464e5b060edc11047a73e8",
     "semantic_hash": ""
   },
   "supabase/migrations/20261216000075_parceria_na_area_do_cliente.sql": {
