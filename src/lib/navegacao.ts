@@ -217,21 +217,22 @@ export function localizar<T extends Aba>(secoes: { abas: T[] }[], caminho: strin
 
 
 // Área do parceiro do programa (26/12/2026): o menu acompanha o momento da empresa. A maior parte dos parceiros passa semanas sem
-// cliente e sem comissão, então nenhuma tela existe só para mostrar zero. Indicar é sempre a primeira tela depois do aceite dos termos.
-// O Certificado é passageiro (27/12/2026): fica no menu, com outra cara, até a empresa passar na prova; depois as aulas moram em Empresa.
+// cliente e sem comissão, então nenhuma tela existe só para mostrar zero.
+// Formação (28/12/2026): vem primeiro, com outra cara, até a pessoa passar na prova. Depois continua no menu, como último item, para rever
+// as aulas, ver as novas e baixar o certificado. A tela em que o parceiro entra segue sendo Indicar.
 // Clientes só entra com o primeiro cliente e traz a comissão junto. A empresa cliente e a empresa do link
 // seguem com SECOES_PARCEIRO. A primeira aba de cada seção é a tela do menu; as outras são telas de dentro, com o botão Voltar.
 export type SecaoApp = SecaoNav & { passageira?: boolean };
 type ChaveApp = "termos" | "curso" | "indicar" | "clientes" | "comunidade" | "rfp" | "empresa";
 const AULAS: Aba[] = [
-  { to: "/parceiro/curso", rotulo: "Aulas e certificado", prefixos: ["/parceiro/curso/"] },
+  { to: "/parceiro/curso", rotulo: "Formação", prefixos: ["/parceiro/curso/"] },
   { to: "/parceiro/formacao", rotulo: "Aulas e ferramentas" },
   { to: "/parceiro/ferramentas", rotulo: "Ferramentas" },
 ];
 const APP: Record<ChaveApp, SecaoApp> = {
   termos: { id: "termos", rotulo: "Termos", icone: FileText, descricao: "Ler e aceitar os termos de serviço", abas: [{ to: "/parceiro", rotulo: "Termos", exato: true }] },
   curso: {
-    id: "curso", rotulo: "Certificado", icone: GraduationCap, descricao: "As aulas em vídeo, a prova e o certificado", passageira: true, abas: AULAS,
+    id: "curso", rotulo: "Formação", icone: GraduationCap, descricao: "A prova, as aulas em vídeo e o certificado", abas: AULAS,
   },
   indicar: { id: "indicar", rotulo: "Indicar", icone: Send, descricao: "O link, a página da empresa e o formulário", abas: [{ to: "/parceiro/indicar", rotulo: "Indicar" }] },
   clientes: { id: "clientes", rotulo: "Clientes", icone: Users, descricao: "Em que pé está cada cliente e a comissão", abas: [{ to: "/parceiro/clientes", rotulo: "Clientes" }] },
@@ -253,17 +254,17 @@ const APP: Record<ChaveApp, SecaoApp> = {
     ],
   },
 };
-// Abertas pelo sino, de qualquer lugar: voltam para a primeira tela do menu
+// Abertas pelo sino, de qualquer lugar: voltam para a tela em que o parceiro entra
 const DO_SINO: Aba[] = [{ to: "/parceiro/notificacoes", rotulo: "Avisos" }, { to: "/parceiro/comunicados", rotulo: "Comunicados" }];
 
-export type MomentoParceiro = { faltaAceite: boolean; temLink: boolean; temClientes: boolean };
-export function secoesDoApp({ faltaAceite, temLink, temClientes }: MomentoParceiro): SecaoApp[] {
+export type MomentoParceiro = { faltaAceite: boolean; formado: boolean; temClientes: boolean };
+export function secoesDoApp({ faltaAceite, formado, temClientes }: MomentoParceiro): SecaoApp[] {
   const clientes: ChaveApp[] = temClientes ? ["clientes"] : [];
-  const certificado: ChaveApp[] = temLink ? [] : ["curso"];
-  const chaves: ChaveApp[] = faltaAceite ? ["termos", ...certificado, ...clientes, "comunidade", "empresa"]
-    : ["indicar", ...certificado, ...clientes, "comunidade", "rfp", "empresa"];
-  return chaves.map((c, i) => {
-    const abas = [...APP[c].abas, ...(i === 0 ? DO_SINO : []), ...(c === "empresa" && temLink ? AULAS : [])];
-    return { ...APP[c], abas };
+  const chaves: ChaveApp[] = faltaAceite ? ["termos", ...clientes, "comunidade", "empresa"] : ["indicar", ...clientes, "comunidade", "rfp", "empresa"];
+  // Antes do aceite a prova ainda não abre, então os termos vêm na frente
+  if (formado) chaves.push("curso"); else chaves.splice(faltaAceite ? 1 : 0, 0, "curso");
+  return chaves.map((c) => {
+    const abas = [...APP[c].abas, ...(c === (faltaAceite ? "termos" : "indicar") ? DO_SINO : [])];
+    return { ...APP[c], abas, passageira: c === "curso" && !formado };
   });
 }

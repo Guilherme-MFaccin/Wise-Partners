@@ -43,6 +43,7 @@ export type GrupoLigado = { jid: string; nome: string | null; convite: string | 
 export type Oportunidade = {
   id: string; sentido: Sentido; etapa: Etapa; etapa_desde: string; nutricao_ate: string | null; motivo_perda: string | null;
   dados_ate: string | null; devolutiva_em: string | null;
+  primeiro_contato_em: string | null; cliente_respondeu_em: string | null; dados_recebidos_em: string | null; diagnostico_enviado_em: string | null;
   data: string; data_reuniao: string | null; valor_base: number | null; valor_total: number | null; prazo_meses: number | null;
   origem: string; necessidade: string | null; observacoes: string | null; responsavel_id: string | null; parceiro_id: string;
   cadastro_id: string | null; created_at: string; atualizacao_pendente: Record<string, unknown> | null;
@@ -54,7 +55,7 @@ export type Oportunidade = {
   grupos: GrupoLigado[] | null;
 };
 
-const SELECT = `id, sentido, etapa, etapa_desde, nutricao_ate, motivo_perda, dados_ate, devolutiva_em, data, data_reuniao, valor_base, valor_total, prazo_meses, origem,
+const SELECT = `id, sentido, etapa, etapa_desde, nutricao_ate, motivo_perda, dados_ate, devolutiva_em, primeiro_contato_em, cliente_respondeu_em, dados_recebidos_em, diagnostico_enviado_em, data, data_reuniao, valor_base, valor_total, prazo_meses, origem,
   necessidade, observacoes, responsavel_id, parceiro_id, cadastro_id, created_at, atualizacao_pendente,
   parceiro:parceiros!indicacoes_parceiro_id_fkey(id, nome_fantasia),
   cliente:clientes(id, razao_social, contato_nome, email, telefone, cnpj),
@@ -147,7 +148,7 @@ export function useMudarEtapa() {
 }
 
 // Datas do lead (diagnóstico, dados combinados, apresentação do plano). O banco refaz as tarefas quando elas mudam.
-export type DatasLead = Partial<Pick<Oportunidade, "data_reuniao" | "dados_ate" | "devolutiva_em" | "nutricao_ate">>;
+export type DatasLead = Partial<Pick<Oportunidade, "data_reuniao" | "dados_ate" | "devolutiva_em" | "nutricao_ate" | "primeiro_contato_em" | "cliente_respondeu_em" | "dados_recebidos_em" | "diagnostico_enviado_em">>;
 export function useSalvarDatas(id: string) {
   const qc = useQueryClient();
   return useMutation({

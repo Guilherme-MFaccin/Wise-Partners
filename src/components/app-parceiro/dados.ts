@@ -3,6 +3,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { ok } from "@/lib/erros";
 import { nomeCurto } from "@/lib/formato";
+import type { PassoCliente } from "./jornada";
 
 // Dados da área do parceiro como aplicativo (migração 94). O banco entrega cada tela pronta: o saldo, a lista única de clientes,
 // a linha do tempo e o extrato. Nada é somado aqui.
@@ -47,9 +48,20 @@ export type Cliente = {
   aguarda_wise: boolean;
   precisa: boolean;
   logo_caminho?: string | null;
+  // Etapa do programa da Wise (migração 97). Nulo nas vendas que não seguem o programa
+  passo?: PassoCliente | null;
 };
 
-export type ClienteDetalhe = Cliente & { contato: Contato; tabela: TabelaComissao; valor_base: number | null; necessidade: string | null };
+// O que o parceiro acompanha do programa do cliente. O banco manda só percentuais, contagens e o título de cada tarefa
+export type TarefaDoCliente = { titulo: string; status: "a_fazer" | "fazendo" | "feito"; atrasada: boolean; prazo: string | null; quantas: number };
+export type Acompanhamento = {
+  aulas: { total: number; vistas: number; abertas: number; pct: number | null };
+  tarefas: { total: number; feitas: number; fazendo: number; atrasadas: number; pct: number | null; proximo_prazo: string | null };
+  ultima_atividade: string | null;
+  quadro: TarefaDoCliente[];
+};
+
+export type ClienteDetalhe = Cliente & { contato: Contato; tabela: TabelaComissao; valor_base: number | null; necessidade: string | null; acompanhamento?: Acompanhamento | null };
 
 export type Resumo = {
   liberado: number; falta_nota: number; aguardando: number; a_receber: number; recebido: number; abertos: number; estimativa_min: number | null; recebe_comissao: boolean;
@@ -82,10 +94,10 @@ const CHAVE = "app-parceiro";
 type ComNome = { cliente: string };
 const curto = <T extends ComNome>(x: T): T => ({ ...x, cliente: nomeCurto(x.cliente) });
 
-function useTela<T>(nome: string, rpc: string, arrumar: (d: T) => T, args?: Record<string, unknown>, ativo = true) {
+function useTela<T>(nome: string, rpc: string, arrumar: (d: T) => T, args?: Record<string, unknown>, ativo = true, aCada?: number) {
   const { perfil } = useAuth();
   return useQuery({
-    enabled: !!perfil?.parceiro_id && ativo,
+    enabled: !!perfil?.parceiro_id && ativo, refetchInterval: aCada, refetchOnWindowFocus: aCada ? true : undefined,
     queryKey: [CHAVE, nome, perfil?.parceiro_id, args ?? null],
     queryFn: async () => arrumar(ok<any>(await supabase.rpc(rpc as any, args as any)) as T),
   });
@@ -95,7 +107,8 @@ export const useInicio = (ativo = true) => useTela<DadosInicio>("inicio", "parce
   (d) => ({ ...d, proximo: "cliente" in d.proximo ? curto(d.proximo) : d.proximo, movimentos: d.movimentos.map(curto) }), undefined, ativo);
 export const useClientes = () => useTela<{ clientes: Cliente[]; tabela: TabelaComissao }>("clientes", "parceiro_clientes",
   (d) => ({ ...d, clientes: d.clientes.map(curto) }));
-export const useCliente = (id: string | undefined) => useTela<ClienteDetalhe | null>("cliente", "parceiro_cliente", (d) => d && curto(d), { p_id: id }, !!id);
+// Relê sozinho a cada 30 segundos: o parceiro vê o cliente concluir uma tarefa com a página aberta
+export const useCliente = (id: string | undefined) => useTela<ClienteDetalhe | null>("cliente", "parceiro_cliente", (d) => d && curto(d), { p_id: id }, !!id, 30_000);
 export const useGanhos = () => useTela<DadosGanhos>("ganhos", "parceiro_ganhos", (d) => ({ ...d, itens: d.itens.map(curto) }));
 
 /** Depois de registrar um cliente ou contar como está a venda, todas as telas do aplicativo se atualizam */

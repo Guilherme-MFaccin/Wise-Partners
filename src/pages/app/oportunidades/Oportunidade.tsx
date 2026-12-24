@@ -234,8 +234,10 @@ function DatasDoLead({ o, wise }: { o: TipoOportunidade; wise: boolean }) {
     { chave: "nutricao_ate", rotulo: "Retomar em", mostrar: o.etapa === "nutricao" },
   ];
   const visiveis = campos.filter((c) => c.mostrar);
-  if (!visiveis.length) return null;
   return (
+    <>
+    {wise && <MarcosDoCliente o={o} />}
+    {visiveis.length > 0 && (
     <div className="grid grid-cols-1 gap-3 border-t pt-4 sm:grid-cols-2 lg:grid-cols-1">
       {visiveis.map((c) => {
         const atual = (o[c.chave] ?? "").slice(0, 10);
@@ -253,6 +255,40 @@ function DatasDoLead({ o, wise }: { o: TipoOportunidade; wise: boolean }) {
         );
       })}
     </div>
+    )}
+    </>
+  );
+}
+
+// O que move o cliente entre as etapas que o parceiro vê. O resto o portal descobre sozinho: a reunião, o plano publicado e o uso
+const MARCOS: { chave: "primeiro_contato_em" | "cliente_respondeu_em" | "dados_recebidos_em" | "diagnostico_enviado_em"; rotulo: string }[] = [
+  { chave: "primeiro_contato_em", rotulo: "A Wise chamou o cliente" },
+  { chave: "cliente_respondeu_em", rotulo: "O cliente respondeu" },
+  { chave: "dados_recebidos_em", rotulo: "Informações chegaram no grupo" },
+  { chave: "diagnostico_enviado_em", rotulo: "Diagnóstico enviado no grupo" },
+];
+function MarcosDoCliente({ o }: { o: TipoOportunidade }) {
+  const salvar = useSalvarDatas(o.id);
+  const gravar = (chave: (typeof MARCOS)[number]["chave"], dia: string | null) => salvar.mutate({ [chave]: dia && chave === "primeiro_contato_em" ? `${dia}T12:00:00-03:00` : dia });
+  return (
+    <fieldset className="border-t pt-4" disabled={salvar.isPending}>
+      <legend className="sr-only">Etapa que o parceiro vê</legend>
+      <p className="text-sm font-medium" aria-hidden>Etapa que o parceiro vê</p>
+      <ul className="mt-1.5">
+        {MARCOS.map((m) => {
+          const dia = o[m.chave];
+          return (
+            <li key={m.chave}>
+              <label className="flex min-h-11 cursor-pointer items-center gap-3 text-sm">
+                <Checkbox checked={!!dia} onCheckedChange={(v) => gravar(m.chave, v ? hojeISO() : null)} />
+                <span className="min-w-0 flex-1">{m.rotulo}</span>
+                {dia && <span className="tabular-nums text-muted-foreground">{dataCurta(dia)}</span>}
+              </label>
+            </li>
+          );
+        })}
+      </ul>
+    </fieldset>
   );
 }
 

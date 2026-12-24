@@ -1305,3 +1305,23 @@ on conflict do nothing;
 -- Empresas da área do cliente: uma usando (João entrou há 2 dias) e uma parada (Rosa há 20 dias)
 update auth.users set last_sign_in_at = now() - interval '2 days' where id = 'd0000000-0000-4000-a000-000000000041';
 update auth.users set last_sign_in_at = now() - interval '20 days' where id = 'd0000000-0000-4000-a000-000000000040';
+
+-- Clientes da Litoral espalhados pelas etapas do quadro do parceiro (28/12/2026): do indicado ao diagnóstico enviado
+do $$
+declare
+  v_lit uuid := 'd0000000-0000-4000-a000-000000001004'; v_wise uuid := (select id from public.empresas_grupo where codigo = 'wise'); r record; v_cli uuid;
+begin
+  for r in select * from (values
+    ('Autopeças Serra Azul', 'nova', 1, null::int, null::int, null::int, null::int, null::int),
+    ('Móveis Araçá', 'em_contato', 6, 5, null, null, null, null),
+    ('Vidros Bela Vista', 'em_contato', 9, 8, 6, null, null, null),
+    ('Agro Campo Mourão', 'dados', 16, 15, 14, 7, null, null),
+    ('Embalagens Tropeiro', 'plano', 24, 23, 22, 15, 10, null),
+    ('Tintas Capivari', 'plano', 34, 33, 32, 25, 19, 3)
+  ) t(nome, etapa, ha, contato, respondeu, reuniao, dados, diagnostico) loop
+    insert into public.clientes (razao_social) values (r.nome) returning id into v_cli;
+    insert into public.indicacoes (parceiro_id, empresa_grupo_id, cliente_id, sentido, origem, data, etapa, primeiro_contato_em, cliente_respondeu_em, data_reuniao, dados_recebidos_em, diagnostico_enviado_em)
+    values (v_lit, v_wise, v_cli, 'parceiro_para_grupo', 'portal_parceiro', current_date - r.ha, r.etapa, now() - make_interval(days => r.contato), current_date - r.respondeu, current_date - r.reuniao,
+            current_date - r.dados, current_date - r.diagnostico);
+  end loop;
+end $$;

@@ -34,7 +34,7 @@ export default function Marca() {
       <Cabecalho titulo="Identidade visual da empresa" descricao="Como a sua marca aparece para os clientes e na Comunidade?" />
       {q.isLoading ? <EsqueletoTela blocos={["h-72", "h-64"]} /> : q.error || !p ? <ErroCarga erro={q.error ?? "Empresa não encontrada."} aoTentar={() => q.refetch()} /> : (
         <div className="space-y-6">
-          <SuperficieMarca nome={p.nome_fantasia} cores={p} imagem={p.banner_caminho} reserva="/menu/empresa.webp" wise
+          <SuperficieMarca nome={p.nome_fantasia} cores={p} imagem={p.banner_caminho} reserva="/landing/equipe.webp" wise
             acao={<TrocarImagem rotulo={p.banner_caminho ? "Trocar o banner" : "Enviar um banner"} aoEscolher={(f) => trocar("banner", f)} />}>
             <div className="p-5 sm:p-8 sm:pt-24">
               <div className="flex flex-wrap items-center gap-3">
@@ -46,7 +46,7 @@ export default function Marca() {
           </SuperficieMarca>
           <p className="text-sm text-muted-foreground">O banner fica melhor na horizontal, com 1600 pixels de largura ou mais. O logo, com fundo transparente.</p>
           {perfil?.is_responsavel_parceiro ? <CorDaMarca parceiroId={p.id} nome={p.nome_fantasia} logo={urlImagemEmpresa(p.logo_caminho ?? null)} />
-            : <p className="text-sm text-muted-foreground">As cores são escolhidas pela conta administradora da sua empresa.</p>}
+            : <p className="text-sm text-muted-foreground">As cores são escolhidas pelo administrador da conta da sua empresa.</p>}
         </div>
       )}
     </div>

@@ -11,6 +11,8 @@ export function Kanban<T>({ rotulo, colunas, chave, cartao, vazio = "Nada aqui a
   rotulo: string; colunas: ColunaKanban<T>[]; chave: (x: T) => string; cartao: (x: T) => ReactNode; vazio?: string;
 }) {
   const trilho = useRef<HTMLDivElement>(null);
+  // Com muitas etapas, a coluna vazia encolhe para o quadro caber em menos tela
+  const muitas = colunas.length > 6;
   const primeira = colunas.findIndex((c) => c.itens.length > 0);
   useEffect(() => {
     const t = trilho.current;
@@ -20,11 +22,12 @@ export function Kanban<T>({ rotulo, colunas, chave, cartao, vazio = "Nada aqui a
   return (
     <div ref={trilho} role="region" aria-label={rotulo} tabIndex={0}
       className="relative -mx-4 snap-x snap-mandatory scroll-px-4 overflow-x-auto overscroll-x-contain px-4 pb-2 [scrollbar-width:thin] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:-mx-6 sm:scroll-px-6 sm:px-6 lg:mx-0 lg:snap-none lg:rounded-[22px] lg:px-0">
-      <ol className="grid auto-cols-[minmax(15.5rem,1fr)] grid-flow-col gap-3 lg:auto-cols-[minmax(12rem,1fr)]">
+      <ol className={cn("grid grid-flow-col gap-3", muitas ? "w-max auto-cols-auto" : "auto-cols-[minmax(15.5rem,1fr)] lg:auto-cols-[minmax(12rem,1fr)]")}>
         {colunas.map((c) => (
-          <li key={c.id} aria-labelledby={`k-${c.id}`} className="flex min-w-0 snap-start flex-col rounded-[22px] bg-foreground/[0.035] p-2.5 dark:bg-foreground/[0.05] lg:min-h-[26rem]">
+          <li key={c.id} aria-labelledby={`k-${c.id}`} className={cn("flex min-w-0 snap-start flex-col rounded-[22px] bg-foreground/[0.035] p-2.5 dark:bg-foreground/[0.05] lg:min-h-[26rem]",
+            muitas && (c.itens.length ? "w-[13.5rem]" : "w-[8.75rem]"))}>
             <h2 id={`k-${c.id}`} className="flex items-center justify-between gap-2 px-2 pb-3 pt-1.5 text-[0.9375rem] font-semibold tracking-[-0.01em]">
-              <span className="min-w-0 truncate">{c.titulo}</span>
+              <span className={cn("min-w-0", muitas ? "text-balance leading-tight" : "truncate")}>{c.titulo}</span>
               {c.itens.length > 0 && <span className="grid h-6 min-w-6 place-items-center rounded-full bg-foreground/[0.08] px-1.5 text-xs font-semibold tabular-nums">{c.itens.length}<span className="sr-only">{c.itens.length === 1 ? " cartão" : " cartões"}</span></span>}
             </h2>
             {c.itens.length ? <ul className="space-y-2.5">{c.itens.map((x) => <li key={chave(x)}>{cartao(x)}</li>)}</ul>
@@ -37,14 +40,15 @@ export function Kanban<T>({ rotulo, colunas, chave, cartao, vazio = "Nada aqui a
 }
 
 // O cartão: o logo primeiro, depois o nome e uma frase do que está acontecendo. O cartão inteiro abre a página.
-export function CartaoKanban({ to, nome, logo, titulo, frase, aviso, rodape, className }: {
-  to: string; nome: string; logo: string | null; titulo?: string; frase: string; aviso?: string; rodape?: ReactNode; className?: string;
+export function CartaoKanban({ to, nome, logo, titulo, frase, aviso, etiqueta, rodape, className }: {
+  to: string; nome: string; logo: string | null; titulo?: string; frase: string; aviso?: string; etiqueta?: string; rodape?: ReactNode; className?: string;
 }) {
   return (
     <Link to={to} className={cn("pressionavel sombra-cartao block rounded-[18px] border border-border bg-card p-3.5 transition-colors hover:border-foreground/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring", aviso && "border-warning/50", className)}>
       <span className="flex items-start justify-between gap-2">
         <AvatarEmpresa nome={nome} caminho={logo} tamanho="lg" className="rounded-[14px] !border-border p-1" />
-        {aviso && <span className="rounded-full bg-warning/15 px-2.5 py-1 text-xs font-semibold text-warning">{aviso}</span>}
+        {aviso ? <span className="rounded-full bg-warning/15 px-2.5 py-1 text-xs font-semibold text-warning">{aviso}</span>
+          : etiqueta && <span className="rounded-full bg-menta-500/15 px-2.5 py-1 text-right text-xs font-semibold leading-tight text-menta-400">{etiqueta}</span>}
       </span>
       <span className="mt-3 line-clamp-3 break-words text-base font-semibold leading-tight tracking-[-0.012em]">{nome}</span>
       {titulo && <span className="mt-0.5 block text-[0.8125rem] leading-snug text-muted-foreground">{titulo}</span>}

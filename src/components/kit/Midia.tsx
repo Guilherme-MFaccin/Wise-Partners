@@ -14,6 +14,13 @@ import { cn } from "@/lib/utils";
 // formato dele: deitado no YouTube e no Vimeo, em pé no reel, no Shorts e no TikTok. Nada do player carrega antes do toque.
 export type ValorMidia = { imagem?: string | null; video?: string | null; link?: string | null };
 
+/** O YouTube abre no segundo que o link traz (t=1277s ou t=21m17s). */
+function comInicio(v: VideoLido, video?: string | null): VideoLido {
+  const t = v.onde === "YouTube" ? video?.match(/[?&](?:t|start)=(?:(\d+)h)?(?:(\d+)m)?(\d+)?s?(?:&|$)/i) : null;
+  const s = t ? Number(t[1] ?? 0) * 3600 + Number(t[2] ?? 0) * 60 + Number(t[3] ?? 0) : 0;
+  return s ? { ...v, src: `${v.src}&start=${s}` } : v;
+}
+
 function Tocador({ v, titulo }: { v: VideoLido; titulo: string }) {
   const [empe, setEmpe] = useState(v.vertical);
   const caixa = empe ? "aspect-[9/16] h-[min(80svh,46rem)] max-w-full" : "aspect-video w-[min(calc(100vw-2rem),60rem)] max-h-[80svh]";
@@ -58,7 +65,7 @@ export function Midia({ imagem, video, titulo, ampliar, className, children }: V
           <DialogContent onOpenAutoFocus={(e) => { e.preventDefault(); (e.currentTarget as HTMLElement).focus(); }} className="grid w-fit max-w-[calc(100vw-1rem)] place-items-center gap-0 overflow-hidden rounded-[20px] border-0 bg-black p-0 text-puro sm:max-w-[calc(100vw-4rem)] [&>button:last-child]:bg-black/70 [&>button:last-child]:text-puro [&>button:last-child]:opacity-100">
             <DialogTitle className="sr-only">{titulo}</DialogTitle>
             <DialogDescription className="sr-only">{v ? "Vídeo" : "Imagem"}</DialogDescription>
-            {v ? <Tocador v={v} titulo={titulo} /> : <img src={foto!} alt={titulo} className="max-h-[85svh] w-auto max-w-full object-contain" />}
+            {v ? <Tocador v={comInicio(v, video)} titulo={titulo} /> : <img src={foto!} alt={titulo} className="max-h-[85svh] w-auto max-w-full object-contain" />}
           </DialogContent>
         </Dialog>
       )}

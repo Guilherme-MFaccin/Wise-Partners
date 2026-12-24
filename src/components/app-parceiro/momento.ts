@@ -1,4 +1,5 @@
 import { useAuth } from "@/hooks/useAuth";
+import { useProgresso } from "@/components/capacitacao-parceiro/dados";
 import { useTermosParceiro } from "@/components/contrato/termos";
 import { useMeuParceiro } from "@/components/portal/dados";
 import { secoesDoApp } from "@/lib/navegacao";
@@ -12,11 +13,13 @@ export function useMomento() {
   const doPrograma = !!p && p.tipo_parceria !== "cliente";
   const termosQ = useTermosParceiro(!!perfil?.parceiro_id && doPrograma);
   const clientesQ = useClientes();
+  const progressoQ = useProgresso("eu");
   const temLink = !!p && (p.tipo_parceria === "comercial" ? !!p.select_desde : true);
-  const secoes = secoesDoApp({ faltaAceite: !!termosQ.data?.precisa, temLink, temClientes: !!clientesQ.data?.clientes.length });
+  const secoes = secoesDoApp({ faltaAceite: !!termosQ.data?.precisa, formado: !!progressoQ.data?.certificados.length, temClientes: !!clientesQ.data?.clientes.length });
   return {
     parceiroQ, termosQ, clientesQ, temLink, secoes,
-    carregando: parceiroQ.isLoading || termosQ.isLoading || clientesQ.isLoading,
-    inicio: secoes[0].abas[0].to,
+    carregando: parceiroQ.isLoading || termosQ.isLoading || clientesQ.isLoading || progressoQ.isLoading,
+    // A Formação vem antes no menu, mas a tela de entrada é Indicar (27/12/2026)
+    inicio: (secoes.find((s) => s.id === "indicar") ?? secoes[0]).abas[0].to,
   };
 }

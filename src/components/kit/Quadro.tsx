@@ -3,18 +3,6 @@ import { Link } from "react-router-dom";
 import { ChevronRight, type LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-// Superfície verde da Wise com uma foto discreta atrás (27/12/2026): a capa do curso e a faixa de lembrete.
-// A foto fica em public/menu, em tons de cinza; o verde vem do token, então o texto claro tem contraste nos dois temas.
-export function FundoWise({ imagem, forte }: { imagem?: string; forte?: boolean }) {
-  return (
-    <span aria-hidden className="absolute inset-0 -z-10 overflow-hidden rounded-[inherit] bg-verde-wise">
-      {imagem && <img src={`/menu/${imagem}.webp`} alt="" width={560} height={200} decoding="async"
-        className={cn("size-full object-cover mix-blend-luminosity transition-opacity duration-300 motion-reduce:transition-none", forte ? "opacity-60" : "opacity-45")} />}
-      <span className="absolute inset-0 bg-[linear-gradient(90deg,rgb(var(--verde-wise)/0.92)_20%,rgb(var(--verde-wise)/0.2))]" />
-    </span>
-  );
-}
-
 // Fundo dos quadros do menu: vidro claro com um toque do verde da Wise e a foto quase transparente do lado direito
 function FundoVidro({ imagem, ativo }: { imagem: string; ativo?: boolean }) {
   return (
@@ -26,7 +14,7 @@ function FundoVidro({ imagem, ativo }: { imagem: string; ativo?: boolean }) {
 }
 
 // Um item do menu. compacto: só o ícone, com o nome para o leitor de tela e na dica do navegador.
-// passageira: some do menu quando a pessoa termina (o Certificado). Contorno e cor de aviso, com o recado de por onde começar.
+// passageira: a Formação enquanto a prova não foi feita. Contorno e cor de aviso, com o recado de por onde começar.
 export function QuadroMenu({ to, rotulo, icone: Icone, imagem, ativo, compacto, passageira, aoTocar, className }: {
   to: string; rotulo: string; icone: LucideIcon; imagem: string; ativo?: boolean; compacto?: boolean; passageira?: boolean; aoTocar?: () => void; className?: string;
 }) {
@@ -47,16 +35,28 @@ export function QuadroMenu({ to, rotulo, icone: Icone, imagem, ativo, compacto, 
   );
 }
 
-// Banner de largura inteira no topo da tela (27/12/2026): uma mensagem só, com a foto em cores do lado direito.
-export function Banner({ foto, titulo, texto, acao, className }: { foto: string; titulo: ReactNode; texto: string; acao?: { rotulo: string; to: string }; className?: string }) {
+// O fundo dos banners: verde da Wise com a foto em cores do lado direito, que se desfaz antes do texto. Quem usa põe `relative isolate`.
+export function FundoBanner({ foto }: { foto: string }) {
   return (
-    <section className={cn("relative isolate overflow-hidden rounded-[28px] bg-verde-wise text-puro", className)}>
-      <img src={foto} alt="" decoding="async" className="absolute inset-y-0 right-0 -z-10 h-full w-full object-cover opacity-30 [mask-image:linear-gradient(90deg,transparent,black_85%)] sm:w-[64%] sm:opacity-100 sm:[mask-image:linear-gradient(90deg,transparent,black_62%)]" />
-      <span aria-hidden className="absolute inset-0 -z-10 bg-[radial-gradient(70%_130%_at_0%_100%,rgb(var(--wise-500)/0.28),transparent_70%)]" />
+    <span aria-hidden className="absolute inset-0 -z-10 overflow-hidden rounded-[inherit] bg-verde-wise">
+      <img src={foto} alt="" decoding="async" className="absolute inset-y-0 right-0 h-full w-full object-cover opacity-30 [mask-image:linear-gradient(90deg,transparent,black_85%)] sm:w-[64%] sm:opacity-100 sm:[mask-image:linear-gradient(90deg,transparent,black_62%)]" />
+      <span className="absolute inset-0 bg-[radial-gradient(70%_130%_at_0%_100%,rgb(var(--wise-500)/0.28),transparent_70%)]" />
+    </span>
+  );
+}
+
+// Banner de largura inteira no topo da tela (27/12/2026): uma mensagem só, com a foto em cores do lado direito.
+export function Banner({ foto, titulo, texto, acao, id, className, children }: {
+  foto: string; titulo: ReactNode; texto: string; acao?: { rotulo: string; to: string }; id?: string; className?: string; children?: ReactNode;
+}) {
+  return (
+    <section aria-labelledby={id} className={cn("relative isolate overflow-hidden rounded-[28px] text-puro", className)}>
+      <FundoBanner foto={foto} />
       <div className="flex min-h-[13rem] flex-col justify-center p-6 sm:min-h-[15rem] sm:max-w-[36rem] sm:p-10">
-        <h2 className="text-balance font-display text-[1.75rem] font-bold leading-[1.08] tracking-[-0.026em] sm:text-[2.375rem]">{titulo}</h2>
+        <h2 id={id} tabIndex={id ? -1 : undefined} className="text-balance font-display text-[1.75rem] font-bold leading-[1.08] outline-none tracking-[-0.026em] sm:text-[2.375rem]">{titulo}</h2>
         <p className="mt-3 max-w-[42ch] text-[0.9375rem] leading-relaxed text-puro/85 sm:text-base">{texto}</p>
         {acao && <Link to={acao.to} className="pressionavel mt-5 inline-flex min-h-11 w-fit items-center gap-1.5 rounded-full bg-puro/15 px-5 text-[0.9375rem] font-semibold backdrop-blur-md transition-colors hover:bg-puro/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-puro">{acao.rotulo}<ChevronRight className="size-4" aria-hidden /></Link>}
+        {children}
       </div>
     </section>
   );

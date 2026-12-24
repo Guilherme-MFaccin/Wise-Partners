@@ -6,6 +6,8 @@ import { mensagemErro } from "@/lib/erros";
 import { dataHora } from "@/lib/formato";
 import { Button } from "@/components/ui/button";
 import { Escolha } from "@/components/kit/Escolha";
+import { cn } from "@/lib/utils";
+import { FIGURAS, FiguraDaPergunta } from "./FigurasProva";
 import { HORAS_NOVA_TENTATIVA, liberaNovaTentativaEm, type Pergunta, type Tentativa, type Trilha } from "@/components/capacitacao-parceiro/dados";
 
 type Resultado = { nota: number; aprovado: boolean; acertos: number; total: number; nota_minima: number };
@@ -18,7 +20,7 @@ function lerRespostas(chave: string, perguntas: Pergunta[]): Respostas {
   } catch { return {}; }
 }
 
-// A prova do curso, uma pergunta por vez. As respostas ficam guardadas neste aparelho até o envio: dá para parar e voltar depois.
+// A prova do curso, uma pergunta por vez, com um esquema que ajuda a entender o que se pergunta (28/12/2026). As respostas ficam guardadas neste aparelho até o envio: dá para parar e voltar depois.
 // Quem corrige é o banco (corrigir_teste); aqui não há gabarito.
 export function Prova({ trilha, perguntas, tentativa, aoAprovar, aoTentar, aoRever }: {
   trilha: Trilha; perguntas: Pergunta[]; tentativa: Tentativa | null; aoAprovar: () => void; aoTentar: () => void; aoRever: () => void;
@@ -67,7 +69,7 @@ export function Prova({ trilha, perguntas, tentativa, aoAprovar, aoTentar, aoRev
     return (
       <Quadro>
         <p className="font-display text-5xl font-bold leading-none tracking-[-0.03em] tabular-nums">{nota}%</p>
-        <h2 ref={titulo} tabIndex={-1} className="mt-4 text-2xl font-semibold tracking-[-0.02em] outline-none">Ainda não foi desta vez</h2>
+        <h2 id="t-prova" ref={titulo} tabIndex={-1} className="mt-4 text-2xl font-semibold tracking-[-0.02em] outline-none">Ainda não foi desta vez</h2>
         <p className="mt-2 max-w-[52ch] text-[0.9375rem] leading-relaxed text-muted-foreground">
           {resultado ? `Você acertou ${resultado.acertos} de ${resultado.total}. ` : ""}Para passar são {trilha.nota_minima}%. As aulas têm tudo o que cai na prova: veja e tente de novo.
         </p>
@@ -81,13 +83,19 @@ export function Prova({ trilha, perguntas, tentativa, aoAprovar, aoTentar, aoRev
   if (!p) return <Quadro><p className="text-[0.9375rem] text-muted-foreground">A prova deste curso ainda está em preparação.</p></Quadro>;
   const ultima = n === perguntas.length - 1;
   const respondida = respostas[p.id] !== undefined;
+  const temFigura = !!p.figura && p.figura in FIGURAS;
   return (
     <Quadro>
       <div className="h-1.5 overflow-hidden rounded-full bg-foreground/15" aria-hidden>
         <div className="h-full origin-left rounded-full bg-menta-500 transition-transform duration-300 ease-out motion-reduce:transition-none" style={{ transform: `scaleX(${(n + 1) / perguntas.length})` }} />
       </div>
-      <p className="mt-5 text-sm font-medium text-muted-foreground">Pergunta {n + 1} de {perguntas.length}</p>
-      <h2 ref={titulo} tabIndex={-1} className="mt-1.5 text-pretty text-xl font-semibold leading-snug tracking-[-0.015em] outline-none sm:text-2xl">{p.enunciado}</h2>
+      <div className={cn(temFigura && "lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:gap-x-9")}>
+      <div className="min-w-0">
+        <p className="mt-5 text-sm font-medium text-muted-foreground">Pergunta {n + 1} de {perguntas.length}</p>
+        <h2 id="t-prova" ref={titulo} tabIndex={-1} className="mt-1.5 text-pretty text-xl font-semibold leading-snug tracking-[-0.015em] outline-none sm:text-[1.625rem] sm:leading-[1.2] sm:tracking-[-0.02em]">{p.enunciado}</h2>
+        {temFigura && <FiguraDaPergunta key={p.id} chave={p.figura} escolhida={respondida ? p.opcoes[respostas[p.id]] : null} className="mt-5" />}
+      </div>
+      <div className="min-w-0">
       <div className="mt-5">
         <Escolha key={p.id} rotulo={p.enunciado} valor={respondida ? String(respostas[p.id]) : ""} aoMudar={(v) => guardar({ ...respostas, [p.id]: Number(v) })}
           opcoes={p.opcoes.map((o, i) => ({ valor: String(i), titulo: o }))} />
@@ -105,6 +113,8 @@ export function Prova({ trilha, perguntas, tentativa, aoAprovar, aoTentar, aoRev
           <button type="button" onClick={aoRever} className="font-medium text-foreground underline underline-offset-4">Ver as aulas antes</button>
         </p>
       )}
+      </div>
+      </div>
     </Quadro>
   );
 }

@@ -13,10 +13,13 @@ import { LinhaDoTempo } from "@/components/kit/LinhaDoTempo";
 import { GrupoLinhas, Linha } from "@/components/kit/Lista";
 import { LembreteWhatsApp } from "@/components/kit/LembreteWhatsApp";
 import { TextoNoLugar, TrocarImagem } from "@/components/kit/NoLugar";
+import { Anel } from "@/components/kit/Anel";
+import { BarraDeEtapas } from "@/components/kit/BarraDeEtapas";
 import { Banner, QuadroMenu } from "@/components/kit/Quadro";
 import { Kanban, CartaoKanban } from "@/components/kit/Kanban";
 import { Midia } from "@/components/kit/Midia";
 import { LinhaDeEtapas } from "@/components/kit/LinhaDeEtapas";
+import { FIGURAS, FiguraDaPergunta } from "@/components/curso/FigurasProva";
 import { SuperficieMarca } from "@/components/catalogo/SuperficieMarca";
 
 // Vitrine do kit: cada componente de src/components/kit com um exemplo. Procure aqui antes de criar outro.
@@ -39,6 +42,8 @@ export default function Vitrine() {
       <Exemplo nome="Dobras e Dobra"><Dobras><Dobra titulo="Uma pergunta">A resposta só aparece para quem abre.</Dobra><Dobra titulo="Outra pergunta">Outra resposta.</Dobra></Dobras></Exemplo>
       <Exemplo nome="Folha"><Dialog><DialogTrigger asChild><Button variant="outline">Abrir a folha</Button></DialogTrigger><Folha><DialogTitle>Folha</DialogTitle><DialogDescription>No celular sobe de baixo; no computador abre no centro.</DialogDescription></Folha></Dialog></Exemplo>
       <Exemplo nome="QuadroMenu"><div className="space-y-3"><QuadroMenu to="#" rotulo="Item do menu" icone={Send} imagem="indicar" ativo /><QuadroMenu to="#" rotulo="Item passageiro" icone={FileText} imagem="curso" passageira /></div></Exemplo>
+      <Exemplo nome="BarraDeEtapas"><BarraDeEtapas rotulo="Etapas" atual="b" etapas={[{ id: "a", titulo: "Pedido feito", marco: "Pedido", frase: "" }, { id: "b", titulo: "Em separação", marco: "Separação", frase: "O pedido está sendo separado" }, { id: "c", titulo: "Entregue", marco: "Entrega", frase: "" }]} /></Exemplo>
+      <Exemplo nome="Anel"><Anel pct={64} rotulo="Exemplo de percentual" /></Exemplo>
       <Exemplo nome="Banner"><Banner foto="/landing/evento.webp" titulo="Uma mensagem só, em destaque" texto="Uma frase que completa." acao={{ rotulo: "Uma ação", to: "#" }} /></Exemplo>
       <Exemplo nome="Kanban e CartaoKanban"><Kanban rotulo="Exemplo" colunas={[{ id: "a", titulo: "Primeira", itens: ["Empresa"] }, { id: "b", titulo: "Segunda", itens: [] }]} chave={(x) => x}
         cartao={(x) => <CartaoKanban to="#" nome={x} logo={null} frase="Uma frase curta" />} /></Exemplo>
@@ -47,6 +52,7 @@ export default function Vitrine() {
       <Exemplo nome="SuperficieMarca"><SuperficieMarca nome="Empresa" cores={{ cor_principal: "#2563EB" }} className="p-6"><p className="font-display text-3xl font-bold">Com a cor da empresa</p></SuperficieMarca></Exemplo>
       <Exemplo nome="TextoNoLugar e TrocarImagem"><div className="space-y-4"><TextoNoLugar editar valor={texto} aoSalvar={setTexto} max={80} rotulo="Texto de exemplo" /><TrocarImagem rotulo="Trocar a imagem" aoEscolher={async () => undefined} /></div></Exemplo>
       <Exemplo nome="LembreteWhatsApp"><LembreteWhatsApp nome="Cliente" titulo="Lembre o cliente de seguir com a Wise" texto="Olá, como está a avaliação da proposta?" /></Exemplo>
+      <Exemplo nome="FiguraDaPergunta (prova do curso)"><FigurasDaProva /></Exemplo>
       <Exemplo nome="EsqueletoTela"><EsqueletoTela blocos={["h-16", "h-24"]} /></Exemplo>
     </div>
   );
@@ -54,4 +60,23 @@ export default function Vitrine() {
 
 function Exemplo({ nome, children }: { nome: string; children: React.ReactNode }) {
   return <section aria-label={nome}><h2 className="mb-3 text-sm text-muted-foreground">{nome}</h2>{children}</section>;
+}
+
+// As figuras da prova, com o botão que mostra como cada uma reflete uma alternativa marcada
+const MARCADAS: Record<string, string> = {
+  "o-que-faz": "Implanta o CRM", mcp: "Mercado, Conversão e Processo", "dois-ganhos": "A sua empresa ganha desconto nos projetos da Wise e prioridade na agenda dos consultores",
+  "perfil-ideal": "Fábrica", "empresa-menor": "Não indicar: exemplo", "alem-do-tamanho": "Vende no varejo, com ticket baixo e giro alto, e quer abrir novas lojas",
+  "uso-baixo": "Passar o contato para a Wise ligar sem avisar o cliente, porque", "conversa-servico": "Apresentar os preços dos projetos da Wise e perguntar", "onde-link": "No site da Wise Makers",
+  "antes-do-link": "Preencher o formulário no lugar do cliente, com os dados", "depois-do-formulario": "Mandar a proposta comercial, porque", "caminho-180": "Você responde ao diagnóstico",
+  "grupo-whatsapp": "Apresentar os projetos e os preços da Wise, para", protecao: "90 dias desde a primeira reunião", "comissao-pontual": "R$ 5.600", "comissao-continuo": "R$ 240 por mês, durante o primeiro ano",
+  "select-premium": "Quando ele manda o link de indicação", elite: "10 clientes indicados com formulário preenchido e 1 ano de parceria ativa; o benefício é a Base Ativa",
+};
+function FigurasDaProva() {
+  const [marcada, setMarcada] = useState(false);
+  return (
+    <div className="space-y-4">
+      <Button variant="outline" aria-pressed={marcada} onClick={() => setMarcada(!marcada)}>Mostrar com uma alternativa marcada</Button>
+      {Object.keys(FIGURAS).map((k) => <div key={k}><p className="mb-1.5 text-xs text-muted-foreground">{k}</p><FiguraDaPergunta chave={k} escolhida={marcada ? MARCADAS[k] : null} /></div>)}
+    </div>
+  );
 }

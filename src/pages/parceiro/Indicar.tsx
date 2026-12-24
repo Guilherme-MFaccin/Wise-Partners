@@ -73,7 +73,7 @@ function PaginaFechada({ parceiroId }: { parceiroId: string }) {
       <h2 id="t-pagina" className="flex items-center gap-2 text-xl font-semibold tracking-[-0.015em]"><Lock className="size-5 text-muted-foreground" aria-hidden /> A sua página</h2>
       <p className="mb-5 mt-1 text-[0.9375rem] leading-relaxed text-muted-foreground">Com um link só seu, que sai na hora em que você passa na prova. São {c?.prova.perguntas ?? 18} perguntas.</p>
       <PreviaPagina />
-      <Button asChild size="lg" className="mt-5 h-12 w-full text-base"><Link to="/parceiro/curso?aula=prova">Fazer a prova</Link></Button>
+      <Button asChild size="lg" className="mt-5 h-12 w-full text-base"><Link to="/parceiro/curso">Fazer a prova</Link></Button>
     </section>
   );
 }

@@ -12,13 +12,14 @@ import { BotaoEsconderValores, Dinheiro } from "@/components/kit/Dinheiro";
 import { Dobra, Dobras } from "@/components/kit/Dobra";
 import { EsqueletoTela } from "@/components/kit/Esqueleto";
 import { CartaoKanban, Kanban } from "@/components/kit/Kanban";
-import { Linha } from "@/components/kit/Lista";
+import { GrupoLinhas, Linha } from "@/components/kit/Lista";
 import { useClientes, useGanhos, type ItemGanho } from "@/components/app-parceiro/dados";
-import { COLUNAS_CLIENTE, COMISSAO, colunaDoCliente, fraseDoCliente } from "@/components/app-parceiro/jornada";
+import { COMISSAO, PASSOS_CLIENTE, fraseDoCliente, lugarDoCliente, passoDoCliente, vendaDoCliente } from "@/components/app-parceiro/jornada";
 import { diaCurto } from "@/lib/formato";
 
 // Clientes (27/12/2026): um quadro simples, com o logo de cada cliente na coluna em que ele está. Quem indicou, quem a Wise apresentou e
 // quem chegou pelo link ficam juntos; a origem aparece no detalhe. Quem espera uma resposta fica no topo da coluna, com o aviso.
+// As nove colunas são as etapas do programa da Wise (28/12/2026); a venda que não segue o programa fica na lista de baixo.
 // Quem pediu pausa ou não avançou sai do quadro e fica numa lista embaixo. A comissão mora aqui e só aparece quando existe.
 
 const semAcento = (t: string) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
@@ -32,7 +33,9 @@ export default function Clientes() {
     const t = semAcento(busca.trim());
     return t ? todos.filter((c) => semAcento(c.cliente).includes(t)) : todos;
   }, [todos, busca]);
-  const parados = lista.filter((c) => colunaDoCliente(c) === "parado");
+  const noQuadro = lista.filter((c) => lugarDoCliente(c) === "quadro");
+  const outras = lista.filter((c) => lugarDoCliente(c) === "outras");
+  const parados = lista.filter((c) => lugarDoCliente(c) === "parado");
 
   // O parceiro do programa sem cliente nenhum não vê uma tela vazia: vai para onde o primeiro cliente nasce
   if (q.data && todos.length === 0 && p && p.tipo_parceria !== "cliente") return <Navigate to="/parceiro/indicar" replace />;
@@ -56,13 +59,18 @@ export default function Clientes() {
         ) : (
           <div className="space-y-6">
             {busca.trim() && <p role="status" className="text-sm text-muted-foreground">{lista.length === 0 ? `Nenhum cliente com "${busca.trim()}"` : lista.length === 1 ? "1 cliente" : `${lista.length} clientes`}</p>}
-            <Kanban rotulo="Clientes por etapa" chave={(c) => c.id} vazio="Ninguém aqui agora"
-              colunas={COLUNAS_CLIENTE.map((col) => ({ ...col, itens: lista.filter((c) => colunaDoCliente(c) === col.id) }))}
+            {(noQuadro.length > 0 || outras.length === 0) && <Kanban rotulo="Clientes por etapa" chave={(c) => c.id} vazio="Ninguém aqui"
+              colunas={PASSOS_CLIENTE.map((col) => ({ ...col, itens: noQuadro.filter((c) => c.passo === col.id) }))}
               cartao={(c) => (
-                <CartaoKanban to={`/parceiro/clientes/${c.id}`} nome={c.cliente} logo={c.logo_caminho ?? null} frase={fraseDoCliente(c)} aviso={c.precisa ? "Responda" : undefined}
+                <CartaoKanban to={`/parceiro/clientes/${c.id}`} nome={c.cliente} logo={c.logo_caminho ?? null} frase={c.visivel ? passoDoCliente(c)!.frase : fraseDoCliente(c)} aviso={c.precisa ? "Responda" : undefined} etiqueta={vendaDoCliente(c) ?? undefined}
                   rodape={c.comissao_valor != null && c.comissao_estado ? <><Dinheiro valor={c.comissao_valor} className="font-semibold text-foreground" /> <span>{COMISSAO[c.comissao_estado].curto.toLowerCase()}</span></> : undefined} />
-              )} />
+              )} />}
             <div className="max-w-2xl space-y-6">
+              {outras.length > 0 && (
+                <GrupoLinhas titulo="Outras vendas">{outras.map((c) => (
+                  <Linha key={c.id} to={`/parceiro/clientes/${c.id}`} frente={<AvatarEmpresa nome={c.cliente} caminho={c.logo_caminho ?? null} className="rounded-[12px]" />} titulo={c.cliente} detalhe={fraseDoCliente(c)} />
+                ))}</GrupoLinhas>
+              )}
               <Comissoes />
               {parados.length > 0 && (
                 <Dobras><Dobra titulo={parados.length === 1 ? "1 cliente em pausa ou encerrado" : `${parados.length} clientes em pausa ou encerrados`} aberta={!!busca.trim()}>

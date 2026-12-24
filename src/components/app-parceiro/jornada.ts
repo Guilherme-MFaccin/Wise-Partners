@@ -35,25 +35,31 @@ export function fraseDoCliente(c: Cliente, hoje = hojeISO()): string {
   }
 }
 
-// Em que coluna do quadro o cliente fica. "parado" é quem pediu pausa ou não avançou: sai do quadro e fica numa lista embaixo
-export type ColunaCliente = "contato" | "reuniao" | "diagnostico" | "proposta" | "fechado" | "parado";
-export const COLUNAS_CLIENTE: { id: Exclude<ColunaCliente, "parado">; titulo: string }[] = [
-  { id: "contato", titulo: "Primeiro contato" }, { id: "reuniao", titulo: "Reunião" }, { id: "diagnostico", titulo: "Diagnóstico" },
-  { id: "proposta", titulo: "Proposta" }, { id: "fechado", titulo: "Fechado" },
+// As nove etapas do programa (28/12/2026), da indicação até o cliente terminar tudo. Quem diz em qual o cliente está é o banco
+// (_passo_do_cliente), pelos registros da Wise e pelo uso do portal do cliente.
+export type PassoCliente = "indicado" | "sem_resposta" | "reuniao" | "dados" | "diagnostico" | "apresentar" | "primeiro_uso" | "em_uso" | "concluiu";
+// marco: o nome curto da etapa na barra, que serve para a feita, a de agora e a que falta
+export const PASSOS_CLIENTE: { id: PassoCliente; titulo: string; marco: string; frase: string }[] = [
+  { id: "indicado", titulo: "Indicado", marco: "Indicação", frase: "A Wise ainda vai fazer o primeiro contato" },
+  { id: "sem_resposta", titulo: "Sem resposta", marco: "Resposta", frase: "A Wise chamou e o cliente ainda não respondeu" },
+  { id: "reuniao", titulo: "Reunião a fazer", marco: "Reunião", frase: "O cliente respondeu. Falta fazer a reunião" },
+  { id: "dados", titulo: "Faltam informações", marco: "Informações", frase: "Reunião feita. Faltam as informações no grupo" },
+  { id: "diagnostico", titulo: "Em diagnóstico", marco: "Diagnóstico", frase: "Informações enviadas. O diagnóstico está em andamento" },
+  { id: "apresentar", titulo: "Apresentação a fazer", marco: "Apresentação", frase: "Diagnóstico pronto. Falta a reunião de resultados e treinamento" },
+  { id: "primeiro_uso", titulo: "Primeiro uso", marco: "Primeiro uso", frase: "Já viu os resultados. Falta usar a ferramenta pela primeira vez" },
+  { id: "em_uso", titulo: "Em uso", marco: "Programa", frase: "Já usa a ferramenta e ainda não terminou" },
+  { id: "concluiu", titulo: "Concluiu", marco: "Concluído", frase: "Terminou toda a formação e as tarefas" },
 ];
-export function colunaDoCliente(c: Cliente): ColunaCliente {
-  if (c.situacao === "fechado" || c.etapa === "fechada") return "fechado";
-  if (c.situacao === "encerrado" || c.etapa === "nutricao" || c.etapa === "perdida") return "parado";
-  if (!c.visivel) return "contato";
-  if (c.tipo === "cadastro") return c.cadastro_situacao === "cadastrado" ? "contato" : "diagnostico";
-  switch (c.etapa) {
-    case "reuniao": return "reuniao";
-    case "dados": case "plano": return "diagnostico";
-    case "proposta": case "negociacao": return "proposta";
-    default: return "contato";
-  }
+export const passoDoCliente = (c: Pick<Cliente, "passo">) => PASSOS_CLIENTE.find((p) => p.id === c.passo);
+const parou = (c: Cliente) => c.situacao === "encerrado" || c.etapa === "nutricao" || c.etapa === "perdida";
+/** Onde o cliente aparece: no quadro, nas outras vendas (as que não seguem o programa da Wise) ou entre os que pararam */
+export const lugarDoCliente = (c: Cliente): "quadro" | "outras" | "parado" => (parou(c) ? "parado" : c.passo ? "quadro" : "outras");
+/** A venda, quando já há uma: proposta na mesa ou fechada. Não é etapa do programa, então vira etiqueta */
+export function vendaDoCliente(c: Cliente): string | null {
+  if (!c.visivel) return null;
+  if (c.situacao === "fechado") return "Fechou";
+  return c.etapa === "proposta" || c.etapa === "negociacao" ? "Com proposta" : null;
 }
-
 export const COMISSAO: Record<EstadoComissao, { curto: string; longo: string }> = {
   aguardando_fechamento: { curto: "Se fechar", longo: "O valor é calculado quando o cliente fechar." },
   aguardando_compensacao: { curto: "A caminho", longo: "O cliente fechou. A comissão é liberada quando o pagamento dele compensar." },
@@ -136,11 +142,19 @@ export function linhaDoCliente(c: Cliente, hoje = hojeISO()): PassoTempo[] {
 export function mensagemPronta(c: Cliente, hoje = hojeISO()): string | null {
   if (c.sentido === "grupo_para_parceiro" || c.situacao !== "andamento") return null;
   if (!c.visivel) return null;
+  if (c.passo === "concluiu") return `Olá! Vi que você terminou o programa da ${c.destino}. Parabéns! Quais resultados já apareceram?`;
+  // Com a proposta na mesa, a conversa é sobre ela; sem proposta, é sobre usar o plano
+  if (!vendaDoCliente(c)) {
+    if (c.passo === "em_uso") return `Olá! Como está o plano de ação da ${c.destino}? Se alguma tarefa travou, me conte e eu ajudo.`;
+    if (c.passo === "primeiro_uso") return `Olá! O seu plano de ação da ${c.destino} já está no portal. Quando entrar, comece pela primeira tarefa. Se travar em alguma parte, me chame.`;
+  }
   if (c.tipo === "cadastro") {
     if (c.cadastro_situacao === "cadastrado") return "Olá! Vi que você fez o cadastro no diagnóstico comercial gratuito da Wise Makers. Falta só responder as perguntas. No fim, você recebe um plano de ação para o seu comercial. Se travar em alguma parte, me chame.";
     if (c.cadastro_situacao === "em_andamento") return "Olá! O seu diagnóstico comercial com a Wise Makers está quase lá. É só entrar de novo que ele continua de onde você parou. Se travar em alguma parte, me chame.";
     return "Olá! Vi que você terminou o diagnóstico com a Wise Makers. O que achou do resultado? Se quiser conversar sobre os próximos passos, estou por aqui.";
   }
+  if (c.passo === "sem_resposta") return `Olá! O time da ${c.destino} chamou você para conversar sobre o comercial da sua empresa. Conseguiu ver a mensagem? A primeira reunião é um diagnóstico. Se preferir, me diga um bom horário e eu aviso o time.`;
+  if (c.passo === "apresentar") return `Olá! O diagnóstico da ${c.destino} está pronto. O próximo passo é a reunião em que eles mostram os resultados. Qual é o melhor dia para você?`;
   switch (c.etapa) {
     case "nova": case "em_contato":
       if (c.contato_em) return `Olá! Como foi a conversa com a ${c.destino}? Se ficou alguma dúvida, me conte e eu ajudo.`;

@@ -19,7 +19,7 @@ import { ok, toastErro } from "@/lib/erros";
 import { data as fmtData } from "@/lib/formato";
 import { gerarSenha, MINIMO_SENHA_PROVISORIA } from "@/lib/senha";
 
-// Contas da empresa (27/12/2026): uma conta por pessoa. A administradora vê quantas indicações vieram de cada uma e cuida dos acessos.
+// Contas da empresa (27/12/2026): uma conta por pessoa. O administrador vê quantas indicações vieram de cada uma e cuida dos acessos.
 type Conta = {
   id: string; nome: string; email: string; foto_caminho: string | null; ativo: boolean; admin: boolean; eu: boolean; ultimo_acesso: string | null; indicacoes: number; fechadas: number;
 };
@@ -38,7 +38,7 @@ export default function ContasEmpresa() {
     <Cabecalho titulo="Contas da empresa" descricao="Quem acessa o portal e quantas indicações cada pessoa fez?"
       acoes={admin && !MODO_VER_COMO ? <Button onClick={() => setNova(true)}><UserPlus aria-hidden /> Criar conta</Button> : undefined} />
   );
-  if (!admin) return <div className="max-w-3xl">{cabecalho}<Vazio titulo="Só a conta administradora vê esta tela">Fale com quem administra a conta da sua empresa.</Vazio></div>;
+  if (!admin) return <div className="max-w-3xl">{cabecalho}<Vazio titulo="Só o administrador vê esta tela">Fale com quem administra a conta da sua empresa.</Vazio></div>;
   const d = q.data;
   return (
     <div className="max-w-3xl">
@@ -54,7 +54,7 @@ export default function ContasEmpresa() {
               <Linha key={c.id} onClick={() => setAberta(c)} className={c.ativo ? undefined : "opacity-60"}
                 frente={<FotoPessoa nome={c.nome || c.email} caminho={c.foto_caminho} className="size-11 text-sm" />}
                 titulo={`${c.nome || c.email}${c.eu ? " (você)" : ""}`}
-                detalhe={[c.admin && "Administradora", !c.ativo && "Desativada", !c.eu && (c.ultimo_acesso ? `Entrou em ${fmtData(c.ultimo_acesso)}` : "Ainda não entrou")].filter(Boolean).join(". ")}
+                detalhe={[c.admin && "Administrador", !c.ativo && "Desativada", !c.eu && (c.ultimo_acesso ? `Entrou em ${fmtData(c.ultimo_acesso)}` : "Ainda não entrou")].filter(Boolean).join(". ")}
                 direita={<span><b className="block text-xl font-bold leading-tight tabular-nums">{c.indicacoes}</b><span className="text-xs text-muted-foreground">{c.indicacoes === 1 ? "indicação" : "indicações"}</span></span>} />
             ))}
           </GrupoLinhas>
@@ -116,7 +116,7 @@ function DialogoConta({ conta: c, fechar }: { conta: Conta | null; fechar: () =>
                 </>
               ) : podeMexer ? (
                 <>
-                  {c.ativo && <Button variant="outline" onClick={() => setPassar(true)}>Tornar administradora</Button>}
+                  {c.ativo && <Button variant="outline" onClick={() => setPassar(true)}>Tornar administrador</Button>}
                   {c.ativo && <Button variant="outline" disabled={acao.isPending} onClick={() => acao.mutate("senha")}>Criar uma senha nova</Button>}
                   <Button variant="outline" disabled={acao.isPending} onClick={() => acao.mutate("acesso")}>{c.ativo ? "Desativar a conta" : "Reativar a conta"}</Button>
                 </>

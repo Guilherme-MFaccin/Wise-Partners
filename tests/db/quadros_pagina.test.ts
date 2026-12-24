@@ -19,6 +19,10 @@ describe("Página da empresa com mídia", () => {
         expect(await q.falha(salvar, [JSON.stringify({ casos: [{ video }] })])).toMatch(/YouTube/);
       }
       expect(await q.falha(salvar, [JSON.stringify({ materiais: [{ titulo: "x", link: "javascript:alert(1)" }] })])).toMatch(/link/);
+      await q.sql(salvar, [JSON.stringify({ fotos: [{ imagem: `/comunidade/${P.A}/foto.webp` }, { imagem: `${P.A}/foto.webp` }] })]);
+      expect((await pagina(q)).fotos).toHaveLength(2);
+      for (const imagem of [`/comunidade/${P.B}/foto.webp`, `/comunidade/${P.A}/../${P.B}/foto.webp`, `${P.B}/foto.webp`, "https://site.com/f.webp"])
+        expect(await q.falha(salvar, [JSON.stringify({ fotos: [{ imagem }] })])).toMatch(/pasta da empresa/);
       await q.sql(salvar, [JSON.stringify({ materiais: [{ titulo: "Guia", link: `${P.A}/guia-1.pdf` }, { titulo: "Site", link: "https://site.com/x" }] })]);
     }));
 

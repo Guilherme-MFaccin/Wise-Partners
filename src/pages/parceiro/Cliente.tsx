@@ -6,15 +6,18 @@ import { ErroCarga, Vazio } from "@/components/comum/Estados";
 import { Dinheiro } from "@/components/kit/Dinheiro";
 import { EsqueletoTela } from "@/components/kit/Esqueleto";
 import { LembreteWhatsApp } from "@/components/kit/LembreteWhatsApp";
+import { BarraDeEtapas } from "@/components/kit/BarraDeEtapas";
 import { LinhaDoTempo } from "@/components/kit/LinhaDoTempo";
+import { AcompanhamentoCliente } from "@/components/app-parceiro/AcompanhamentoCliente";
 import { ContarAndamento } from "@/components/app-parceiro/ContarAndamento";
 import { CartaoContato } from "@/components/app-parceiro/FalarComWise";
 import { useCliente, type ClienteDetalhe } from "@/components/app-parceiro/dados";
-import { COMISSAO, linhaDoCliente, mensagemPronta } from "@/components/app-parceiro/jornada";
-import { data } from "@/lib/formato";
+import { COMISSAO, PASSOS_CLIENTE, linhaDoCliente, lugarDoCliente, mensagemPronta, vendaDoCliente } from "@/components/app-parceiro/jornada";
+import { data, moedaInteira } from "@/lib/formato";
 
-// Um cliente (25/12/2026): o lembrete para mandar, a linha do tempo e quanto a empresa ganha. Quem atualiza o andamento é o time da
-// Wise; o parceiro só conta como está quando a venda é dele (cliente que a Wise apresentou).
+// Um cliente (28/12/2026): a faixa com a mensagem pronta e o ganho possível, a etapa do programa e o acompanhamento ao vivo. A venda que não
+// segue o programa da Wise mantém a linha do tempo. Quem atualiza o andamento é o time da Wise; o parceiro só conta como está quando a
+// venda é dele (cliente que a Wise apresentou).
 export default function ClienteDoParceiro() {
   const { id } = useParams();
   const q = useCliente(id);
@@ -24,7 +27,7 @@ export default function ClienteDoParceiro() {
   const c = q.data;
 
   return (
-    <div className="mx-auto max-w-2xl lg:mx-0">
+    <div>
       {q.isLoading ? <EsqueletoTela blocos={["h-16", "h-80", "h-32"]} rotulo="Carregando o cliente" />
         : q.error ? <ErroCarga erro={q.error} aoTentar={() => q.refetch()} />
         : !c ? <Vazio titulo="Cliente não encontrado">Ele pode ter sido retirado da lista ou não fazer parte da sua empresa.</Vazio>
@@ -37,18 +40,27 @@ export default function ClienteDoParceiro() {
 function Detalhe({ c, contar }: { c: ClienteDetalhe; contar: () => void }) {
   const mensagem = mensagemPronta(c);
   const recebido = c.sentido === "grupo_para_parceiro";
+  const venda = vendaDoCliente(c);
+  // Só enquanto há venda aberta e o banco diz que a estimativa vale
+  const ganho = c.estimativa && c.tabela ? <>Se fechar, você pode ganhar até <span className="whitespace-nowrap text-[rgb(var(--wise-500))]">{moedaInteira(c.tabela.continuo_semanal)}</span></> : undefined;
+  const programa = !!c.passo && c.visivel && lugarDoCliente(c) === "quadro";
   return (
     <>
       <Cabecalho titulo={c.cliente} descricao={recebido ? "Em que pé está a sua venda?" : `Em que pé está a conversa com a ${c.destino}?`} />
-      {mensagem && <LembreteWhatsApp nome={c.cliente} logo={c.logo_caminho} titulo={`Lembre a ${c.cliente} de seguir com a ${c.destino}`} texto={mensagem} className="mb-5" />}
+      {mensagem && <LembreteWhatsApp nome={c.cliente} logo={c.logo_caminho} titulo={`Lembre a ${c.cliente} de seguir com a ${c.destino}`} texto={mensagem} destaque={ganho} className="mb-5" />}
       <div className="space-y-5">
         {!c.visivel ? (
           <section className="rounded-[22px] border border-border bg-card p-5">
             <h2 className="text-lg font-semibold">Entrou pelo seu link em {data(c.indicado_em)}</h2>
             <p className="mt-1.5 text-[0.9375rem] leading-relaxed text-muted-foreground">O cliente preferiu não mostrar o andamento. Ele continua registrado como seu, e a sua comissão aparece aqui quando for liberada.</p>
           </section>
+        ) : programa ? (
+          <section aria-label="Etapa do cliente" className="relative rounded-[22px] border border-border bg-card p-5 sm:p-7">
+            {venda && <span className="mb-3 inline-flex rounded-full bg-menta-500/15 px-3 py-1 text-sm font-semibold text-menta-400 sm:absolute sm:right-6 sm:top-6 sm:mb-0">{venda}</span>}
+            <BarraDeEtapas rotulo={`Etapas de ${c.cliente}`} etapas={PASSOS_CLIENTE} atual={c.passo!} />
+          </section>
         ) : (
-          <section aria-label="Andamento" className="rounded-[22px] border border-border bg-card p-5 sm:p-6">
+          <section aria-label="Andamento" className="max-w-2xl rounded-[22px] border border-border bg-card p-5 sm:p-6">
             <LinhaDoTempo passos={linhaDoCliente(c)} rotulo={`Andamento de ${c.cliente}`} />
             {recebido && c.situacao === "andamento" && (c.aguarda_wise
               ? <p className="mt-5 border-t border-border pt-4 text-sm text-muted-foreground">Você já contou a novidade. A Wise está conferindo.</p>
@@ -56,14 +68,17 @@ function Detalhe({ c, contar }: { c: ClienteDetalhe; contar: () => void }) {
           </section>
         )}
 
-        <Comissao c={c} />
+        {c.acompanhamento && <AcompanhamentoCliente a={c.acompanhamento} cliente={c.cliente} />}
 
+        <div className="max-w-2xl space-y-5">
+        <Comissao c={c} />
         {c.protecao_ate && (
           <p className="flex items-start gap-2.5 px-1 text-sm leading-relaxed text-muted-foreground">
             <ShieldCheck className="mt-0.5 size-4 shrink-0" aria-hidden /> Este cliente está protegido como seu até {data(c.protecao_ate)}. Cada nova conversa renova o prazo.
           </p>
         )}
         <CartaoContato contato={c.contato} texto={`Olá! Queria falar sobre o cliente ${c.cliente}.`} />
+        </div>
       </div>
     </>
   );
@@ -81,22 +96,7 @@ function Comissao({ c }: { c: ClienteDetalhe }) {
       </section>
     );
   }
-  if (c.estimativa && c.tabela) {
-    const t = c.tabela;
-    const linhas = [["Projeto de 1 mês", t.projeto_1_mes], ["Projeto de 2 meses", t.projeto_2_meses], ["Contrato contínuo", t.continuo]] as const;
-    return (
-      <section aria-labelledby="t-estimativa" className={caixa}>
-        <h2 id="t-estimativa" className="text-lg font-semibold">Se fechar, quanto você ganha</h2>
-        <dl className="mt-3 divide-y divide-border">
-          {linhas.map(([r, v]) => (
-            <div key={r} className="flex items-baseline justify-between gap-3 py-2.5 text-[0.9375rem]"><dt>{r}</dt><dd className="font-semibold"><Dinheiro valor={v} /></dd></div>
-          ))}
-        </dl>
-        <p className="mt-2 text-[0.8125rem] leading-relaxed text-muted-foreground">Estimativa pela tabela de preços atual. O valor certo sai quando o cliente fechar.</p>
-      </section>
-    );
-  }
-  if (c.situacao === "andamento" && c.comissao_estado === "aguardando_fechamento" && c.comissao_pct) {
+  if (!c.estimativa && c.situacao === "andamento" && c.comissao_estado === "aguardando_fechamento" && c.comissao_pct) {
     return (
       <section aria-labelledby="t-regra" className={caixa}>
         <h2 id="t-regra" className="text-lg font-semibold">Se fechar, quanto você ganha</h2>

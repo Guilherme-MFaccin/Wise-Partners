@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, CheckCircle2, ExternalLink, EyeOff, FileText, Loader2, Lock, MapPin, MessageSquare, Plus, ShieldCheck, Trash2 } from "lucide-react";
+import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, CheckCircle2, ExternalLink, EyeOff, FileText, Globe, Loader2, Lock, MapPin, MessageSquare, Play, Plus, ShieldCheck, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -183,6 +183,18 @@ export function CartaoOferta({ o, p, liberada, aoPedir }: { o: OfertaPerfil; p: 
       </div>
     </SuperficieMarca>
   );
+}
+
+/** "R$ 490 por mês": o período sai menor, ao lado do valor. */
+function Preco({ v }: { v: string }) {
+  const m = v.match(/^(.*\d)\s*(\/.+|por .+)$/i);
+  return m ? <>{m[1]} <span className="font-sans text-base font-medium tracking-normal text-muted-foreground">{m[2]}</span></> : <>{v}</>;
+}
+
+/** O ícone diz o que abre: vídeo, arquivo ou página. */
+function IconeMaterial({ link }: { link: string | null }) {
+  const I = lerVideo(link) ? Play : /\.pdf(\?|$)/i.test(link ?? "") ? FileText : Globe;
+  return <I className="size-5" aria-hidden />;
 }
 
 const colunas = (n: number) => (n === 1 ? "" : n === 2 || n === 4 ? "sm:grid-cols-2" : "sm:grid-cols-2 lg:grid-cols-3");
@@ -395,7 +407,7 @@ export function PaginaEmpresa({ p, modo, edicao }: { p: PerfilComunidade; modo: 
         {(x, trocar, i) => (
           <div className={cn("flex h-full flex-col items-start p-6 sm:p-7", CAIXA)}>
             <h3 className={cn(H3, "w-full")}>{texto(x.nome, 60, `Nome do plano ${i + 1}`, "Nome do plano", (nome) => trocar({ nome }))}</h3>
-            {(e || x.preco) && <div className="mt-2 w-full font-display text-3xl font-bold leading-tight tracking-[-0.025em] tabular-nums">{texto(x.preco, 60, `Preço do plano ${i + 1}`, "R$ 490 por mês", (preco) => trocar({ preco }))}</div>}
+            {(e || x.preco) && <div className="mt-2 w-full font-display text-3xl font-bold leading-tight tracking-[-0.025em] tabular-nums">{e ? texto(x.preco, 60, `Preço do plano ${i + 1}`, "R$ 490 por mês", (preco) => trocar({ preco })) : <Preco v={x.preco!} />}</div>}
             {(e || x.detalhe) && <div className={cn(APOIO, "w-full")}>{texto(x.detalhe, 200, `Detalhe do plano ${i + 1}`, "Para quem é este plano", (detalhe) => trocar({ detalhe }))}</div>}
             {e ? <div className="mt-4 w-full text-[0.9375rem]">{texto(x.itens, 400, `O que o plano ${i + 1} inclui`, "O que inclui, um item por linha", (itens) => trocar({ itens }), true)}</div>
               : x.itens && <ul className="mt-5 w-full space-y-2.5 border-t border-border pt-5 text-[0.9375rem]">{x.itens.split("\n").filter((t) => t.trim()).map((t) => <li key={t} className="flex gap-2.5"><CheckCircle2 className="mt-0.5 size-5 shrink-0 text-menta-400" aria-hidden />{t}</li>)}</ul>}
@@ -408,20 +420,25 @@ export function PaginaEmpresa({ p, modo, edicao }: { p: PerfilComunidade; modo: 
     passos: () => (
       <Itens itens={p.passos} max={6} rotulo="passo" editar={e} novo={NOVO.passos} mudar={(passos) => salvar({ passos })} className={cn("grid gap-5 sm:gap-6", p.passos.length === 4 ? "sm:grid-cols-2 lg:grid-cols-4" : colunas(p.passos.length))}>
         {(x, trocar, i) => (
-          <div className={cn("h-full p-6", CAIXA)}>
-            <p className="font-display text-4xl font-bold leading-none tracking-[-0.03em] text-menta-400 tabular-nums" aria-hidden>{i + 1}</p>
-            <h3 className={cn(H3, "mt-4")}>{texto(x.titulo, 80, `Passo ${i + 1}`, "O que acontece", (titulo) => trocar({ titulo }))}</h3>
-            {(e || x.texto) && <div className={APOIO}>{texto(x.texto, 200, `Detalhe do passo ${i + 1}`, "Em uma frase", (t) => trocar({ texto: t }))}</div>}
+          <div className={cn("flex h-full gap-5 p-6 sm:block", CAIXA)}>
+            <p className="w-7 shrink-0 font-display text-4xl font-bold leading-none tracking-[-0.03em] text-menta-400 tabular-nums" aria-hidden>{i + 1}</p>
+            <div className="min-w-0 flex-1">
+              <h3 className={cn(H3, "sm:mt-4")}>{texto(x.titulo, 80, `Passo ${i + 1}`, "O que acontece", (titulo) => trocar({ titulo }))}</h3>
+              {(e || x.texto) && <div className={APOIO}>{texto(x.texto, 200, `Detalhe do passo ${i + 1}`, "Em uma frase", (t) => trocar({ texto: t }))}</div>}
+            </div>
           </div>
         )}
       </Itens>
     ),
     fotos: () => (
       <Itens itens={e ? p.fotos : p.fotos.filter((x) => x.imagem || lerVideo(x.video))} max={12} rotulo="foto ou vídeo" editar={e} novo={NOVO.fotos} mudar={(fotos) => salvar({ fotos })}
-        className={cn("grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3", p.fotos.length === 1 && "grid-cols-1 lg:grid-cols-1", !e && p.fotos.length >= 5 && "[&>li:first-child]:col-span-2 lg:[&>li:first-child]:row-span-2", e && "gap-y-7")}>
+        className={cn("grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3", p.fotos.length === 1 && "grid-cols-1 lg:grid-cols-1", !e && p.fotos.length >= 5 && "[&>li:first-child]:col-span-2 lg:[&>li:first-child]:row-span-2",
+          // No celular são duas colunas: com número par, a última também ocupa a linha toda
+          !e && p.fotos.length >= 5 && p.fotos.length % 2 === 0 && "[&>li:last-child]:col-span-2 lg:[&>li:last-child]:col-span-1", e && "gap-y-7")}>
         {(x, trocar, i) => (
           <figure className="flex h-full flex-col">
-            <Midia imagem={x.imagem} video={x.video} ampliar titulo={x.legenda || `Imagem ${i + 1} da ${p.nome}`} className={cn("rounded-[18px]", p.fotos.length === 1 ? "aspect-[16/9]" : "aspect-[4/3]", !e && i === 0 && p.fotos.length >= 5 && "aspect-[16/10] lg:aspect-auto lg:flex-1")}>
+            <Midia imagem={x.imagem} video={x.video} ampliar titulo={x.legenda || `Imagem ${i + 1} da ${p.nome}`} className={cn("rounded-[18px]", p.fotos.length === 1 ? "aspect-[16/9]" : "aspect-[4/3]", !e && i === 0 && p.fotos.length >= 5 && "aspect-[16/10] lg:aspect-auto lg:flex-1",
+              !e && i === p.fotos.length - 1 && p.fotos.length >= 5 && p.fotos.length % 2 === 0 && "aspect-[16/9] lg:aspect-[4/3]")}>
               {edicao && <EditarMidia valor={x} campos={["imagem", "video", "link"]} envios={edicao.envios} cheio={!x.imagem && !x.video} rotulo={`Item ${i + 1} da galeria`} className={x.imagem || x.video ? "absolute bottom-3 left-3" : undefined} aoSalvar={trocar} />}
             </Midia>
             {(e || x.legenda || x.link) && <figcaption className="mt-2 text-sm text-muted-foreground">
@@ -433,9 +450,20 @@ export function PaginaEmpresa({ p, modo, edicao }: { p: PerfilComunidade; modo: 
       </Itens>
     ),
     equipe: () => (
-      <Itens itens={p.equipe} max={8} rotulo="pessoa" editar={e} novo={NOVO.equipe} mudar={(equipe) => salvar({ equipe })} className={cn("grid gap-4 sm:grid-cols-2", p.equipe.length > 2 && "lg:grid-cols-3", e && "gap-y-6")}>
+      <Itens itens={p.equipe} max={8} rotulo="pessoa" editar={e} novo={NOVO.equipe} mudar={(equipe) => salvar({ equipe })} className={cn("grid gap-4", p.equipe.length > 1 && "sm:grid-cols-2", p.equipe.length > 2 && "lg:grid-cols-3", e && "gap-y-6")}>
         {(x, trocar, i) => {
           const foto = urlImagemEmpresa(x.imagem);
+          // Uma pessoa só: a foto cresce e o cartão ocupa a largura, em vez de metade da linha vazia
+          if (!e && p.equipe.length === 1 && foto) return (
+            <div className={cn("flex flex-col overflow-hidden sm:flex-row sm:items-center", CAIXA)}>
+              <img src={foto} alt="" loading="lazy" className="aspect-[4/3] w-full object-cover object-[50%_25%] sm:aspect-square sm:w-60 lg:w-72" />
+              <div className="min-w-0 flex-1 p-6 sm:p-9">
+                <h3 className="font-display text-2xl font-bold leading-tight tracking-[-0.022em] sm:text-3xl">{x.nome}</h3>
+                {x.cargo && <p className="mt-2 max-w-md text-pretty text-lg leading-snug text-muted-foreground">{x.cargo}</p>}
+                <SaibaMais link={x.link} rotulo="Ver o perfil" sobre={x.nome ?? ""} />
+              </div>
+            </div>
+          );
           return (
             <div className={cn("h-full p-5", CAIXA)}>
               <div className="flex items-center gap-4">
@@ -487,7 +515,7 @@ export function PaginaEmpresa({ p, modo, edicao }: { p: PerfilComunidade; modo: 
             </div>
           ) : (
             <a href={abrirLink(x.link)!} target="_blank" rel="noopener noreferrer" className="pressionavel flex min-h-20 items-center gap-4 px-5 py-4 hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring sm:px-7">
-              <span className="grid size-11 shrink-0 place-items-center rounded-[14px] bg-muted"><FileText className="size-5" aria-hidden /></span>
+              <span className="grid size-11 shrink-0 place-items-center rounded-[14px] bg-muted"><IconeMaterial link={x.link} /></span>
               <span className="min-w-0 flex-1"><span className="block font-semibold leading-snug">{x.titulo || "Material"}</span>{x.descricao && <span className="mt-0.5 block text-[0.9375rem] leading-snug text-muted-foreground">{x.descricao}</span>}</span>
               <ExternalLink className="size-5 shrink-0 text-muted-foreground" aria-hidden /><span className="sr-only">(abre em outra aba)</span>
             </a>

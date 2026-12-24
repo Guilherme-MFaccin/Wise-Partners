@@ -20,7 +20,7 @@ export type Trilha = {
   aulas_opcionais?: boolean;
 };
 export type Modulo = { id: string; trilha_id: string; ordem: number; titulo: string; tipo: string; caminho: string | null; link: string | null; texto: string | null; duracao_seg: number | null };
-export type Pergunta = { id: string; ordem: number; enunciado: string; opcoes: string[] };
+export type Pergunta = { id: string; ordem: number; enunciado: string; opcoes: string[]; figura?: string | null };
 export type Certificado = {
   id: string;
   perfil_id: string;
@@ -63,7 +63,7 @@ export function useTrilha(param: string | undefined) {
       if (!trilha) return null;
       const [modulos, perguntas] = await Promise.all([
         supabase.from("trilha_modulos").select("id, trilha_id, ordem, titulo, tipo, caminho, link, texto, duracao_seg").eq("trilha_id", trilha.id).order("ordem"),
-        supabase.from("trilha_perguntas").select("id, ordem, enunciado, opcoes").eq("trilha_id", trilha.id).order("ordem"),
+        supabase.from("trilha_perguntas").select("id, ordem, enunciado, opcoes, figura").eq("trilha_id", trilha.id).order("ordem"),
       ]);
       return {
         trilha,

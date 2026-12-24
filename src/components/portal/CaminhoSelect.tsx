@@ -49,7 +49,7 @@ function passosDe(c: Caminho, interno: boolean): Passo[] {
 function acaoDe(c: Caminho): { to: string; texto: string } {
   if (!c.termos.feito) return { to: "/parceiro", texto: "Ler e aceitar os termos" };
   if (c.prova.libera_em) return { to: "/parceiro/curso", texto: "Ver as aulas" };
-  return { to: "/parceiro/curso?aula=prova", texto: "Fazer a prova" };
+  return { to: "/parceiro/curso", texto: "Fazer a prova" };
 }
 
 export function PassosSelect({ caminho, interno = false }: { caminho: Caminho; interno?: boolean }) {

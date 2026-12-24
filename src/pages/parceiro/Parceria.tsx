@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { FileText, GraduationCap, Inbox, LogOut, MessageCircle, Palette, ShieldCheck, Store, UserCircle, UsersRound } from "lucide-react";
+import { ChevronRight, FileText, Inbox, LogOut, MessageCircle, Palette, ShieldCheck, Store, UserCircle, UsersRound } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { ErroCarga } from "@/components/comum/Estados";
 import { AvatarEmpresa } from "@/components/catalogo/Componentes";
@@ -8,7 +8,6 @@ import { SuperficieMarca } from "@/components/catalogo/SuperficieMarca";
 import { usePedidos } from "@/components/catalogo/dados";
 import { EsqueletoTela } from "@/components/kit/Esqueleto";
 import { GrupoLinhas, Linha } from "@/components/kit/Lista";
-import { Button } from "@/components/ui/button";
 import { linkDoContato } from "@/lib/whatsapp";
 import { useInicio } from "@/components/app-parceiro/dados";
 import { useMeuParceiro } from "@/components/portal/dados";
@@ -36,18 +35,20 @@ export default function Parceria() {
 
   return (
     <div>
-      <SuperficieMarca nome={p.nome_fantasia} cores={p} imagem={p.banner_caminho} reserva="/menu/empresa.webp" wise>
+      <SuperficieMarca nome={p.nome_fantasia} cores={p} imagem={p.banner_caminho} reserva="/landing/equipe.webp" wise>
         <div className="flex flex-col justify-center p-5 pb-7 sm:min-h-[22rem] sm:w-[68%] sm:p-10">
           <AvatarEmpresa nome={p.nome_fantasia} caminho={p.logo_caminho ?? null} tamanho="lg" className="size-20 rounded-[20px] sm:size-24 sm:rounded-[24px]" />
           <h1 className="mt-5 break-words font-display text-[2.75rem] font-bold leading-[1] tracking-[-0.034em] sm:text-6xl lg:text-7xl">{p.nome_fantasia}</h1>
           <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-3">
-            <p className="flex items-center gap-2.5 font-display text-2xl font-bold tracking-[-0.02em] sm:text-3xl">
-              <ShieldCheck className="size-8 shrink-0 text-menta-400" strokeWidth={2.2} aria-hidden /><span className="sr-only">Nível: </span>{nivel}
-            </p>
-            <Button asChild variant="outline" size="sm" className="rounded-full pointer-coarse:h-11"><Link to="/parceiro/regras">{comercial ? "O que cada nível dá" : "Regras da parceria"}</Link></Button>
+            {/* O próprio nível abre as regras: a seta e o sublinhado claro dizem que dá para tocar */}
+            <Link to="/parceiro/regras" className="group pressionavel -mx-2 flex min-h-11 items-center gap-2.5 rounded-[14px] px-2 font-display text-2xl font-bold tracking-[-0.02em] transition-colors hover:bg-foreground/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:text-3xl">
+              <ShieldCheck className="size-8 shrink-0 text-menta-400" strokeWidth={2.2} aria-hidden />
+              <span><span className="sr-only">Nível: </span><span className="underline decoration-foreground/35 decoration-2 underline-offset-[0.3em] transition-colors group-hover:decoration-foreground">{nivel}</span><span className="sr-only">. {comercial ? "Ver o que cada nível dá e como chegar ao próximo" : "Ver as regras da parceria"}</span></span>
+              <ChevronRight className="-ml-1 size-6 shrink-0 text-foreground/60 transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none" strokeWidth={2.5} aria-hidden />
+            </Link>
           </div>
           {comercial && p.select_desde && <ProximoNivel />}
-          {comercial && !p.select_desde && <p className="mt-3 max-w-[46ch] text-[0.9375rem] leading-relaxed text-foreground/80">Passe na prova do curso para virar Select e receber o seu link.</p>}
+          {comercial && !p.select_desde && <p className="mt-3 max-w-[46ch] text-[0.9375rem] leading-relaxed text-foreground/80">Passe na prova para virar Select e receber o seu link.</p>}
         </div>
       </SuperficieMarca>
 
@@ -62,7 +63,6 @@ export default function Parceria() {
         <GrupoLinhas titulo="Você">
           {conversa && <Linha icone={MessageCircle} titulo="Falar com meu gerente de parcerias" href={conversa} />}
           <Linha icone={UserCircle} titulo="Minha conta" detalhe="E-mail, telefone, senha e foto" to="/parceiro/conta" />
-          {(!comercial || p.select_desde) && <Linha icone={GraduationCap} titulo="Aulas e certificado" detalhe="Veja de novo ou baixe o certificado" to="/parceiro/curso" />}
           <Linha icone={FileText} titulo="Termos de serviço" to="/parceiro/contrato" />
           <Linha icone={LogOut} titulo="Sair" seta={false} onClick={async () => { await sair(); navigate("/login"); }} />
         </GrupoLinhas>

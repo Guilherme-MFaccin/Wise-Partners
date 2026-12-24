@@ -1,14 +1,14 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { Check, CheckCheck, Copy, MessageCircle } from "lucide-react";
 import { toast } from "sonner";
 import { AvatarEmpresa } from "@/components/catalogo/Componentes";
-import { FundoWise } from "@/components/kit/Quadro";
+import { FundoBanner } from "@/components/kit/Quadro";
 import { Button } from "@/components/ui/button";
 import { linkWhatsApp } from "@/lib/whatsapp";
 import { cn } from "@/lib/utils";
 
 // Faixa que lembra o parceiro de chamar o cliente (27/12/2026): o celular mostra a mensagem pronta, com o logo do cliente quando há um.
-export function LembreteWhatsApp({ nome, logo, titulo, texto, className }: { nome: string; logo?: string | null; titulo: string; texto: string; className?: string }) {
+export function LembreteWhatsApp({ nome, logo, titulo, texto, destaque, className }: { nome: string; logo?: string | null; titulo: string; texto: string; destaque?: ReactNode; className?: string }) {
   const [copiada, setCopiada] = useState(false);
   async function copiar() {
     try {
@@ -18,11 +18,14 @@ export function LembreteWhatsApp({ nome, logo, titulo, texto, className }: { nom
     } catch { toast.error("Não foi possível copiar agora. Tente de novo."); }
   }
   return (
-    <section aria-labelledby="t-lembrete" className={cn("relative isolate flex overflow-hidden rounded-[22px] text-puro", className)}>
-      <FundoWise imagem="clientes" forte />
-      <div className="flex min-w-0 flex-1 flex-col justify-center gap-4 py-5 pl-5 pr-3 sm:pl-6">
-        <h2 id="t-lembrete" className="text-balance text-[1.0625rem] font-semibold leading-snug tracking-[-0.012em] sm:text-xl">{titulo}</h2>
-        <div className="flex flex-wrap gap-x-2 gap-y-1">
+    <section aria-labelledby="t-lembrete" className={cn("relative isolate flex overflow-hidden rounded-[28px] text-puro", className)}>
+      <FundoBanner foto="/landing/evento.webp" />
+      <div className="flex min-w-0 flex-1 flex-col justify-center gap-4 py-6 pl-5 pr-3 sm:py-9 sm:pl-10">
+        <div>
+          <h2 id="t-lembrete" className="max-w-[28ch] text-balance text-[1.0625rem] font-semibold leading-snug tracking-[-0.012em] sm:text-xl">{titulo}</h2>
+          {destaque && <p className="mt-2.5 max-w-[17ch] text-balance font-display text-xl font-bold leading-[1.12] tracking-[-0.024em] sm:text-[2rem]">{destaque}</p>}
+        </div>
+        <div className="flex gap-1 sm:gap-2">
           <Button asChild className="shrink-0 px-4">
             <a href={linkWhatsApp(texto)} target="_blank" rel="noreferrer"><MessageCircle aria-hidden /> Mandar<span className="sr-only"> esta mensagem no WhatsApp: {texto} (abre em outra aba)</span></a>
           </Button>

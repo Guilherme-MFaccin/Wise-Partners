@@ -88,5 +88,9 @@ export default {
     },
   },
   // baixa: celular deitado, dobrável fechado e janela muito curta, onde barra alta esconde o conteúdo
-  plugins: [animate, typography, plugin(({ addVariant }) => addVariant("baixa", "@media (max-height: 480px)"))],
+  plugins: [animate, typography, plugin(({ addVariant }) => {
+    addVariant("baixa", "@media (max-height: 480px)");
+    // figura: a ilustração da prova tem 30rem ou mais de largura, seja qual for a tela (ela divide o cartão com as alternativas)
+    addVariant("figura", "@container figura (min-width: 30rem)");
+  })],
 } satisfies Config;
