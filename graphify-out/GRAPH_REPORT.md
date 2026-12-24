@@ -11,7 +11,7 @@
 - Token cost: 751,460 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `28d33661`
+- Built from commit: `d22c9fde`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -859,7 +859,7 @@ Nodes (6): CartaoArrastavel(), QuadroFunil(), cartao(), nomeEtapa(), nomeZona(),
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `cn()` connect `cn` to `react`, `Guia.tsx`, `LandingCliente.tsx`, `empresa/dados.ts`, `PaginaEmpresa.tsx`, `AutoavaliacaoTela.tsx`, `Mensagens`, `Catalogo.tsx`, `Resultados.tsx`, `FigurasProva.tsx`, `ErroCarga`, `Pedido.tsx`, `lib/formato.ts`, `diagnostico360.ts`, `package.json`, `Campos.tsx`, `CalculadoraTela.tsx`, `EditorPlano.tsx`, `AvatarEmpresa`, `hub/Formacao.tsx`, `BotaoGrupo.tsx`, `Mensagens.tsx`, `Pecas.tsx`, `useAuth`, `Plano.tsx`, `ParceiroBusca.tsx`, `AbaDiagnostico.tsx`, `RfpPedido.tsx`, `Button`, `gestao/formato.ts`, `Oportunidade.tsx`, `PorEmpresa.tsx`, `Dados.tsx`, `Rfp.tsx`, `chart.tsx`, `app/Tarefas.tsx`, `Formulario.tsx`, `Bolha.tsx`, `calculadoras.ts`, `AceitarTermos.tsx`, `ParceiroLayout.tsx`, `tema.ts`, `badge.tsx`, `ClienteParceiro.tsx`, `FormularioEmpresa.tsx`, `app/Vitrine.tsx`, `Campanhas.tsx`, `separator.tsx`, `Curso.tsx`, `Leitor.tsx`, `parceiro/Clientes.tsx`, `Reavaliacao.tsx`, `landing.ts`, `QuadroFunil`?**
-  _High betweenness centrality (0.082) - this node is a cross-community bridge._
+  _High betweenness centrality (0.074) - this node is a cross-community bridge._
 - **Are the 104 inferred relationships involving `toastErro()` (e.g. with `CicloCard()` and `EventoFinalDialog()`) actually correct?**
   _`toastErro()` has 104 INFERRED edges - model-reasoned connections that need verification._
 - **What connects `RFC-6716`, `DATABASE_URL`, `@playwright/mcp` to the rest of the system?**
@@ -867,7 +867,7 @@ _Questions this graph is uniquely positioned to answer:_
 - **Should `certificado.ts` be split into smaller, more focused modules?**
   _Cohesion score 0.06970128022759602 - nodes in this community are weakly interconnected._
 - **Why does `Button` connect `Button` to `react`, `Guia.tsx`, `LandingCliente.tsx`, `empresa/dados.ts`, `PaginaEmpresa.tsx`, `AutoavaliacaoTela.tsx`, `Mensagens`, `Catalogo.tsx`, `ErroCarga`, `Pedido.tsx`, `lib/formato.ts`, `Fim.tsx`, `Campos.tsx`, `CalculadoraTela.tsx`, `EditorPlano.tsx`, `Campos do editor de páginas`, `AvatarEmpresa`, `hub/Formacao.tsx`, `BotaoGrupo.tsx`, `Mensagens.tsx`, `Pecas.tsx`, `useAuth`, `Plano.tsx`, `ParceiroBusca.tsx`, `AbaDiagnostico.tsx`, `RfpPedido.tsx`, `Oportunidade.tsx`, `PorEmpresa.tsx`, `contrato.ts`, `Rfp.tsx`, `LeituraIA.tsx`, `app/Tarefas.tsx`, `Formulario.tsx`, `oggOpus.ts`, `cn`, `AceitarTermos.tsx`, `ParceiroLayout.tsx`, `ClienteParceiro.tsx`, `SemAcesso.tsx`, `FormularioEmpresa.tsx`, `app/Vitrine.tsx`, `Campanhas.tsx`, `Curso.tsx`, `PaginaRfp.tsx`, `FaixaVerComo`, `parceiro/Clientes.tsx`, `Reavaliacao.tsx`, `landing.ts`?**
-  _High betweenness centrality (0.041) - this node is a cross-community bridge._
+  _High betweenness centrality (0.065) - this node is a cross-community bridge._
 - **Should `20261024000012_onboarding_capacitacao.sql` be split into smaller, more focused modules?**
   _Cohesion score 0.06590151795631248 - nodes in this community are weakly interconnected._
 

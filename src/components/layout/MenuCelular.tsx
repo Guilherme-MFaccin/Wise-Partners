@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { LayoutGrid, LogOut, UserCircle, type LucideIcon } from "lucide-react";
+import { Menu, LogOut, UserCircle, type LucideIcon } from "lucide-react";
 import { Dialog, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { Folha } from "@/components/kit/Folha";
 import { localizar, type SecaoNav } from "@/lib/navegacao";
@@ -54,7 +54,7 @@ export function MenuCelular<S extends Secao>({ secoes, conta, aoSair, extra, ite
           })}
           <li className="min-w-0 flex-1">
             <button type="button" onClick={() => setAberto(true)} aria-haspopup="dialog" aria-expanded={aberto} className={classeBotao(foraDaBarra)}>
-              <Botao icone={LayoutGrid} rotulo="Menu" ativa={foraDaBarra} />
+              <Botao icone={Menu} rotulo="Menu" ativa={foraDaBarra} />
             </button>
           </li>
         </ul>

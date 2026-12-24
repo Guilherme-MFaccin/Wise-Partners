@@ -354,16 +354,16 @@
     "semantic_hash": ""
   },
   "src/components/layout/AppLayout.tsx": {
-    "mtime": 1798050609.039911,
-    "seen": 1798050913.039024,
-    "ast_hash": "ca7e49bebe94a4e690c7977b8b8337b7",
+    "mtime": 1798151525.7405393,
+    "seen": 1798151733.6659853,
+    "ast_hash": "abf24fa6d21ed20809e66fb8f0de72a9",
     "semantic_hash": ""
   },
   "src/components/layout/FaixaVerComo.tsx": {
-    "mtime": 1797966108.6898715,
-    "seen": 1798035978.6061065,
-    "ast_hash": "0e517dcd09ac345f643c936a53efdd31",
-    "semantic_hash": "0e517dcd09ac345f643c936a53efdd31"
+    "mtime": 1798151676.5046978,
+    "seen": 1798151733.6659875,
+    "ast_hash": "c97015628fe7db3d72eff3e7377d2ea9",
+    "semantic_hash": ""
   },
   "src/components/layout/Navegacao.tsx": {
     "mtime": 1798054304.6170423,
@@ -372,9 +372,9 @@
     "semantic_hash": ""
   },
   "src/components/layout/ParceiroLayout.tsx": {
-    "mtime": 1798052068.4502137,
-    "seen": 1798053178.8595512,
-    "ast_hash": "c6901e92718530983e593011480d984e",
+    "mtime": 1798151525.7415926,
+    "seen": 1798151733.6659932,
+    "ast_hash": "7c282b41523bedcde202d7c51e2e7f8e",
     "semantic_hash": ""
   },
   "src/components/metas/BlocoMetas.tsx": {
@@ -480,9 +480,9 @@
     "semantic_hash": ""
   },
   "src/components/parceiros/ficha/AbaNossaParceria.tsx": {
-    "mtime": 1797966108.6919146,
-    "seen": 1798035978.6062064,
-    "ast_hash": "70d889c451d53f511add786f1fc3b405",
+    "mtime": 1798151571.3077323,
+    "seen": 1798151733.6660323,
+    "ast_hash": "275f61f76d1a7d9f79bf58a5e7f960fe",
     "semantic_hash": ""
   },
   "src/components/parceiros/ficha/AbaOnboarding.tsx": {
@@ -492,10 +492,10 @@
     "semantic_hash": ""
   },
   "src/components/parceiros/ficha/AbaPerfil.tsx": {
-    "mtime": 1797964903.0342379,
-    "seen": 1798035978.6062107,
-    "ast_hash": "af341153ada393c0ccb6fe8dce738569",
-    "semantic_hash": "af341153ada393c0ccb6fe8dce738569"
+    "mtime": 1798151571.3097205,
+    "seen": 1798151733.6660345,
+    "ast_hash": "3d5ab5b749ba9014dbbd2583099161d7",
+    "semantic_hash": ""
   },
   "src/components/parceiros/ficha/BotaoCopiar.tsx": {
     "mtime": 1797964903.0342379,
@@ -804,9 +804,9 @@
     "semantic_hash": "9046bda74eabc21178bc0dbbab266841"
   },
   "src/index.css": {
-    "mtime": 1798138174.5438988,
-    "seen": 1798138393.9186425,
-    "ast_hash": "4afb9c5cdec6fba3d9658f4db7c80b85",
+    "mtime": 1798151525.7392735,
+    "seen": 1798151733.6661031,
+    "ast_hash": "86299ece1b75c16f032c88f31bb96bc2",
     "semantic_hash": ""
   },
   "src/integrations/supabase/client.ts": {
@@ -864,9 +864,9 @@
     "semantic_hash": ""
   },
   "src/lib/navegacao.ts": {
-    "mtime": 1798143753.6690192,
-    "seen": 1798143992.88073,
-    "ast_hash": "6dfe39db7a7cd665b83709f77cfb05ac",
+    "mtime": 1798151525.7366843,
+    "seen": 1798151733.666174,
+    "ast_hash": "d34dbf2c8c8eee592053a0f41fd9361f",
     "semantic_hash": ""
   },
   "src/lib/paginas.ts": {
@@ -990,9 +990,9 @@
     "semantic_hash": ""
   },
   "src/pages/app/Tarefas.tsx": {
-    "mtime": 1797966108.7030702,
-    "seen": 1798035978.60651,
-    "ast_hash": "370beec82d89dc825672461361e92c44",
+    "mtime": 1798151688.7578108,
+    "seen": 1798151733.666215,
+    "ast_hash": "fffeadffc0b71f1d1f0d1e620f12973c",
     "semantic_hash": ""
   },
   "src/pages/app/Usuarios.tsx": {
@@ -2256,9 +2256,9 @@
     "semantic_hash": ""
   },
   "src/pages/app/Mensagens.tsx": {
-    "mtime": 1797966108.7030702,
-    "seen": 1798035978.6064985,
-    "ast_hash": "d0ce79106d801456268fbf91a545bf86",
+    "mtime": 1798151525.7430084,
+    "seen": 1798151733.6662097,
+    "ast_hash": "e7025c8cc692976275b919899b255504",
     "semantic_hash": ""
   },
   "supabase/migrations/20261204000053_mensageria_whatsapp.sql": {
@@ -2730,9 +2730,9 @@
     "semantic_hash": ""
   },
   "src/components/hub/consultoria/AbaPlano.tsx": {
-    "mtime": 1797966108.6852763,
-    "seen": 1798035978.605936,
-    "ast_hash": "d609dafffcd4d6ad2a77d9d6ad6bfb52",
+    "mtime": 1798151525.7436867,
+    "seen": 1798151733.6658928,
+    "ast_hash": "808c85a5906e7144feb3259d015a29ae",
     "semantic_hash": ""
   },
   "src/components/hub/consultoria/Acompanhamentos.tsx": {
@@ -3276,9 +3276,9 @@
     "semantic_hash": ""
   },
   "src/components/formulario/EditorQuestionario.tsx": {
-    "mtime": 1797966108.684506,
-    "seen": 1798035978.6058967,
-    "ast_hash": "578cbf7af27a02ebb34099c6fef5b663",
+    "mtime": 1798151571.3140817,
+    "seen": 1798151733.665878,
+    "ast_hash": "d889da219322424abf72ffa5fddde7ff",
     "semantic_hash": ""
   },
   "src/components/formulario/Fim.tsx": {
@@ -3600,9 +3600,9 @@
     "semantic_hash": ""
   },
   "src/components/layout/AppParceiro.tsx": {
-    "mtime": 1798143753.6708403,
-    "seen": 1798143992.880574,
-    "ast_hash": "0c6de2e107778663d0d1067e7c332504",
+    "mtime": 1798151525.7389574,
+    "seen": 1798151733.6659863,
+    "ast_hash": "848763328c2ff27a0331ca3437477754",
     "semantic_hash": ""
   },
   "src/lib/whatsapp.ts": {
@@ -3957,6 +3957,12 @@
     "mtime": 1798143753.63097,
     "seen": 1798143992.8805356,
     "ast_hash": "4e8ea94ddb1f1e00e5931571eccf38ae",
+    "semantic_hash": ""
+  },
+  "src/components/layout/MenuCelular.tsx": {
+    "mtime": 1798151619.3288462,
+    "seen": 1798151733.6659904,
+    "ast_hash": "b38210105dcc6040530d2d9ccc3e2308",
     "semantic_hash": ""
   },
   "package-lock.json": {

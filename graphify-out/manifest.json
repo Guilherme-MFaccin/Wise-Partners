@@ -3960,9 +3960,9 @@
     "semantic_hash": ""
   },
   "src/components/layout/MenuCelular.tsx": {
-    "mtime": 1798151619.3288462,
-    "seen": 1798151733.6659904,
-    "ast_hash": "b38210105dcc6040530d2d9ccc3e2308",
+    "mtime": 1798151834.0070274,
+    "seen": 1798151877.4803395,
+    "ast_hash": "a1df950519b0983d241b52dfc3837297",
     "semantic_hash": ""
   },
   "package-lock.json": {
