@@ -1,7 +1,7 @@
 // Migração 92 (23/12/2026): o parceiro comercial só é Select, e só recebe o link de afiliado, depois de aceitar os termos,
-// concluir o curso Como vender a Wise Makers e passar na prova final.
+// e passar na prova do curso Como vender a Wise Makers. Desde a migração 95 (26/12/2026) as aulas são opcionais.
 import { beforeAll, describe, expect, it } from "vitest";
-import { P, U, prepararDados, transacao, type Q } from "./ajuda";
+import { DADOS_TERMO, P, U, prepararDados, transacao, type Q } from "./ajuda";
 
 beforeAll(prepararDados);
 
@@ -20,7 +20,7 @@ async function pessoa(q: Q, id = D1, responsavel = true) {
 }
 async function aceitar(q: Q, quem = D1) {
   await q.como(quem);
-  await q.um("select public.termos_aceitar(3, $1)", [FRASE]);
+  await q.um("select public.termos_aceitar(4, $1, $2::jsonb)", [FRASE, DADOS_TERMO]);
 }
 async function aulas(q: Q, quem = D1, quantas = 99) {
   await q.sistema();
@@ -51,7 +51,7 @@ describe("Caminho até o Select", () => {
       await aceitar(q);
       c = await caminho(q);
       expect(c).toMatchObject({ select: false, termos: { feito: true }, curso: { feito: false }, prova: { feito: false } });
-      expect(await q.falha(link)).toMatch(/conclua o curso/);
+      expect(await q.falha(link)).toMatch(/passe na prova/);
       expect((await q.um("select public.acesso_comunidade()->>'nivel' n")).n).toBeNull();
       const m = (await q.um("select public.meu_nivel() m")).m;
       expect(m).toMatchObject({ assinado: true, select_desde: null });
@@ -63,7 +63,7 @@ describe("Caminho até o Select", () => {
       await aulas(q);
       c = await caminho(q);
       expect(c).toMatchObject({ select: false, curso: { feito: true }, prova: { feito: false } });
-      expect(await q.falha(link)).toMatch(/conclua o curso/);
+      expect(await q.falha(link)).toMatch(/passe na prova/);
 
       await prova(q);
       c = await caminho(q);
@@ -76,6 +76,13 @@ describe("Caminho até o Select", () => {
       expect(avisos.length).toBeGreaterThan(1);
     }));
 
+  it("a prova abre sem as aulas: passar basta para o Select", () =>
+    transacao(async (q) => {
+      await pessoa(q); await aceitar(q); await prova(q);
+      const c = await caminho(q);
+      expect(c).toMatchObject({ select: true, curso: { feitos: 0, opcional: true }, prova: { feito: true } });
+    }));
+
   it("quem não passa na prova continua sem o link e vê a nota e quando pode tentar de novo", () =>
     transacao(async (q) => {
       await pessoa(q); await aceitar(q); await aulas(q); await prova(q, D1, false);
@@ -83,7 +90,7 @@ describe("Caminho até o Select", () => {
       expect(c.select).toBe(false);
       expect(c.prova).toMatchObject({ feito: false, ultima_nota: 0 });
       expect(new Date(c.prova.libera_em).getTime()).toBeGreaterThan(Date.now());
-      expect(await q.falha(link)).toMatch(/conclua o curso/);
+      expect(await q.falha(link)).toMatch(/passe na prova/);
     }));
 
   it("o certificado de uma pessoa vale para a empresa inteira; o link é o mesmo para todos", () =>
@@ -108,7 +115,7 @@ describe("Caminho até o Select", () => {
       expect((await q.um("select select_desde from public.parceiros where id = $1", [P.D])).select_desde).toBeNull();
       await q.como(U.parcerias);
       expect((await q.um("select public.caminho_select($1) c", [P.D])).c).toMatchObject({ select: false, termos: { feito: true } });
-      expect(await q.falha(link)).toMatch(/conclua o curso/);
+      expect(await q.falha(link)).toMatch(/passe na prova/);
       // Nem o time da Wise libera editando a ficha: o Select vem do curso e da prova
       expect(await q.falha(`update public.parceiros set select_desde = now() where id = '${P.D}'`)).toMatch(/Select sai sozinho|permission/i);
     }));
@@ -121,7 +128,7 @@ describe("Caminho até o Select", () => {
       expect((await q.um("select nivel from public.parceiros where id = $1", [P.D])).nivel).toBe("C");
       const cumpre = (await q.um("select public.cumpre_nivel($1, 'C') c", [P.D])).c;
       expect(cumpre.cumpre).toBe(false);
-      expect(JSON.stringify(cumpre)).toMatch(/passar na prova final/);
+      expect(JSON.stringify(cumpre)).toMatch(/Passar na prova/);
     }));
 
   it("desativar o certificado depois não tira o Select nem o link", () =>

@@ -92,7 +92,7 @@ export function ListaParceiros({
       if (f.tipo !== TODOS && p.tipo_parceria !== f.tipo) return false;
       if (f.categoria !== TODOS && !vinculos.some((v) => v.parceiro_id === p.id && v.categoria_id === f.categoria)) return false;
       if (f.nivel !== TODOS) {
-        // Comercial sem o Select: em formação (já aceitou os termos) ou sem nível (ainda em conversa)
+        // Comercial sem o Select: Aspirante (já aceitou os termos) ou sem nível (ainda em conversa)
         const nivel = p.tipo_parceria === "comercial" && !p.select_desde ? (p.data_assinatura ? "formacao" : "sem") : p.nivel ?? "sem";
         if (nivel !== f.nivel) return false;
       }
@@ -153,7 +153,7 @@ export function ListaParceiros({
               </SelectContent>
             </Select>
           </Campo>
-          {seletor("nivel", "Nível", [["formacao", "Em formação"], ["A", "Elite / Institucional A"], ["B", "Premium / Institucional B"], ["C", "Select / Institucional C"]], ["sem", "Sem nível"])}
+          {seletor("nivel", "Nível", [["formacao", "Aspirante"], ["A", "Elite / Institucional A"], ["B", "Premium / Institucional B"], ["C", "Select / Institucional C"]], ["sem", "Sem nível"])}
           {seletor("etapa", "Etapa", etapas.map((e) => [e.codigo, e.nome]))}
           {seletor("status", "Status de atividade", Object.entries(STATUS_ATIVIDADE))}
           {seletor("responsavel", "Responsável", perfisInternos(perfis).map((p) => [p.id, p.nome]), ["sem", "Sem responsável"])}

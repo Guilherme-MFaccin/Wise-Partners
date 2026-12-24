@@ -1,21 +1,23 @@
+import { useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { ChevronRight, ClipboardList, FileText, Inbox, LogOut, MessageCircle, Palette, Store, UserCircle, Users } from "lucide-react";
+import { FileText, Inbox, LogOut, MessageCircle, Palette, ShieldCheck, Store, UserCircle, UsersRound } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
-import { Cabecalho } from "@/components/comum/Cabecalho";
 import { ErroCarga } from "@/components/comum/Estados";
-import { SeloNivelParceiro } from "@/components/comum/Selos";
 import { AvatarEmpresa } from "@/components/catalogo/Componentes";
+import { SuperficieMarca } from "@/components/catalogo/SuperficieMarca";
 import { usePedidos } from "@/components/catalogo/dados";
 import { EsqueletoTela } from "@/components/kit/Esqueleto";
 import { GrupoLinhas, Linha } from "@/components/kit/Lista";
+import { Button } from "@/components/ui/button";
 import { linkDoContato } from "@/lib/whatsapp";
 import { useInicio } from "@/components/app-parceiro/dados";
 import { useMeuParceiro } from "@/components/portal/dados";
 import { useMeuNivel } from "@/components/portal/dadosV2";
-import { useTemRfp } from "@/components/rfp/funil";
 import { nomeNivel } from "@/lib/rotulos";
+import { definirTituloTela } from "@/lib/tituloTela";
 
-// Empresa: tudo o que não é do dia a dia, numa lista só. O endereço continua /parceiro/parceria, porque /parceiro/empresa é da empresa cliente.
+// Empresa (27/12/2026): a capa é da empresa, com o nome dela como a maior palavra da tela e o nível logo abaixo. O resto é uma lista.
+// O endereço continua /parceiro/parceria, porque /parceiro/empresa é da empresa cliente.
 export default function Parceria() {
   const { perfil, sair } = useAuth();
   const navigate = useNavigate();
@@ -23,43 +25,43 @@ export default function Parceria() {
   const p = q.data;
   const comercial = p?.tipo_parceria === "comercial";
   const { data: inicio } = useInicio();
-  const { data: rfp } = useTemRfp();
   const pedidosQ = usePedidos({ ofertanteId: perfil?.parceiro_id ?? null });
+  useEffect(() => definirTituloTela("Empresa"), []);
 
-  if (q.isLoading) return <div className="mx-auto max-w-2xl lg:mx-0"><EsqueletoTela blocos={["h-32", "h-56", "h-56"]} rotulo="Carregando a parceria" /></div>;
-  if (q.error || !p) return <ErroCarga erro={q.error ?? "Parceria não encontrada."} aoTentar={() => q.refetch()} />;
-  const conversa = linkDoContato(inicio?.contato, `Oi! Aqui é ${perfil?.nome?.split(" ")[0] ?? ""}, da ${p.nome_fantasia}.`);
-  const contar = (n: number) => n > 0 ? <span className="grid h-6 min-w-6 place-items-center rounded-full bg-primary px-1.5 text-xs font-bold tabular-nums text-primary-foreground" aria-label={`${n} novos`}>{n}</span> : undefined;
+  if (q.isLoading) return <EsqueletoTela blocos={["h-72", "h-56", "h-56"]} rotulo="Carregando a empresa" />;
+  if (q.error || !p) return <ErroCarga erro={q.error ?? "Empresa não encontrada."} aoTentar={() => q.refetch()} />;
+  const conversa = linkDoContato(inicio?.contato, `Olá! Aqui é ${perfil?.nome?.split(" ")[0] ?? ""}, da ${p.nome_fantasia}.`);
+  const novos = pedidosQ.data?.filter((x) => x.resultado === "enviado").length ?? 0;
+  const nivel = !comercial ? "Parceria institucional" : p.select_desde ? nomeNivel("comercial", p.nivel) : "Aspirante";
 
   return (
-    <div className="mx-auto max-w-2xl lg:mx-0">
-      <Cabecalho titulo="Empresa" descricao="Como a sua empresa aparece e em que nível está?" />
-      <div className="space-y-6">
-        <section aria-label="Sua empresa" className="rounded-[22px] border border-border bg-card p-5">
-          <div className="flex items-center gap-4">
-            <AvatarEmpresa nome={p.nome_fantasia} caminho={p.logo_caminho ?? null} tamanho="lg" className="rounded-[14px]" />
-            <div className="min-w-0 flex-1">
-              <h2 className="break-words text-lg font-semibold leading-snug">{p.nome_fantasia}</h2>
-              <div className="mt-1.5">{comercial ? <SeloNivelParceiro p={p} /> : <span className="text-sm text-muted-foreground">Parceria institucional</span>}</div>
-            </div>
+    <div>
+      <SuperficieMarca nome={p.nome_fantasia} cores={p} imagem={p.banner_caminho} reserva="/menu/empresa.webp" wise>
+        <div className="flex flex-col justify-center p-5 pb-7 sm:min-h-[22rem] sm:w-[68%] sm:p-10">
+          <AvatarEmpresa nome={p.nome_fantasia} caminho={p.logo_caminho ?? null} tamanho="lg" className="size-20 rounded-[20px] sm:size-24 sm:rounded-[24px]" />
+          <h1 className="mt-5 break-words font-display text-[2.75rem] font-bold leading-[1] tracking-[-0.034em] sm:text-6xl lg:text-7xl">{p.nome_fantasia}</h1>
+          <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-3">
+            <p className="flex items-center gap-2.5 font-display text-2xl font-bold tracking-[-0.02em] sm:text-3xl">
+              <ShieldCheck className="size-8 shrink-0 text-menta-400" strokeWidth={2.2} aria-hidden /><span className="sr-only">Nível: </span>{nivel}
+            </p>
+            <Button asChild variant="outline" size="sm" className="rounded-full pointer-coarse:h-11"><Link to="/parceiro/regras">{comercial ? "O que cada nível dá" : "Regras da parceria"}</Link></Button>
           </div>
           {comercial && p.select_desde && <ProximoNivel />}
-          <Link to="/parceiro/regras" className="pressionavel mt-4 flex min-h-11 items-center justify-between rounded-[12px] bg-muted px-4 text-[0.9375rem] font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-            {comercial ? "O que cada nível dá" : "Regras da parceria"} <ChevronRight className="size-4 text-muted-foreground" aria-hidden />
-          </Link>
-        </section>
+          {comercial && !p.select_desde && <p className="mt-3 max-w-[46ch] text-[0.9375rem] leading-relaxed text-foreground/80">Passe na prova do curso para virar Select e receber o seu link.</p>}
+        </div>
+      </SuperficieMarca>
 
-        <GrupoLinhas titulo="Como ela aparece">
-          <Linha icone={Palette} titulo="Logo e cores" detalhe="Da página que o seu cliente abre" to="/parceiro/marca" />
+      <div className="mt-8 grid gap-6 lg:grid-cols-2 lg:items-start lg:gap-8">
+        <GrupoLinhas titulo="A sua empresa">
+          <Linha icone={Palette} titulo="Identidade visual da empresa" detalhe="Logo, banner e cores" to="/parceiro/marca" />
           <Linha icone={Store} titulo="Página na Comunidade" detalhe="Como as outras empresas veem a sua" to="/parceiro/ficha" />
-          <Linha icone={Users} titulo="Comunidade" detalhe="As empresas parceiras da Wise" to="/parceiro/catalogo" />
-          {!!pedidosQ.data?.length && <Linha icone={Inbox} titulo="Pedidos recebidos" direita={contar(pedidosQ.data.filter((x) => x.resultado === "enviado").length)} to="/parceiro/pedidos" />}
-          {rfp && <Linha icone={ClipboardList} titulo="RFP" detalhe="A sua participação" to="/parceiro/rfp" />}
+          {perfil?.is_responsavel_parceiro && <Linha icone={UsersRound} titulo="Contas da empresa" detalhe="Quem acessa e quantas indicações fez" to="/parceiro/contas" />}
+          {!!pedidosQ.data?.length && <Linha icone={Inbox} titulo="Pedidos recebidos" to="/parceiro/pedidos"
+            direita={novos > 0 ? <span className="grid h-6 min-w-6 place-items-center rounded-full bg-primary px-1.5 text-xs font-bold tabular-nums text-primary-foreground" aria-label={novos === 1 ? "1 novo" : `${novos} novos`}>{novos}</span> : undefined} />}
         </GrupoLinhas>
-
         <GrupoLinhas titulo="Você">
-          {conversa && <Linha icone={MessageCircle} titulo={`Falar com ${inicio!.contato!.nome.split(" ")[0]}`} detalhe="Seu contato na Wise" href={conversa} />}
-          <Linha icone={UserCircle} titulo="Minha conta" detalhe="Senha, foto e aparência" to="/parceiro/conta" />
+          {conversa && <Linha icone={MessageCircle} titulo="Falar com meu gerente de parcerias" href={conversa} />}
+          <Linha icone={UserCircle} titulo="Minha conta" detalhe="E-mail, telefone, senha e foto" to="/parceiro/conta" />
           <Linha icone={FileText} titulo="Termos de serviço" to="/parceiro/contrato" />
           <Linha icone={LogOut} titulo="Sair" seta={false} onClick={async () => { await sair(); navigate("/login"); }} />
         </GrupoLinhas>
@@ -73,7 +75,7 @@ function ProximoNivel() {
   if (!m) return null;
   const falta = m.acima ? Object.values(m.acima.grupos).flatMap((g) => g.faltante ?? []) : [];
   return (
-    <p className="mt-4 border-t border-border pt-4 text-sm leading-relaxed text-muted-foreground">
+    <p className="mt-3 max-w-[52ch] text-[0.9375rem] leading-relaxed text-foreground/80">
       {!m.acima ? "Elite é o nível mais alto do programa."
         : falta.length === 0 ? <>Tudo pronto para o <b className="font-semibold text-foreground">{nomeNivel("comercial", m.acima.nivel)}</b>. A mudança aparece em até um dia.</>
         : <>Para o <b className="font-semibold text-foreground">{nomeNivel("comercial", m.acima.nivel)}</b>, falta: {falta.map((f) => f.charAt(0).toLowerCase() + f.slice(1)).join("; ")}.</>}

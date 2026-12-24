@@ -10,11 +10,13 @@ import { useMomento } from "@/components/app-parceiro/momento";
 import { PassarContato } from "@/components/app-parceiro/PassarContato";
 import { PreviaPagina } from "@/components/app-parceiro/PreviaPagina";
 import { useCaminhoSelect } from "@/components/portal/CaminhoSelect";
+import { Faixa } from "@/components/kit/Quadro";
 import { moeda } from "@/lib/formato";
 import { cn } from "@/lib/utils";
 
 // Indicar (26/12/2026): dois jeitos, lado a lado. O parceiro manda o link da página dele, ou passa o contato e a Wise fala com o
-// cliente. O formulário vale desde o primeiro dia; o link sai com o curso e a prova (regra de 23/12/2026).
+// cliente. O formulário vale desde o primeiro dia; o link sai com a prova (as aulas são opcionais desde 27/12/2026). Em cima, quanto
+// cada cliente rende.
 const cartao = "rounded-[22px] border border-border bg-card p-5 sm:p-6";
 
 export default function Indicar() {
@@ -31,16 +33,18 @@ export default function Indicar() {
         : q.error || !p ? <ErroCarga erro={q.error ?? "Empresa não encontrada."} aoTentar={() => q.refetch()} />
         : (
           <>
+            {tabela && (
+              <Faixa imagem="indicar" to="/parceiro/regras" className="mb-5">
+                <span className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
+                <span className="whitespace-nowrap font-display text-[1.25rem] font-bold leading-none tracking-[-0.02em] text-[rgb(var(--wise-500))] sm:text-2xl">{moeda(tabela.projeto_1_mes)} a {moeda(tabela.continuo_semanal)}</span>
+                <span className="text-[0.8125rem] font-medium leading-tight sm:text-[0.9375rem]">por cliente que fecha com a Wise</span>
+                </span>
+              </Faixa>
+            )}
             <div className="grid gap-5 lg:grid-cols-2 lg:items-start lg:gap-6">
               <div className={cn(cartao, !semLink && "lg:order-2")}><PassarContato titulo={semLink ? "Passe o contato" : "Ou passe o contato"} /></div>
               <div className={cn(!semLink && "max-lg:order-first")}>{semLink ? <PaginaFechada parceiroId={p.id} /> : <MinhaPagina />}</div>
             </div>
-            {tabela && (
-              <p className="mt-6 text-[0.9375rem] text-muted-foreground">
-                Cada cliente que fecha com a Wise paga a você de <b className="font-semibold text-foreground">{moeda(tabela.projeto_1_mes)}</b> a <b className="font-semibold text-foreground">{moeda(tabela.continuo_semanal)}</b>.{" "}
-                <Link to="/parceiro/regras" className="font-medium text-foreground underline underline-offset-4">Ver as regras</Link>
-              </p>
-            )}
           </>
         )}
     </div>
@@ -66,13 +70,12 @@ function MinhaPagina() {
 
 function PaginaFechada({ parceiroId }: { parceiroId: string }) {
   const { data: c } = useCaminhoSelect(parceiroId);
-  const falta = !c ? null : c.curso.feito ? "Falta só a prova." : c.curso.feitos ? `Você fez ${c.curso.feitos} de ${c.curso.total} aulas.` : null;
   return (
     <section aria-labelledby="t-pagina" className={cartao}>
       <h2 id="t-pagina" className="flex items-center gap-2 text-xl font-semibold tracking-[-0.015em]"><Lock className="size-5 text-muted-foreground" aria-hidden /> A sua página</h2>
-      <p className="mb-5 mt-1 text-[0.9375rem] leading-relaxed text-muted-foreground">Com um link só seu. Sai na hora em que você passar na prova do curso. {falta}</p>
+      <p className="mb-5 mt-1 text-[0.9375rem] leading-relaxed text-muted-foreground">Com um link só seu, que sai na hora em que você passa na prova. São {c?.prova.perguntas ?? 18} perguntas.</p>
       <PreviaPagina />
-      <Button asChild size="lg" variant="outline" className="mt-5 h-12 w-full text-base"><Link to="/parceiro/curso">{c?.curso.feitos ? "Continuar o curso" : "Começar o curso"}</Link></Button>
+      <Button asChild size="lg" className="mt-5 h-12 w-full text-base"><Link to="/parceiro/curso?aula=prova">Fazer a prova</Link></Button>
     </section>
   );
 }

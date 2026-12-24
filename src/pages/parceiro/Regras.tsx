@@ -9,7 +9,7 @@ import { Dobra, Dobras } from "@/components/kit/Dobra";
 import { nomeNivel } from "@/lib/rotulos";
 
 // Regras do programa (28/11/2026): ficam no código, não no banco. O parceiro vê o próprio nível e as regras, em texto curto.
-// Mudança de regra é feita pela Wise e publicada aqui. Regra de níveis de 23/12/2026: Select com termos, curso e prova,
+// Mudança de regra é feita pela Wise e publicada aqui. Regra de níveis de 23/12/2026: Aspirante com os termos, Select com a prova,
 // Premium pela primeira reunião de um indicado com a Wise, Elite por 5 contratos com a Wise e carteira de 50 no perfil.
 // O caminho até o próximo nível vem do banco (meu_nivel), com os requisitos vigentes.
 const REGRAS: { titulo: string; itens: string[] }[] = [
@@ -24,7 +24,8 @@ const REGRAS: { titulo: string; itens: string[] }[] = [
   {
     titulo: "Níveis",
     itens: [
-      "Select: quando a sua empresa aceita os termos de serviço, conclui o curso Como vender a Wise Makers e passa na prova final, com 70% de acertos. O Select libera o link de afiliado. Basta uma pessoa da empresa fazer o curso e a prova.",
+      "Aspirante: começa quando a sua empresa aceita os termos de serviço. Você já pode passar contatos para a Wise e está na Comunidade.",
+      "Select: quando uma pessoa da empresa passa na prova, com 70% de acertos. Libera o link de afiliado e a página da sua empresa. As aulas ajudam na prova e são opcionais.",
       "Premium: quando um cliente indicado por você faz a primeira reunião com a Wise. A partir daí, a Wise também indica a sua empresa aos clientes dela.",
       "Elite: quando a Wise fecha contrato com 5 clientes indicados por você e a sua carteira tem pelo menos 50 empresas no perfil da Wise. O Elite dá acesso ao programa Base Ativa.",
       "Contam as indicações para a Wise Makers. O nível sobe sozinho; descer de nível é uma decisão da Wise, conversada com você.",
@@ -44,7 +45,7 @@ const REGRAS: { titulo: string; itens: string[] }[] = [
     itens: [
       "A Wise apresenta o cliente num grupo de WhatsApp com você. A venda e a entrega são suas.",
       "Conte no portal como está a venda em até 5 dias úteis e a cada mudança: contato, reunião, proposta, fechamento ou perda.",
-      "A comissão da Wise segue o programa de parceiros da sua empresa ou o percentual combinado por escrito antes da apresentação.",
+      "A Wise ganha o que a sua empresa preencheu no aceite dos termos. Você revê em Empresa, Termos de serviço.",
     ],
   },
   {
@@ -125,7 +126,7 @@ export default function Regras() {
   const p = q.data;
   const comercialAssinado = p?.tipo_parceria === "comercial" && !!p.data_assinatura;
   const n = useMeuNivel();
-  const emFormacao = comercialAssinado && !p?.select_desde;
+  const aspirante = comercialAssinado && !p?.select_desde;
   return (
     <div className="mx-auto max-w-2xl lg:mx-0 space-y-6">
       <Cabecalho titulo="Nível e regras" descricao="Em que nível a sua empresa está e o que falta para o próximo?" />
@@ -134,10 +135,10 @@ export default function Regras() {
           <h2 id="seu-nivel" className="text-sm font-normal text-muted-foreground">Seu nível</h2>
           {q.isLoading ? <Carregando /> : comercialAssinado
             ? <SeloNivelParceiro p={p!} className="text-sm" />
-            : <span className="text-sm font-semibold">{p?.tipo_parceria === "comercial" ? "Começa com os termos, o curso e a prova" : "Parceria institucional, sem nível"}</span>}
+            : <span className="text-sm font-semibold">{p?.tipo_parceria === "comercial" ? "Começa com o aceite dos termos" : "Parceria institucional, sem nível"}</span>}
         </div>
         {q.isError && <div className="mt-4"><ErroCarga erro={q.error} aoTentar={() => q.refetch()} /></div>}
-        {comercialAssinado && !emFormacao && (
+        {comercialAssinado && !aspirante && (
           <div className="mt-5">
             {n.isLoading ? <Carregando texto="Carregando o seu caminho..." />
               : n.isError ? <ErroCarga erro={n.error} aoTentar={() => n.refetch()} />
@@ -145,7 +146,7 @@ export default function Regras() {
           </div>
         )}
       </section>
-      {emFormacao && <CaminhoSelect parceiroId={p!.id} titulo="O que falta para o Select" />}
+      {aspirante && <CaminhoSelect parceiroId={p!.id} titulo="Falta para o Select" />}
       <section aria-labelledby="t-regras">
         <h2 id="t-regras" className="mb-2 px-1 text-[0.9375rem] font-semibold">Como funciona o programa</h2>
         <Dobras>

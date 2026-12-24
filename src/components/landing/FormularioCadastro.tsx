@@ -9,14 +9,12 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { FAIXAS_FATURAMENTO } from "@/lib/diagnostico";
 import {
-  CABECALHOS, URL_CADASTRO, capturarOrigem, cnpjValido, idsMeta, mascaraCnpj, mascaraTelefone, registrarCadastro, somenteDigitos, type EmpresaGrupo,
-} from "@/lib/landing";
+  CABECALHOS, URL_CADASTRO, capturarOrigem, cnpjValido, idsMeta, mascaraCnpj, mascaraTelefone, registrarCadastro, somenteDigitos, type EmpresaGrupo, UFS } from "@/lib/landing";
 import { cn } from "@/lib/utils";
 
 // Formulário único da página do portal (26/11/2026): qualquer empresa, em três etapas (empresa, relação com o grupo, contato).
 // O cadastro entra na fila e avisa o gerente da comunidade com o perfil declarado; o acesso sai depois que a Wise confere.
 
-const UFS = ["AC", "AL", "AP", "AM", "BA", "CE", "DF", "ES", "GO", "MA", "MT", "MS", "MG", "PA", "PB", "PR", "PE", "PI", "RJ", "RN", "RS", "RO", "RR", "SC", "SP", "SE", "TO"];
 const INTERESSES = [
   { valor: "comprar", rotulo: "Usar as condições especiais do catálogo" },
   { valor: "oferecer", rotulo: "Oferecer os produtos e serviços da minha empresa" },

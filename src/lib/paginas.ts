@@ -297,7 +297,7 @@ export const PADRAO_PARCEIROS: ConteudoPronto<BlocoParceiros> = {
       itens: [
         { titulo: "Cadastre a sua empresa", destaque: "3 minutos", texto: "Conte quem é a empresa e quantos clientes ela atende. A equipe da Wise fala com você pelo WhatsApp em até 24 horas úteis." },
         { titulo: "Plano de oferta para a sua base", destaque: "45 minutos", texto: "Um especialista da Wise analisa a sua carteira com você e define quem recebe a consultoria primeiro, e com qual mensagem." },
-        { titulo: "Acesso ao programa de afiliados", destaque: "No mesmo dia", texto: "Você entra no painel do parceiro, aceita os termos, faz o curso de seis aulas curtas e passa na prova. O seu link de afiliado sai na hora. Quem entra por ele fica registrado como seu." },
+        { titulo: "Acesso ao programa de afiliados", destaque: "No mesmo dia", texto: "Você entra no painel do parceiro, aceita os termos e passa na prova. Seis aulas curtas ajudam. O seu link de afiliado sai na hora. Quem entra por ele fica registrado como seu." },
       ],
       itens_grupo: [
         { titulo: "Fale com o seu contato no grupo", destaque: "Quem já te atende", texto: "Procure a pessoa que cuida da sua empresa na Wise Makers, na Tríade Digital ou na Swallow e diga que quer entrar no Wise Partners." },

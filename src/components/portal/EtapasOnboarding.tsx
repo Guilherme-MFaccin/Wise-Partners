@@ -19,7 +19,7 @@ export type Etapa = { ordem: number; chave: string; titulo: string; quem: "parce
 
 const ACAO_PARCEIRO: Record<string, { to: string; texto: string }> = {
   termos: { to: "/parceiro/contrato", texto: "Ler e aceitar os termos" },
-  minicurso: { to: "/parceiro/curso", texto: "Fazer o curso" },
+  minicurso: { to: "/parceiro/curso", texto: "Ver as aulas" },
   prova: { to: "/parceiro/curso?aula=prova", texto: "Fazer a prova" },
   link_enviado: { to: "/parceiro/indicar", texto: "Copiar o seu link" },
   primeiro_cliente: { to: "/parceiro/clientes", texto: "Ver quem entrou pelo link" },

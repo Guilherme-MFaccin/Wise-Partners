@@ -45,6 +45,7 @@
     --n-800: 232 232 237;
     --n-900: 245 245 247;             /* fundo de barras e áreas */
     --wise-500: 0 225 147;            /* verde menta fixo da Wise: a identidade do parceiro nunca troca este */
+    --verde-wise: 0 46 32;            /* verde escuro fixo da Wise: fundo dos quadros do menu e das faixas, igual no claro e no escuro */
     --m-200: 0 107 67;                /* menta para texto, com 4,5:1 ou mais sobre branco */
     --m-300: 0 115 72;
     --m-400: 0 117 74;
@@ -211,6 +212,8 @@
 
 /* Área do parceiro: altura da barra de baixo e margem de rolagem, para o foco do teclado nunca parar atrás das barras */
 /* As medidas ficam na moldura (para o conteúdo) e na página (para a rolagem); as outras áreas do portal não têm barra embaixo */
+/* Capa da empresa que ainda não escolheu as cores: o verde escuro da Wise (o mesmo de --verde-wise) */
+.superficie-wise { --background: 162 100% 9%; --card: 162 60% 14%; --muted: 162 45% 18%; }
 .app-parceiro { --barra-app: calc(4.25rem + env(safe-area-inset-bottom, 0px)); }
 html:has(.app-parceiro) { --barra-app: calc(4.25rem + env(safe-area-inset-bottom, 0px)); --topo-app: calc(4.25rem + env(safe-area-inset-top, 0px)); }
 @media (max-height: 480px) {

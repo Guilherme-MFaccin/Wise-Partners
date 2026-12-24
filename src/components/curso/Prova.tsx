@@ -69,10 +69,10 @@ export function Prova({ trilha, perguntas, tentativa, aoAprovar, aoTentar, aoRev
         <p className="font-display text-5xl font-bold leading-none tracking-[-0.03em] tabular-nums">{nota}%</p>
         <h2 ref={titulo} tabIndex={-1} className="mt-4 text-2xl font-semibold tracking-[-0.02em] outline-none">Ainda não foi desta vez</h2>
         <p className="mt-2 max-w-[52ch] text-[0.9375rem] leading-relaxed text-muted-foreground">
-          {resultado ? `Você acertou ${resultado.acertos} de ${resultado.total}. ` : ""}Para passar são {trilha.nota_minima}%. Reveja as aulas e tente de novo.
+          {resultado ? `Você acertou ${resultado.acertos} de ${resultado.total}. ` : ""}Para passar são {trilha.nota_minima}%. As aulas têm tudo o que cai na prova: veja e tente de novo.
         </p>
         <p className="mt-4 flex items-center gap-2 text-[0.9375rem]"><Clock className="size-4 text-muted-foreground" aria-hidden /> A prova abre de novo em {dataHora(quando)}</p>
-        <Button size="lg" className="mt-6 h-12 w-full text-base sm:w-auto sm:px-8" onClick={aoRever}>Rever as aulas</Button>
+        <Button size="lg" className="mt-6 h-12 w-full text-base sm:w-auto sm:px-8" onClick={aoRever}>Ver as aulas</Button>
       </Quadro>
     );
   }
@@ -99,7 +99,12 @@ export function Prova({ trilha, perguntas, tentativa, aoAprovar, aoTentar, aoRev
           {enviando && <Loader2 className="animate-spin" aria-hidden />} {ultima ? "Enviar respostas" : "Próxima"}
         </Button>
       </div>
-      {n === 0 && !respondida && <p className="mt-4 text-sm text-muted-foreground">Para passar são {trilha.nota_minima}% de acertos. As respostas ficam guardadas neste aparelho.</p>}
+      {n === 0 && !respondida && (
+        <p className="mt-4 text-sm text-muted-foreground">
+          Para passar são {trilha.nota_minima}% de acertos. As respostas ficam guardadas neste aparelho.{" "}
+          <button type="button" onClick={aoRever} className="font-medium text-foreground underline underline-offset-4">Ver as aulas antes</button>
+        </p>
+      )}
     </Quadro>
   );
 }

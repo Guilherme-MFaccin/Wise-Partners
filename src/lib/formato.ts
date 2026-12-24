@@ -8,6 +8,9 @@ export function moeda(v: number | string | null | undefined) {
   return brl.format(Number(v));
 }
 
+/** Número em português, com até duas casas: 12,5. */
+export const numeroBr = (v: number) => v.toLocaleString("pt-BR", { maximumFractionDigits: 2 });
+
 // Números curtos para painéis (30/11/2026): "12 mil", "1,2 mi"; o valor completo vai no title ou no tooltip
 const curto = new Intl.NumberFormat("pt-BR", { notation: "compact", maximumFractionDigits: 1 });
 export function numeroCurto(v: number | null | undefined) {

@@ -1,19 +1,36 @@
-import { useEffect, useState, type ReactNode } from "react";
-import { BadgePercent, CalendarCheck, CheckCircle2, ExternalLink, Loader2, Lock, MapPin, MessageSquare, ShieldCheck, Users } from "lucide-react";
-import { Pilula } from "@/components/comum/Selos";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { CheckCircle2, ExternalLink, Loader2, Lock, MessageSquare, Plus, ShieldCheck, Trash2 } from "lucide-react";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
+import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
-import { AvatarEmpresa, CapaEmpresa, DialogoPedido } from "@/components/catalogo/Componentes";
-import { useMapaCategorias, usePedirContato, type OfertaCatalogo, type OfertaPerfil, type PerfilComunidade } from "@/components/catalogo/dados";
+import { AvatarEmpresa, DialogoPedido } from "@/components/catalogo/Componentes";
+import { SuperficieMarca } from "@/components/catalogo/SuperficieMarca";
+import {
+  useMapaCategorias, usePedirContato, type ConteudoPagina, type OfertaCatalogo, type OfertaPerfil, type ParteOpcional, type PerfilComunidade,
+} from "@/components/catalogo/dados";
+import { TextoNoLugar, TrocarImagem } from "@/components/kit/NoLugar";
+import { Video } from "@/components/landing/Blocos";
 import { infoCategoria } from "@/lib/areasCategoria";
-import { semTravessao } from "@/lib/formato";
+import { data as fmtData, moeda, semTravessao } from "@/lib/formato";
+import { urlImagemEmpresa } from "@/lib/imagens";
 import { cn } from "@/lib/utils";
 
-// Página padronizada de cada empresa da Comunidade (28/11/2026), no modelo de hub de soluções: quem é, o essencial para decidir,
-// soluções, ofertas especiais e o contato. A mesma página aparece na Comunidade, na Minha página da empresa e na vitrine do time.
-// O texto vem do banco (_pagina): ficha da empresa, página gerada pela Wise a partir do site público ou o texto padrão.
+// Página da empresa na Comunidade (27/12/2026): uma landing page curta, igual para todas. A ordem não muda: quem é, para quem, soluções,
+// benefícios, oferta especial e contato. A empresa troca textos, imagens e vídeo no próprio lugar (Ficha.tsx passa `edicao`) e liga ou
+// desliga as partes opcionais. Quem visita só vê o que está preenchido. Sem texto da empresa, vale o que o banco tem (_pagina).
+
+export type Edicao = {
+  salvar: (parte: Partial<ConteudoPagina>) => void;
+  imagem: (f: File, nome: string) => Promise<string>;
+  trocarLogo: (f: File) => Promise<unknown>;
+  trocarCapa: (f: File) => Promise<unknown>;
+  ligar: (parte: ParteOpcional, ligada: boolean) => void;
+  oferta: ReactNode;
+  temOferta: boolean;
+};
 
 export function SeloNivelComunidade({ nivel, tipo, className }: { nivel: string | null; tipo?: string; className?: string }) {
   const rotulo = nivel === "elite" ? "Parceiro Elite" : nivel === "premium" ? "Parceiro Premium" : nivel === "select" ? "Parceiro Select"
@@ -23,26 +40,6 @@ export function SeloNivelComunidade({ nivel, tipo, className }: { nivel: string 
       nivel === "elite" ? "bg-menta-500 text-primary-foreground" : nivel ? "bg-menta-500/15 text-menta-400" : "bg-white/10 text-muted-foreground", className)}>
       <ShieldCheck className="h-3.5 w-3.5" aria-hidden />{rotulo}
     </span>
-  );
-}
-
-function Secao({ id, sobretitulo, titulo, children }: { id: string; sobretitulo: string; titulo: string; children: ReactNode }) {
-  return (
-    <section aria-labelledby={id} className="rounded-[18px] border border-white/10 bg-card p-5 sm:p-6">
-      <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-menta-400">{sobretitulo}</p>
-      <h2 id={id} className="mt-1 text-[1.375rem] font-semibold tracking-[-0.019em]">{titulo}</h2>
-      <div className="mt-4">{children}</div>
-    </section>
-  );
-}
-
-function Fato({ rotulo, valor }: { rotulo: string; valor: string | null }) {
-  if (!valor) return null;
-  return (
-    <div className="min-w-0 rounded-[14px] border border-white/10 p-4">
-      <dt className="text-[11px] font-semibold uppercase tracking-[0.08em] text-muted-foreground">{rotulo}</dt>
-      <dd className="mt-1 whitespace-pre-line break-words text-sm">{valor}</dd>
-    </div>
   );
 }
 
@@ -90,36 +87,98 @@ function DialogoContato({ perfil, aberto, fechar }: { perfil: PerfilComunidade; 
   );
 }
 
-export function CartaoOfertaEspecial({ o, liberada, aoPedir }: { o: Pick<OfertaPerfil, "titulo" | "descricao" | "para_quem" | "condicao">; liberada: boolean; aoPedir?: () => void }) {
+const H2 = "text-balance font-display text-[1.75rem] font-bold leading-[1.1] tracking-[-0.024em] sm:text-4xl";
+const H3 = "text-lg font-semibold leading-snug tracking-[-0.012em]";
+const APOIO = "mt-1.5 text-[0.9375rem] leading-relaxed text-muted-foreground";
+
+function Imagem({ caminho, className }: { caminho: string; className?: string }) {
+  return <img src={urlImagemEmpresa(caminho)!} alt="" loading="lazy" decoding="async" className={cn("size-full object-cover", className)} />;
+}
+
+/** Uma parte da página. Na edição, as opcionais têm a chave de mostrar; desligada, vira uma linha no lugar dela. */
+function Parte({ titulo, opcional, ligada, tem, edicao, children, semTitulo }: {
+  titulo: string; opcional?: ParteOpcional; ligada?: boolean; tem: boolean; edicao?: Edicao; children: ReactNode; semTitulo?: boolean;
+}) {
+  if (!edicao) return tem && ligada !== false ? <section aria-label={semTitulo ? titulo : undefined}>{!semTitulo && <h2 className={cn(H2, "mb-6 sm:mb-8")}>{titulo}</h2>}{children}</section> : null;
+  const chave = opcional && (
+    <label className="flex min-h-11 shrink-0 cursor-pointer items-center gap-2.5 text-sm font-medium text-muted-foreground">
+      {ligada ? "Aparece" : "Mostrar"}<Switch checked={!!ligada} onCheckedChange={(v) => edicao.ligar(opcional, v)} aria-label={`Mostrar a parte ${titulo}`} />
+    </label>
+  );
+  if (opcional && !ligada) return <section className="!mt-3 flex items-center justify-between gap-4 rounded-[14px] border border-dashed border-border px-4 py-1.5"><h2 className="text-[0.9375rem] font-medium text-muted-foreground">{titulo}</h2>{chave}</section>;
   return (
-    <div className="flex h-full min-w-0 flex-col rounded-[14px] border border-menta-500/30 bg-menta-500/[0.04] p-4">
-      <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-menta-400">Oferta especial</p>
-      <h3 className="mt-1 break-words font-semibold">{o.titulo || "Nome da oferta"}</h3>
-      <p className="mt-1 whitespace-pre-line text-sm text-muted-foreground">{o.descricao || "Descrição curta da oferta."}</p>
-      {o.para_quem && <p className="mt-2 text-xs text-muted-foreground"><span className="font-semibold">Para quem:</span> {o.para_quem}</p>}
-      <div className="mt-3">
-        {liberada && o.condicao ? (
-          <p className="flex items-start gap-2 rounded-[10px] bg-menta-500/10 px-3 py-2 text-sm font-semibold text-menta-400">
-            <BadgePercent className="mt-0.5 h-4 w-4 shrink-0" aria-hidden /><span><span className="sr-only">Condição para membros: </span>{o.condicao}</span>
-          </p>
-        ) : (
-          <p className="flex items-center gap-2 rounded-[10px] bg-white/5 px-3 py-2 text-sm text-muted-foreground">
-            <Lock className="h-4 w-4 shrink-0" aria-hidden />Condição para clientes do grupo e parceiros Premium e Elite
-          </p>
-        )}
-      </div>
-      {aoPedir && liberada && o.condicao && <Button size="sm" variant="outline" className="mt-3 self-start" onClick={aoPedir}>Pedir esta condição</Button>}
-    </div>
+    <section>
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-x-6 gap-y-1 sm:mb-8"><h2 className={H2}>{titulo}</h2>{chave}</div>
+      {children}
+    </section>
   );
 }
 
+/** Lista da página: cada item no seu lugar e, na edição, tirar e adicionar. */
+function Itens<T>({ itens, max, novo, rotulo, editar, mudar, className, children }: {
+  itens: T[]; max: number; novo: T; rotulo: string; editar: boolean; mudar: (l: T[]) => void; className: string; children: (x: T, trocar: (p: Partial<T>) => void, i: number) => ReactNode;
+}) {
+  // O envio de uma imagem demora: quando termina, troca só aquele item na lista de agora, sem desfazer o que a pessoa escreveu nesse meio tempo
+  const atual = useRef(itens);
+  atual.current = itens;
+  return (
+    <>
+      <ul className={className}>
+        {itens.map((x, i) => (
+          <li key={i} className="relative min-w-0">
+            {children(x, (p) => mudar(atual.current.map((y, j) => (j === i ? { ...y, ...p } : y))), i)}
+            {editar && (
+              <button type="button" onClick={() => mudar(itens.filter((_, j) => j !== i))} aria-label={`Tirar ${rotulo} ${i + 1}`}
+                className="pressionavel absolute -right-2 -top-3 z-10 grid size-9 place-items-center rounded-full border border-border bg-popover text-muted-foreground shadow-sm hover:text-destructive focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:size-11">
+                <Trash2 className="size-4" aria-hidden />
+              </button>
+            )}
+          </li>
+        ))}
+      </ul>
+      {editar && itens.length < max && <Button variant="outline" className="mt-5" onClick={() => mudar([...itens, novo])}><Plus aria-hidden /> Adicionar {rotulo}</Button>}
+    </>
+  );
+}
+
+// Oferta especial como quem visita vê. `CartaoOferta` é a mesma peça da edição (Ficha.tsx).
+export function CartaoOferta({ o, p, liberada, aoPedir }: { o: OfertaPerfil; p: PerfilComunidade; liberada: boolean; aoPedir?: () => void }) {
+  return (
+    <SuperficieMarca nome={p.nome} cores={p} className="grid gap-8 p-6 sm:p-10 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] lg:items-center">
+      <div>
+        <h3 className="text-balance font-display text-2xl font-bold leading-[1.12] tracking-[-0.022em] sm:text-[2rem]">{o.titulo}</h3>
+        <p className="mt-3 max-w-[56ch] whitespace-pre-line text-[1.0625rem] leading-relaxed text-foreground/80">{o.descricao}</p>
+        {o.para_quem && <p className="mt-3 text-[0.9375rem] text-foreground/70">Para {o.para_quem.charAt(0).toLowerCase() + o.para_quem.slice(1)}</p>}
+      </div>
+      <div>
+        {liberada ? (
+          <>
+            {o.preco_por != null && (
+              <p>
+                {o.preco_de != null && <span className="block text-lg text-foreground/70">de <s className="tabular-nums">{moeda(o.preco_de)}</s> por</span>}
+                <span className="block font-display text-5xl font-bold leading-none tracking-[-0.03em] tabular-nums sm:text-6xl">{moeda(o.preco_por).replace(/,00$/, "")}</span>
+              </p>
+            )}
+            {o.condicao && <p className={cn("text-lg font-semibold leading-snug", o.preco_por != null && "mt-3")}>{o.condicao}</p>}
+          </>
+        ) : <p className="flex items-start gap-2.5 text-[0.9375rem] text-foreground/80"><Lock className="mt-0.5 size-4 shrink-0" aria-hidden />A condição aparece para clientes do grupo e parceiros Premium e Elite.</p>}
+        {o.validade && <p className="mt-2 text-[0.9375rem] text-foreground/70">Válida até {fmtData(o.validade)}</p>}
+        {aoPedir && liberada && <Button size="lg" className="mt-5 h-12 px-7 text-base" onClick={aoPedir}>Quero esta condição</Button>}
+      </div>
+    </SuperficieMarca>
+  );
+}
+
+const temTexto = (...v: (string | null | undefined)[]) => v.some((x) => x?.trim());
+
 // modo: "visitante" (empresa logada vendo outra), "propria" (a empresa vendo a própria página) ou "interno" (time da Wise)
-export function PaginaEmpresa({ p, modo, lateral }: { p: PerfilComunidade; modo: "visitante" | "propria" | "interno"; lateral?: ReactNode }) {
+export function PaginaEmpresa({ p, modo, edicao }: { p: PerfilComunidade; modo: "visitante" | "propria" | "interno"; edicao?: Edicao }) {
   const [contato, setContato] = useState(false);
   const mapa = useMapaCategorias().data;
   const [pedindo, setPedindo] = useState<OfertaCatalogo | null>(null);
+  const e = !!edicao;
+  const salvar = (parte: Partial<ConteudoPagina>) => edicao?.salvar(parte);
   const anos = p.ano_fundacao ? Math.max(0, new Date().getFullYear() - p.ano_fundacao) : null;
-  const desde = new Date(`${p.desde}T12:00:00`).toLocaleDateString("pt-BR", { month: "long", year: "numeric" });
   const site = p.site && /^https?:\/\//i.test(p.site) ? p.site : p.site ? `https://${p.site}` : null;
   const lugar = [p.cidade, p.uf].filter(Boolean).join(", ");
   const paraOferta = (o: OfertaPerfil): OfertaCatalogo => ({
@@ -127,105 +186,220 @@ export function PaginaEmpresa({ p, modo, lateral }: { p: PerfilComunidade; modo:
     validade: o.validade, parceiro_id: p.parceiro_id, empresa: p.nome, site: p.site, cliente_grupo: p.cliente_grupo, categoria: p.categorias[0] ?? null,
     categorias: p.categorias, propria: p.propria, liberada: p.condicoes_liberadas, logo_caminho: p.logo_caminho, cidade: p.cidade, uf: p.uf,
   });
-  const fatos: [string, string | null][] = [
-    ["Tempo de mercado", anos !== null ? `${anos} ${anos === 1 ? "ano" : "anos"}, desde ${p.ano_fundacao}` : null],
-    ["Atende", p.para_quem], ["Segmentos", p.segmentos], ["Regiões", p.regioes], ["Porte de cliente", p.porte_cliente],
-    ["Modelo de cobrança", p.modelo_cobranca], ["Certificações e selos", p.certificacoes],
-  ];
+  const falar = () => (modo === "visitante" && p.pode_contatar ? setContato(true) : toast.info(modo === "interno" ? "As empresas da Comunidade falam com ela por este botão." : "É por este botão que as outras empresas falam com você."));
+  const botaoFalar = <Button size="lg" className="h-12 px-7 text-base" onClick={falar}><MessageSquare aria-hidden />Falar com a {p.nome}</Button>;
+
+  const casos = p.casos.length > 0;
+  const tem: Record<ParteOpcional, boolean> = {
+    video: !!p.video, passos: p.passos.length > 0, oferta: edicao ? edicao.temOferta : p.ofertas.length > 0, planos: p.planos.length > 0, casos: casos || !!p.cases,
+    depoimentos: p.depoimentos.some((d) => d.texto), fotos: p.fotos.some((f) => f.imagem), numeros: !!(p.ano_fundacao || p.clientes_ativos), perguntas: p.perguntas.length > 0,
+  };
+  const parte = (k: ParteOpcional) => ({ opcional: k, ligada: p.secoes[k] ?? tem[k], tem: tem[k], edicao });
+  const fatos = ([["Segmentos", p.segmentos], ["Porte", p.porte_cliente], ["Cobrança", p.modelo_cobranca], ["Certificações", p.certificacoes]] as [string, string | null][]).filter(([, v]) => v);
 
   return (
-    <div>
-      <CapaEmpresa caminho={p.banner_caminho} area={p.categorias[0] ? infoCategoria(mapa, p.categorias[0]).area : null} className="h-32 rounded-[22px] sm:h-44 lg:h-52" />
-      <header className="mb-5 flex flex-col gap-3 px-1 sm:px-6">
-        <AvatarEmpresa nome={p.nome} caminho={p.logo_caminho} tamanho="lg" className="relative -mt-9 h-[4.5rem] w-[4.5rem] rounded-[16px] shadow-sm ring-4 ring-background sm:-mt-12 sm:h-24 sm:w-24 sm:rounded-[20px]" />
-        <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-center gap-2">
-            <SeloNivelComunidade nivel={p.nivel} tipo={p.tipo} />
-            {p.cliente_grupo && <Pilula tom="alerta">Cliente do Grupo Tríade</Pilula>}
+    <article className="space-y-14 sm:space-y-20">
+      <SuperficieMarca nome={p.nome} cores={p} imagem={p.banner_caminho} reserva={`/comunidade/_areas/${(p.categorias[0] && infoCategoria(mapa, p.categorias[0]).area) || "outros"}.jpg`}
+        acao={edicao && <TrocarImagem rotulo="Trocar a capa" aoEscolher={edicao.trocarCapa} />}>
+        <div className="flex max-w-2xl flex-col justify-center p-5 pb-8 sm:min-h-[27rem] sm:w-[62%] sm:p-10 lg:p-12">
+          <div className="flex flex-wrap items-center gap-3">
+            <AvatarEmpresa nome={p.nome} caminho={p.logo_caminho} tamanho="lg" className="size-16 rounded-[16px] sm:size-20 sm:rounded-[20px]" />
+            {edicao && <TrocarImagem rotulo="Trocar o logo" aoEscolher={edicao.trocarLogo} />}
+            {!edicao && <SeloNivelComunidade nivel={p.nivel} tipo={p.tipo} className={p.nivel === "elite" ? undefined : "bg-card text-foreground"} />}
           </div>
-          <h1 className="mt-2 break-words text-[1.75rem] font-bold leading-[1.1] tracking-[-0.024em] sm:text-[2.125rem]">{p.nome}</h1>
-          {p.chamada && <p className="mt-2 max-w-[68ch] text-[1.0625rem] text-muted-foreground">{p.chamada}</p>}
+          <h1 className="mt-5 break-words font-display text-4xl font-bold leading-[1.02] tracking-[-0.03em] sm:text-5xl lg:text-6xl">{p.nome}</h1>
+          <div className="mt-3 text-balance text-xl font-semibold leading-snug tracking-[-0.015em] sm:text-2xl">
+            <TextoNoLugar valor={p.chamada} editar={e} max={120} rotulo="Chamada" exemplo="Em uma linha, o que a sua empresa resolve" aoSalvar={(v) => salvar({ chamada: v })} />
+          </div>
+          <div className="mt-3 text-[1.0625rem] leading-relaxed text-foreground/80">
+            <TextoNoLugar valor={p.o_que_faz} editar={e} linhas max={600} rotulo="O que a empresa faz" exemplo="Quem é a sua empresa, em duas ou três frases" aoSalvar={(v) => salvar({ o_que_faz: v })} />
+          </div>
+          <div className="mt-6 flex flex-wrap items-center gap-3">
+            {botaoFalar}
+            {site && <Button asChild size="lg" variant="outline" className="h-12 px-6 text-base"><a href={site} target="_blank" rel="noopener noreferrer"><ExternalLink aria-hidden />Visitar o site</a></Button>}
+          </div>
+          {(lugar || p.cliente_grupo) && <p className="mt-5 text-sm text-foreground/70">{lugar}{p.cliente_grupo && `${lugar ? ". " : ""}Cliente do Grupo Tríade`}</p>}
         </div>
-      </header>
+      </SuperficieMarca>
 
-      <ul className="mb-6 flex flex-wrap gap-x-5 gap-y-2 text-xs text-muted-foreground" aria-label="Sobre a empresa no portal">
-        <li className="flex items-center gap-1.5"><ShieldCheck className="h-4 w-4 text-menta-400" aria-hidden />{p.nivel ? "Parceiro com contrato com a Wise" : "Empresa conferida pela Wise"}</li>
-        <li className="flex items-center gap-1.5"><CalendarCheck className="h-4 w-4 text-menta-400" aria-hidden />No portal desde {desde}</li>
-        {p.clientes_ativos ? <li className="flex items-center gap-1.5"><Users className="h-4 w-4 text-menta-400" aria-hidden />{p.clientes_ativos.toLocaleString("pt-BR")} clientes</li> : null}
-        {lugar && <li className="flex items-center gap-1.5"><MapPin className="h-4 w-4 text-menta-400" aria-hidden />{lugar}</li>}
-      </ul>
+      <Parte titulo="Veja em vídeo" {...parte("video")}>
+        {p.video && <Video url={p.video} />}
+        {edicao && (
+          <div className="mt-4 text-[0.9375rem]">
+            <TextoNoLugar valor={p.video} editar max={220} rotulo="Link do vídeo" exemplo="Cole o link do vídeo no YouTube ou no Vimeo" aoSalvar={(v) => salvar({ video: v || null })} />
+          </div>
+        )}
+      </Parte>
 
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px] lg:items-start">
-        <div className="min-w-0 space-y-6">
-          <Secao id="t-quem" sobretitulo="Quem é" titulo={`Quem é a ${p.nome}`}>
-            <p className="text-[0.9375rem] leading-relaxed">{p.o_que_faz}</p>
-            {p.diferenciais && (
-              <>
-                <h3 className="mt-5 font-semibold">Diferenciais</h3>
-                <ul className="mt-2 space-y-1.5">
-                  {p.diferenciais.split("\n").filter(Boolean).map((d) => (
-                    <li key={d} className="flex gap-2 text-sm text-muted-foreground"><CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-menta-400" aria-hidden />{d}</li>
-                  ))}
-                </ul>
-              </>
+      <Parte titulo="Para quem é" tem={temTexto(p.para_quem, p.regioes) || fatos.length > 0} edicao={edicao}>
+        <div className="grid gap-8 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] lg:gap-14">
+          <div className="text-pretty text-xl font-medium leading-[1.4] tracking-[-0.012em] sm:text-2xl">
+            <TextoNoLugar valor={p.para_quem} editar={e} linhas max={400} rotulo="Para quem é" exemplo="Que empresas você atende e em que momento elas procuram você" aoSalvar={(v) => salvar({ para_quem: v })} />
+          </div>
+          <dl className="space-y-4 text-[0.9375rem]">
+            {(e || p.regioes) && (
+              <div><dt className="text-muted-foreground">Onde atende</dt><dd className="mt-0.5 font-medium">
+                <TextoNoLugar valor={p.regioes} editar={e} max={120} rotulo="Onde atende" exemplo="Cidades, estados ou todo o Brasil" aoSalvar={(v) => salvar({ regioes: v })} /></dd></div>
             )}
-            {p.categorias.length > 0 && <div className="mt-5 flex flex-wrap gap-1.5">{p.categorias.map((c) => <Pilula key={c}>{infoCategoria(mapa, c).curto}</Pilula>)}</div>}
-          </Secao>
-
-          {fatos.some(([, v]) => v) && (
-            <Secao id="t-essencial" sobretitulo="Resumo" titulo="O essencial para decidir">
-              <dl className="grid gap-3 sm:grid-cols-2">{fatos.map(([r, v]) => <Fato key={r} rotulo={r} valor={v} />)}</dl>
-            </Secao>
-          )}
-
-          <Secao id="t-solucoes" sobretitulo="O que esta empresa entrega" titulo="Soluções">
-            {p.solucoes.length === 0 && p.ofertas.length === 0 ? (
-              <p className="text-sm text-muted-foreground">{modo === "propria" ? "Conte aqui o que a sua empresa vende: use Ajustar a página." : "Fale com a empresa para saber o que ela pode fazer pela sua."}</p>
-            ) : (
-              <ul className="grid gap-3 sm:grid-cols-2">
-                {p.ofertas.map((o) => (
-                  <li key={o.oferta_id}><CartaoOfertaEspecial o={o} liberada={p.condicoes_liberadas && !p.propria} aoPedir={modo === "visitante" ? () => setPedindo(paraOferta(o)) : undefined} /></li>
-                ))}
-                {p.solucoes.map((s) => (
-                  <li key={s.titulo} className="min-w-0 rounded-[14px] border border-white/10 p-4">
-                    <h3 className="break-words font-semibold">{s.titulo}</h3>
-                    {s.descricao && <p className="mt-1 text-sm text-muted-foreground">{s.descricao}</p>}
-                  </li>
-                ))}
-              </ul>
-            )}
-          </Secao>
-
-          {p.cases && (
-            <Secao id="t-cases" sobretitulo="Reputação" titulo="Cases">
-              <p className="whitespace-pre-line text-sm leading-relaxed text-muted-foreground">{p.cases}</p>
-            </Secao>
-          )}
+            {fatos.map(([r, v]) => <div key={r}><dt className="text-muted-foreground">{r}</dt><dd className="mt-0.5 whitespace-pre-line break-words font-medium">{v}</dd></div>)}
+          </dl>
         </div>
+      </Parte>
 
-        <aside className="space-y-4 lg:sticky lg:top-24">
-          {lateral ?? (
-            <section aria-labelledby="t-contato" className="rounded-[18px] border border-menta-500/30 bg-card p-5">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-menta-400">Contato direto</p>
-              <h2 id="t-contato" className="mt-1 text-lg font-semibold">Fale com esta empresa</h2>
-              <p className="mt-1 text-sm text-muted-foreground">Receba uma proposta para a sua empresa. O contato fica registrado no portal.</p>
-              {modo === "visitante" && p.pode_contatar ? (
-                <Button className="mt-4 w-full" onClick={() => setContato(true)}><MessageSquare aria-hidden />Falar com esta empresa</Button>
-              ) : (
-                <p className="mt-4 text-sm text-muted-foreground">O cliente fala com a empresa por aqui, com o acesso dele ao portal.</p>
+      <Parte titulo="Soluções" tem={p.solucoes.length > 0} edicao={edicao}>
+        <Itens itens={p.solucoes} max={6} rotulo="solução" editar={e} novo={{ titulo: "", descricao: null, imagem: null }} mudar={(solucoes) => salvar({ solucoes })}
+          className={cn("grid gap-x-6 gap-y-10 sm:grid-cols-2", p.solucoes.length !== 2 && p.solucoes.length !== 4 && "xl:grid-cols-3")}>
+          {(s, trocar, i) => (
+            <div>
+              {(s.imagem || e) && (
+                <div className="relative mb-4 aspect-[16/10] overflow-hidden rounded-[18px] bg-muted">
+                  {s.imagem && <Imagem caminho={s.imagem} />}
+                  {edicao && <TrocarImagem cheio={!s.imagem} rotulo={s.imagem ? "Trocar" : "Pôr uma imagem"} className={s.imagem ? "absolute bottom-3 left-3" : undefined}
+                    aoEscolher={async (f) => trocar({ imagem: await edicao.imagem(f, `solucao-${i + 1}`) })} />}
+                </div>
               )}
-              {site && (
-                <Button asChild variant="outline" className="mt-2 w-full">
-                  <a href={site} target="_blank" rel="noopener noreferrer"><ExternalLink aria-hidden />Visitar o site</a>
-                </Button>
-              )}
-            </section>
+              <h3 className={H3}><TextoNoLugar valor={s.titulo} editar={e} max={80} rotulo={`Nome da solução ${i + 1}`} exemplo="Nome do produto ou serviço" aoSalvar={(titulo) => trocar({ titulo })} /></h3>
+              <div className={APOIO}><TextoNoLugar valor={s.descricao} editar={e} max={300} rotulo={`Descrição da solução ${i + 1}`} exemplo="O que ela resolve, em uma frase" aoSalvar={(descricao) => trocar({ descricao })} /></div>
+            </div>
           )}
-        </aside>
-      </div>
+        </Itens>
+      </Parte>
+
+      <Parte titulo={`Por que a ${p.nome}`} tem={p.beneficios.length > 0} edicao={edicao}>
+        <Itens itens={p.beneficios} max={6} rotulo="benefício" editar={e} novo={{ titulo: "", texto: null }} mudar={(beneficios) => salvar({ beneficios })} className="grid gap-x-10 sm:grid-cols-2">
+          {(b, trocar, i) => (
+            <div className="flex h-full gap-4 border-t border-border py-5">
+              <CheckCircle2 className="mt-0.5 size-5 shrink-0 text-menta-400" aria-hidden />
+              <div className="min-w-0 flex-1">
+                <h3 className={H3}><TextoNoLugar valor={b.titulo} editar={e} max={80} rotulo={`Benefício ${i + 1}`} exemplo="O que o cliente ganha" aoSalvar={(titulo) => trocar({ titulo })} /></h3>
+                {(e || b.texto) && <div className={APOIO}><TextoNoLugar valor={b.texto} editar={e} max={200} rotulo={`Detalhe do benefício ${i + 1}`} exemplo="Um detalhe que comprova (opcional)" aoSalvar={(texto) => trocar({ texto })} /></div>}
+              </div>
+            </div>
+          )}
+        </Itens>
+      </Parte>
+
+      <Parte titulo="Como funciona" {...parte("passos")}>
+        <Itens itens={p.passos} max={4} rotulo="passo" editar={e} novo={{ titulo: "", texto: null }} mudar={(passos) => salvar({ passos })} className={cn("grid gap-8 sm:grid-cols-2", p.passos.length === 3 ? "lg:grid-cols-3" : "lg:grid-cols-4")}>
+          {(x, trocar, i) => (
+            <div>
+              <p className="font-display text-4xl font-bold leading-none tracking-[-0.03em] text-muted-foreground tabular-nums" aria-hidden>{i + 1}</p>
+              <h3 className={cn(H3, "mt-3")}><TextoNoLugar valor={x.titulo} editar={e} max={80} rotulo={`Passo ${i + 1}`} exemplo="O que acontece" aoSalvar={(titulo) => trocar({ titulo })} /></h3>
+              {(e || x.texto) && <div className={APOIO}><TextoNoLugar valor={x.texto} editar={e} max={200} rotulo={`Detalhe do passo ${i + 1}`} exemplo="Em uma frase" aoSalvar={(texto) => trocar({ texto })} /></div>}
+            </div>
+          )}
+        </Itens>
+      </Parte>
+
+      <Parte titulo="Oferta especial da Comunidade Wise Partners" {...parte("oferta")}>
+        {edicao ? edicao.oferta : (
+          <div className="space-y-5">
+            {p.ofertas.map((o) => <CartaoOferta key={o.oferta_id} o={o} p={p} liberada={p.condicoes_liberadas} aoPedir={modo === "visitante" ? () => setPedindo(paraOferta(o)) : undefined} />)}
+          </div>
+        )}
+      </Parte>
+
+      <Parte titulo="Preços" {...parte("planos")}>
+        <Itens itens={p.planos} max={3} rotulo="plano" editar={e} novo={{ nome: "", preco: null, detalhe: null, itens: null }} mudar={(planos) => salvar({ planos })} className={cn("grid gap-5", p.planos.length === 2 && "md:grid-cols-2", p.planos.length === 3 && "md:grid-cols-3")}>
+          {(x, trocar, i) => (
+            <div className="h-full rounded-[22px] border border-border bg-card p-6">
+              <h3 className={H3}><TextoNoLugar valor={x.nome} editar={e} max={60} rotulo={`Nome do plano ${i + 1}`} exemplo="Nome do plano" aoSalvar={(nome) => trocar({ nome })} /></h3>
+              {(e || x.preco) && <div className="mt-2 font-display text-3xl font-bold leading-tight tracking-[-0.025em] tabular-nums"><TextoNoLugar valor={x.preco} editar={e} max={60} rotulo={`Preço do plano ${i + 1}`} exemplo="R$ 490 por mês" aoSalvar={(preco) => trocar({ preco })} /></div>}
+              {(e || x.detalhe) && <div className={APOIO}><TextoNoLugar valor={x.detalhe} editar={e} max={200} rotulo={`Detalhe do plano ${i + 1}`} exemplo="Para quem é este plano" aoSalvar={(detalhe) => trocar({ detalhe })} /></div>}
+              {e ? <div className="mt-4 text-[0.9375rem]"><TextoNoLugar valor={x.itens} editar linhas max={400} rotulo={`O que o plano ${i + 1} inclui`} exemplo="O que inclui, um item por linha" aoSalvar={(itens) => trocar({ itens })} /></div>
+                : x.itens && <ul className="mt-4 space-y-2 text-[0.9375rem]">{x.itens.split("\n").filter((t) => t.trim()).map((t) => <li key={t} className="flex gap-2.5"><CheckCircle2 className="mt-1 size-4 shrink-0 text-menta-400" aria-hidden />{t}</li>)}</ul>}
+            </div>
+          )}
+        </Itens>
+      </Parte>
+
+      <Parte titulo="Resultados de clientes" {...parte("casos")}>
+        {!casos && p.cases && <p className="mb-5 max-w-[68ch] whitespace-pre-line text-[1.0625rem] leading-relaxed">{p.cases}</p>}
+        <Itens itens={p.casos} max={4} rotulo="resultado" editar={e} novo={{ cliente: "", resultado: null, imagem: null }} mudar={(l) => salvar({ casos: l })} className={cn("grid gap-6", p.casos.length > 1 && "md:grid-cols-2")}>
+          {(x, trocar, i) => (
+            <div className={cn("grid h-full overflow-hidden rounded-[22px] border border-border bg-card", (x.imagem || e) && "sm:grid-cols-[38%_minmax(0,1fr)]")}>
+              {(x.imagem || e) && (
+                <div className="relative aspect-[16/10] bg-muted sm:aspect-auto">
+                  {x.imagem && <Imagem caminho={x.imagem} className="absolute inset-0" />}
+                  {edicao && <TrocarImagem cheio={!x.imagem} rotulo={x.imagem ? "Trocar" : "Imagem"} className={x.imagem ? "absolute bottom-3 left-3" : "rounded-none"} aoEscolher={async (f) => trocar({ imagem: await edicao.imagem(f, `caso-${i + 1}`) })} />}
+                </div>
+              )}
+              <div className="p-5 sm:p-6">
+                <div className="text-lg font-semibold leading-snug tracking-[-0.012em]"><TextoNoLugar valor={x.resultado} editar={e} max={300} rotulo={`Resultado ${i + 1}`} exemplo="O que mudou para o cliente" aoSalvar={(resultado) => trocar({ resultado })} /></div>
+                <div className="mt-3 text-[0.9375rem] text-muted-foreground"><TextoNoLugar valor={x.cliente} editar={e} max={80} rotulo={`Cliente do resultado ${i + 1}`} exemplo="Nome do cliente" aoSalvar={(cliente) => trocar({ cliente })} /></div>
+              </div>
+            </div>
+          )}
+        </Itens>
+      </Parte>
+
+      <Parte titulo="O que os clientes dizem" {...parte("depoimentos")}>
+        <Itens itens={p.depoimentos} max={3} rotulo="depoimento" editar={e} novo={{ texto: "", autor: null, cargo: null }} mudar={(depoimentos) => salvar({ depoimentos })} className={cn("grid gap-8", p.depoimentos.length === 2 && "md:grid-cols-2", p.depoimentos.length === 3 && "lg:grid-cols-3")}>
+          {(x, trocar, i) => (
+            <figure>
+              <blockquote className="max-w-[60ch] text-pretty text-xl font-medium leading-[1.4] tracking-[-0.012em]"><TextoNoLugar valor={x.texto} editar={e} max={400} rotulo={`Depoimento ${i + 1}`} exemplo="As palavras do cliente" aoSalvar={(texto) => trocar({ texto })} /></blockquote>
+              <figcaption className="mt-4 text-[0.9375rem]">
+                <TextoNoLugar className="font-semibold" valor={x.autor} editar={e} max={80} rotulo={`Quem disse o depoimento ${i + 1}`} exemplo="Nome de quem disse" aoSalvar={(autor) => trocar({ autor })} />
+                <TextoNoLugar className={cn("text-muted-foreground", e && "mt-2")} valor={x.cargo} editar={e} max={100} rotulo={`Cargo e empresa do depoimento ${i + 1}`} exemplo="Cargo e empresa" aoSalvar={(cargo) => trocar({ cargo })} />
+              </figcaption>
+            </figure>
+          )}
+        </Itens>
+      </Parte>
+
+      <Parte titulo="Fotos" {...parte("fotos")}>
+        <Itens itens={p.fotos} max={6} rotulo="foto" editar={e} novo={{ imagem: null, legenda: null }} mudar={(fotos) => salvar({ fotos })} className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3">
+          {(x, trocar, i) => (x.imagem || e) && (
+            <figure>
+              <div className="relative aspect-[4/3] overflow-hidden rounded-[18px] bg-muted">
+                {x.imagem && <Imagem caminho={x.imagem} />}
+                {edicao && <TrocarImagem cheio={!x.imagem} rotulo={x.imagem ? "Trocar" : "Escolher a foto"} className={x.imagem ? "absolute bottom-3 left-3" : undefined} aoEscolher={async (f) => trocar({ imagem: await edicao.imagem(f, `foto-${i + 1}`) })} />}
+              </div>
+              {(e || x.legenda) && <figcaption className="mt-2 text-sm text-muted-foreground"><TextoNoLugar valor={x.legenda} editar={e} max={100} rotulo={`Legenda da foto ${i + 1}`} exemplo="Legenda (opcional)" aoSalvar={(legenda) => trocar({ legenda })} /></figcaption>}
+            </figure>
+          )}
+        </Itens>
+      </Parte>
+
+      <Parte titulo="Em números" {...parte("numeros")}>
+        <dl className="grid gap-8 sm:grid-cols-2">
+          {([["ano_fundacao", e ? p.ano_fundacao : anos, e ? "Ano de fundação" : anos === 1 ? "ano de mercado" : "anos de mercado"], ["clientes_ativos", p.clientes_ativos, "clientes atendidos"]] as const).map(([k, v, r]) => (e || v) ? (
+            <div key={k} className="flex flex-col-reverse justify-end">
+              <dt className="mt-1 text-[1.0625rem] text-muted-foreground">{r}</dt>
+              <dd className="font-display text-5xl font-bold leading-none tracking-[-0.035em] tabular-nums sm:text-6xl">
+                {e ? <TextoNoLugar valor={v ? String(v) : null} editar max={7} rotulo={r} exemplo="0" aoSalvar={(t) => salvar({ [k]: Number(t.replace(/\D/g, "")) || null })} /> : v!.toLocaleString("pt-BR")}
+              </dd>
+            </div>
+          ) : null)}
+        </dl>
+      </Parte>
+
+      <Parte titulo="Perguntas frequentes" {...parte("perguntas")}>
+        <Itens itens={p.perguntas} max={6} rotulo="pergunta" editar={e} novo={{ pergunta: "", resposta: null }} mudar={(perguntas) => salvar({ perguntas })} className="border-t border-border">
+          {(x, trocar, i) => e ? (
+            <div className="border-b border-border py-5">
+              <h3 className={H3}><TextoNoLugar valor={x.pergunta} editar max={140} rotulo={`Pergunta ${i + 1}`} exemplo="O que os clientes sempre perguntam" aoSalvar={(pergunta) => trocar({ pergunta })} /></h3>
+              <div className={cn(APOIO, "mt-3")}><TextoNoLugar valor={x.resposta} editar linhas max={500} rotulo={`Resposta ${i + 1}`} exemplo="A resposta, direta" aoSalvar={(resposta) => trocar({ resposta })} /></div>
+            </div>
+          ) : (
+            <details className="group border-b border-border">
+              <summary className={cn(H3, "flex min-h-16 cursor-pointer list-none items-center justify-between gap-4 py-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden")}>
+                {x.pergunta}<Plus className="size-5 shrink-0 text-muted-foreground transition-transform duration-200 group-open:rotate-45 motion-reduce:transition-none" aria-hidden />
+              </summary>
+              <p className="max-w-[68ch] whitespace-pre-line pb-5 text-[0.9375rem] leading-relaxed text-muted-foreground">{x.resposta}</p>
+            </details>
+          )}
+        </Itens>
+      </Parte>
+
+      <SuperficieMarca nome={p.nome} cores={p} className="px-6 py-10 sm:px-12 sm:py-14">
+        <h2 className="max-w-[18ch] text-balance font-display text-3xl font-bold leading-[1.06] tracking-[-0.028em] sm:text-5xl">Fale com a {p.nome}</h2>
+        <p className="mt-3 max-w-[52ch] text-[1.0625rem] text-foreground/80">Conte o que a sua empresa precisa e receba uma proposta. O contato fica registrado no portal.</p>
+        <div className="mt-6">{botaoFalar}</div>
+      </SuperficieMarca>
 
       {modo === "visitante" && <DialogoContato perfil={p} aberto={contato} fechar={() => setContato(false)} />}
       <DialogoPedido oferta={pedindo} fechar={() => setPedindo(null)} />
-    </div>
+    </article>
   );
 }

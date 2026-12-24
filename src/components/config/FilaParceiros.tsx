@@ -151,13 +151,13 @@ export function FilaParceiros({ agendaUrl: agendaProp, modo: exibicao = "tabela"
   const quem = perfil?.nome ? primeiroNome(perfil.nome) : "a equipe";
 
   const msgContato = (c: Cadastro) => perfilDe(c) === "parceiro"
-    ? `Oi, ${primeiroNome(c.nome)}! Aqui é ${quem}, da Wise Makers. Vi que a ${c.empresa} se cadastrou no Programa Wise Partners. Posso te explicar rapidinho como funciona?`
-    : `Oi, ${primeiroNome(c.nome)}! Aqui é ${quem}, da Wise Makers. Recebi o cadastro da ${c.empresa} no Wise Partners. Vou conferir e já te mando o acesso à Comunidade Wise Partners.`;
+    ? `Olá, ${primeiroNome(c.nome)}! Aqui é ${quem}, da Wise Makers. Vi que a ${c.empresa} se cadastrou no Programa Wise Partners. Posso te explicar rapidinho como funciona?`
+    : `Olá, ${primeiroNome(c.nome)}! Aqui é ${quem}, da Wise Makers. Recebi o cadastro da ${c.empresa} no Wise Partners. Vou conferir e já te mando o acesso à Comunidade Wise Partners.`;
   const msgAgenda = (c: Cadastro) =>
     `${primeiroNome(c.nome)}, escolhe aqui o melhor horário pra gente conversar sobre o Wise Partners: ${agendaUrl}`;
   const msgAcesso = (a: NonNullable<typeof acesso>) =>
     `${primeiroNome(a.nome)}, seu acesso ao Portal Wise Partners está pronto! Entre em ${portal}/login com o e-mail ${a.email} e a senha provisória ${a.senha}. No primeiro acesso, o portal pede pra você criar uma senha sua. `
-    + (tipoAcesso === "parceiro" ? "Lá você aceita os termos, faz o curso de seis aulas curtas e a prova. Passou na prova, o seu link de afiliado é liberado na hora."
+    + (tipoAcesso === "parceiro" ? "Lá você aceita os termos, faz uma prova rápida (há seis aulas curtas para ajudar). Passou na prova, o seu link de afiliado é liberado na hora."
       : tipoAcesso === "cliente" ? "A primeira tela é a Comunidade Wise Partners: as empresas do ecossistema com condições especiais para você, e o espaço para publicar as ofertas da sua empresa."
       : "Lá você conhece as empresas da Comunidade Wise Partners e o que cada uma oferece.");
 
@@ -298,7 +298,7 @@ export function FilaParceiros({ agendaUrl: agendaProp, modo: exibicao = "tabela"
             {([
               ["cliente", "Cliente do Grupo Tríade", "Entra na Comunidade com as condições do catálogo, pode publicar ofertas e indicar a Wise Makers."],
               ["comunidade", "Empresa da comunidade", "Vê as empresas e as ofertas, sem as condições, e o minicurso da Wise Makers."],
-              ["parceiro", "Parceiro do programa", "Depois da conversa de entrada: onboarding por etapas, com o aceite do termo feito na página. O nível Select e o link vêm com o curso e a prova."],
+              ["parceiro", "Parceiro do programa", "Depois da conversa de entrada: onboarding por etapas, com o aceite do termo feito na página. O nível Select e o link vêm com a prova."],
             ] as const).map(([v, rotulo, texto]) => {
               const semTermo = v === "parceiro" && !aprovar?.termo_versao;
               return (

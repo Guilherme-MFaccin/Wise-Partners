@@ -613,6 +613,30 @@ insert into public.ofertas_hub (id, parceiro_id, titulo, descricao, para_quem, c
    null, '15% de desconto no primeiro ano', null, null, 'em_validacao'),
   (pg_temp.uid(2004), pg_temp.uid(1100), 'Peças usinadas sob medida', 'Usinagem CNC de peças em aço e alumínio, lotes pequenos e médios.',
    'Indústrias que precisam de peças de reposição', 'Frete grátis no primeiro pedido', null, current_date + 60, 'publicada');
+update public.ofertas_hub set preco_de = 4800, preco_por = 3840 where id = pg_temp.uid(2001);
+-- Página da Litoral CRM na Comunidade como a empresa escreveu (27/12/2026, migração 95). A foto e o vídeo ficam de fora: não há arquivo no banco local
+insert into public.paginas_comunidade (parceiro_id, conteudo) values (pg_temp.uid(1004), jsonb_build_object(
+  'chamada', 'O CRM que o vendedor usa de verdade',
+  'o_que_faz', 'A Litoral CRM organiza o comercial de indústrias e distribuidoras. O funil, as metas e as conversas com o cliente ficam no mesmo lugar, da primeira ligação ao pedido.',
+  'para_quem', 'Indústrias e distribuidoras com 3 vendedores ou mais, que hoje controlam as vendas em planilha e querem saber o que vai fechar no mês.',
+  'regioes', 'Santa Catarina e Paraná, com implantação remota em todo o Brasil',
+  'solucoes', jsonb_build_array(
+    jsonb_build_object('titulo', 'Implantação do CRM', 'descricao', 'Funil, metas e cadastro de clientes prontos em 30 dias, com o time treinado.'),
+    jsonb_build_object('titulo', 'WhatsApp no funil', 'descricao', 'As conversas de cada vendedor aparecem na ficha do cliente.'),
+    jsonb_build_object('titulo', 'Acompanhamento mensal', 'descricao', 'Uma reunião por mês para revisar o funil com o gestor.')),
+  'beneficios', jsonb_build_array(
+    jsonb_build_object('titulo', 'Equipe própria de implantação', 'texto', 'Quem vende é quem implanta, sem terceiros.'),
+    jsonb_build_object('titulo', 'Suporte no mesmo dia', 'texto', 'Atendimento em português, por telefone e WhatsApp.'),
+    jsonb_build_object('titulo', 'Integração com o ERP', 'texto', 'Pedido e estoque aparecem para o vendedor.'),
+    jsonb_build_object('titulo', 'Sem multa para sair', 'texto', 'Os dados são seus e saem com você.')),
+  'passos', jsonb_build_array(
+    jsonb_build_object('titulo', 'Conversa inicial', 'texto', 'Entendemos como o seu time vende hoje.'),
+    jsonb_build_object('titulo', 'Montagem do funil', 'texto', 'Duas semanas, com os dados da sua planilha.'),
+    jsonb_build_object('titulo', 'Treinamento e uso', 'texto', 'O time começa a usar com a gente ao lado.')),
+  'perguntas', jsonb_build_array(
+    jsonb_build_object('pergunta', 'Preciso trocar o meu ERP?', 'resposta', 'Não. O CRM conversa com o ERP que você já usa.'),
+    jsonb_build_object('pergunta', 'Quanto tempo leva para começar?', 'resposta', 'Em 30 dias o time está usando.'))))
+on conflict (parceiro_id) do update set conteudo = excluded.conteudo;
 insert into public.pedidos_hub (oferta_id, ofertante_id, solicitante_id, solicitante_perfil_id, ofertante_nome, solicitante_nome, titulo_oferta, condicao, mensagem) values
   (pg_temp.uid(2001), pg_temp.uid(1004), pg_temp.uid(1010), pg_temp.uid(16), 'Litoral CRM', 'Pinhão Software', 'Implantação do CRM com treinamento do time', '20% de desconto nos 6 primeiros meses',
    'Temos 6 vendedores e queremos começar no próximo mês.');

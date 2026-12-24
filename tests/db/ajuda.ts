@@ -75,6 +75,12 @@ export const P = {
   E: "10000000-0000-4000-a000-00000000000e", // ERP, assinado
 };
 
+// O que a empresa preenche ao aceitar os termos (migração 95)
+export const DADOS_TERMO = JSON.stringify({
+  pais: "BR", razao_social: "Delta Sistemas Ltda", documento: "11.222.333/0001-81", endereco: "Rua das Flores, 100, Centro", cidade: "Maringá", uf: "pr",
+  nome: "Diana Delta", cargo: "Sócia", poderes: true, ganho: [{ tipo: "mensalidade", pct: 10, parcelas: 12 }, { tipo: "projeto", pct: 5 }],
+});
+
 let preparado = false;
 
 // Cria (uma vez, com commit) os usuários de cada papel e parceiros fictícios.

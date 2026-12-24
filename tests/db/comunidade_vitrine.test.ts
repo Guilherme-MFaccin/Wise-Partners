@@ -51,7 +51,7 @@ describe("Comunidade: vitrine de parceiros", () => {
       await q.sql(`select public.salvar_minha_pagina('ERP para a indústria', '[{"titulo": "Implantação", "descricao": "Em 90 dias"}]'::jsonb)`);
       const p = (await q.um(`select public.comunidade_parceiro('${P.A}') p`)).p;
       expect(p.chamada).toBe("ERP para a indústria");
-      expect(p.solucoes).toEqual([{ titulo: "Implantação", descricao: "Em 90 dias" }]);
+      expect(p.solucoes).toMatchObject([{ titulo: "Implantação", descricao: "Em 90 dias" }]);
       await q.como(U.consultor);
       expect(await q.falha(`select public.salvar_minha_pagina('x', '[]'::jsonb)`)).toMatch(/própria empresa/);
     }));

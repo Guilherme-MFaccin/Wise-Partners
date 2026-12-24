@@ -65,7 +65,7 @@ export function Classificacao({ parceiro: p }: { parceiro: Parceiro }) {
   }
 
   return (
-    <Secao titulo="Classificação" descricao="O Select vem com os termos aceitos, o curso concluído e a prova aprovada. Depois, o nível sobe pelo resultado com a Wise e nunca muda por inatividade.">
+    <Secao titulo="Classificação" descricao="Quem aceitou os termos é Aspirante. O Select vem com a prova aprovada. Depois, o nível sobe pelo resultado com a Wise e nunca muda por inatividade.">
       <div className="grid gap-4 sm:grid-cols-2">
         <Campo
           rotulo={comercial ? "Clientes da carteira no ICP da Wise" : "Empresas no ICP da Wise (estimativa)"}
@@ -86,7 +86,7 @@ export function Classificacao({ parceiro: p }: { parceiro: Parceiro }) {
         </Campo>
         {ajusteManual && (
           <Campo rotulo="Motivo do ajuste manual" obrigatorio className="sm:col-span-2"
-            dica="Pela regra, o nível vem do curso e da prova (Select) e do resultado com a Wise (Premium e Elite). Diga por que ajustar.">
+            dica="Pela regra, o nível vem da prova (Select) e do resultado com a Wise (Premium e Elite). Diga por que ajustar.">
             <Textarea rows={2} value={f.motivo} disabled={!isParcerias}
               className={cn(!f.motivo.trim() && "border-warning")}
               onChange={(e) => setF((x) => ({ ...x, motivo: e.target.value }))} />

@@ -8,14 +8,14 @@ import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { ErroCarga } from "@/components/comum/Estados";
 
-// Caminho até o Select (23/12/2026): o parceiro comercial só é Select, e só recebe o link de afiliado, depois de aceitar os
-// termos, concluir o curso Como vender a Wise Makers e passar na prova final. A situação vem pronta do banco (caminho_select).
+// Caminho até o Select: o parceiro comercial (Aspirante) só vira Select, e só recebe o link de afiliado, depois de aceitar os termos e
+// passar na prova. As aulas ajudam na prova e são opcionais (27/12/2026). A situação vem pronta do banco (caminho_select).
 export type Caminho = {
   aplica: boolean;
   select: boolean;
   select_desde: string | null;
   termos: { feito: boolean; em: string | null };
-  curso: { feito: boolean; trilha_id: string | null; titulo: string | null; total: number; feitos: number; pessoa: string | null };
+  curso: { feito: boolean; trilha_id: string | null; titulo: string | null; total: number; feitos: number; pessoa: string | null; duracao_seg?: number | null; opcional?: boolean };
   prova: { feito: boolean; em: string | null; por: string | null; perguntas: number; nota_minima: number; ultima_nota: number | null; libera_em: string | null };
 };
 
@@ -29,7 +29,7 @@ export function useCaminhoSelect(parceiroId: string | null | undefined, ativo = 
   });
 }
 
-type Passo = { chave: string; titulo: string; detalhe: string; feito: boolean; progresso?: number };
+type Passo = { chave: string; titulo: string; detalhe: string; feito: boolean };
 
 function passosDe(c: Caminho, interno: boolean): Passo[] {
   const { termos, curso, prova } = c;
@@ -37,22 +37,18 @@ function passosDe(c: Caminho, interno: boolean): Passo[] {
   return [
     { chave: "termos", titulo: "Aceitar os termos", feito: termos.feito,
       detalhe: termos.feito ? `Aceitos em ${data(termos.em)}` : interno ? "O parceiro ainda não aceitou." : "Leia e toque em Aceito os termos de serviço." },
-    { chave: "curso", titulo: "Fazer o curso", feito: curso.feito, progresso: curso.total ? curso.feitos / curso.total : 0,
-      detalhe: curso.feito ? `${curso.total} aulas concluídas`
-        : `${curso.feitos} de ${curso.total} aulas${interno && curso.pessoa ? `, por ${curso.pessoa}` : ""}` },
     { chave: "prova", titulo: "Passar na prova", feito: prova.feito,
       detalhe: prova.feito ? `Aprovada em ${data(prova.em)}${prova.por ? `, por ${prova.por}` : ""}`
         : prova.libera_em ? `${nota} Nova tentativa a partir de ${dataHora(prova.libera_em)}.`
         : nota ? `${nota} Já dá para tentar de novo.`
-        : `${prova.perguntas} perguntas, com ${prova.nota_minima}% de acertos.` },
+        : `${prova.perguntas} perguntas, com ${prova.nota_minima}% de acertos.${interno ? ` Aulas vistas: ${curso.feitos} de ${curso.total}${curso.pessoa ? `, por ${curso.pessoa}` : ""}.` : " As aulas ajudam e são opcionais."}` },
   ];
 }
 
 // O próximo passo vira o único botão do cartão
 function acaoDe(c: Caminho): { to: string; texto: string } {
   if (!c.termos.feito) return { to: "/parceiro", texto: "Ler e aceitar os termos" };
-  if (!c.curso.feito) return { to: "/parceiro/curso", texto: c.curso.feitos ? "Continuar o curso" : "Começar o curso" };
-  if (c.prova.libera_em) return { to: "/parceiro/curso", texto: "Rever as aulas" };
+  if (c.prova.libera_em) return { to: "/parceiro/curso", texto: "Ver as aulas" };
   return { to: "/parceiro/curso?aula=prova", texto: "Fazer a prova" };
 }
 
@@ -60,7 +56,7 @@ export function PassosSelect({ caminho, interno = false }: { caminho: Caminho; i
   const passos = passosDe(caminho, interno);
   const atual = passos.find((p) => !p.feito)?.chave;
   return (
-    <ol className="grid gap-5 md:grid-cols-3 md:gap-6">
+    <ol className="grid gap-5 md:grid-cols-2 md:gap-6">
       {passos.map((p, i) => (
         <li key={p.chave} className="flex gap-3" aria-current={atual === p.chave ? "step" : undefined}>
           <span aria-hidden className={cn("grid size-8 shrink-0 place-items-center rounded-full text-sm font-semibold tabular-nums",
@@ -72,11 +68,6 @@ export function PassosSelect({ caminho, interno = false }: { caminho: Caminho; i
               {p.titulo}<span className="sr-only">{p.feito ? ", feito" : atual === p.chave ? ", passo atual" : ", depois"}</span>
             </p>
             <p className="mt-0.5 text-sm leading-snug text-muted-foreground">{p.detalhe}</p>
-            {atual === p.chave && p.progresso !== undefined && (
-              <div className="mt-2.5 h-1.5 overflow-hidden rounded-full bg-muted" aria-hidden>
-                <div className="h-full rounded-full bg-menta-500" style={{ width: `${Math.round(p.progresso * 100)}%` }} />
-              </div>
-            )}
           </div>
         </li>
       ))}
@@ -104,7 +95,7 @@ export function CaminhoSelect({ parceiroId, titulo = "Libere o seu link" }: { pa
       <div className="mt-3 flex gap-1.5" aria-hidden>
         {passos.map((p) => (
           <span key={p.chave} className="h-1.5 flex-1 overflow-hidden rounded-full bg-foreground/15">
-            <span className="block h-full rounded-full bg-menta-500" style={{ width: p.feito ? "100%" : p === atual ? `${Math.round((p.progresso ?? 0) * 100)}%` : 0 }} />
+            <span className="block h-full rounded-full bg-menta-500" style={{ width: p.feito ? "100%" : 0 }} />
           </span>
         ))}
       </div>
@@ -125,7 +116,7 @@ export function CaminhoSelect({ parceiroId, titulo = "Libere o seu link" }: { pa
         ))}
       </ol>
       <Button asChild size="lg" className="mt-6 h-12 w-full text-base"><Link to={acao.to}>{acao.texto}</Link></Button>
-      <p className="mt-3 text-center text-sm text-muted-foreground">Basta uma pessoa da empresa fazer o curso e a prova.</p>
+      <p className="mt-3 text-center text-sm text-muted-foreground">Basta uma pessoa da empresa passar na prova.</p>
     </section>
   );
 }
@@ -141,10 +132,10 @@ export function CaminhoSelectFicha({ parceiroId }: { parceiroId: string }) {
     <section className="rounded-[14px] border bg-card p-4 sm:p-5" aria-labelledby="t-caminho-ficha">
       <h2 id="t-caminho-ficha" className="font-semibold">Caminho até o Select</h2>
       <p className="mb-5 mt-1 text-sm text-muted-foreground">
-        {c.select ? `Select desde ${data(c.select_desde)}. O link de afiliado está liberado.` : "O nível Select e o link de afiliado saem sozinhos quando os três passos estiverem feitos."}
+        {c.select ? `Select desde ${data(c.select_desde)}. O link de afiliado está liberado.` : "O nível Select e o link de afiliado saem sozinhos quando os dois passos estiverem feitos."}
       </p>
       {c.select && !c.prova.feito
-        ? <p className="flex items-start gap-2 text-sm text-muted-foreground"><Link2 className="mt-0.5 size-4 shrink-0" aria-hidden /> Já era parceira antes da regra de 23/12/2026 e manteve o nível. O curso e a prova continuam recomendados.</p>
+        ? <p className="flex items-start gap-2 text-sm text-muted-foreground"><Link2 className="mt-0.5 size-4 shrink-0" aria-hidden /> Já era parceira antes da regra de 23/12/2026 e manteve o nível. A prova continua recomendada.</p>
         : <PassosSelect caminho={c} interno />}
     </section>
   );

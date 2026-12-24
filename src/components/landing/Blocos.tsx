@@ -133,7 +133,7 @@ export function Video({ url, formato = "auto", carregando = false }: { url: stri
 // Player do YouTube sem nada além de assistir e pausar: capa própria com play, vídeo sem controles do YouTube,
 // clique pausa e a capa volta na pausa e no fim (cobre título, logo e sugestões do YouTube).
 // ---------------------------------------------------------------------------
-type PlayerYT = { playVideo(): void; pauseVideo(): void; seekTo(s: number, a: boolean): void; destroy(): void; unloadModule?(m: string): void };
+type PlayerYT = { playVideo(): void; pauseVideo(): void; seekTo(s: number, a: boolean): void; destroy(): void; setPlaybackRate?(v: number): void; unloadModule?(m: string): void };
 
 // Desliga as legendas do YouTube (automáticas ou não): o vídeo aparece sem nada por cima
 function semLegenda(p: PlayerYT) {
@@ -188,8 +188,8 @@ const LINK_CAPA = "inline-flex min-h-11 items-center rounded-full px-4 text-sm f
 
 // `aula` (26/12/2026): no curso, com os controles do YouTube (avançar, tela cheia), porque a pessoa volta para rever um trecho.
 // No fim, avisa quem usa e mostra `fim` sobre a capa, no lugar de recomeçar.
-export function VideoYoutube({ id, quadro, aula, tocar, titulo, aoTerminar, fim }: {
-  id: string; quadro: string; aula?: boolean; tocar?: boolean; titulo?: string; aoTerminar?: () => void; fim?: ReactNode;
+export function VideoYoutube({ id, quadro, aula, velocidade, tocar, titulo, aoTerminar, fim }: {
+  id: string; quadro: string; aula?: boolean; velocidade?: number; tocar?: boolean; titulo?: string; aoTerminar?: () => void; fim?: ReactNode;
 }) {
   const caixa = useRef<HTMLDivElement>(null);
   const estadoAtual = useRef("capa");
@@ -202,6 +202,8 @@ export function VideoYoutube({ id, quadro, aula, tocar, titulo, aoTerminar, fim 
 
   useEffect(() => { estadoAtual.current = estado; }, [estado]);
   useEffect(() => () => player.current?.destroy(), []);
+  const ritmo = useRef(velocidade);
+  useEffect(() => { ritmo.current = velocidade; if (velocidade) player.current?.setPlaybackRate?.(velocidade); }, [velocidade]);
 
   async function assistir() {
     if (player.current) { player.current.playVideo(); return; }
@@ -219,7 +221,7 @@ export function VideoYoutube({ id, quadro, aula, tocar, titulo, aoTerminar, fim 
       height: "100%",
       playerVars: { autoplay: 1, controls: aula ? 1 : 0, rel: 0, playsinline: 1, modestbranding: 1, iv_load_policy: 3, disablekb: aula ? 0 : 1, fs: aula ? 1 : 0, cc_load_policy: 0 },
       events: {
-        onReady: (e: { target: PlayerYT }) => { semLegenda(e.target); e.target.playVideo(); },
+        onReady: (e: { target: PlayerYT }) => { semLegenda(e.target); if (ritmo.current) e.target.setPlaybackRate?.(ritmo.current); e.target.playVideo(); },
         onApiChange: (e: { target: PlayerYT }) => semLegenda(e.target),
         onStateChange: (e: { data: number; target: PlayerYT }) => {
           if (e.data === 1) { semLegenda(e.target); setEstado("tocando"); setLivre(false); }

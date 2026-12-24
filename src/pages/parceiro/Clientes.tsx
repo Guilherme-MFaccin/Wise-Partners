@@ -121,7 +121,7 @@ function Comissoes() {
         <p className="font-display text-[clamp(1.75rem,10vw,2.5rem)] font-bold leading-none tracking-[-0.03em]"><Dinheiro valor={d.resumo.a_receber} /></p>
         {d.resumo.recebido > 0 && <p className="mt-2 text-sm text-muted-foreground"><Dinheiro valor={d.resumo.recebido} /> já caíram</p>}
         {d.itens.some((i) => i.estado === "a_pagar") && (
-          <BotaoContato size="lg" className="mt-5 w-full" contato={d.contato} rotulo="Mandar a nota fiscal" texto={`Oi! Aqui é da ${p?.nome_fantasia ?? "empresa"}. Segue a nota fiscal da minha comissão.`} />
+          <BotaoContato size="lg" className="mt-5 w-full" contato={d.contato} rotulo="Mandar a nota fiscal" texto={`Olá! Aqui é da ${p?.nome_fantasia ?? "empresa"}. Segue a nota fiscal da minha comissão.`} />
         )}
       </div>
       <Dobras>

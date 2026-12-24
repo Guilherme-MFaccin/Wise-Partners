@@ -51,12 +51,14 @@ export function CorDaMarca({ parceiroId, nome, logo }: { parceiroId: string; nom
     setCores(v);
     qc.invalidateQueries({ queryKey: ["cor-marca", parceiroId] });
     qc.invalidateQueries({ queryKey: ["marca-atual"] });
+    qc.invalidateQueries({ queryKey: ["portal-parceiro"] });
+    qc.invalidateQueries({ queryKey: ["comunidade"] });
   }
 
   const principal = corValida(cores.cor_principal) ? cores.cor_principal : undefined;
   return (
     <section className="rounded-[18px] border border-white/10 bg-card p-5" aria-labelledby="cor-marca-titulo">
-      <h2 id="cor-marca-titulo" className="font-semibold">A sua marca para os seus clientes</h2>
+      <h2 id="cor-marca-titulo" className="font-semibold">Cores</h2>
       <p className="mt-1 text-sm text-muted-foreground">
         Quem chega pelo seu link vê a página, o formulário e o portal com o logo e as cores da {nome}, ao lado da Wise Makers.
       </p>

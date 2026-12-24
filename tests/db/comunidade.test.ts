@@ -119,7 +119,7 @@ describe("Leads que saem do cadastro", () => {
       await q.como(NOVO);
       expect((await q.um("select public.acesso_comunidade() a")).a).toMatchObject({ parceiro_programa: true, nivel: null, indicar: true });
       // Aprovada na fila, a parceria começou, mas o Select (e o link) só vem com o curso e a prova (migração 92)
-      expect(await q.falha(`select public.garantir_link_cliente('${r.parceiro_id}')`)).toMatch(/conclua o curso/);
+      expect(await q.falha(`select public.garantir_link_cliente('${r.parceiro_id}')`)).toMatch(/passe na prova/);
     }));
 
   it("membro pede para ser parceiro por dentro do portal", () =>

@@ -16,8 +16,10 @@ export type Trilha = {
   versao: number;
   nota_minima: number;
   ordem: number;
+  // 27/12/2026: só a prova é obrigatória; as aulas ajudam (migração 95)
+  aulas_opcionais?: boolean;
 };
-export type Modulo = { id: string; trilha_id: string; ordem: number; titulo: string; tipo: string; caminho: string | null; link: string | null; texto: string | null };
+export type Modulo = { id: string; trilha_id: string; ordem: number; titulo: string; tipo: string; caminho: string | null; link: string | null; texto: string | null; duracao_seg: number | null };
 export type Pergunta = { id: string; ordem: number; enunciado: string; opcoes: string[] };
 export type Certificado = {
   id: string;
@@ -40,7 +42,7 @@ export function useTrilhas() {
   return useQuery({
     queryKey: ["portal-trilhas"],
     queryFn: async () => {
-      const trilhas = ok<any>(await supabase.from("trilhas").select("id, chave, titulo, descricao, versao, nota_minima, ordem")
+      const trilhas = ok<any>(await supabase.from("trilhas").select("id, chave, titulo, descricao, versao, nota_minima, ordem, aulas_opcionais")
         .eq("publicada", true).order("ordem").order("titulo")) as Trilha[];
       const modulos = trilhas.length
         ? (ok<any>(await supabase.from("trilha_modulos").select("id, trilha_id").in("trilha_id", trilhas.map((t) => t.id))) as { id: string; trilha_id: string }[])
@@ -56,11 +58,11 @@ export function useTrilha(param: string | undefined) {
     queryKey: ["portal-trilha", param],
     queryFn: async () => {
       const filtro = UUID.test(param!) ? { coluna: "id", valor: param! } : { coluna: "chave", valor: param! };
-      const trilha = ok<any>(await supabase.from("trilhas").select("id, chave, titulo, descricao, versao, nota_minima, ordem")
+      const trilha = ok<any>(await supabase.from("trilhas").select("id, chave, titulo, descricao, versao, nota_minima, ordem, aulas_opcionais")
         .eq(filtro.coluna, filtro.valor).eq("publicada", true).maybeSingle()) as Trilha | null;
       if (!trilha) return null;
       const [modulos, perguntas] = await Promise.all([
-        supabase.from("trilha_modulos").select("id, trilha_id, ordem, titulo, tipo, caminho, link, texto").eq("trilha_id", trilha.id).order("ordem"),
+        supabase.from("trilha_modulos").select("id, trilha_id, ordem, titulo, tipo, caminho, link, texto, duracao_seg").eq("trilha_id", trilha.id).order("ordem"),
         supabase.from("trilha_perguntas").select("id, ordem, enunciado, opcoes").eq("trilha_id", trilha.id).order("ordem"),
       ]);
       return {

@@ -14,6 +14,7 @@ import { ErroCarga, Vazio } from "@/components/comum/Estados";
 import { Dobra, Dobras } from "@/components/kit/Dobra";
 import { EsqueletoTela } from "@/components/kit/Esqueleto";
 import { GrupoLinhas, Linha } from "@/components/kit/Lista";
+import { FundoWise } from "@/components/kit/Quadro";
 import { LinkCopiavel } from "@/components/kit/LinkCopiavel";
 import { useLinkAfiliado } from "@/components/app-parceiro/dados";
 import { BlocoDaAula } from "@/components/curso/BlocoDaAula";
@@ -30,6 +31,10 @@ const DA_WISE = "como_vender";
 
 // Curso (26/12/2026): a página de parceiros com o curso no lugar do formulário. Um vídeo grande por vez, um botão, a lista das aulas ao
 // lado e, embaixo, a parte da página que mostra o assunto da aula. A aula fica no endereço (?aula=3 ou ?aula=prova).
+// 27/12/2026: a prova é o que vale e abre na hora, em cima; as aulas são opcionais e ajudam a passar (trilhas.aulas_opcionais).
+const VELOCIDADES = [1, 1.5, 2];
+const CHAVE_VELOCIDADE = "wp-velocidade-aulas";
+const minutos = (seg: number) => Math.max(1, Math.round(seg / 60));
 export default function Curso() {
   const { trilha: param = DA_WISE } = useParams();
   const { hash } = useLocation();
@@ -43,6 +48,11 @@ export default function Curso() {
   const tentativaQ = useUltimaTentativa(q.data?.trilha.id);
   const [concluindo, setConcluindo] = useState(false);
   const [tocar, setTocar] = useState(false);
+  const [velocidade, setVelocidade] = useState(() => { try { const v = Number(localStorage.getItem(CHAVE_VELOCIDADE)); return VELOCIDADES.includes(v) ? v : 1; } catch { return 1; } });
+  function mudarVelocidade(v: number) {
+    setVelocidade(v);
+    try { localStorage.setItem(CHAVE_VELOCIDADE, String(v)); } catch { /* sem armazenamento, vale até fechar a página */ }
+  }
   const titulo = useRef<HTMLHeadingElement>(null);
   const pedida = url.get("aula");
   const andou = useRef(false);
@@ -66,6 +76,8 @@ export default function Curso() {
   const feitas = new Set((meuQ.data?.progresso ?? []).map((x) => x.modulo_id));
   const nFeitas = modulos.filter((m) => feitas.has(m.id)).length;
   const todas = modulos.length > 0 && nFeitas === modulos.length;
+  const provaAberta = trilha.aulas_opcionais || todas;
+  const duracao = modulos.reduce((s, m) => s + (m.duracao_seg ?? 0), 0);
   const cert = (meuQ.data?.certificados ?? []).find((c) => c.trilha_id === trilha.id && c.versao === trilha.versao);
   const proxima = modulos.findIndex((m) => !feitas.has(m.id)) + 1; // 0 quando não falta nenhuma
   // Sem aula no endereço, abre onde a pessoa parou e fica ali: concluir a aula não troca o que está na tela
@@ -104,14 +116,35 @@ export default function Curso() {
       <Aurora pausada />
       <div className="relative z-[1]">
         <Cabecalho titulo={trilha.titulo} descricao={daWise ? "O que a Wise faz, quem indicar e quanto você ganha?" : trilha.descricao ?? undefined} />
+        {trilha.aulas_opcionais && !cert && !naProva && perguntas.length > 0 && (
+          <>
+            <section aria-labelledby="t-fazer-prova" className="relative isolate mb-8 flex flex-col gap-4 rounded-[22px] p-5 text-puro sm:flex-row sm:items-center sm:justify-between sm:gap-6 sm:px-7 sm:py-6">
+              <FundoWise imagem="curso" forte />
+              <div className="min-w-0">
+                <h2 id="t-fazer-prova" className="text-balance font-display text-2xl font-bold leading-[1.12] tracking-[-0.022em] sm:text-[1.75rem]">{faltaLink ? "Passe na prova e receba o seu link" : "Faça a prova quando quiser"}</h2>
+                <p className="mt-1.5 text-[0.9375rem] leading-snug text-puro/85">{perguntas.length} perguntas, {trilha.nota_minima}% de acertos para passar.{faltaLink && " Basta uma pessoa da empresa."}</p>
+              </div>
+              <Button size="lg" className="h-12 shrink-0 px-7 text-base" onClick={() => ir("prova")}>Fazer a prova</Button>
+            </section>
+            <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+              <div>
+                <h2 className="text-xl font-semibold tracking-[-0.018em] sm:text-2xl">Chegue à prova sabendo tudo</h2>
+                <p className="mt-1 text-[0.9375rem] text-muted-foreground">
+                  {modulos.length} aulas curtas{duracao > 0 && `, ${minutos(duracao)} minutos no total. Em velocidade 2x, menos de ${Math.ceil(duracao / 120)}`}. Você assiste às que quiser.
+                </p>
+              </div>
+              <Velocidade valor={velocidade} aoMudar={mudarVelocidade} />
+            </div>
+          </>
+        )}
         <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_17.5rem] lg:gap-8">
           <div className="min-w-0">
             {naProva ? (
               cert ? <Concluido cert={cert} parceiro={p?.nome_fantasia} nivel={p?.nivel} comLink={daWise && !faltaLink && !!p?.data_assinatura} titulo={titulo} />
-                : !todas ? (
+                : !provaAberta ? (
                   <Aviso titulo="A prova abre depois das aulas" botao={`Ir para a aula ${proxima}`} aoTocar={() => ir(proxima)} refTitulo={titulo}>Você fez {nFeitas} de {modulos.length}.</Aviso>
                 ) : !p?.data_assinatura ? (
-                  <Aviso titulo="Falta aceitar os termos" botao="Ler e aceitar" para="/parceiro" refTitulo={titulo}>A prova abre logo depois do aceite.</Aviso>
+                  <Aviso titulo="Falta aceitar os termos" botao="Ler e aceitar" para="/parceiro" refTitulo={titulo}>A prova abre logo depois do aceite. As aulas já estão abertas.</Aviso>
                 ) : (
                   <>
                     <h2 ref={titulo} tabIndex={-1} className="sr-only">Prova final</h2>
@@ -122,18 +155,18 @@ export default function Curso() {
                 )
             ) : m ? (
               <article aria-labelledby="t-aula">
-                <Video m={m} tocar={tocar} aoTerminar={() => concluir(m)} fim={
+                <Video m={m} tocar={tocar} velocidade={velocidade} aoTerminar={() => concluir(m)} fim={
                   <>
-                    <p className="flex items-center gap-2 text-lg font-semibold"><Check className="size-5 text-menta-500" strokeWidth={3} aria-hidden /> Aula concluída</p>
+                    <p className="flex items-center gap-2 text-lg font-semibold"><Check className="size-5 text-menta-500" strokeWidth={3} aria-hidden /> Aula vista</p>
                     <Button size="lg" className="h-12 px-6 text-base" disabled={concluindo} onClick={avancar}>{rotuloSeguinte} <ArrowRight aria-hidden /></Button>
                   </>
                 } />
                 <div className="mt-5 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
                   <div className="min-w-0">
-                    <p className="text-sm font-medium text-muted-foreground">Aula {n} de {modulos.length}{feitas.has(m.id) && ", concluída"}</p>
+                    <p className="text-sm font-medium text-muted-foreground">Aula {n} de {modulos.length}{!!m.duracao_seg && `, ${minutos(m.duracao_seg)} min`}{feitas.has(m.id) && ", vista"}</p>
                     <h2 id="t-aula" ref={titulo} tabIndex={-1} className="mt-1 text-balance font-display text-2xl font-bold leading-[1.12] tracking-[-0.022em] outline-none sm:text-[2rem]">{m.titulo}</h2>
                   </div>
-                  <Button size="lg" className="h-12 shrink-0 px-6 text-base" disabled={concluindo} onClick={avancar}>
+                  <Button size="lg" variant="outline" className="h-12 shrink-0 px-6 text-base" disabled={concluindo} onClick={avancar}>
                     {concluindo && <Loader2 className="animate-spin" aria-hidden />}{feitas.has(m.id) ? rotuloSeguinte : seguinte === "prova" ? "Já vi, fazer a prova" : `Já vi, ir para a aula ${seguinte}`}
                   </Button>
                 </div>
@@ -146,17 +179,17 @@ export default function Curso() {
 
           <nav aria-label="Aulas do curso" className="lg:sticky lg:top-20 lg:self-start">
             <div className="mb-2 flex items-baseline justify-between px-2 text-sm">
-              <span className="font-semibold">Aulas</span><span className="tabular-nums text-muted-foreground">{nFeitas} de {modulos.length} feitas</span>
+              <span className="font-semibold">Aulas</span><span className="tabular-nums text-muted-foreground">{nFeitas} de {modulos.length} vistas</span>
             </div>
             <ol className="space-y-1">
               {modulos.map((x, i) => (
                 <li key={x.id}>
-                  <Item atual={!naProva && n === i + 1} aoTocar={() => ir(i + 1)} capa={capaPequena(x.link)} feita={feitas.has(x.id)} titulo={x.titulo} rotulo={`Aula ${i + 1}`} />
+                  <Item atual={!naProva && n === i + 1} aoTocar={() => ir(i + 1)} capa={capaPequena(x.link)} feita={feitas.has(x.id)} titulo={x.titulo} rotulo={`Aula ${i + 1}${x.duracao_seg ? `, ${minutos(x.duracao_seg)} min` : ""}`} />
                 </li>
               ))}
               {(perguntas.length > 0 || cert) && (
                 <li>
-                  <Item atual={naProva} aoTocar={() => ir("prova")} icone={todas || cert ? ListChecks : Lock} feita={!!cert}
+                  <Item atual={naProva} aoTocar={() => ir("prova")} icone={provaAberta || cert ? ListChecks : Lock} feita={!!cert}
                     titulo={cert ? "Prova e certificado" : "Prova final"} rotulo={cert ? "Aprovada" : `${perguntas.length} perguntas`} />
                 </li>
               )}
@@ -187,9 +220,22 @@ export default function Curso() {
   );
 }
 
-function Video({ m, tocar, aoTerminar, fim }: { m: Modulo; tocar: boolean; aoTerminar: () => void; fim: React.ReactNode }) {
+function Velocidade({ valor, aoMudar }: { valor: number; aoMudar: (v: number) => void }) {
+  return (
+    <div role="group" aria-label="Velocidade das aulas" className="flex w-fit shrink-0 rounded-full bg-foreground/[0.07] p-1">
+      {VELOCIDADES.map((v) => (
+        <button key={v} type="button" aria-pressed={valor === v} onClick={() => aoMudar(v)}
+          className={cn("pressionavel min-h-9 min-w-12 rounded-full px-3 text-sm font-semibold tabular-nums transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:min-h-11", valor === v ? "bg-card text-foreground shadow-sm" : "text-muted-foreground")}>
+          {String(v).replace(".", ",")}x
+        </button>
+      ))}
+    </div>
+  );
+}
+
+function Video({ m, tocar, velocidade, aoTerminar, fim }: { m: Modulo; tocar: boolean; velocidade: number; aoTerminar: () => void; fim: React.ReactNode }) {
   const id = m.tipo === "video_link" ? fonteVideo(m.link)?.youtube : undefined;
-  if (id) return <VideoYoutube key={m.id} id={id} quadro="aspect-video w-full sm:!rounded-[22px]" aula tocar={tocar} titulo={m.titulo} aoTerminar={aoTerminar} fim={fim} />;
+  if (id) return <VideoYoutube key={m.id} id={id} quadro="aspect-video w-full sm:!rounded-[22px]" aula velocidade={velocidade} tocar={tocar} titulo={m.titulo} aoTerminar={aoTerminar} fim={fim} />;
   return <div className="rounded-[22px] border border-border bg-card p-5 sm:p-8"><MaterialAula m={m} /></div>;
 }
 
@@ -205,7 +251,7 @@ function Item({ atual, aoTocar, capa, icone: Icone, feita, titulo, rotulo }: {
         {feita && <span className="absolute bottom-1 right-1 grid size-5 place-items-center rounded-full bg-menta-500 text-primary-foreground"><Check className="size-3" strokeWidth={3.5} aria-hidden /></span>}
       </span>
       <span className="min-w-0">
-        <span className="block text-xs text-muted-foreground">{rotulo}{feita && <span className="sr-only">, concluída</span>}</span>
+        <span className="block text-xs text-muted-foreground">{rotulo}{feita && <span className="sr-only">, feita</span>}</span>
         <span className={cn("line-clamp-2 text-sm leading-snug", atual ? "font-semibold" : "font-medium")}>{titulo}</span>
       </span>
     </button>
@@ -233,7 +279,7 @@ function Concluido({ cert, parceiro, nivel, comLink, titulo }: {
     <section className="rounded-[22px] border border-menta-500/40 bg-card p-6 sm:p-8">
       <span className="grid size-14 place-items-center rounded-full bg-menta-500 text-primary-foreground"><Check className="size-7" strokeWidth={3} aria-hidden /></span>
       <h2 ref={titulo} tabIndex={-1} className="mt-5 text-balance font-display text-[1.75rem] font-bold leading-[1.1] tracking-[-0.024em] outline-none sm:text-4xl">
-        {comLink && nivel ? `${parceiro} é parceira ${nomeNivel("comercial", nivel as never)}` : "Curso concluído"}
+        {comLink && nivel ? `${parceiro} é parceira ${nomeNivel("comercial", nivel as never)}` : "Você passou na prova"}
       </h2>
       <p className="mt-2 text-[0.9375rem] text-muted-foreground">{comLink ? "A sua página está no ar. Mande o link para o primeiro cliente." : "O certificado é seu."}</p>
       {linkQ.data && (

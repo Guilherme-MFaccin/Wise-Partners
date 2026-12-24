@@ -8,6 +8,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { Cabecalho } from "@/components/comum/Cabecalho";
 import { Carregando } from "@/components/comum/Estados";
 import { SeletorAparencia } from "@/components/comum/Aparencia";
+import { ContaParceiro } from "@/components/conta/ContaParceiro";
 import { TrocarSenha } from "@/components/conta/TrocarSenha";
 import { FotoPessoa } from "@/components/hub/jornada/Consultor";
 import { Button } from "@/components/ui/button";
@@ -40,9 +41,15 @@ const ALERTAS_IMEDIATOS: Alerta[] = [
 // Papéis que recebem o e-mail diário de pendências
 const RECEBEM_DIARIO = ["admin", "parcerias", "consultor", "comercial"];
 
-// Minha conta (interna e do parceiro): nome, telefone, senha e preferências de alerta.
+// Minha conta. A do parceiro fica em ContaParceiro; esta é a do time interno: nome, telefone, senha e preferências de alerta.
 // Papel e acesso são protegidos por gatilho no banco.
 export default function Conta() {
+  const { perfil } = useAuth();
+  if (!perfil) return <Carregando />;
+  return perfil.papel === "parceiro" ? <ContaParceiro /> : <ContaInterna />;
+}
+
+function ContaInterna() {
   const { perfil, recarregarPerfil } = useAuth();
   const location = useLocation();
   const [nome, setNome] = useState("");
@@ -95,7 +102,7 @@ export default function Conta() {
 
   return (
     <div className="mx-auto max-w-3xl lg:mx-0">
-      <Cabecalho titulo="Minha conta" descricao={perfil.papel === "parceiro" ? "Como estão os seus dados, a sua senha e a aparência?" : `${PAPEIS[perfil.papel]}${perfil.is_diretor ? " · Diretor" : ""}`} />
+      <Cabecalho titulo="Minha conta" descricao={`${PAPEIS[perfil.papel]}${perfil.is_diretor ? " · Diretor" : ""}`} />
 
       <form
         className="space-y-6"
@@ -119,7 +126,7 @@ export default function Conta() {
             <div className="space-y-1.5 sm:col-span-2">
               <Label htmlFor="conta-email" className="text-xs text-muted-foreground">E-mail de acesso</Label>
               <Input id="conta-email" type="email" autoComplete="email" value={perfil.email} disabled />
-              <p className="text-xs text-muted-foreground">{perfil.papel === "parceiro" ? "Para trocar o e-mail, fale com a Wise." : "Para trocar o e-mail ou o papel, fale com um administrador."}</p>
+              <p className="text-xs text-muted-foreground">{"Para trocar o e-mail ou o papel, fale com um administrador."}</p>
             </div>
           </div>
         </section>
@@ -146,7 +153,7 @@ export default function Conta() {
         <GrupoAlertas
           titulo="Avisos imediatos por e-mail"
           descricao="Enviados quando o evento acontece. Desmarcados, continuam aparecendo nas notificações do portal."
-          alertas={perfil.papel === "financeiro" || perfil.papel === "parceiro" ? [] : ALERTAS_IMEDIATOS}
+          alertas={perfil.papel === "financeiro" ? [] : ALERTAS_IMEDIATOS}
           obrigatorios={obrigatoriosImediatos}
           desativados={desativados}
           onAlternar={alternar}

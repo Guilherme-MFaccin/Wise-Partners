@@ -10,13 +10,13 @@ const CORES_NIVEL: Record<string, string> = {
   C: "bg-white/10 text-foreground",
 };
 
-// Selo do parceiro com a regra de 23/12/2026: na parceria comercial, Select só depois dos termos, do curso e da prova.
-// Antes disso, quem já aceitou os termos aparece "Em formação" e quem ainda está em conversa não tem selo.
+// Selo do parceiro com a regra de 23/12/2026: na parceria comercial, Select só depois dos termos e da prova.
+// Antes disso, quem já aceitou os termos é Aspirante e quem ainda está em conversa não tem selo.
 export function SeloNivelParceiro({ p, className }: {
   p: { tipo_parceria?: string | null; nivel?: string | null; select_desde?: string | null; data_assinatura?: string | null }; className?: string;
 }) {
   if (p.tipo_parceria === "comercial" && !p.select_desde)
-    return p.data_assinatura ? <Pilula tom="info" className={cn("py-1", className)}>Em formação</Pilula> : null;
+    return p.data_assinatura ? <span className={cn("inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-white/10 px-2.5 py-1 text-xs font-semibold text-foreground", className)}><ShieldCheck className="h-3.5 w-3.5" aria-hidden />Aspirante</span> : null;
   return p.nivel ? <SeloNivel tipo={p.tipo_parceria} nivel={p.nivel} className={className} /> : null;
 }
 

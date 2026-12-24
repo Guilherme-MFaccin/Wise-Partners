@@ -63,7 +63,7 @@ export function Equipe({ trilhas, modulos, parceiro }: { trilhas: Trilha[]; modu
     <section className="rounded-[14px] border border-white/10 bg-card p-4 sm:p-5">
       <h2 className="font-semibold">Equipe</h2>
       <p className="mt-1 text-sm text-muted-foreground">
-        Progresso das pessoas da empresa. Uma pessoa certificada no curso Como vender a Wise Makers já conta para o nível Select.
+        Progresso das pessoas da empresa. Uma pessoa aprovada na prova já conta para o nível Select.
       </p>
       <ul className="mt-4 space-y-3">
         {linhas.map(({ pessoa, porTrilha }) => (

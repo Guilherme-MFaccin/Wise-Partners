@@ -283,3 +283,5 @@ export function registrarLead(icp: boolean) {
   window.fbq?.("track", "Lead", { content_category: icp ? "icp" : "autodiagnostico" });
   window.gtag?.("event", "generate_lead", { method: "landing_cliente", icp });
 }
+
+export const UFS = ["AC", "AL", "AP", "AM", "BA", "CE", "DF", "ES", "GO", "MA", "MT", "MS", "MG", "PA", "PB", "PR", "PE", "PI", "RJ", "RN", "RS", "RO", "RR", "SC", "SP", "SE", "TO"];

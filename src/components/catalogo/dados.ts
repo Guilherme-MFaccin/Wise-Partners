@@ -13,6 +13,7 @@ export type OfertaCatalogo = {
 export type Oferta = {
   id: string; parceiro_id: string; titulo: string; descricao: string; para_quem: string | null; condicao: string; como_usar: string | null;
   validade: string | null; categoria_id: string | null; estado: "rascunho" | "em_validacao" | "publicada" | "pausada" | "recusada";
+  preco_de?: number | null; preco_por?: number | null;
   motivo_recusa: string | null; validada_em: string | null; created_at: string; updated_at: string; parceiro?: { nome_fantasia: string } | null;
 };
 export type Pedido = {
@@ -220,10 +221,23 @@ export type ParceiroComunidade = {
 };
 export type OfertaPerfil = {
   oferta_id: string; titulo: string; descricao: string; para_quem: string | null; validade: string | null; condicao: string | null; como_usar: string | null;
+  preco_de?: number | null; preco_por?: number | null;
 };
-export type Solucao = { titulo: string; descricao: string | null };
-export type PerfilComunidade = Omit<ParceiroComunidade, "categoria" | "ofertas" | "condicoes"> & {
-  site: string | null; desde: string; solucoes: Solucao[]; diferenciais: string | null; segmentos: string | null; porte_cliente: string | null; regioes: string | null;
+export type Solucao = { titulo: string; descricao: string | null; imagem?: string | null };
+// Partes da página que a empresa liga ou desliga. As outras (topo, para quem é, soluções, benefícios e contato) aparecem sempre
+export type ParteOpcional = "video" | "passos" | "oferta" | "planos" | "casos" | "depoimentos" | "fotos" | "numeros" | "perguntas";
+export type ItemTexto = { titulo: string | null; texto: string | null };
+export type ConteudoPagina = {
+  chamada: string | null; o_que_faz: string | null; para_quem: string | null; regioes: string | null; solucoes: Solucao[]; beneficios: ItemTexto[]; video: string | null;
+  passos: ItemTexto[]; planos: { nome: string | null; preco: string | null; detalhe: string | null; itens: string | null }[];
+  casos: { cliente: string | null; resultado: string | null; imagem: string | null }[];
+  depoimentos: { texto: string | null; autor: string | null; cargo: string | null }[];
+  fotos: { imagem: string | null; legenda: string | null }[]; perguntas: { pergunta: string | null; resposta: string | null }[];
+  ano_fundacao: number | null; clientes_ativos: number | null; secoes: Partial<Record<ParteOpcional, boolean>>;
+};
+export type PerfilComunidade = Omit<ParceiroComunidade, "categoria" | "ofertas" | "condicoes" | keyof ConteudoPagina> & ConteudoPagina & {
+  cor_principal?: string | null; cor_destaque?: string | null; cor_fundo?: string | null;
+  site: string | null; desde: string; diferenciais: string | null; segmentos: string | null; porte_cliente: string | null;
   cases: string | null; certificacoes: string | null; modelo_cobranca: string | null; ofertas: OfertaPerfil[];
   condicoes_liberadas: boolean; pode_contatar: boolean;
 };
@@ -267,14 +281,16 @@ export function useMinhaPagina(parceiroId: string | null | undefined) {
   return useComunidadeParceiro(parceiroId ?? undefined);
 }
 
-export function useSalvarMinhaPagina() {
+// Cada texto ou imagem trocado na página salva sozinho: vai só a parte que mudou (migração 95). A tela já mostra o texto novo,
+// então a lista da Comunidade só é marcada para buscar de novo quando alguém abrir.
+export function useSalvarPagina() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async ({ chamada, solucoes }: { chamada: string; solucoes: Solucao[] }) => {
-      const { error } = await supabase.rpc("salvar_minha_pagina" as any, { p_chamada: chamada, p_solucoes: solucoes });
+    mutationFn: async (parte: Partial<ConteudoPagina>) => {
+      const { error } = await supabase.rpc("salvar_pagina_comunidade" as any, { p: parte });
       if (error) throw error;
     },
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["comunidade"] }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["comunidade"], refetchType: "none" }),
     onError: toastErro,
   });
 }

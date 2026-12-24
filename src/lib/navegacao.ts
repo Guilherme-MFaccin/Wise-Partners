@@ -221,7 +221,7 @@ export function localizar<T extends Aba>(secoes: { abas: T[] }[], caminho: strin
 // tem vê Indicar primeiro; Clientes só entra com o primeiro cliente e traz a comissão junto. A empresa cliente e a empresa do link
 // seguem com SECOES_PARCEIRO. A primeira aba de cada seção é a tela do menu; as outras são telas de dentro, com o botão Voltar.
 export type SecaoApp = SecaoNav;
-type ChaveApp = "termos" | "curso" | "indicar" | "clientes" | "empresa";
+type ChaveApp = "termos" | "curso" | "indicar" | "clientes" | "comunidade" | "rfp" | "empresa";
 const APP: Record<ChaveApp, SecaoApp> = {
   termos: { id: "termos", rotulo: "Termos", icone: FileText, descricao: "Ler e aceitar os termos de serviço", abas: [{ to: "/parceiro", rotulo: "Termos", exato: true }] },
   curso: {
@@ -234,15 +234,18 @@ const APP: Record<ChaveApp, SecaoApp> = {
   },
   indicar: { id: "indicar", rotulo: "Indicar", icone: Send, descricao: "O link, a página da empresa e o formulário", abas: [{ to: "/parceiro/indicar", rotulo: "Indicar" }] },
   clientes: { id: "clientes", rotulo: "Clientes", icone: Users, descricao: "Em que pé está cada cliente e a comissão", abas: [{ to: "/parceiro/clientes", rotulo: "Clientes" }] },
+  comunidade: {
+    id: "comunidade", rotulo: "Comunidade", icone: Store, descricao: "As empresas parceiras e as ofertas delas",
+    abas: [{ to: "/parceiro/catalogo", rotulo: "Comunidade" }, { to: "/parceiro/pedidos", rotulo: "Pedidos" }],
+  },
+  rfp: { id: "rfp", rotulo: "RFP", icone: ClipboardList, descricao: "Pedidos de proposta de clientes da Wise", abas: [{ to: "/parceiro/rfp", rotulo: "RFP" }] },
   empresa: {
-    id: "empresa", rotulo: "Empresa", icone: Building2, descricao: "Nível, marca, Comunidade e conta",
+    id: "empresa", rotulo: "Empresa", icone: Building2, descricao: "Nível, identidade, página e contas",
     abas: [
       { to: "/parceiro/parceria", rotulo: "Empresa" },
       { to: "/parceiro/ficha", rotulo: "Página na Comunidade" },
-      { to: "/parceiro/marca", rotulo: "Logo e cores" },
-      { to: "/parceiro/catalogo", rotulo: "Comunidade" },
-      { to: "/parceiro/pedidos", rotulo: "Pedidos" },
-      { to: "/parceiro/rfp", rotulo: "RFP" },
+      { to: "/parceiro/marca", rotulo: "Identidade visual" },
+      { to: "/parceiro/contas", rotulo: "Contas da empresa" },
       { to: "/parceiro/regras", rotulo: "Nível e regras" },
       { to: "/parceiro/contrato", rotulo: "Termos de serviço" },
       { to: "/parceiro/conta", rotulo: "Minha conta" },
@@ -255,8 +258,8 @@ const DO_SINO: Aba[] = [{ to: "/parceiro/notificacoes", rotulo: "Avisos" }, { to
 export type MomentoParceiro = { faltaAceite: boolean; temLink: boolean; temClientes: boolean };
 export function secoesDoApp({ faltaAceite, temLink, temClientes }: MomentoParceiro): SecaoApp[] {
   const clientes: ChaveApp[] = temClientes ? ["clientes"] : [];
-  const chaves: ChaveApp[] = faltaAceite ? ["termos", "curso", ...clientes, "empresa"]
-    : temLink ? ["indicar", ...clientes, "curso", "empresa"]
-    : ["curso", "indicar", ...clientes, "empresa"];
+  const chaves: ChaveApp[] = faltaAceite ? ["termos", "curso", ...clientes, "comunidade", "empresa"]
+    : temLink ? ["indicar", ...clientes, "comunidade", "rfp", "curso", "empresa"]
+    : ["curso", "indicar", ...clientes, "comunidade", "rfp", "empresa"];
   return chaves.map((c, i) => (i === 0 ? { ...APP[c], abas: [...APP[c].abas, ...DO_SINO] } : APP[c]));
 }

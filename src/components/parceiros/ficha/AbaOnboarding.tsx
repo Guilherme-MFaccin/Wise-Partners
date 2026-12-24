@@ -222,7 +222,7 @@ function LinkExclusivo({ parceiro: p }: { parceiro: Parceiro }) {
             </>
           ) : (
             <p className="flex items-center gap-2 text-sm text-muted-foreground">
-              <Link2 className="h-4 w-4" /> {assinado ? "Nenhum link ativo." : "O link sai quando o parceiro aceita os termos, conclui o curso e passa na prova."}
+              <Link2 className="h-4 w-4" /> {assinado ? "Nenhum link ativo." : "O link sai quando o parceiro aceita os termos e passa na prova."}
             </p>
           )}
 

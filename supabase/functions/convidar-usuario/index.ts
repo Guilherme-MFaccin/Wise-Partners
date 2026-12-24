@@ -1,6 +1,6 @@
 // Criação de acesso (FR-001, FR-002, FR-007, FR-072). Quem pode dar acesso a quem:
-// administrador cria qualquer papel; time de parcerias cria usuários de parceiro (a empresa não cria usuários desde 28/11/2026);
-// o responsável do parceiro cria usuários da própria empresa; consultores e comercial criam o acesso de empresas
+// administrador cria qualquer papel; time de parcerias cria usuários de parceiro;
+// a conta administradora de uma empresa parceira cria contas da própria empresa (27/12/2026); consultores e comercial criam o acesso de empresas
 // clientes do grupo (Catálogo de parceiros, FO-19).
 // O acesso é por e-mail e senha: a conta nasce com uma senha provisória, que quem criou repassa à pessoa.
 // A senha nunca vai por e-mail; o portal pede a troca pela faixa de senha provisória.
@@ -41,8 +41,14 @@ Deno.serve(async (req) => {
       const clienteDoParceiro = alvo?.tipo_parceria === "cliente" && !!alvo?.parceiro_origem_id;
       if (!alvo?.cliente_grupo && !clienteDoParceiro) return erro("O Time do grupo cria acesso só para empresas clientes do grupo ou indicadas por um parceiro.", 403);
       if (diretor || financeiro) return erro("Sem permissão.", 403);
+    } else if (quem.papel === "parceiro" && quem.is_responsavel_parceiro && quem.parceiro_id) {
+      // Uma conta por pessoa (27/12/2026): a administradora cria contas só da própria empresa, sem marcação nenhuma
+      if (papel !== "parceiro" || parceiroId !== quem.parceiro_id || responsavel || diretor || financeiro) return erro("Você cria contas só da sua empresa.", 403);
+      const { data: propria } = await admin().from("parceiros").select("tipo_parceria").eq("id", quem.parceiro_id).maybeSingle();
+      if (propria?.tipo_parceria === "cliente") return erro("Sem permissão para convidar usuários.", 403);
+      const { count } = await admin().from("perfis").select("id", { count: "exact", head: true }).eq("parceiro_id", quem.parceiro_id).eq("ativo", true);
+      if ((count ?? 0) >= 30) return erro("A empresa já tem 30 contas ativas. Fale com a Wise para abrir mais.", 409);
     } else {
-      // Desde 28/11/2026 a empresa não cria usuários: só a Wise cria acessos (ou a empresa entra pelo formulário da página)
       return erro("Sem permissão para convidar usuários.", 403);
     }
     if (papel === "parceiro" && !parceiroId) return erro("Informe o parceiro do usuário.");
@@ -53,6 +59,15 @@ Deno.serve(async (req) => {
     const { data: existente } = await sb.from("perfis").select("id, ativo, papel, parceiro_id").eq("email", email).maybeSingle();
     if (existente) {
       return erro(existente.ativo ? "Este e-mail já tem acesso ao portal." : "Este usuário existe e está desativado. Reative-o na lista de usuários.", 409);
+    }
+
+    // Uma empresa não assume um e-mail que já tem convite ou conta no portal por outro caminho
+    if (quem.papel === "parceiro") {
+      const { data: pendente } = await sb.from("convites").select("parceiro_id").eq("email", email).maybeSingle();
+      const { data: contas } = await sb.auth.admin.listUsers({ page: 1, perPage: 1000 });
+      if ((pendente && pendente.parceiro_id !== quem.parceiro_id) || contas?.users?.some((u) => (u.email ?? "").toLowerCase() === email)) {
+        return erro("Este e-mail já é conhecido no portal. Fale com a Wise para liberar a conta.", 409);
+      }
     }
 
     const convite = {

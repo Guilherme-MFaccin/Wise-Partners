@@ -12,11 +12,11 @@ import { data as fmtData } from "@/lib/formato";
 
 export function TelaAceitarTermos({ t }: { t: TermosDoParceiro }) {
   return (
-    <div className="mx-auto max-w-2xl lg:mx-0 space-y-6">
-      <Cabecalho titulo="Vamos começar" descricao={`Como funciona a parceria da ${t.empresa} com a Wise?${t.tipo === "comercial" ? " Este é o primeiro de três passos para liberar o seu link." : ""}`} />
-      {t.termos && <AceitarTermos termos={t.termos} comercial={t.tipo === "comercial"} />}
+    <div className="mx-auto max-w-2xl lg:mx-0 lg:max-w-4xl space-y-6">
+      <Cabecalho titulo="Vamos começar" descricao={`Como funciona a parceria da ${t.empresa} com a Wise?${t.tipo === "comercial" ? " Aceite o contrato e passe na prova: são os dois passos para receber o seu link." : ""}`} />
+      {t.termos && <AceitarTermos termos={t.termos} dados={t.dados} comercial={t.tipo === "comercial"} />}
       <p className="text-sm text-muted-foreground">
-        Dúvidas sobre os termos? Fale com o seu responsável na Wise antes de aceitar. As regras do dia a dia ficam em <Link to="/parceiro/regras" className="font-medium text-foreground underline underline-offset-4">Nível e regras</Link>.
+        Ficou com dúvida? Fale com o seu gerente de parcerias antes de aceitar, ou veja <Link to="/parceiro/regras" className="font-medium text-foreground underline underline-offset-4">Nível e regras</Link>.
       </p>
     </div>
   );
@@ -46,14 +46,14 @@ export default function Contrato() {
     );
   }
   return (
-    <div className="mx-auto max-w-2xl lg:mx-0 space-y-6">
+    <div className="mx-auto max-w-2xl lg:mx-0 lg:max-w-4xl space-y-6">
       <Cabecalho titulo="Termos de serviço" descricao={`Que termos ${t.empresa} aceitou com a Wise Makers, e quando?`} />
       {t.nova_versao && (
         <div className="space-y-3">
           <p className="rounded-[14px] border border-primary/30 bg-primary/5 p-4 text-sm">
             Há uma versão nova dos termos, em vigor desde {fmtData(t.termos.vigente_desde)}. Leia e aceite para continuar com as condições atualizadas.
           </p>
-          <AceitarTermos termos={t.termos} nova />
+          <AceitarTermos termos={t.termos} dados={t.dados} nova comercial={t.tipo === "comercial"} />
         </div>
       )}
       {t.aceite && <RegistroAceite aceite={t.aceite} />}

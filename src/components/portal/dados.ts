@@ -16,11 +16,15 @@ export type MeuParceiro = {
   perfil_institucional: string | null;
   nivel: string | null;
   data_assinatura: string | null;
-  // Quando virou Select (termos, curso e prova); vazio enquanto está em formação
+  // Quando virou Select (termos, curso e prova); vazio enquanto é Aspirante
   select_desde: string | null;
   responsavel_id: string | null;
   natureza_juridica?: string | null;
   logo_caminho?: string | null;
+  banner_caminho?: string | null;
+  cor_principal?: string | null;
+  cor_destaque?: string | null;
+  cor_fundo?: string | null;
 };
 
 export function useMeuParceiro() {
@@ -30,7 +34,7 @@ export function useMeuParceiro() {
     queryKey: ["portal-parceiro", perfil?.parceiro_id],
     queryFn: async () =>
       ok<any>(await supabase.from("parceiros")
-        .select("id, nome_fantasia, razao_social, tipo_parceria, perfil_institucional, nivel, data_assinatura, select_desde, responsavel_id, cliente_grupo, natureza_juridica, logo_caminho")
+        .select("id, nome_fantasia, razao_social, tipo_parceria, perfil_institucional, nivel, data_assinatura, select_desde, responsavel_id, cliente_grupo, natureza_juridica, logo_caminho, banner_caminho, cor_principal, cor_destaque, cor_fundo")
         .eq("id", perfil!.parceiro_id).single()) as MeuParceiro,
   });
 }

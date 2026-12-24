@@ -12,8 +12,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Textarea } from "@/components/ui/textarea";
 import { data, semTravessao } from "@/lib/formato";
 import { cn } from "@/lib/utils";
-import { CartaoOfertaEspecial } from "@/components/catalogo/PaginaEmpresa";
-import { useCategoriasLista, usePedirCondicao, usePedirParceria, useSalvarOferta, type Oferta, type OfertaCatalogo } from "./dados";
+import { useCategoriasLista, usePedirCondicao, usePedirParceria, type OfertaCatalogo } from "./dados";
 
 // Logo da empresa (bucket público "logos") ou as iniciais, quando não há logo ou a imagem não carrega
 export function AvatarEmpresa({ nome, caminho, tamanho = "md", className }: { nome: string; caminho: string | null; tamanho?: "xs" | "sm" | "md" | "lg"; className?: string }) {
@@ -270,89 +269,6 @@ export function DialogoPedido({ oferta, fechar }: { oferta: OfertaCatalogo | nul
             </DialogFooter>
           </>
         )}
-      </DialogContent>
-    </Dialog>
-  );
-}
-
-const VAZIA: Partial<Oferta> = { titulo: "", descricao: "", para_quem: "", condicao: "", como_usar: "", validade: null, categoria_id: null };
-
-// Criar ou editar oferta especial. A empresa publica direto na própria página (29/11/2026).
-// Nova oferta especial (28/11/2026): formulário curto com a prévia de como a oferta aparece na página, ao lado.
-export function DialogoOferta({ aberto, oferta, parceiroId, fechar }: { aberto: boolean; oferta: Oferta | null; parceiroId: string; fechar: () => void }) {
-  const salvar = useSalvarOferta();
-  const [f, setF] = useState<Partial<Oferta>>(VAZIA);
-  const [tocado, setTocado] = useState(false);
-  useEffect(() => { if (aberto) { setF(oferta ? { ...oferta } : { ...VAZIA }); setTocado(false); } }, [aberto, oferta]);
-  const set = (k: keyof Oferta, v: any) => setF((x) => ({ ...x, [k]: v }));
-  const erros = {
-    titulo: (f.titulo ?? "").trim().length < 3 ? "Dê um nome à oferta (pelo menos 3 letras)." : "",
-    condicao: (f.condicao ?? "").trim().length < 3 ? "Diga o que o membro ganha, por exemplo 15% de desconto no primeiro contrato." : "",
-    descricao: (f.descricao ?? "").trim().length < 10 ? "Explique a oferta em uma ou duas frases." : "",
-  };
-  const valido = !erros.titulo && !erros.descricao && !erros.condicao;
-  function enviar(e: React.FormEvent) {
-    e.preventDefault();
-    setTocado(true);
-    if (!valido) return;
-    const limpo = (t?: string | null) => (t ? semTravessao(t.trim()) || null : null);
-    const dados: Partial<Oferta> = {
-      parceiro_id: parceiroId, titulo: limpo(f.titulo) ?? "", descricao: limpo(f.descricao) ?? "", para_quem: limpo(f.para_quem), condicao: limpo(f.condicao) ?? "",
-      como_usar: limpo(f.como_usar), validade: f.validade || null, categoria_id: f.categoria_id || null,
-      // A empresa publica direto (29/11/2026): oferta nova ou editada vai para o ar na hora
-      ...(!oferta || ["recusada", "rascunho", "em_validacao"].includes(oferta.estado) ? { estado: "publicada" as const } : {}),
-    };
-    salvar.mutate({ id: oferta?.id, dados }, { onSuccess: fechar });
-  }
-  const Erro = ({ k }: { k: keyof typeof erros }) => (tocado && erros[k] ? <p id={`of-${k}-erro`} className="text-xs text-destructive">{erros[k]}</p> : null);
-  const Contador = ({ v, max }: { v?: string | null; max: number }) => <span className="text-xs tabular-nums text-muted-foreground">{(v ?? "").length}/{max}</span>;
-  return (
-    <Dialog open={aberto} onOpenChange={(v) => !v && fechar()}>
-      <DialogContent className="max-h-[92dvh] overflow-y-auto sm:max-w-3xl">
-        <DialogHeader>
-          <DialogTitle>{oferta ? "Editar oferta especial" : "Nova oferta especial"}</DialogTitle>
-          <DialogDescription>Uma condição só para quem é da comunidade. Ela entra na sua página assim que você salvar.</DialogDescription>
-        </DialogHeader>
-        <div className="grid gap-6 md:grid-cols-[minmax(0,1fr)_260px]">
-          <form id="form-oferta" onSubmit={enviar} className="space-y-4" noValidate>
-            <div className="space-y-1.5">
-              <div className="flex items-center justify-between"><Label htmlFor="of-titulo">Nome da oferta</Label><Contador v={f.titulo} max={80} /></div>
-              <Input id="of-titulo" maxLength={80} value={f.titulo ?? ""} onChange={(e) => set("titulo", e.target.value)} placeholder="Ex.: Implantação do ERP"
-                aria-invalid={tocado && !!erros.titulo} aria-describedby="of-titulo-erro" />
-              <Erro k="titulo" />
-            </div>
-            <div className="space-y-1.5">
-              <div className="flex items-center justify-between"><Label htmlFor="of-condicao">O que o membro ganha</Label><Contador v={f.condicao} max={120} /></div>
-              <Input id="of-condicao" maxLength={120} value={f.condicao ?? ""} onChange={(e) => set("condicao", e.target.value)} placeholder="Ex.: 15% de desconto no primeiro contrato"
-                aria-invalid={tocado && !!erros.condicao} aria-describedby="of-condicao-erro" />
-              <Erro k="condicao" />
-            </div>
-            <div className="space-y-1.5">
-              <div className="flex items-center justify-between"><Label htmlFor="of-desc">Descrição curta</Label><Contador v={f.descricao} max={300} /></div>
-              <Textarea id="of-desc" rows={3} maxLength={300} value={f.descricao ?? ""} onChange={(e) => set("descricao", e.target.value)}
-                placeholder="O que está incluído, em uma ou duas frases" aria-invalid={tocado && !!erros.descricao} aria-describedby="of-descricao-erro" />
-              <Erro k="descricao" />
-            </div>
-            <div className="grid gap-4 sm:grid-cols-2">
-              <div className="space-y-1.5">
-                <Label htmlFor="of-para">Para quem (opcional)</Label>
-                <Input id="of-para" value={f.para_quem ?? ""} onChange={(e) => set("para_quem", e.target.value)} placeholder="Ex.: indústrias com até 50 pessoas" />
-              </div>
-              <div className="space-y-1.5">
-                <Label htmlFor="of-val">Válida até (opcional)</Label>
-                <Input id="of-val" type="date" value={f.validade ?? ""} onChange={(e) => set("validade", e.target.value || null)} />
-              </div>
-            </div>
-          </form>
-          <div className="space-y-2" aria-hidden>
-            <p className="text-xs font-semibold uppercase tracking-[0.08em] text-muted-foreground">Como aparece na sua página</p>
-            <CartaoOfertaEspecial o={{ titulo: f.titulo ?? "", descricao: f.descricao ?? "", para_quem: f.para_quem ?? null, condicao: f.condicao ?? null }} liberada />
-          </div>
-        </div>
-        <DialogFooter>
-          <Button variant="ghost" onClick={fechar}>Cancelar</Button>
-          <Button type="submit" form="form-oferta" disabled={salvar.isPending}>{salvar.isPending && <Loader2 className="animate-spin" />}Enviar para a Wise conferir</Button>
-        </DialogFooter>
       </DialogContent>
     </Dialog>
   );

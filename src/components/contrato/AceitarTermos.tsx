@@ -5,64 +5,118 @@ import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { TextoLegal } from "@/components/comum/TextoLegal";
 import { mensagemErro } from "@/lib/erros";
-import { data as fmtData, dataHora } from "@/lib/formato";
+import { data as fmtData, dataHora, formatarCnpj } from "@/lib/formato";
 import { Dobra, Dobras } from "@/components/kit/Dobra";
-import { FRASE_TERMOS, RESUMO_TERMOS, useAceitarTermos, type AceiteTermos, type Termos } from "./termos";
+import { Checkbox } from "@/components/ui/checkbox";
+import { cn } from "@/lib/utils";
+import { CamposEmpresa, idCampo, QuadroGanho } from "./FormularioTermo";
+import { errosDoTermo, fraseGanho, FRASE_TERMOS, NIVEIS_TERMOS, RESUMO_TERMOS, useAceitarTermos, type AceiteTermos, type CampoTermo, type DadosTermo, type Termos } from "./termos";
 
-// O texto dos termos e o botão de aceite. O texto rola dentro do cartão; o botão fica sempre à vista, embaixo.
-export function AceitarTermos({ termos, nova = false, comercial = false }: { termos: Termos; nova?: boolean; comercial?: boolean }) {
+const CARTAO = "rounded-[22px] border border-border bg-card p-5 sm:p-6";
+const TITULO = "text-balance text-xl font-semibold tracking-[-0.018em]";
+
+// O contrato em uma tela (27/12/2026): os níveis e o resumo em cima, o que a empresa preenche no meio e o aceite embaixo.
+export function AceitarTermos({ termos, dados, nova = false, comercial = false }: { termos: Termos; dados: DadosTermo; nova?: boolean; comercial?: boolean }) {
   const aceitar = useAceitarTermos();
+  const [d, setD] = useState<DadosTermo>(() => ({ ...dados, ganho: dados.ganho ?? [] }));
+  const [poderes, setPoderes] = useState(false);
+  const [tentou, setTentou] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
+  const faltas = errosDoTermo(d, comercial, poderes);
+  const erros = tentou ? faltas : {};
+  const mudar = (p: Partial<DadosTermo>) => setD((x) => ({ ...x, ...p }));
 
   function aceitarAgora() {
     setErro(null);
-    aceitar.mutate(termos.versao, {
-      onSuccess: () => toast.success(nova ? "Versão nova aceita. Obrigado." : comercial ? "Termos aceitos. Agora faça o curso e a prova para liberar o seu link." : "Termos aceitos. A parceria começou."),
+    setTentou(true);
+    const primeira = (Object.keys(faltas) as CampoTermo[])[0];
+    if (primeira) {
+      const el = document.getElementById(idCampo(primeira));
+      el?.scrollIntoView({ block: "center" });
+      el?.focus({ preventScroll: true });
+      return;
+    }
+    aceitar.mutate({ versao: termos.versao, dados: { ...d, ganho: comercial ? d.ganho : [] } }, {
+      onSuccess: () => toast.success(nova ? "Versão nova aceita. Obrigado." : comercial ? "Termos aceitos. Agora faça a prova para receber o seu link." : "Termos aceitos. A parceria começou."),
       onError: (e) => setErro(mensagemErro(e)),
     });
   }
 
   const resumo = RESUMO_TERMOS[termos.versao];
+  const niveis = comercial ? NIVEIS_TERMOS[termos.versao] : undefined;
+  const n = Object.keys(faltas).length;
   return (
-    <section aria-labelledby="t-termos" className="rounded-[18px] border bg-card">
-      <div className="border-b px-5 py-4 sm:px-6">
-        <h2 id="t-termos" className="text-[1.0625rem] font-semibold">{termos.titulo}</h2>
-        <p className="mt-0.5 text-sm text-muted-foreground">Versão {termos.versao}, em vigor desde {fmtData(termos.vigente_desde)}.</p>
-      </div>
-      {resumo ? (
-        <div className="space-y-5 px-5 py-5 sm:px-6">
-          <dl className="space-y-4">
-            {resumo.filter((r) => comercial || !r.soComercial).map((r) => (
-              <div key={r.titulo}><dt className="text-[0.9375rem] font-semibold">{r.titulo}</dt><dd className="mt-0.5 text-[0.9375rem] leading-relaxed text-muted-foreground">{r.texto}</dd></div>
+    <div className="space-y-6">
+      {niveis && (
+        <section aria-labelledby="t-niveis">
+          <h2 id="t-niveis" className={TITULO}>Você começa como Aspirante e sobe três níveis</h2>
+          <ol className="mt-3 grid grid-cols-2 gap-3 xl:grid-cols-4">
+            {niveis.map((x, i) => (
+              <li key={x.nome} className={cn("rounded-[18px] border p-3.5 sm:p-4", i === 0 ? "border-menta-500/50 bg-menta-500/[0.08]" : "border-border bg-card")}>
+                <h3 className="text-xl font-semibold tracking-[-0.018em]">{x.nome}</h3>
+                <p className="mt-1.5 text-[0.9375rem] leading-snug">{x.faz}</p>
+                <p className="mt-2 text-sm leading-snug text-muted-foreground">{x.ganha}</p>
+              </li>
             ))}
-          </dl>
-          <Dobras><Dobra titulo="Ler os termos completos"><TextoLegal texto={termos.texto} comTitulo={false} /></Dobra></Dobras>
-          <p className="text-sm text-muted-foreground">O resumo ajuda a leitura. O que vale é o texto completo.</p>
-        </div>
-      ) : (
-        <div tabIndex={0} role="region" aria-label="Texto dos termos de serviço"
-          className="px-5 py-5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring sm:max-h-[min(60dvh,640px)] sm:overflow-y-auto sm:overscroll-contain sm:px-6">
-          <TextoLegal texto={termos.texto} comTitulo={false} />
-        </div>
+          </ol>
+        </section>
       )}
-      {/* No celular o texto corre na página e o botão fica preso embaixo da tela; do tablet para cima, o texto rola no cartão */}
-      <div className="sticky bottom-[var(--barra-app,0px)] z-10 baixa:static flex flex-col gap-3 rounded-b-[18px] border-t bg-card/95 px-5 py-4 backdrop-blur supports-[backdrop-filter]:bg-card/80 sm:static sm:flex-row sm:items-center sm:justify-between sm:bg-muted/40 sm:px-6 sm:backdrop-blur-none">
-        <p className="text-xs text-muted-foreground sm:max-w-[46ch] sm:text-sm">
-          Ao tocar no botão, ficam registrados o seu nome, o seu e-mail, a data e a hora. O aceite vale como assinatura.
-        </p>
-        <Button size="lg" onClick={aceitarAgora} disabled={aceitar.isPending} className="h-auto min-h-11 whitespace-normal py-2 sm:shrink-0">
-          {aceitar.isPending ? <Loader2 className="animate-spin" aria-hidden /> : <ShieldCheck aria-hidden />} {FRASE_TERMOS}
-        </Button>
-      </div>
-      {erro && <p role="alert" className="border-t px-5 py-3 text-sm text-destructive sm:px-6">{erro}</p>}
-    </section>
+      <section aria-labelledby="t-termos" className={CARTAO}>
+        <h2 id="t-termos" className={TITULO}>O combinado</h2>
+        {resumo ? (
+          <>
+            <dl className="mt-4 grid gap-x-8 gap-y-4 sm:grid-cols-2">
+              {resumo.filter((r) => comercial || !r.soComercial).map((r) => (
+                <div key={r.titulo}><dt className="text-[0.9375rem] font-semibold">{r.titulo}</dt><dd className="mt-0.5 text-[0.9375rem] leading-relaxed text-muted-foreground">{r.texto}</dd></div>
+              ))}
+            </dl>
+            <Dobras className="mt-5"><Dobra titulo="Ler o contrato completo"><TextoLegal texto={termos.texto} comTitulo={false} /></Dobra></Dobras>
+            <p className="mt-2 px-1 text-sm text-muted-foreground">Versão {termos.versao}, de {fmtData(termos.vigente_desde)}. O que vale é o texto completo.</p>
+          </>
+        ) : (
+          <div tabIndex={0} role="region" aria-label="Texto dos termos de serviço"
+            className="mt-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring sm:max-h-[min(60dvh,640px)] sm:overflow-y-auto sm:overscroll-contain">
+            <TextoLegal texto={termos.texto} comTitulo={false} />
+          </div>
+        )}
+      </section>
+      <form noValidate onSubmit={(e) => { e.preventDefault(); aceitarAgora(); }} className="space-y-6">
+        {comercial && (
+          <section aria-labelledby="t-ganho" className={CARTAO}>
+            <h2 id="t-ganho" className={TITULO}>Quanto a Wise ganha quando indica um cliente para você?</h2>
+            <p className="mb-4 mt-1 text-[0.9375rem] text-muted-foreground">Escolha uma ou mais formas. Conta só sobre o que o cliente pagar.</p>
+            <QuadroGanho ganho={d.ganho} mudar={(ganho) => mudar({ ganho })} erros={erros} />
+          </section>
+        )}
+        <section aria-labelledby="t-dados" className={CARTAO}>
+          <h2 id="t-dados" className={cn(TITULO, "mb-4")}>Dados da empresa</h2>
+          <CamposEmpresa d={d} mudar={mudar} erros={erros} />
+        </section>
+        <section aria-label="Aceite" className={CARTAO}>
+          <label className="flex cursor-pointer items-start gap-3 text-[0.9375rem] leading-snug">
+            <Checkbox id={idCampo("poderes")} checked={poderes} onCheckedChange={(v) => setPoderes(!!v)} aria-invalid={!!erros.poderes || undefined} className="mt-0.5" />
+            <span>Posso representar a empresa e concordo com o contrato.</span>
+          </label>
+          {erros.poderes && <p className="mt-1.5 text-sm text-destructive">{erros.poderes}</p>}
+          <Button type="submit" size="lg" disabled={aceitar.isPending} className="mt-4 h-auto min-h-12 w-full whitespace-normal py-2 text-base sm:w-auto sm:px-8">
+            {aceitar.isPending ? <Loader2 className="animate-spin" aria-hidden /> : <ShieldCheck aria-hidden />} {FRASE_TERMOS}
+          </Button>
+          <p className="mt-3 text-sm text-muted-foreground">Vale como assinatura. Ficam registrados o seu nome, o e-mail, a data e a hora.</p>
+          <p role="alert" className="text-sm text-destructive">{erro ?? (tentou && n > 0 ? (n === 1 ? "Falta 1 campo." : `Faltam ${n} campos.`) : "")}</p>
+        </section>
+      </form>
+    </div>
   );
 }
 
 // O registro do aceite: quem, quando, de onde e qual versão
 export function RegistroAceite({ aceite }: { aceite: AceiteTermos }) {
+  const d = aceite.dados;
   const linhas: [string, string][] = [
-    ["Aceito por", `${aceite.nome} (${aceite.email})`],
+    ...(d?.razao_social ? [["Empresa", `${d.razao_social}, ${d.pais === "BR" ? `CNPJ ${formatarCnpj(d.documento)}` : d.documento}`] as [string, string],
+      ["Endereço", [d.endereco, d.cidade, d.uf].filter(Boolean).join(", ")] as [string, string]] : []),
+    ...(d?.ganho?.length ? [["A Wise ganha", d.ganho.map(fraseGanho).join("; ")] as [string, string]] : []),
+    ["Aceito por", `${aceite.nome}${d?.cargo ? `, ${d.cargo}` : ""} (${aceite.email})`],
     ["Quando", dataHora(aceite.aceito_em)],
     ["Versão", String(aceite.versao)],
     ...(aceite.ip ? [["De onde", aceite.ip] as [string, string]] : []),

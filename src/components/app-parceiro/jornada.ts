@@ -118,22 +118,22 @@ export function mensagemPronta(c: Cliente, hoje = hojeISO()): string | null {
   if (c.sentido === "grupo_para_parceiro" || c.situacao !== "andamento") return null;
   if (!c.visivel) return null;
   if (c.tipo === "cadastro") {
-    if (c.cadastro_situacao === "cadastrado") return "Oi! Vi que você fez o cadastro no diagnóstico comercial gratuito da Wise Makers. Falta só responder as perguntas. No fim, você recebe um plano de ação para o seu comercial. Se travar em alguma parte, me chame.";
-    if (c.cadastro_situacao === "em_andamento") return "Oi! O seu diagnóstico comercial com a Wise Makers está quase lá. É só entrar de novo que ele continua de onde você parou. Se travar em alguma parte, me chame.";
-    return "Oi! Vi que você terminou o diagnóstico com a Wise Makers. O que achou do resultado? Se quiser conversar sobre os próximos passos, estou por aqui.";
+    if (c.cadastro_situacao === "cadastrado") return "Olá! Vi que você fez o cadastro no diagnóstico comercial gratuito da Wise Makers. Falta só responder as perguntas. No fim, você recebe um plano de ação para o seu comercial. Se travar em alguma parte, me chame.";
+    if (c.cadastro_situacao === "em_andamento") return "Olá! O seu diagnóstico comercial com a Wise Makers está quase lá. É só entrar de novo que ele continua de onde você parou. Se travar em alguma parte, me chame.";
+    return "Olá! Vi que você terminou o diagnóstico com a Wise Makers. O que achou do resultado? Se quiser conversar sobre os próximos passos, estou por aqui.";
   }
   switch (c.etapa) {
     case "nova": case "em_contato":
-      if (c.contato_em) return `Oi! Como foi a conversa com a ${c.destino}? Se ficou alguma dúvida, me conte que eu ajudo.`;
-      if (c.pelo_link) return `Oi! Vi que você se cadastrou na ${c.destino}. O time deles vai falar com você para entender o que vocês precisam. Pode atender com tranquilidade.`;
-      return `Oi! Indiquei a sua empresa para a ${c.destino}, que é nossa parceira. O time deles vai falar com você para entender o que vocês precisam. Pode atender com tranquilidade.`;
+      if (c.contato_em) return `Olá! Como foi a conversa com a ${c.destino}? Se ficou alguma dúvida, me conte e eu ajudo.`;
+      if (c.pelo_link) return `Olá! Vi que você se cadastrou na ${c.destino}. O time deles vai falar com você para entender o que vocês precisam. Pode atender com tranquilidade.`;
+      return `Olá! Indiquei a sua empresa para a ${c.destino}, que é nossa parceira. O time deles vai falar com você para entender o que vocês precisam. Pode atender com tranquilidade.`;
     case "reuniao":
       return c.reuniao_em && c.reuniao_em >= hoje
-        ? `Oi! A sua reunião com a ${c.destino} está marcada para ${diaCurto(c.reuniao_em, hoje)}. Se precisar de alguma coisa antes, me chame.`
-        : `Oi! Como foi a conversa com a ${c.destino}? Se ficou alguma dúvida, me conte que eu ajudo.`;
-    case "dados": return `Oi! A ${c.destino} precisa dos dados da sua empresa para terminar o diagnóstico. Quanto antes você mandar, antes o plano de ação fica pronto. Precisa de ajuda com algum deles?`;
-    case "plano": return `Oi! A ${c.destino} está montando o plano de ação da sua empresa. Assim que ficar pronto, eles marcam a apresentação com você.`;
-    case "proposta": case "negociacao": return `Oi! Como está a avaliação da proposta da ${c.destino}? Se ficou alguma dúvida, me conte que eu ajudo a resolver.`;
+        ? `Olá! A sua reunião com a ${c.destino} está marcada para ${diaCurto(c.reuniao_em, hoje)}. Se precisar de alguma coisa antes, me chame.`
+        : `Olá! Como foi a conversa com a ${c.destino}? Se ficou alguma dúvida, me conte e eu ajudo.`;
+    case "dados": return `Olá! A ${c.destino} precisa dos dados da sua empresa para terminar o diagnóstico. Quanto antes você mandar, antes o plano de ação fica pronto. Precisa de ajuda com algum deles?`;
+    case "plano": return `Olá! A ${c.destino} está montando o plano de ação da sua empresa. Assim que ficar pronto, eles marcam a apresentação com você.`;
+    case "proposta": case "negociacao": return `Olá! Como está a avaliação da proposta da ${c.destino}? Se ficou alguma dúvida, me conte e eu ajudo a resolver.`;
     default: return null;
   }
 }

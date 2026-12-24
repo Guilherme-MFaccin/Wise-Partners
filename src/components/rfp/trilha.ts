@@ -89,7 +89,7 @@ export function mensagemParaCliente(titulo: string, contato: string | null, forn
   const nome = contato?.trim().split(/\s+/)[0];
   const ativos = fornecedores.filter((f) => !encerrado(f));
   const linhas = [
-    nome ? `Oi, ${nome}! Tudo bem?` : "Oi! Tudo bem?",
+    nome ? `Olá, ${nome}! Tudo bem?` : "Olá! Tudo bem?",
     `Passando para saber como andam as conversas com os fornecedores (${titulo}).`,
     "",
     ...ativos.map((f) => `• ${perguntaSobre(f, agora)}`),

@@ -1,64 +1,52 @@
-import { useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { ImagePlus, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
-import { toastErro } from "@/lib/erros";
+import { enviarImagemEmpresa } from "@/lib/enviarImagem";
 import { urlImagemEmpresa } from "@/lib/imagens";
-import { Button } from "@/components/ui/button";
 import { Cabecalho } from "@/components/comum/Cabecalho";
 import { ErroCarga } from "@/components/comum/Estados";
+import { AvatarEmpresa } from "@/components/catalogo/Componentes";
+import { SuperficieMarca } from "@/components/catalogo/SuperficieMarca";
 import { EsqueletoTela } from "@/components/kit/Esqueleto";
+import { TrocarImagem } from "@/components/kit/NoLugar";
 import { CorDaMarca } from "@/components/portal/CorDaMarca";
 import { useMeuParceiro } from "@/components/portal/dados";
 
-// Logo e cores (25/12/2026): saiu de Indicar. É configuração, a pessoa mexe uma vez.
+// Identidade visual da empresa (27/12/2026): o banner e o logo são trocados em cima da própria capa; as cores ficam logo abaixo.
 export default function Marca() {
   const { perfil } = useAuth();
   const pid = perfil?.parceiro_id ?? null;
   const qc = useQueryClient();
   const q = useMeuParceiro();
-  const [enviando, setEnviando] = useState(false);
-  const arquivo = useRef<HTMLInputElement>(null);
   const p = q.data;
-  const logo = urlImagemEmpresa(p?.logo_caminho ?? null);
 
-  async function trocarLogo(f: File | undefined) {
-    if (!f || !pid) return;
-    if (!/^image\/(png|jpeg|webp|svg\+xml)$/.test(f.type)) return toast.error("Use uma imagem PNG, JPG, WebP ou SVG.");
-    if (f.size > 1024 * 1024) return toast.error("O logo precisa ter até 1 MB.");
-    setEnviando(true);
-    const ext = f.name.split(".").pop()?.toLowerCase() || "png";
-    const caminho = `${pid}/logo-${Date.now()}.${ext}`;
-    const up = await supabase.storage.from("logos").upload(caminho, f, { contentType: f.type, upsert: true });
-    if (up.error) { setEnviando(false); return toastErro(up.error); }
-    const { error } = await supabase.rpc("definir_logo_parceiro", { p_parceiro: pid, p_caminho: caminho });
-    setEnviando(false);
-    if (error) return toastErro(error);
-    toast.success("Logo atualizado.");
-    qc.invalidateQueries({ queryKey: ["portal-parceiro"] });
-    qc.invalidateQueries({ queryKey: ["comunidade"] });
+  async function trocar(tipo: "logo" | "banner", f: File) {
+    const caminho = await enviarImagemEmpresa(pid!, f, tipo, tipo === "logo" ? 600 : 1800);
+    const { error } = await supabase.rpc((tipo === "logo" ? "definir_logo_parceiro" : "definir_banner_parceiro") as any, { p_parceiro: pid, p_caminho: caminho });
+    if (error) throw error;
+    toast.success(tipo === "logo" ? "Logo atualizado." : "Banner atualizado.");
+    for (const k of ["portal-parceiro", "comunidade", "cor-marca"]) qc.invalidateQueries({ queryKey: [k] });
   }
 
   return (
-    <div className="mx-auto max-w-2xl lg:mx-0">
-      <Cabecalho titulo="Logo e cores" descricao="O que o seu cliente vê quando abre o seu link?" />
-      {q.isLoading ? <EsqueletoTela blocos={["h-36", "h-64"]} /> : q.error || !p ? <ErroCarga erro={q.error ?? "Empresa não encontrada."} aoTentar={() => q.refetch()} /> : (
-        <div className="space-y-5">
-          <section aria-labelledby="t-logo" className="flex flex-wrap items-center gap-4 rounded-[22px] border border-border bg-card p-5">
-            <div className="flex h-20 w-28 shrink-0 items-center justify-center overflow-hidden rounded-[14px] border border-border bg-puro p-2">
-              {logo ? <img src={logo} alt={`Logo da ${p.nome_fantasia}`} className="max-h-full max-w-full object-contain" /> : <span className="text-xs text-neutral-500">Sem logo</span>}
+    <div className="max-w-3xl">
+      <Cabecalho titulo="Identidade visual da empresa" descricao="Como a sua marca aparece para os clientes e na Comunidade?" />
+      {q.isLoading ? <EsqueletoTela blocos={["h-72", "h-64"]} /> : q.error || !p ? <ErroCarga erro={q.error ?? "Empresa não encontrada."} aoTentar={() => q.refetch()} /> : (
+        <div className="space-y-6">
+          <SuperficieMarca nome={p.nome_fantasia} cores={p} imagem={p.banner_caminho} reserva="/menu/empresa.webp" wise
+            acao={<TrocarImagem rotulo={p.banner_caminho ? "Trocar o banner" : "Enviar um banner"} aoEscolher={(f) => trocar("banner", f)} />}>
+            <div className="p-5 sm:p-8 sm:pt-24">
+              <div className="flex flex-wrap items-center gap-3">
+                <AvatarEmpresa nome={p.nome_fantasia} caminho={p.logo_caminho ?? null} tamanho="lg" className="size-20 rounded-[20px]" />
+                <TrocarImagem rotulo={p.logo_caminho ? "Trocar o logo" : "Enviar o logo"} aoEscolher={(f) => trocar("logo", f)} />
+              </div>
+              <h2 className="mt-4 break-words font-display text-3xl font-bold leading-[1.05] tracking-[-0.028em] sm:text-4xl">{p.nome_fantasia}</h2>
             </div>
-            <div className="min-w-40 flex-1">
-              <h2 id="t-logo" className="text-lg font-semibold">Logo</h2>
-              <p className="mt-0.5 text-sm text-muted-foreground">Imagem de até 1 MB.</p>
-            </div>
-            <input ref={arquivo} type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" className="hidden" aria-label="Arquivo do logo" onChange={(e) => { trocarLogo(e.target.files?.[0]); e.target.value = ""; }} />
-            <Button variant="outline" disabled={enviando} onClick={() => arquivo.current?.click()}>{enviando ? <Loader2 className="animate-spin" aria-hidden /> : <ImagePlus aria-hidden />}{logo ? "Trocar" : "Enviar"}</Button>
-          </section>
-          {perfil?.is_responsavel_parceiro ? <CorDaMarca parceiroId={p.id} nome={p.nome_fantasia} logo={logo ?? null} />
-            : <p className="px-1 text-sm text-muted-foreground">As cores são escolhidas por quem responde pela parceria na sua empresa.</p>}
+          </SuperficieMarca>
+          <p className="text-sm text-muted-foreground">O banner fica melhor na horizontal, com 1600 pixels de largura ou mais. O logo, com fundo transparente.</p>
+          {perfil?.is_responsavel_parceiro ? <CorDaMarca parceiroId={p.id} nome={p.nome_fantasia} logo={urlImagemEmpresa(p.logo_caminho ?? null)} />
+            : <p className="text-sm text-muted-foreground">As cores são escolhidas pela conta administradora da sua empresa.</p>}
         </div>
       )}
     </div>

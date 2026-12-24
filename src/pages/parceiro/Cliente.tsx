@@ -1,21 +1,20 @@
-import { useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
-import { Check, Copy, MessageCircle, ShieldCheck } from "lucide-react";
-import { toast } from "sonner";
+import { ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Cabecalho } from "@/components/comum/Cabecalho";
 import { ErroCarga, Vazio } from "@/components/comum/Estados";
 import { Dinheiro } from "@/components/kit/Dinheiro";
 import { EsqueletoTela } from "@/components/kit/Esqueleto";
+import { LembreteWhatsApp } from "@/components/kit/LembreteWhatsApp";
 import { LinhaDoTempo } from "@/components/kit/LinhaDoTempo";
 import { ContarAndamento } from "@/components/app-parceiro/ContarAndamento";
 import { CartaoContato } from "@/components/app-parceiro/FalarComWise";
-import { linkWhatsApp } from "@/lib/whatsapp";
 import { useCliente, type ClienteDetalhe } from "@/components/app-parceiro/dados";
 import { COMISSAO, linhaDoCliente, mensagemPronta } from "@/components/app-parceiro/jornada";
 import { data } from "@/lib/formato";
 
-// Um cliente (25/12/2026): a linha do tempo, quanto a empresa ganha e o que dá para fazer para ajudar.
+// Um cliente (25/12/2026): o lembrete para mandar, a linha do tempo e quanto a empresa ganha. Quem atualiza o andamento é o time da
+// Wise; o parceiro só conta como está quando a venda é dele (cliente que a Wise apresentou).
 export default function ClienteDoParceiro() {
   const { id } = useParams();
   const q = useCliente(id);
@@ -41,6 +40,7 @@ function Detalhe({ c, contar }: { c: ClienteDetalhe; contar: () => void }) {
   return (
     <>
       <Cabecalho titulo={c.cliente} descricao={recebido ? "Em que pé está a sua venda?" : `Em que pé está a conversa com a ${c.destino}?`} />
+      {mensagem && <LembreteWhatsApp nome={c.cliente} logo={c.logo_caminho} titulo={`Lembre a ${c.cliente} de seguir com a ${c.destino}`} texto={mensagem} className="mb-5" />}
       <div className="space-y-5">
         {!c.visivel ? (
           <section className="rounded-[22px] border border-border bg-card p-5">
@@ -56,7 +56,6 @@ function Detalhe({ c, contar }: { c: ClienteDetalhe; contar: () => void }) {
           </section>
         )}
 
-        {mensagem && <Mensagem texto={mensagem} />}
         <Comissao c={c} />
 
         {c.protecao_ate && (
@@ -64,30 +63,9 @@ function Detalhe({ c, contar }: { c: ClienteDetalhe; contar: () => void }) {
             <ShieldCheck className="mt-0.5 size-4 shrink-0" aria-hidden /> Este cliente está protegido como seu até {data(c.protecao_ate)}. Cada nova conversa renova o prazo.
           </p>
         )}
-        <CartaoContato contato={c.contato} texto={`Oi! Queria falar sobre o cliente ${c.cliente}.`} />
+        <CartaoContato contato={c.contato} texto={`Olá! Queria falar sobre o cliente ${c.cliente}.`} />
       </div>
     </>
-  );
-}
-
-function Mensagem({ texto }: { texto: string }) {
-  const [copiada, setCopiada] = useState(false);
-  async function copiar() {
-    try {
-      await navigator.clipboard.writeText(texto);
-      setCopiada(true);
-      setTimeout(() => setCopiada(false), 2000);
-    } catch { toast.error("Não foi possível copiar agora. Tente de novo."); }
-  }
-  return (
-    <section aria-labelledby="t-mensagem" className="rounded-[22px] border border-border bg-card p-5">
-      <h2 id="t-mensagem" className="text-lg font-semibold">Dê uma força para o cliente</h2>
-      <p className="mt-3 rounded-[16px] rounded-tl-[4px] bg-muted px-4 py-3 text-[0.9375rem] leading-relaxed">{texto}</p>
-      <div className="mt-4 flex gap-2">
-        <Button asChild size="lg" className="flex-1 px-4"><a href={linkWhatsApp(texto)} target="_blank" rel="noreferrer"><MessageCircle aria-hidden /> Mandar no WhatsApp<span className="sr-only"> (abre em outra aba)</span></a></Button>
-        <Button size="icon" variant="outline" onClick={copiar} aria-label={copiada ? "Mensagem copiada" : "Copiar a mensagem"}>{copiada ? <Check aria-hidden /> : <Copy aria-hidden />}</Button>
-      </div>
-    </section>
   );
 }
 

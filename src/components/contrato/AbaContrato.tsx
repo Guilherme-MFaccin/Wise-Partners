@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { fraseGanho } from "@/components/contrato/termos";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { ChevronDown, Download, FileText, Loader2, Mail, Upload } from "lucide-react";
@@ -56,7 +57,7 @@ export function AbaContrato({ parceiroId }: { parceiroId: string }) {
         supabase.from("documentos").select("*").eq("parceiro_id", parceiroId).eq("tipo", "contrato_assinado").order("created_at", { ascending: false }),
         supabase.from("parceiro_categorias").select("principal, categoria:categorias(nome)").eq("parceiro_id", parceiroId),
         supabase.from("parceiro_contatos").select("papeis, principal, contato:contatos(id, nome, email)").eq("parceiro_id", parceiroId),
-        supabase.from("termos_aceites" as any).select("id, nome, email, versao, aceito_em, ip").eq("parceiro_id", parceiroId).order("versao", { ascending: false }),
+        supabase.from("termos_aceites" as any).select("id, nome, email, versao, aceito_em, ip, dados").eq("parceiro_id", parceiroId).order("versao", { ascending: false }),
       ]);
       if (p.error) throw p.error;
       let instrumento: any = null;
@@ -412,13 +413,14 @@ function TermosAceitos({ parceiro, aceites, contatos, podeEditar }: { parceiro: 
         <p className="text-sm">
           Aceitos por <strong>{a.nome}</strong> ({a.email}) em {dataHora(a.aceito_em)}, versão {a.versao}{a.ip ? `, do IP ${a.ip}` : ""}.
           {aceites.length > 1 && <span className="text-muted-foreground"> Versões anteriores aceitas: {aceites.slice(1).map((x) => x.versao).join(", ")}.</span>}
+          {a.dados?.ganho?.length > 0 && <span className="mt-1.5 block">Quando a Wise indica, ela ganha <strong>{a.dados.ganho.map(fraseGanho).join("; ")}</strong>.</span>}
         </p>
       ) : parceiro.data_assinatura ? (
         <p className="text-sm text-muted-foreground">A parceria começou em {fmtData(parceiro.data_assinatura)} com contrato assinado fora do portal. Os termos não são pedidos.</p>
       ) : (
         <p className="text-sm text-muted-foreground">
           Ainda não aceitou. No primeiro acesso ao portal, a empresa lê os termos e toca em Aceito os termos de serviço; nesse momento a
-          parceria e o onboarding começam. O nível Select e o link de afiliado vêm depois, com o curso e a prova. Não pede CNPJ.
+          parceria e o onboarding começam. O nível Select e o link de afiliado vêm depois, com a prova.
         </p>
       )}
       {podeEditar && !perdida && (

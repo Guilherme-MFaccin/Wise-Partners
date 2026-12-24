@@ -59,6 +59,7 @@ const PClientes = lazy(() => import("@/pages/parceiro/Clientes"));
 const PCliente = lazy(() => import("@/pages/parceiro/Cliente"));
 const PParceria = lazy(() => import("@/pages/parceiro/Parceria"));
 const PMarca = lazy(() => import("@/pages/parceiro/Marca"));
+const PContas = lazy(() => import("@/pages/parceiro/Contas"));
 const Vitrine = lazy(() => import("@/pages/app/Vitrine"));
 const PFicha = lazy(() => import("@/pages/parceiro/Ficha"));
 const PCurso = lazy(() => import("@/pages/parceiro/Curso"));
@@ -238,6 +239,7 @@ export default function App() {
                   <Route path="clientes/:id" element={<PCliente />} />
                   <Route path="parceria" element={<PParceria />} />
                   <Route path="marca" element={<PMarca />} />
+                  <Route path="contas" element={<PContas />} />
                   <Route path="rfp" element={<PRfp />} />
                   <Route path="diagnostico" element={<HDiagnostico />} />
                   <Route path="plano" element={<HPlano />} />
