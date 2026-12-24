@@ -13,7 +13,10 @@ import { LinhaDoTempo } from "@/components/kit/LinhaDoTempo";
 import { GrupoLinhas, Linha } from "@/components/kit/Lista";
 import { LembreteWhatsApp } from "@/components/kit/LembreteWhatsApp";
 import { TextoNoLugar, TrocarImagem } from "@/components/kit/NoLugar";
-import { Faixa, QuadroMenu } from "@/components/kit/Quadro";
+import { Banner, QuadroMenu } from "@/components/kit/Quadro";
+import { Kanban, CartaoKanban } from "@/components/kit/Kanban";
+import { Midia } from "@/components/kit/Midia";
+import { LinhaDeEtapas } from "@/components/kit/LinhaDeEtapas";
 import { SuperficieMarca } from "@/components/catalogo/SuperficieMarca";
 
 // Vitrine do kit: cada componente de src/components/kit com um exemplo. Procure aqui antes de criar outro.
@@ -35,7 +38,12 @@ export default function Vitrine() {
       <Exemplo nome="Escolha"><Escolha rotulo="Exemplo" valor={v} aoMudar={setV} opcoes={[{ valor: "a", titulo: "Primeira opção", detalhe: "Com detalhe" }, { valor: "b", titulo: "Segunda opção" }]} /></Exemplo>
       <Exemplo nome="Dobras e Dobra"><Dobras><Dobra titulo="Uma pergunta">A resposta só aparece para quem abre.</Dobra><Dobra titulo="Outra pergunta">Outra resposta.</Dobra></Dobras></Exemplo>
       <Exemplo nome="Folha"><Dialog><DialogTrigger asChild><Button variant="outline">Abrir a folha</Button></DialogTrigger><Folha><DialogTitle>Folha</DialogTitle><DialogDescription>No celular sobe de baixo; no computador abre no centro.</DialogDescription></Folha></Dialog></Exemplo>
-      <Exemplo nome="QuadroMenu e Faixa"><div className="space-y-3"><QuadroMenu to="#" rotulo="Item do menu" icone={Send} imagem="indicar" ativo /><Faixa imagem="indicar">Uma coisa para a pessoa não esquecer</Faixa></div></Exemplo>
+      <Exemplo nome="QuadroMenu"><div className="space-y-3"><QuadroMenu to="#" rotulo="Item do menu" icone={Send} imagem="indicar" ativo /><QuadroMenu to="#" rotulo="Item passageiro" icone={FileText} imagem="curso" passageira /></div></Exemplo>
+      <Exemplo nome="Banner"><Banner foto="/landing/evento.webp" titulo="Uma mensagem só, em destaque" texto="Uma frase que completa." acao={{ rotulo: "Uma ação", to: "#" }} /></Exemplo>
+      <Exemplo nome="Kanban e CartaoKanban"><Kanban rotulo="Exemplo" colunas={[{ id: "a", titulo: "Primeira", itens: ["Empresa"] }, { id: "b", titulo: "Segunda", itens: [] }]} chave={(x) => x}
+        cartao={(x) => <CartaoKanban to="#" nome={x} logo={null} frase="Uma frase curta" />} /></Exemplo>
+      <Exemplo nome="Midia (e EditarMidia na edição)"><div className="grid grid-cols-2 gap-4"><Midia titulo="Vídeo do YouTube" video="https://youtu.be/8YAQWHJV1cE" className="aspect-[16/10] rounded-[18px]" /><Midia titulo="Reel" video="https://www.instagram.com/reel/ABCDE12345/" className="aspect-[16/10] rounded-[18px]" /></div></Exemplo>
+      <Exemplo nome="LinhaDeEtapas"><LinhaDeEtapas rotulo="Exemplo" passos={[{ chave: "1", titulo: "Convite", quando: "2 dez", estado: "feito" }, { chave: "2", titulo: "Conversa", estado: "atual" }, { chave: "3", titulo: "Proposta", estado: "depois" }]} /></Exemplo>
       <Exemplo nome="SuperficieMarca"><SuperficieMarca nome="Empresa" cores={{ cor_principal: "#2563EB" }} className="p-6"><p className="font-display text-3xl font-bold">Com a cor da empresa</p></SuperficieMarca></Exemplo>
       <Exemplo nome="TextoNoLugar e TrocarImagem"><div className="space-y-4"><TextoNoLugar editar valor={texto} aoSalvar={setTexto} max={80} rotulo="Texto de exemplo" /><TrocarImagem rotulo="Trocar a imagem" aoEscolher={async () => undefined} /></div></Exemplo>
       <Exemplo nome="LembreteWhatsApp"><LembreteWhatsApp nome="Cliente" titulo="Lembre o cliente de seguir com a Wise" texto="Olá, como está a avaliação da proposta?" /></Exemplo>

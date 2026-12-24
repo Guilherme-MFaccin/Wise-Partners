@@ -1,46 +1,59 @@
-import { Check, Mail } from "lucide-react";
+import { Mail } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { Cabecalho } from "@/components/comum/Cabecalho";
-import { Carregando, ErroCarga, Vazio } from "@/components/comum/Estados";
+import { ErroCarga, Vazio } from "@/components/comum/Estados";
 import { Pilula } from "@/components/comum/Selos";
 import { AvatarEmpresa } from "@/components/catalogo/Componentes";
 import { CLASSE_CARD } from "@/components/painel/Blocos";
 import {
-  AJUDA_ETAPA_RFP, ETAPAS_RFP_ABERTAS, NOME_ETAPA_RFP, NOME_SITUACAO, TOM_SITUACAO, useRfpPortal,
-  type EtapaRfp, type PedidoDoCliente, type PedidoDoFornecedor, type Requisito,
+  AJUDA_ETAPA_RFP, ETAPAS_RFP_ABERTAS, NOME_ETAPA_RFP, TOM_SITUACAO, useRfpPortal, type EtapaRfp, type PedidoDoCliente, type Requisito,
 } from "@/components/rfp/funil";
 import { TrilhaMarcos } from "@/components/rfp/Trilha";
-import { rotuloSituacao, situacaoAtual } from "@/components/rfp/trilha";
+import { COLUNAS_FORNECEDOR, agoraDoFornecedor, colunaFornecedor, rotuloSituacao, situacaoAtual } from "@/components/rfp/trilha";
+import { Dobra, Dobras } from "@/components/kit/Dobra";
+import { EsqueletoTela } from "@/components/kit/Esqueleto";
+import { CartaoKanban, Kanban } from "@/components/kit/Kanban";
+import { Linha } from "@/components/kit/Lista";
 import { data as dataCurta, dataHora } from "@/lib/formato";
 import { cn } from "@/lib/utils";
 
-// RFP na área da empresa (09/12/2026). O cliente acompanha o próprio pedido: etapa, requisitos, todos os fornecedores e o
-// histórico que a Wise abriu para ele. O fornecedor vê só a própria participação: nunca os outros nem quantos são.
+// RFP na área da empresa. Quem fornece vê um quadro com os pedidos em que foi chamado (27/12/2026) e abre cada um na própria página:
+// só a participação dela, nunca os outros fornecedores nem quantos são. O cliente acompanha o próprio pedido inteiro.
 export default function RfpPortal() {
   const { perfil } = useAuth();
   const consulta = useRfpPortal();
   if (!perfil?.parceiro_id) return <div><Cabecalho titulo="RFP" /><Vazio titulo="Sem permissão">Esta tela é das empresas cadastradas no portal.</Vazio></div>;
-  if (consulta.isLoading) return <Carregando texto="Carregando os pedidos de RFP" />;
-  if (consulta.error) return <ErroCarga erro={consulta.error} aoTentar={() => consulta.refetch()} />;
   const { como_cliente, como_fornecedor } = consulta.data ?? { como_cliente: [], como_fornecedor: [] };
   const cliente = como_cliente.length > 0;
+  const encerrados = como_fornecedor.filter((p) => colunaFornecedor(p.minha, p.etapa) === "encerrado");
 
   return (
     <div>
       <Cabecalho titulo="RFP"
-        descricao={cliente
-          ? "Em que etapa está a escolha do seu sistema, quem são os fornecedores e qual o próximo passo?"
-          : "Em que RFPs a sua empresa foi convidada e como está a sua participação em cada um?"} />
-      {!cliente && !como_fornecedor.length ? (
-        <Vazio titulo="Nenhum RFP por enquanto">Quando a Wise abrir um RFP para a sua empresa ou convidar a sua empresa como fornecedora, ele aparece aqui.</Vazio>
+        descricao={cliente ? "Em que etapa está a escolha do seu sistema e qual é o próximo passo?" : "Em que pé está cada empresa que pediu proposta para você?"} />
+      {consulta.isLoading ? <EsqueletoTela blocos={["h-96"]} rotulo="Carregando os pedidos de RFP" />
+        : consulta.error ? <ErroCarga erro={consulta.error} aoTentar={() => consulta.refetch()} />
+        : !cliente && !como_fornecedor.length ? (
+        <Vazio titulo="Nenhum pedido por enquanto">Quando uma empresa atendida pela Wise procurar uma solução como a sua, o pedido aparece aqui.</Vazio>
       ) : (
         <div className="space-y-8">
           {como_cliente.map((p) => <PedidoCliente key={p.id} p={p} />)}
           {como_fornecedor.length > 0 && (
-            <section aria-labelledby="rfp-fornecedor" className="space-y-4">
-              {cliente && <h2 id="rfp-fornecedor" className="text-lg font-semibold">Como fornecedora</h2>}
-              {!cliente && <h2 id="rfp-fornecedor" className="sr-only">Como fornecedora</h2>}
-              {como_fornecedor.map((p) => <PedidoFornecedor key={`${p.id}-${p.participante_id}`} p={p} />)}
+            <section aria-label="Pedidos em que a sua empresa é fornecedora" className="space-y-6">
+              {cliente && <h2 className="text-lg font-semibold">Como fornecedora</h2>}
+              <Kanban rotulo="Pedidos por etapa" chave={(p) => p.participante_id} vazio="Nenhum pedido aqui"
+                colunas={COLUNAS_FORNECEDOR.map((c) => ({ ...c, itens: como_fornecedor.filter((p) => colunaFornecedor(p.minha, p.etapa) === c.id) }))}
+                cartao={(p) => (
+                  <CartaoKanban to={`/parceiro/rfp/${p.id}`} nome={p.cliente} logo={p.cliente_logo} titulo={p.minha.solucao ?? p.titulo} frase={agoraDoFornecedor(p.minha, p.etapa, p.cliente).frase}
+                    aviso={colunaFornecedor(p.minha, p.etapa) === "convite" ? "Novo" : undefined} rodape={p.minha.proposta_valor ?? undefined} />
+                )} />
+              {encerrados.length > 0 && (
+                <Dobras className="max-w-2xl"><Dobra titulo={encerrados.length === 1 ? "1 pedido encerrado" : `${encerrados.length} pedidos encerrados`}>
+                  <ul className="-mx-4 -mb-4 divide-y divide-border border-t border-border">{encerrados.map((p) => (
+                    <Linha key={p.participante_id} to={`/parceiro/rfp/${p.id}`} frente={<AvatarEmpresa nome={p.cliente} caminho={p.cliente_logo} className="rounded-[12px]" />} titulo={p.cliente} detalhe={agoraDoFornecedor(p.minha, p.etapa, p.cliente).frase} />
+                  ))}</ul>
+                </Dobra></Dobras>
+              )}
             </section>
           )}
         </div>
@@ -152,40 +165,6 @@ function PedidoCliente({ p }: { p: PedidoDoCliente }) {
           </ol>
         </section>
       )}
-      <Consultor c={p.consultor} />
-    </article>
-  );
-}
-
-function PedidoFornecedor({ p }: { p: PedidoDoFornecedor }) {
-  const m = p.minha;
-  const sit = situacaoAtual(m);
-  return (
-    <article className={cn(CLASSE_CARD, "space-y-5 p-4 sm:p-6")} aria-labelledby={`rfpf-${p.participante_id}`}>
-      <header className="flex items-start gap-3">
-        <AvatarEmpresa nome={p.cliente} caminho={p.cliente_logo} tamanho="md" />
-        <div className="min-w-0">
-          <h2 id={`rfpf-${p.participante_id}`} className="text-xl font-semibold leading-tight">{p.titulo}</h2>
-          <p className="text-sm text-muted-foreground">Cliente: {p.cliente}</p>
-        </div>
-      </header>
-      <p className="whitespace-pre-line text-sm">{p.necessidade}</p>
-      <Etapas etapa={p.etapa} />
-      <Requisitos lista={p.requisitos} />
-      <section className="rounded-[12px] border bg-muted/30 p-4" aria-labelledby={`minha-${p.participante_id}`}>
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <h3 id={`minha-${p.participante_id}`} className="text-sm font-semibold">A sua participação: {m.nome}</h3>
-          <Pilula tom={TOM_SITUACAO[sit]} className="gap-1">{sit === "escolhido" && <Check className="size-3" aria-hidden />}{rotuloSituacao(m)}</Pilula>
-        </div>
-        <TrilhaMarcos p={m} nome={m.nome} className="mt-4" />
-        <dl className="mt-3 grid gap-3 text-sm sm:grid-cols-2">
-          <div><dt className="text-muted-foreground">Proposta</dt><dd className="font-medium">{m.proposta_valor ?? "Ainda não registrada"}</dd></div>
-          <div><dt className="text-muted-foreground">Demonstração</dt><dd className="font-medium">{m.demonstracao_em ? dataHora(m.demonstracao_em) : "A combinar com a Wise"}</dd></div>
-          {p.prazo_decisao && <div><dt className="text-muted-foreground">Decisão do cliente até</dt><dd className="font-medium">{dataCurta(p.prazo_decisao)}</dd></div>}
-        </dl>
-        {m.proposta_resumo && <p className="mt-3 whitespace-pre-line text-sm">{m.proposta_resumo}</p>}
-        <p className="mt-3 text-xs text-muted-foreground">Para mandar ou mudar a proposta, fale com quem acompanha o RFP pela Wise.</p>
-      </section>
       <Consultor c={p.consultor} />
     </article>
   );

@@ -37,6 +37,8 @@ export const NIVEIS_COMUNIDADE: { id: string; rotulo: string }[] = [
   { id: "elite", rotulo: "Parceiro Elite" }, { id: "premium", rotulo: "Parceiro Premium" }, { id: "select", rotulo: "Parceiro Select" },
 ];
 
+const semAcento = (t: string) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+
 function EsqueletoCatalogo() {
   return (
     <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3" aria-busy="true" aria-label="Carregando o catálogo">
@@ -141,7 +143,7 @@ function CartaoParceiro({ p, base, mapa }: { p: ParceiroComunidade; base: string
             {p.clientes_ativos ? <div className="flex gap-2"><dt className="font-semibold uppercase tracking-[0.06em] text-muted-foreground">Clientes</dt><dd>{p.clientes_ativos.toLocaleString("pt-BR")} ativos</dd></div> : null}
             {(p.cidade || p.uf) && <div className="flex gap-2"><dt className="font-semibold uppercase tracking-[0.06em] text-muted-foreground">Base</dt><dd>{[p.cidade, p.uf].filter(Boolean).join(", ")}</dd></div>}
           </dl>
-          <span className="mt-4 hidden items-center gap-1 self-end text-sm font-semibold text-menta-400 md:inline-flex">Ver parceiro<ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none" aria-hidden /></span>
+          <span className="mt-4 hidden items-center gap-1 self-end text-sm font-semibold text-menta-400 md:inline-flex">{p.propria ? "Ver como as outras empresas veem" : "Ver parceiro"}<ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none" aria-hidden /></span>
         </div>
       </Link>
     </li>
@@ -249,7 +251,7 @@ export default function Catalogo({ interno = false, acoes }: { interno?: boolean
   }, { replace: true });
 
   const parceiros = useMemo(() => lista.data ?? [], [lista.data]);
-  const termo = busca.trim().toLowerCase();
+  const termo = semAcento(busca.trim());
   const categoriasDor = DORES.find((d) => d.id === dor)?.categorias ?? null;
   const combina = (p: ParceiroComunidade, ignorar?: Faceta) =>
     (ignorar === "categoria" || ((!area || p.categorias.some((c) => infoCategoria(mapa, c).area === area))
@@ -258,8 +260,9 @@ export default function Catalogo({ interno = false, acoes }: { interno?: boolean
     && (ignorar === "tipo" || !tipo || p.tipo === tipo)
     && (ignorar === "nivel" || !nivel || p.nivel === nivel)
     && (ignorar === "selo" || !selo || (selo === "condicoes" ? p.ofertas > 0 : p.cliente_grupo))
-    && (!termo || `${p.nome} ${p.chamada ?? ""} ${p.o_que_faz ?? ""} ${p.para_quem ?? ""} ${p.categorias.join(" ")} ${p.categorias.map((c) => infoCategoria(mapa, c).curto).join(" ")}`.toLowerCase().includes(termo));
-  const visiveis = parceiros.filter((p) => combina(p));
+    && (!termo || semAcento(`${p.nome} ${p.chamada ?? ""} ${p.o_que_faz ?? ""} ${p.para_quem ?? ""} ${p.categorias.join(" ")} ${p.categorias.map((c) => infoCategoria(mapa, c).curto).join(" ")} ${p.busca ?? ""}`).includes(termo));
+  // A própria empresa vem primeiro: é por aqui que ela se vê como as outras a veem
+  const visiveis = parceiros.filter((p) => combina(p)).sort((a, b) => Number(b.propria) - Number(a.propria));
   const contar = (ignorar: Faceta) => parceiros.filter((p) => combina(p, ignorar));
   // Filtros ligados, em linguagem simples, cada um com o seu botão de tirar
   const ativos: { k: string; rotulo: string }[] = [
@@ -271,7 +274,6 @@ export default function Catalogo({ interno = false, acoes }: { interno?: boolean
     categoria && { k: "categoria", rotulo: infoCategoria(mapa, categoria).curto },
     selo && { k: "selo", rotulo: selo === "condicoes" ? "Ofertas especiais" : "Cliente do Grupo Tríade" },
   ].filter(Boolean) as { k: string; rotulo: string }[];
-  const podeOfertar = !!acesso.data?.ofertar;
 
   const cab = <Cabecalho titulo="Comunidade" descricao={interno ? "Que empresas da comunidade você pode apresentar a um cliente, e o que cada uma faz?" : PERGUNTA} acoes={acoes} />;
   if (!interno && acesso.isLoading) return <div>{cab}<EsqueletoCatalogo /></div>;
@@ -329,7 +331,6 @@ export default function Catalogo({ interno = false, acoes }: { interno?: boolean
                 {filtros}
               </SheetContent>
             </Sheet>
-            {!interno && podeOfertar && !acesso.data?.parceiroPrograma && <Button asChild size="sm" variant="outline" className="lg:ml-auto"><Link to="/parceiro/ficha">Minha página</Link></Button>}
           </div>
 
           {lista.isLoading && <EsqueletoCatalogo />}

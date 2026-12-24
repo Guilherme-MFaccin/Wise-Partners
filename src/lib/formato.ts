@@ -8,6 +8,9 @@ export function moeda(v: number | string | null | undefined) {
   return brl.format(Number(v));
 }
 
+/** Valor em texto corrido: R$ 3.000, e os centavos só quando existem */
+export const moedaInteira = (v: number) => (v % 1 ? brl.format(v) : v.toLocaleString("pt-BR", { style: "currency", currency: "BRL", maximumFractionDigits: 0 }));
+
 /** Número em português, com até duas casas: 12,5. */
 export const numeroBr = (v: number) => v.toLocaleString("pt-BR", { maximumFractionDigits: 2 });
 

@@ -46,9 +46,10 @@ export type Cliente = {
   estimativa: boolean;
   aguarda_wise: boolean;
   precisa: boolean;
+  logo_caminho?: string | null;
 };
 
-export type ClienteDetalhe = Cliente & { contato: Contato; tabela: TabelaComissao; valor_base: number | null; necessidade: string | null; logo_caminho?: string | null };
+export type ClienteDetalhe = Cliente & { contato: Contato; tabela: TabelaComissao; valor_base: number | null; necessidade: string | null };
 
 export type Resumo = {
   liberado: number; falta_nota: number; aguardando: number; a_receber: number; recebido: number; abertos: number; estimativa_min: number | null; recebe_comissao: boolean;

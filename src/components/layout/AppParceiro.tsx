@@ -11,13 +11,14 @@ import { GrupoLinhas, Linha } from "@/components/kit/Lista";
 import { QuadroMenu } from "@/components/kit/Quadro";
 import { Dialog, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { useMomento } from "@/components/app-parceiro/momento";
-import { useTemRfp } from "@/components/rfp/funil";
+import { useRfpPortal } from "@/components/rfp/funil";
+import { colunaFornecedor } from "@/components/rfp/trilha";
 import { useAuth } from "@/hooks/useAuth";
 import { useRolou } from "@/hooks/useRolou";
 import { SECOES_PARCEIRO, localizar, type SecaoApp } from "@/lib/navegacao";
 import { cn } from "@/lib/utils";
 
-// Área do parceiro do programa. O menu traz só o que serve agora (26/12/2026, useMomento), em quadros verdes com uma foto do assunto
+// Área do parceiro do programa. O menu traz só o que serve agora (26/12/2026, useMomento), em quadros claros e translúcidos com uma foto do assunto
 // (27/12/2026). No computador fica na lateral e recolhe para uma coluna de ícones; no celular, a barra de baixo tem o que é do dia a
 // dia e o botão Menu puxa a folha com todos os quadros. As telas de dentro têm o botão Voltar.
 const CHAVE_MENU = "wp-menu-parceiro";
@@ -28,15 +29,17 @@ const NENHUMA: SecaoApp[] = [];
 
 // O que espera uma resposta do parceiro, em cima da primeira tela. Sem nada esperando, não aparece nada.
 function Pendencias({ momento }: { momento: ReturnType<typeof useMomento> }) {
-  const { data: rfp } = useTemRfp();
+  // Só o convite que ainda não teve conversa pede alguma coisa; o resto está no quadro da aba RFP
+  const convites = useRfpPortal().data?.como_fornecedor.filter((p) => colunaFornecedor(p.minha, p.etapa) === "convite") ?? [];
   const esperam = momento.clientesQ.data?.clientes.filter((c) => c.precisa) ?? [];
   const termos = !!momento.termosQ.data?.nova_versao;
-  if (!esperam.length && !termos && !rfp) return null;
+  if (!esperam.length && !termos && !convites.length) return null;
   return (
     <GrupoLinhas className="relative z-[1] mb-6">
       {esperam.length > 0 && <Linha icone={MessageCircleQuestion} titulo={esperam.length === 1 ? `${esperam[0].cliente} espera uma resposta sua` : `${esperam.length} clientes esperam uma resposta sua`}
         to={esperam.length === 1 ? `/parceiro/clientes/${esperam[0].id}` : "/parceiro/clientes"} />}
-      {rfp && <Linha icone={ClipboardList} titulo="A sua empresa está num RFP" detalhe="Veja o que o cliente precisa" to="/parceiro/rfp" />}
+      {convites.length > 0 && <Linha icone={ClipboardList} titulo={convites.length === 1 ? `Convite novo de RFP: ${convites[0].cliente}` : `${convites.length} convites novos de RFP`} detalhe="Veja o que o cliente precisa"
+        to={convites.length === 1 ? `/parceiro/rfp/${convites[0].id}` : "/parceiro/rfp"} />}
       {termos && <Linha icone={FileText} titulo="Os termos têm uma versão nova" detalhe="Leia e aceite quando puder" to="/parceiro/contrato" />}
     </GrupoLinhas>
   );
@@ -44,13 +47,13 @@ function Pendencias({ momento }: { momento: ReturnType<typeof useMomento> }) {
 
 const classeBarra = (ativa: boolean) => cn("pressionavel flex min-h-14 w-full flex-col items-center justify-end gap-1 rounded-[14px] pb-1.5 pt-1 text-[0.6875rem] font-medium leading-none baixa:min-h-11 baixa:flex-row baixa:justify-center baixa:gap-1.5 baixa:py-0 baixa:text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
   ativa ? "text-foreground" : "text-muted-foreground");
-function MioloBarra({ icone: Icone, rotulo, ativa }: { icone: LucideIcon; rotulo: string; ativa: boolean }) {
+function MioloBarra({ icone: Icone, rotulo, ativa, passageira }: { icone: LucideIcon; rotulo: string; ativa: boolean; passageira?: boolean }) {
   return (
     <>
-      <span className={cn("grid h-8 w-12 place-items-center rounded-full baixa:h-7 baixa:w-7 baixa:max-[479px]:hidden", ativa && "bg-foreground/10")}>
+      <span className={cn("grid h-8 w-12 place-items-center rounded-full baixa:h-7 baixa:w-7 baixa:max-[479px]:hidden", ativa && "bg-foreground/10", passageira && "text-warning ring-1 ring-inset ring-warning/60")}>
         <Icone className="size-5" strokeWidth={ativa ? 2.4 : 2} aria-hidden />
       </span>
-      {rotulo}
+      {rotulo}{passageira && <span className="sr-only">, comece por aqui</span>}
     </>
   );
 }
@@ -73,7 +76,9 @@ export function AppParceiro() {
   const secao = atual ? secoes[atual.secao] : undefined;
   // Tela de dentro (Regras, Termos, Comunidade...): volta para a tela do menu. As que ficam um nível abaixo já têm o próprio Voltar
   const dentro = !!secao && secao.abas[0].to !== pathname
-    && (secao.abas.some((a) => a.to === pathname) || pathname.startsWith("/parceiro/clientes/"));
+    && (secao.abas.some((a) => a.to === pathname) || /^\/parceiro\/(clientes|rfp)\//.test(pathname));
+  // Os quadros usam a tela inteira; o resto fica na largura de leitura
+  const largura = /^\/parceiro\/(clientes|rfp)\/?$/.test(pathname) ? "max-w-[92rem]" : "max-w-5xl";
   const volta = dentro ? secao!.abas[0] : null;
   const sairDaConta = async () => { await sair(); navigate("/login"); };
   const naBarra = secoes.slice(0, NA_BARRA);
@@ -94,7 +99,7 @@ export function AppParceiro() {
         </div>
         <nav id="menu-lateral" aria-label="Principal" className="-m-1 min-h-0 flex-1 overflow-y-auto p-1">
           <ul className="space-y-2">
-            {secoes.map((s) => <li key={s.id}><QuadroMenu to={s.abas[0].to} rotulo={s.rotulo} icone={s.icone} imagem={s.id} ativo={s.id === secao?.id} compacto={recolhido} /></li>)}
+            {secoes.map((s) => <li key={s.id}><QuadroMenu to={s.abas[0].to} rotulo={s.rotulo} icone={s.icone} imagem={s.id} ativo={s.id === secao?.id} compacto={recolhido} passageira={s.passageira} /></li>)}
           </ul>
         </nav>
         <div className="borda-material mt-3 border-t pt-3">
@@ -118,7 +123,7 @@ export function AppParceiro() {
 
       <div className="min-w-0">
         <header className={cn("sticky top-0 z-30 border-b pb-2 pt-[calc(0.5rem+env(safe-area-inset-top,0px))] transition-colors duration-200 baixa:static baixa:pb-0 baixa:pt-[env(safe-area-inset-top,0px)] print:hidden", rolou ? "material-barra borda-material" : "border-transparent")}>
-          <div className="lados-seguros mx-auto flex w-full max-w-5xl items-center justify-between gap-2">
+          <div className={cn("lados-seguros mx-auto flex w-full items-center justify-between gap-2", largura)}>
           {volta ? (
             <Link to={volta.to} className={classeVoltar}>
               <ChevronLeft className="size-5" aria-hidden /> {volta.rotulo}
@@ -128,7 +133,7 @@ export function AppParceiro() {
           </div>
         </header>
         <AvisoSenhaProvisoria />
-        <main id="conteudo" ref={conteudo} tabIndex={-1} className="lados-seguros mx-auto w-full max-w-5xl pb-[calc(var(--barra-app)+2rem)] pt-3 outline-none lg:pb-12 print:pb-0">
+        <main id="conteudo" ref={conteudo} tabIndex={-1} className={cn("lados-seguros mx-auto w-full pb-[calc(var(--barra-app)+2rem)] pt-3 outline-none lg:pb-12 print:pb-0", largura)}>
           {/* Aulas, Método e Ferramentas são três visões do mesmo lugar: as únicas abas que ficaram */}
           <div className="print:hidden"><BarraAbas secoes={FORMACAO} /></div>
           {pathname === momento.inicio && !search && !momento.carregando && <Pendencias momento={momento} />}
@@ -140,7 +145,7 @@ export function AppParceiro() {
         <ul className="mx-auto flex h-[4.25rem] max-w-lg items-center px-1 baixa:h-11 baixa:max-w-3xl">
           {naBarra.map((s) => {
             const ativa = s.id === secao?.id;
-            return <li key={s.id} className="min-w-0 flex-1"><Link to={s.abas[0].to} aria-current={ativa ? "page" : undefined} className={classeBarra(ativa)}><MioloBarra icone={s.icone} rotulo={s.rotulo} ativa={ativa} /></Link></li>;
+            return <li key={s.id} className="min-w-0 flex-1"><Link to={s.abas[0].to} aria-current={ativa ? "page" : undefined} className={classeBarra(ativa)}><MioloBarra icone={s.icone} rotulo={s.rotulo} ativa={ativa} passageira={s.passageira} /></Link></li>;
           })}
           {secoes.length > 0 && (
             <li className="min-w-0 flex-1">
@@ -155,7 +160,7 @@ export function AppParceiro() {
           <DialogTitle>Menu</DialogTitle>
           <DialogDescription className="sr-only">Todas as partes do portal</DialogDescription>
           <ul className="grid grid-cols-2 gap-2.5">
-            {secoes.map((s) => <li key={s.id}><QuadroMenu to={s.abas[0].to} rotulo={s.rotulo} icone={s.icone} imagem={s.id} ativo={s.id === secao?.id} aoTocar={() => setAberto(false)} className="min-h-[4.75rem] px-3.5" /></li>)}
+            {secoes.map((s) => <li key={s.id}><QuadroMenu to={s.abas[0].to} rotulo={s.rotulo} icone={s.icone} imagem={s.id} ativo={s.id === secao?.id} passageira={s.passageira} aoTocar={() => setAberto(false)} className="min-h-[4.75rem] px-3.5" /></li>)}
           </ul>
           <div className="grid grid-cols-2 gap-2.5">
             <Link to="/parceiro/conta" onClick={() => setAberto(false)} className="pressionavel flex min-h-12 items-center gap-2.5 rounded-[14px] border border-border px-3.5 text-[0.9375rem] font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"><UserCircle className="size-5 shrink-0 text-muted-foreground" aria-hidden /> Minha conta</Link>

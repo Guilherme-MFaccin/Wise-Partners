@@ -10,23 +10,24 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { PaginaEmpresa, type Edicao } from "@/components/catalogo/PaginaEmpresa";
+import { Etiquetas } from "@/components/catalogo/Etiquetas";
+import { NOVO, ordemDasPartes, PaginaEmpresa, type Edicao } from "@/components/catalogo/PaginaEmpresa";
 import { SuperficieMarca } from "@/components/catalogo/SuperficieMarca";
 import {
-  useApagarOferta, useMinhaPagina, useOfertas, useSalvarOferta, useSalvarPagina, type ConteudoPagina, type Oferta, type PerfilComunidade,
+  useApagarOferta, useMinhaPagina, useOfertas, useSalvarOferta, useSalvarPagina, type ConteudoPagina, type ListasPagina, type Oferta, type Parte, type PerfilComunidade,
 } from "@/components/catalogo/dados";
-import { enviarImagemEmpresa } from "@/lib/enviarImagem";
+import { enviarArquivoEmpresa, enviarImagemEmpresa } from "@/lib/enviarImagem";
 import { semTravessao } from "@/lib/formato";
 
 // Página na Comunidade (27/12/2026): a empresa edita em cima da própria página. Cada texto salva quando a pessoa sai dele e as imagens
-// salvam ao escolher. A ordem das partes é fixa; as opcionais têm uma chave de mostrar.
+// salvam ao escolher. O desenho é o mesmo para todas; a empresa escolhe as partes, a ordem, os títulos e o que entra em cada uma.
 
-const OBRIGATORIAS: [string, (p: PerfilComunidade) => boolean][] = [
+const PEDIDAS: [string, (p: PerfilComunidade) => boolean][] = [
   ["chamada", (p) => !!p.chamada], ["o que a empresa faz", (p) => !!p.o_que_faz], ["para quem é", (p) => !!p.para_quem],
   ["soluções", (p) => p.solucoes.some((s) => s.titulo)], ["benefícios", (p) => p.beneficios.some((b) => b.titulo)],
 ];
 
-const LISTAS = ["solucoes", "beneficios", "passos", "planos", "casos", "depoimentos", "fotos", "perguntas"] as const;
+const LISTAS = Object.keys(NOVO) as (keyof ListasPagina)[];
 
 export default function MinhaPagina() {
   const { perfil } = useAuth();
@@ -49,12 +50,25 @@ function Editor({ pid, inicial }: { pid: string; inicial: PerfilComunidade }) {
   const ofertasQ = useOfertas({ parceiroId: pid });
   const ofertas = ofertasQ.data ?? [];
   const noAr = ofertas.filter((o) => o.estado === "publicada");
-  const falta = OBRIGATORIAS.filter(([, ok]) => !ok(p)).map(([n]) => n);
+  const falta = PEDIDAS.filter(([, ok]) => !ok(p)).map(([n]) => n);
 
   function mudar(parte: Partial<ConteudoPagina>) {
     const antes = p;
-    setP((x) => ({ ...x, ...parte, secoes: { ...x.secoes, ...parte.secoes } }));
+    setP((x) => ({ ...x, ...parte, secoes: { ...x.secoes, ...parte.secoes }, titulos: { ...x.titulos, ...parte.titulos } }));
     salvar.mutate(parte, { onError: () => setP(antes) });
+  }
+  // A lista em que se escreve cada parte
+  const listaDe = (k: Parte) => (k === "numeros" ? "indicadores" : k in NOVO ? (k as keyof ListasPagina) : null);
+  // Troca com a parte vizinha que está aparecendo, pulando as escondidas
+  function mover(k: Parte, para: -1 | 1) {
+    const ordem = ordemDasPartes(p.ordem);
+    const aparecem = [...document.querySelectorAll<HTMLElement>("article > section[id]")].map((s) => s.id as Parte);
+    const vizinha = aparecem[aparecem.indexOf(k) + para];
+    if (!vizinha) return;
+    const nova = ordem.filter((x) => x !== k);
+    nova.splice(nova.indexOf(vizinha) + (para > 0 ? 1 : 0), 0, k);
+    mudar({ ordem: nova });
+    requestAnimationFrame(() => document.getElementById(k)?.scrollIntoView({ block: "start" }));
   }
   async function trocar(funcao: "definir_logo_parceiro" | "definir_banner_parceiro", campo: "logo_caminho" | "banner_caminho", f: File) {
     const caminho = await enviarImagemEmpresa(pid, f, campo === "logo_caminho" ? "logo" : "banner", campo === "logo_caminho" ? 600 : 1800);
@@ -68,11 +82,20 @@ function Editor({ pid, inicial }: { pid: string; inicial: PerfilComunidade }) {
 
   const edicao: Edicao = {
     salvar: mudar,
-    imagem: (f, nome) => enviarImagemEmpresa(pid, f, `pagina-${nome}`),
+    envios: { imagem: (f) => enviarImagemEmpresa(pid, f, "pagina"), arquivo: (f) => enviarArquivoEmpresa(pid, f) },
+    mover,
+    etiquetas: <Etiquetas atuais={p.categorias} aoSalvar={(etiquetas) => {
+      const antes = p.categorias;
+      setP((x) => ({ ...x, categorias: etiquetas }));
+      salvar.mutate({ etiquetas }, { onError: () => setP((x) => ({ ...x, categorias: antes })) });
+    }} />,
     trocarLogo: (f) => trocar("definir_logo_parceiro", "logo_caminho", f),
     trocarCapa: (f) => trocar("definir_banner_parceiro", "banner_caminho", f),
     ligar: (parte, ligada) => {
       mudar({ secoes: { [parte]: ligada } });
+      const lista = listaDe(parte);
+      if (ligada && lista) setP((x) => (x[lista].length ? x : { ...x, [lista]: [NOVO[lista]] }));
+      if (ligada) requestAnimationFrame(() => document.getElementById(parte)?.scrollIntoView({ block: "start" }));
       // Desligar a oferta tira a condição do ar também na lista da Comunidade; ligar traz de volta
       if (parte === "oferta") for (const o of ofertas) if (o.estado === (ligada ? "pausada" : "publicada")) salvarOferta.mutate({ id: o.id, dados: { estado: ligada ? "publicada" : "pausada" } });
     },

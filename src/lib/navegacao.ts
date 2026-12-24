@@ -217,20 +217,21 @@ export function localizar<T extends Aba>(secoes: { abas: T[] }[], caminho: strin
 
 
 // Área do parceiro do programa (26/12/2026): o menu acompanha o momento da empresa. A maior parte dos parceiros passa semanas sem
-// cliente e sem comissão, então nenhuma tela existe só para mostrar zero. Quem ainda não tem o link vê o Curso primeiro; quem já
-// tem vê Indicar primeiro; Clientes só entra com o primeiro cliente e traz a comissão junto. A empresa cliente e a empresa do link
+// cliente e sem comissão, então nenhuma tela existe só para mostrar zero. Indicar é sempre a primeira tela depois do aceite dos termos.
+// O Certificado é passageiro (27/12/2026): fica no menu, com outra cara, até a empresa passar na prova; depois as aulas moram em Empresa.
+// Clientes só entra com o primeiro cliente e traz a comissão junto. A empresa cliente e a empresa do link
 // seguem com SECOES_PARCEIRO. A primeira aba de cada seção é a tela do menu; as outras são telas de dentro, com o botão Voltar.
-export type SecaoApp = SecaoNav;
+export type SecaoApp = SecaoNav & { passageira?: boolean };
 type ChaveApp = "termos" | "curso" | "indicar" | "clientes" | "comunidade" | "rfp" | "empresa";
+const AULAS: Aba[] = [
+  { to: "/parceiro/curso", rotulo: "Aulas e certificado", prefixos: ["/parceiro/curso/"] },
+  { to: "/parceiro/formacao", rotulo: "Aulas e ferramentas" },
+  { to: "/parceiro/ferramentas", rotulo: "Ferramentas" },
+];
 const APP: Record<ChaveApp, SecaoApp> = {
   termos: { id: "termos", rotulo: "Termos", icone: FileText, descricao: "Ler e aceitar os termos de serviço", abas: [{ to: "/parceiro", rotulo: "Termos", exato: true }] },
   curso: {
-    id: "curso", rotulo: "Curso", icone: GraduationCap, descricao: "As aulas em vídeo, a prova e o certificado",
-    abas: [
-      { to: "/parceiro/curso", rotulo: "Curso", prefixos: ["/parceiro/curso/"] },
-      { to: "/parceiro/formacao", rotulo: "Aulas e ferramentas" },
-      { to: "/parceiro/ferramentas", rotulo: "Ferramentas" },
-    ],
+    id: "curso", rotulo: "Certificado", icone: GraduationCap, descricao: "As aulas em vídeo, a prova e o certificado", passageira: true, abas: AULAS,
   },
   indicar: { id: "indicar", rotulo: "Indicar", icone: Send, descricao: "O link, a página da empresa e o formulário", abas: [{ to: "/parceiro/indicar", rotulo: "Indicar" }] },
   clientes: { id: "clientes", rotulo: "Clientes", icone: Users, descricao: "Em que pé está cada cliente e a comissão", abas: [{ to: "/parceiro/clientes", rotulo: "Clientes" }] },
@@ -258,8 +259,11 @@ const DO_SINO: Aba[] = [{ to: "/parceiro/notificacoes", rotulo: "Avisos" }, { to
 export type MomentoParceiro = { faltaAceite: boolean; temLink: boolean; temClientes: boolean };
 export function secoesDoApp({ faltaAceite, temLink, temClientes }: MomentoParceiro): SecaoApp[] {
   const clientes: ChaveApp[] = temClientes ? ["clientes"] : [];
-  const chaves: ChaveApp[] = faltaAceite ? ["termos", "curso", ...clientes, "comunidade", "empresa"]
-    : temLink ? ["indicar", ...clientes, "comunidade", "rfp", "curso", "empresa"]
-    : ["curso", "indicar", ...clientes, "comunidade", "rfp", "empresa"];
-  return chaves.map((c, i) => (i === 0 ? { ...APP[c], abas: [...APP[c].abas, ...DO_SINO] } : APP[c]));
+  const certificado: ChaveApp[] = temLink ? [] : ["curso"];
+  const chaves: ChaveApp[] = faltaAceite ? ["termos", ...certificado, ...clientes, "comunidade", "empresa"]
+    : ["indicar", ...certificado, ...clientes, "comunidade", "rfp", "empresa"];
+  return chaves.map((c, i) => {
+    const abas = [...APP[c].abas, ...(i === 0 ? DO_SINO : []), ...(c === "empresa" && temLink ? AULAS : [])];
+    return { ...APP[c], abas };
+  });
 }

@@ -31,3 +31,18 @@ export async function enviarImagemEmpresa(parceiroId: string, f: File, nome: str
   if (error) throw error;
   return caminho;
 }
+
+// Vídeo ou PDF da página na Comunidade. Vídeo longo fica melhor no YouTube: aqui entra o arquivo curto, como o de um reel.
+const ARQUIVOS: Record<string, { ext: string; mb: number }> = {
+  "video/mp4": { ext: "mp4", mb: 50 }, "video/webm": { ext: "webm", mb: 50 }, "video/quicktime": { ext: "mov", mb: 50 }, "application/pdf": { ext: "pdf", mb: 20 },
+};
+
+export async function enviarArquivoEmpresa(parceiroId: string, f: File): Promise<string> {
+  const tipo = ARQUIVOS[f.type];
+  if (!tipo) throw new Error("Use um vídeo MP4, WebM ou MOV, ou um PDF.");
+  if (f.size > tipo.mb * 1024 * 1024) throw new Error(tipo.ext === "pdf" ? "O PDF passa de 20 MB. Mande um menor ou cole o link." : "O vídeo passa de 50 MB. Suba no YouTube e cole o link.");
+  const caminho = `${parceiroId}/pagina-arquivo-${Date.now()}.${tipo.ext}`;
+  const { error } = await supabase.storage.from("logos").upload(caminho, f, { contentType: f.type, upsert: true });
+  if (error) throw error;
+  return caminho;
+}

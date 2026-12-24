@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
+import type { Contato } from "@/components/app-parceiro/dados";
 import type { MarcosFornecedor } from "./trilha";
 
 // RFP em funil (09/12/2026, migração 65): o pedido de RFP de um cliente anda por etapas e tem fornecedores participantes.
@@ -41,6 +42,7 @@ export type ParticipanteRfp = {
   situacao: SituacaoParticipante; situacao_desde: string; proposta_valor: string | null; proposta_resumo: string | null;
   demonstracao_em: string | null; nota_interna: string | null; ordem: number;
   convite_em: string; reuniao_em: string | null; proposta_em: string | null; resultado_em: string | null; noticia_em: string;
+  instalado_em?: string | null; pago_em?: string | null;
   parceiro: { nome_fantasia: string; logo_caminho: string | null } | null;
   empresa_grupo: { nome: string } | null;
 };
@@ -66,7 +68,7 @@ const SELECT_PEDIDO = `id, titulo, cliente_nome, cliente_parceiro_id, consultor_
   cliente:parceiros!pedidos_rfp_cliente_parceiro_id_fkey(id, nome_fantasia, logo_caminho, banner_caminho),
   consultor:perfis!pedidos_rfp_consultor_id_fkey(id, nome),
   participantes:rfp_participantes(id, pedido_id, parceiro_id, empresa_grupo_id, nome, solucao, situacao, situacao_desde, proposta_valor,
-    proposta_resumo, demonstracao_em, nota_interna, ordem, convite_em, reuniao_em, proposta_em, resultado_em, noticia_em, parceiro:parceiros(nome_fantasia, logo_caminho), empresa_grupo:empresas_grupo(nome)),
+    proposta_resumo, demonstracao_em, nota_interna, ordem, convite_em, reuniao_em, proposta_em, resultado_em, instalado_em, pago_em, noticia_em, parceiro:parceiros(nome_fantasia, logo_caminho), empresa_grupo:empresas_grupo(nome)),
   tarefas(id, titulo, prazo, status)`;
 
 const PAPEIS_RFP = ["admin", "parcerias", "consultor", "comercial"];
@@ -196,7 +198,7 @@ export function useRemoverParticipante() {
 }
 
 // Andamento de um fornecedor (o que o cliente contou), com a data em que aconteceu
-export type MarcoAndamento = "reuniao" | "demonstracao" | "demonstracao_agendada" | "proposta" | "finalista" | "escolhido" | "nao_escolhido" | "desistiu" | "noticia";
+export type MarcoAndamento = "reuniao" | "demonstracao" | "demonstracao_agendada" | "proposta" | "finalista" | "escolhido" | "nao_escolhido" | "desistiu" | "noticia" | "instalado" | "pago";
 export const OPCOES_ANDAMENTO: { valor: MarcoAndamento; nome: string }[] = [
   { valor: "reuniao", nome: "Conversou com o cliente" },
   { valor: "demonstracao_agendada", nome: "Demonstração marcada" },
@@ -204,6 +206,8 @@ export const OPCOES_ANDAMENTO: { valor: MarcoAndamento; nome: string }[] = [
   { valor: "proposta", nome: "Proposta enviada" },
   { valor: "finalista", nome: "Ficou entre os finalistas" },
   { valor: "escolhido", nome: "Foi escolhido" },
+  { valor: "instalado", nome: "Solução instalada e em uso" },
+  { valor: "pago", nome: "Contratado e pago" },
   { valor: "nao_escolhido", nome: "Não foi escolhido" },
   { valor: "desistiu", nome: "Desistiu" },
   { valor: "noticia", nome: "Outra notícia" },
@@ -317,6 +321,7 @@ export type PedidoDoCliente = {
 };
 export type PedidoDoFornecedor = {
   id: string; participante_id: string; cliente: string; cliente_logo: string | null; titulo: string; necessidade: string; requisitos: Requisito[];
+  cliente_banner?: string | null; cliente_site?: string | null; cliente_cidade?: string | null; cliente_uf?: string | null;
   etapa: EtapaRfp; prazo_decisao: string | null; consultor: { nome: string; email: string | null } | null;
   minha: MarcosFornecedor & { nome: string; solucao: string | null; proposta_valor: string | null; proposta_resumo: string | null };
 };
@@ -329,7 +334,7 @@ export function useRfpPortal() {
       const { data, error } = await supabase.rpc("rfp_do_portal" as any);
       if (error) throw error;
       const r = (data ?? {}) as any;
-      return { como_cliente: (r.como_cliente ?? []) as PedidoDoCliente[], como_fornecedor: (r.como_fornecedor ?? []) as PedidoDoFornecedor[] };
+      return { contato: (r.contato ?? null) as Contato, como_cliente: (r.como_cliente ?? []) as PedidoDoCliente[], como_fornecedor: (r.como_fornecedor ?? []) as PedidoDoFornecedor[] };
     },
   });
 }

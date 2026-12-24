@@ -10,8 +10,8 @@ import { useMomento } from "@/components/app-parceiro/momento";
 import { PassarContato } from "@/components/app-parceiro/PassarContato";
 import { PreviaPagina } from "@/components/app-parceiro/PreviaPagina";
 import { useCaminhoSelect } from "@/components/portal/CaminhoSelect";
-import { Faixa } from "@/components/kit/Quadro";
-import { moeda } from "@/lib/formato";
+import { Banner } from "@/components/kit/Quadro";
+import { moedaInteira } from "@/lib/formato";
 import { cn } from "@/lib/utils";
 
 // Indicar (26/12/2026): dois jeitos, lado a lado. O parceiro manda o link da página dele, ou passa o contato e a Wise fala com o
@@ -34,12 +34,10 @@ export default function Indicar() {
         : (
           <>
             {tabela && (
-              <Faixa imagem="indicar" to="/parceiro/regras" className="mb-5">
-                <span className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
-                <span className="whitespace-nowrap font-display text-[1.25rem] font-bold leading-none tracking-[-0.02em] text-[rgb(var(--wise-500))] sm:text-2xl">{moeda(tabela.projeto_1_mes)} a {moeda(tabela.continuo_semanal)}</span>
-                <span className="text-[0.8125rem] font-medium leading-tight sm:text-[0.9375rem]">por cliente que fecha com a Wise</span>
-                </span>
-              </Faixa>
+              <Banner className="mb-6" foto="/landing/evento.webp"
+                titulo={<>Um cliente que fecha rende até <span className="whitespace-nowrap text-[rgb(var(--wise-500))]">{moedaInteira(tabela.continuo_semanal)}</span> para você</>}
+                texto={`A partir de ${moedaInteira(tabela.projeto_1_mes)} no projeto de um mês. Você apresenta a empresa e a Wise conduz a venda.`}
+                acao={{ rotulo: "Quanto rende cada projeto", to: "/parceiro/regras" }} />
             )}
             <div className="grid gap-5 lg:grid-cols-2 lg:items-start lg:gap-6">
               <div className={cn(cartao, !semLink && "lg:order-2")}><PassarContato titulo={semLink ? "Passe o contato" : "Ou passe o contato"} /></div>

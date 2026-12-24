@@ -218,22 +218,37 @@ export type ParceiroComunidade = {
   chamada: string | null; o_que_faz: string | null;
   para_quem: string | null; nivel: NivelComunidade | null; cliente_grupo: boolean; ofertas: number; condicoes: number;
   ano_fundacao: number | null; clientes_ativos: number | null; cidade: string | null; uf: string | null; propria: boolean;
+  /** Tudo o que a página diz, para a busca achar. */ busca?: string | null;
 };
 export type OfertaPerfil = {
   oferta_id: string; titulo: string; descricao: string; para_quem: string | null; validade: string | null; condicao: string | null; como_usar: string | null;
   preco_de?: number | null; preco_por?: number | null;
 };
-export type Solucao = { titulo: string; descricao: string | null; imagem?: string | null };
-// Partes da página que a empresa liga ou desliga. As outras (topo, para quem é, soluções, benefícios e contato) aparecem sempre
-export type ParteOpcional = "video" | "passos" | "oferta" | "planos" | "casos" | "depoimentos" | "fotos" | "numeros" | "perguntas";
-export type ItemTexto = { titulo: string | null; texto: string | null };
-export type ConteudoPagina = {
-  chamada: string | null; o_que_faz: string | null; para_quem: string | null; regioes: string | null; solucoes: Solucao[]; beneficios: ItemTexto[]; video: string | null;
-  passos: ItemTexto[]; planos: { nome: string | null; preco: string | null; detalhe: string | null; itens: string | null }[];
-  casos: { cliente: string | null; resultado: string | null; imagem: string | null }[];
-  depoimentos: { texto: string | null; autor: string | null; cargo: string | null }[];
-  fotos: { imagem: string | null; legenda: string | null }[]; perguntas: { pergunta: string | null; resposta: string | null }[];
+type T = string | null;
+export type Solucao = { titulo: string; descricao: T; imagem?: T; video?: T; link?: T };
+// Partes da página, na ordem de partida. A empresa muda a ordem e o título de cada uma e liga ou desliga as opcionais
+export const PARTES = ["video", "para_quem", "solucoes", "beneficios", "casos", "depoimentos", "clientes", "numeros", "oferta", "planos", "passos", "fotos", "equipe", "livres",
+  "materiais", "perguntas"] as const;
+export type Parte = (typeof PARTES)[number];
+export type ParteOpcional = Exclude<Parte, "para_quem" | "solucoes" | "beneficios">;
+export type ItemTexto = { titulo: T; texto: T };
+export type ListasPagina = {
+  solucoes: Solucao[]; beneficios: ItemTexto[]; passos: ItemTexto[];
+  planos: { nome: T; preco: T; detalhe: T; itens: T; link?: T }[];
+  casos: { cliente: T; numero?: T; resultado: T; detalhe?: T; imagem: T; video?: T; link?: T }[];
+  depoimentos: { texto: T; autor: T; cargo: T; imagem?: T; video?: T }[];
+  clientes: { nome: T; imagem: T; link?: T }[];
+  fotos: { imagem: T; video?: T; legenda: T; link?: T }[];
+  indicadores: { valor: T; rotulo: T }[];
+  equipe: { nome: T; cargo: T; imagem: T; link?: T }[];
+  materiais: { titulo: T; descricao: T; link: T }[];
+  livres: { titulo: T; texto: T; imagem: T; video?: T; link?: T; botao?: T }[];
+  perguntas: { pergunta: T; resposta: T }[];
+};
+export type ConteudoPagina = ListasPagina & {
+  chamada: T; o_que_faz: T; para_quem: T; regioes: T; video: T;
   ano_fundacao: number | null; clientes_ativos: number | null; secoes: Partial<Record<ParteOpcional, boolean>>;
+  titulos: Partial<Record<Parte, T>>; ordem: Parte[];
 };
 export type PerfilComunidade = Omit<ParceiroComunidade, "categoria" | "ofertas" | "condicoes" | keyof ConteudoPagina> & ConteudoPagina & {
   cor_principal?: string | null; cor_destaque?: string | null; cor_fundo?: string | null;
@@ -286,7 +301,7 @@ export function useMinhaPagina(parceiroId: string | null | undefined) {
 export function useSalvarPagina() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async (parte: Partial<ConteudoPagina>) => {
+    mutationFn: async (parte: Partial<ConteudoPagina> & { etiquetas?: string[] }) => {
       const { error } = await supabase.rpc("salvar_pagina_comunidade" as any, { p: parte });
       if (error) throw error;
     },

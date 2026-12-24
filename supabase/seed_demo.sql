@@ -141,6 +141,10 @@ select d.id, d.nome, d.razao, case when d.tipo = 'comercial' then pg_temp.cnpj(d
 from demo_parceiros d;
 insert into public.parceiro_categorias (parceiro_id, categoria_id, principal)
 select d.id, c.id, true from demo_parceiros d join public.categorias c on c.nome = d.categoria;
+-- A mesma empresa em várias categorias (migração 96)
+insert into public.parceiro_categorias (parceiro_id, categoria_id, principal)
+select p.id, c.id, false from (values (1004, 'CRM / força de vendas'), (1004, 'Atendimento e WhatsApp'), (1004, 'BPM / automação / IA'), (1001, 'CRM / força de vendas'), (1002, 'Dados / predição (produtos)'), (1002, 'CRM / força de vendas')) v(n, nome)
+  join public.parceiros p on p.id = pg_temp.uid(v.n) join public.categorias c on c.nome = v.nome and c.tipo = 'comercial' on conflict do nothing;
 
 -- Contato responsável pela parceria de cada parceiro
 do $$
@@ -637,6 +641,18 @@ insert into public.paginas_comunidade (parceiro_id, conteudo) values (pg_temp.ui
     jsonb_build_object('pergunta', 'Preciso trocar o meu ERP?', 'resposta', 'Não. O CRM conversa com o ERP que você já usa.'),
     jsonb_build_object('pergunta', 'Quanto tempo leva para começar?', 'resposta', 'Em 30 dias o time está usando.'))))
 on conflict (parceiro_id) do update set conteudo = excluded.conteudo;
+-- Migração 96: vídeo e link nos itens, partes novas, título e ordem escolhidos pela empresa e mais de uma etiqueta por empresa
+update public.paginas_comunidade set conteudo = conteudo || jsonb_build_object(
+  'video', 'https://youtu.be/8YAQWHJV1cE',
+  'casos', jsonb_build_array(
+    jsonb_build_object('cliente', 'Tecelagem Itajaí', 'numero', '6 em 10', 'resultado', 'Orçamentos respondidos no mesmo dia', 'detalhe', 'Antes, cada vendedor guardava os orçamentos no próprio celular. Com o funil, o gestor vê o que está parado e cobra na hora.', 'video', 'https://youtu.be/8YAQWHJV1cE'),
+    jsonb_build_object('cliente', 'Distribuidora Vale Norte', 'resultado', 'Time de 8 vendedores no mesmo funil em 3 semanas', 'video', 'https://www.instagram.com/reel/C0exemplo01/', 'link', 'https://litoralcrm.example.com/caso-vale-norte')),
+  'depoimentos', jsonb_build_array(jsonb_build_object('texto', 'Hoje eu sei na segunda-feira o que vai fechar no mês.', 'autor', 'Renata Dias', 'cargo', 'Gerente comercial, Tecelagem Itajaí')),
+  'indicadores', jsonb_build_array(jsonb_build_object('valor', '30 dias', 'rotulo', 'para o time começar a usar')),
+  'materiais', jsonb_build_array(jsonb_build_object('titulo', 'Guia de implantação do CRM', 'descricao', 'O passo a passo das quatro primeiras semanas.', 'link', 'https://litoralcrm.example.com/guia')),
+  'livres', jsonb_build_array(jsonb_build_object('titulo', 'Integração com o seu ERP', 'texto', 'O pedido fechado no CRM entra no ERP sem digitar de novo. A equipe confere com você quais campos passam de um lado para o outro.', 'link', 'https://litoralcrm.example.com/integracoes', 'botao', 'Ver as integrações')),
+  'titulos', jsonb_build_object('casos', 'Quem já usa'),
+  'secoes', jsonb_build_object('equipe', false)) where parceiro_id = pg_temp.uid(1004);
 insert into public.pedidos_hub (oferta_id, ofertante_id, solicitante_id, solicitante_perfil_id, ofertante_nome, solicitante_nome, titulo_oferta, condicao, mensagem) values
   (pg_temp.uid(2001), pg_temp.uid(1004), pg_temp.uid(1010), pg_temp.uid(16), 'Litoral CRM', 'Pinhão Software', 'Implantação do CRM com treinamento do time', '20% de desconto nos 6 primeiros meses',
    'Temos 6 vendedores e queremos começar no próximo mês.');
@@ -1001,6 +1017,32 @@ begin
   perform public.rfp_registrar_andamento(v_hor, 'escolhido', ((current_date - 12) + time '12:00') at time zone 'America/Sao_Paulo',
     'A Lívia fechou com a Horizonte.', true);
   update public.pedidos_rfp set etapa = 'contratado' where id = v_bi;
+end $$;
+
+-- 27/12/2026 (migração 96): mais dois pedidos com a Araucária como fornecedora, para o quadro do parceiro ter cartões em três colunas
+do $$
+declare
+  v_wise uuid := (select id from public.empresas_grupo where codigo = 'wise');
+  v_a uuid := 'd0000000-0000-4000-a000-0000000a0011';
+  v_b uuid := 'd0000000-0000-4000-a000-0000000a0012';
+  v_pa uuid := 'd0000000-0000-4000-a000-0000000b0011';
+  v_pb uuid := 'd0000000-0000-4000-a000-0000000b0012';
+begin
+  perform pg_temp.como(pg_temp.uid(1));
+  insert into public.pedidos_rfp (id, titulo, cliente_nome, consultor_id, empresa_grupo_id, necessidade, requisitos, estado, created_at) values
+    (v_a, 'CRM para a Curvatec', 'Curvatec Máquinas', pg_temp.uid(1), v_wise, 'Receber os contatos dos anúncios direto no CRM e responder cada um pelo WhatsApp no mesmo dia.',
+     jsonb_build_array(jsonb_build_object('titulo', 'Contatos dos anúncios no CRM', 'texto', 'Cada contato entra sozinho, com a origem.'),
+                       jsonb_build_object('titulo', 'Primeira mensagem automática')), 'publicado', now() - interval '40 days'),
+    (v_b, 'ERP para a Serraria Bom Corte', 'Serraria Bom Corte', pg_temp.uid(1), v_wise, 'Controlar estoque de madeira e emitir nota sem planilha.', '[]', 'publicado', now() - interval '3 days');
+  insert into public.rfp_participantes (id, pedido_id, parceiro_id, nome, solucao, convite_em, ordem) values
+    (v_pa, v_a, pg_temp.uid(1001), 'Sistemas Araucária', 'Araucária Vendas', current_date - 38, 1),
+    (v_pb, v_b, pg_temp.uid(1001), 'Sistemas Araucária', 'Araucária Gestão', current_date - 2, 1);
+  update public.pedidos_rfp set etapa = 'convites' where id in (v_a, v_b);
+  perform public.rfp_registrar_andamento(v_pa, 'reuniao', ((current_date - 36) + time '10:00') at time zone 'America/Sao_Paulo', null, true);
+  perform public.rfp_registrar_andamento(v_pa, 'demonstracao', ((current_date - 28) + time '16:00') at time zone 'America/Sao_Paulo', null, true);
+  perform public.rfp_registrar_andamento(v_pa, 'instalado', ((current_date - 20) + time '12:00') at time zone 'America/Sao_Paulo', null, true);
+  perform public.rfp_registrar_andamento(v_pa, 'proposta', ((current_date - 12) + time '12:00') at time zone 'America/Sao_Paulo', null, true, 'R$ 890 por mês');
+  update public.pedidos_rfp set etapa = 'decisao' where id = v_a;
 end $$;
 
 -- -------------------------------------------------------------------------------------

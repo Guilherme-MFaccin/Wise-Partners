@@ -35,6 +35,25 @@ export function fraseDoCliente(c: Cliente, hoje = hojeISO()): string {
   }
 }
 
+// Em que coluna do quadro o cliente fica. "parado" é quem pediu pausa ou não avançou: sai do quadro e fica numa lista embaixo
+export type ColunaCliente = "contato" | "reuniao" | "diagnostico" | "proposta" | "fechado" | "parado";
+export const COLUNAS_CLIENTE: { id: Exclude<ColunaCliente, "parado">; titulo: string }[] = [
+  { id: "contato", titulo: "Primeiro contato" }, { id: "reuniao", titulo: "Reunião" }, { id: "diagnostico", titulo: "Diagnóstico" },
+  { id: "proposta", titulo: "Proposta" }, { id: "fechado", titulo: "Fechado" },
+];
+export function colunaDoCliente(c: Cliente): ColunaCliente {
+  if (c.situacao === "fechado" || c.etapa === "fechada") return "fechado";
+  if (c.situacao === "encerrado" || c.etapa === "nutricao" || c.etapa === "perdida") return "parado";
+  if (!c.visivel) return "contato";
+  if (c.tipo === "cadastro") return c.cadastro_situacao === "cadastrado" ? "contato" : "diagnostico";
+  switch (c.etapa) {
+    case "reuniao": return "reuniao";
+    case "dados": case "plano": return "diagnostico";
+    case "proposta": case "negociacao": return "proposta";
+    default: return "contato";
+  }
+}
+
 export const COMISSAO: Record<EstadoComissao, { curto: string; longo: string }> = {
   aguardando_fechamento: { curto: "Se fechar", longo: "O valor é calculado quando o cliente fechar." },
   aguardando_compensacao: { curto: "A caminho", longo: "O cliente fechou. A comissão é liberada quando o pagamento dele compensar." },

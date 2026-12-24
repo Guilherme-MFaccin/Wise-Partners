@@ -68,7 +68,7 @@ export default function Curso() {
   if (q.isLoading || meuQ.isLoading || parceiroQ.isLoading || tentativaQ.isLoading) return <EsqueletoTela blocos={["h-16", "aspect-video", "h-24"]} rotulo="Abrindo o curso" />;
   const falha = q.error || meuQ.error || parceiroQ.error;
   if (falha) return <ErroCarga erro={falha} aoTentar={() => { q.refetch(); meuQ.refetch(); parceiroQ.refetch(); }} />;
-  if (!q.data) return <><Cabecalho titulo="Curso" descricao="O que a Wise faz e quem indicar?" /><Vazio titulo="Curso em preparação">Quando a Wise publicar o curso, ele aparece aqui.</Vazio></>;
+  if (!q.data) return <><Cabecalho titulo="Certificado" descricao="O que a Wise faz e quem indicar?" /><Vazio titulo="Curso em preparação">Quando a Wise publicar o curso, ele aparece aqui.</Vazio></>;
 
   const { trilha, modulos, perguntas } = q.data;
   const p = parceiroQ.data;
