@@ -226,8 +226,8 @@ export type OfertaPerfil = {
 };
 type T = string | null;
 export type Solucao = { titulo: string; descricao: T; imagem?: T; video?: T; link?: T };
-// Partes da página, na ordem de partida. A empresa muda a ordem e o título de cada uma e liga ou desliga as opcionais
-export const PARTES = ["video", "para_quem", "solucoes", "beneficios", "casos", "depoimentos", "clientes", "numeros", "oferta", "planos", "passos", "fotos", "equipe", "livres",
+// Partes da página, na ordem em que aparecem. É a mesma para todas as empresas (29/12/2026): cada uma só mostra ou esconde as opcionais
+export const PARTES = ["video", "para_quem", "solucoes", "beneficios", "atuacao", "numeros", "passos", "casos", "depoimentos", "clientes", "planos", "oferta", "livres", "equipe", "fotos",
   "materiais", "perguntas"] as const;
 export type Parte = (typeof PARTES)[number];
 export type ParteOpcional = Exclude<Parte, "para_quem" | "solucoes" | "beneficios">;
@@ -238,6 +238,7 @@ export type ListasPagina = {
   casos: { cliente: T; numero?: T; resultado: T; detalhe?: T; imagem: T; video?: T; link?: T }[];
   depoimentos: { texto: T; autor: T; cargo: T; imagem?: T; video?: T }[];
   clientes: { nome: T; imagem: T; link?: T }[];
+  /** Canais, sistemas, marcas, países ou áreas com que a empresa trabalha */ atuacao: { nome: T; imagem: T; link?: T }[];
   fotos: { imagem: T; video?: T; legenda: T; link?: T }[];
   indicadores: { valor: T; rotulo: T }[];
   equipe: { nome: T; cargo: T; imagem: T; link?: T }[];
@@ -248,7 +249,6 @@ export type ListasPagina = {
 export type ConteudoPagina = ListasPagina & {
   chamada: T; o_que_faz: T; para_quem: T; regioes: T; video: T;
   ano_fundacao: number | null; clientes_ativos: number | null; secoes: Partial<Record<ParteOpcional, boolean>>;
-  titulos: Partial<Record<Parte, T>>; ordem: Parte[];
 };
 export type PerfilComunidade = Omit<ParceiroComunidade, "categoria" | "ofertas" | "condicoes" | keyof ConteudoPagina> & ConteudoPagina & {
   cor_principal?: string | null; cor_destaque?: string | null; cor_fundo?: string | null;

@@ -382,21 +382,33 @@ export function JornadaPaga({ itens, valores, nota, cliente = false }: { itens: 
 // ---------------------------------------------------------------------------
 // Resultados: faixa de vídeos verticais pequenos, com o número grande embaixo. Só cases com vídeo.
 // No celular e no tablet é um carrossel sem fim (18/12/2026): depois do último vídeo vem o primeiro de novo, nos dois
-// sentidos, arrastando com o dedo ou com o mouse. No desktop os sete cabem lado a lado e as cópias somem.
+// sentidos, arrastando com o dedo ou com o mouse. No desktop os sete cabem lado a lado e as cópias somem; com `sempreCarrossel` (Indicar)
+// continua carrossel em qualquer largura, com setas.
 // ---------------------------------------------------------------------------
 const COPIAS_RESULTADOS = 3; // a original é a do meio
-export function FaixaResultados() {
+export function FaixaResultados({ sempreCarrossel = false }: { sempreCarrossel?: boolean }) {
   const [aberto, setAberto] = useState<Depoimento | null>(null);
   const pecas = DEPOIMENTOS_PARCEIROS;
   const lista = useRef<HTMLUListElement>(null);
   useCarrosselInfinito(lista, pecas.length);
+  const andar = (para: -1 | 1) => {
+    const el = lista.current;
+    const passo = el ? (el.children[1] as HTMLElement).offsetLeft - (el.children[0] as HTMLElement).offsetLeft : 0;
+    el?.scrollBy({ left: para * passo * 2, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  };
   return (
     <>
-      <ul ref={lista} className="revelar-grupo sem-barra -mx-4 mt-10 flex cursor-grab select-none snap-x snap-mandatory scroll-px-4 gap-4 overflow-x-auto overscroll-x-contain px-4 pb-4 sm:-mx-6 sm:scroll-px-6 sm:px-6 lg:mx-0 lg:grid lg:cursor-auto lg:grid-cols-7 lg:overflow-visible lg:px-0">
+      {sempreCarrossel && (
+        <div className="mb-4 hidden justify-end gap-2 lg:flex">
+          <Button variant="outline" size="icon" className="size-11 rounded-full" onClick={() => andar(-1)} aria-label="Depoimentos anteriores"><ChevronLeft aria-hidden /></Button>
+          <Button variant="outline" size="icon" className="size-11 rounded-full" onClick={() => andar(1)} aria-label="Próximos depoimentos"><ChevronRight aria-hidden /></Button>
+        </div>
+      )}
+      <ul ref={lista} className={cn("sem-barra -mx-4 flex cursor-grab select-none snap-x snap-mandatory scroll-px-4 gap-4 overflow-x-auto overscroll-x-contain px-4 pb-4 sm:-mx-6 sm:scroll-px-6 sm:px-6 lg:mx-0 lg:px-0", !sempreCarrossel && "revelar-grupo mt-10 lg:grid lg:cursor-auto lg:grid-cols-7 lg:overflow-visible")}>
         {Array.from({ length: COPIAS_RESULTADOS }, (_, c) => pecas.map((p, i) => {
           const original = c === 1;
           return (
-          <li key={`${c}-${p.video}`} aria-hidden={!original || undefined} className={cn("w-[44vw] max-w-[200px] shrink-0 snap-start lg:w-auto lg:max-w-none", !original && "lg:hidden")} style={{ ["--i" as string]: i }}>
+          <li key={`${c}-${p.video}`} aria-hidden={!original || undefined} className={cn("w-[44vw] max-w-[200px] shrink-0 snap-start", !sempreCarrossel && "lg:w-auto lg:max-w-none", !original && !sempreCarrossel && "lg:hidden")} style={{ ["--i" as string]: i }}>
             <button type="button" tabIndex={original ? undefined : -1} onClick={() => setAberto(p)} className="group relative block aspect-[9/16] w-full overflow-hidden rounded-[18px] border border-white/10 bg-neutro-1000 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
               <img src={p.capa} alt="" width={360} height={640} loading="lazy" decoding="async" draggable={false} className="h-full w-full object-cover object-[50%_25%] transition-transform duration-300 ease-out group-hover:scale-[1.03] motion-reduce:transition-none" />
               <span className="absolute inset-0 bg-gradient-to-t from-neutro-1000/70 via-transparent to-transparent" aria-hidden />

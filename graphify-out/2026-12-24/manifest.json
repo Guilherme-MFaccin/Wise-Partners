@@ -102,9 +102,9 @@
     "semantic_hash": "c163adc4a394f91ca40c051733463fa5"
   },
   "src/components/capacitacao-parceiro/dados.ts": {
-    "mtime": 1798124224.1747072,
-    "seen": 1798125346.1696372,
-    "ast_hash": "eedbace8b56751d2facf009fcf642317",
+    "mtime": 1798131466.3709502,
+    "seen": 1798132138.7076952,
+    "ast_hash": "96ba72522275f0447669be9facc05136",
     "semantic_hash": ""
   },
   "src/components/capacitacao/DetalheTrilha.tsx": {
@@ -864,9 +864,9 @@
     "semantic_hash": ""
   },
   "src/lib/navegacao.ts": {
-    "mtime": 1798128160.4388478,
-    "seen": 1798129435.2467813,
-    "ast_hash": "1ba2c44b8d0cc32d0934171d900ffdec",
+    "mtime": 1798131753.379753,
+    "seen": 1798132138.7080712,
+    "ast_hash": "ac699b428ac7e029f78262919be2def4",
     "semantic_hash": ""
   },
   "src/lib/paginas.ts": {
@@ -1038,9 +1038,9 @@
     "semantic_hash": ""
   },
   "src/pages/parceiro/Indicar.tsx": {
-    "mtime": 1798128160.4423144,
-    "seen": 1798129435.2468517,
-    "ast_hash": "dab9d22cee20dd13f8c01f99cbb3aa0d",
+    "mtime": 1798131564.178665,
+    "seen": 1798132138.70815,
+    "ast_hash": "645711f91f90945856fe9c60b49d7c1d",
     "semantic_hash": ""
   },
   "src/pages/parceiro/Inicio.tsx": {
@@ -1476,15 +1476,15 @@
     "semantic_hash": "0a37dd7d485b6e895ab951f6577750bf"
   },
   "supabase/seed_demo.sql": {
-    "mtime": 1798127866.5209405,
-    "seen": 1798129435.2470508,
-    "ast_hash": "3d6bc5779f1607b30f90096ae5e084ab",
+    "mtime": 1798131628.527043,
+    "seen": 1798132138.7083695,
+    "ast_hash": "df1af8a230c1617972cec108865e5618",
     "semantic_hash": ""
   },
   "tailwind.config.ts": {
-    "mtime": 1798124056.493161,
-    "seen": 1798125346.1705346,
-    "ast_hash": "5eb55025db67764ddf859f44e40683ec",
+    "mtime": 1798131815.7182198,
+    "seen": 1798132138.7083704,
+    "ast_hash": "d5683fd61c99d09fd9c661f9018cce5d",
     "semantic_hash": ""
   },
   "tests/db/ajuda.ts": {
@@ -2016,9 +2016,9 @@
     "semantic_hash": ""
   },
   "src/components/catalogo/PaginaEmpresa.tsx": {
-    "mtime": 1798128930.420775,
-    "seen": 1798129435.246453,
-    "ast_hash": "dee80a98db43206bf1fc893655bd3224",
+    "mtime": 1798131847.6437798,
+    "seen": 1798132138.7077107,
+    "ast_hash": "d60febdb5efc9f4fc36c7615200596f5",
     "semantic_hash": ""
   },
   "src/components/comum/AulasWise.tsx": {
@@ -2508,9 +2508,9 @@
     "semantic_hash": ""
   },
   "src/components/oportunidades/dados.ts": {
-    "mtime": 1797966108.6919146,
-    "seen": 1798035978.60617,
-    "ast_hash": "d3f113e1788ba3a1d8dee3ad5a53928f",
+    "mtime": 1798131314.3810363,
+    "seen": 1798132138.7079225,
+    "ast_hash": "feee79cbae6dd0cdb9c1ff5fbefb2987",
     "semantic_hash": ""
   },
   "src/pages/app/oportunidades/Funil.tsx": {
@@ -2520,9 +2520,9 @@
     "semantic_hash": ""
   },
   "src/pages/app/oportunidades/Oportunidade.tsx": {
-    "mtime": 1797966108.7074647,
-    "seen": 1798035978.6065447,
-    "ast_hash": "5c698f1daa9b6de256ed7495d85c7dae",
+    "mtime": 1798131365.3882427,
+    "seen": 1798132138.7081323,
+    "ast_hash": "22a46b6d00ec6ee4a7fd29f324e7e374",
     "semantic_hash": ""
   },
   "src/pages/app/oportunidades/Redirecionar.tsx": {
@@ -3504,9 +3504,9 @@
     "semantic_hash": ""
   },
   "src/components/portal/CaminhoSelect.tsx": {
-    "mtime": 1798124119.3884122,
-    "seen": 1798125346.1699648,
-    "ast_hash": "9610138036912f826f98581c083cea7a",
+    "mtime": 1798131564.1783693,
+    "seen": 1798132138.7079577,
+    "ast_hash": "e7dd76043aae937cfcf2d5bc1b043adf",
     "semantic_hash": ""
   },
   "tests/db/select_caminho.test.ts": {
@@ -3546,15 +3546,15 @@
     "semantic_hash": ""
   },
   "src/components/app-parceiro/dados.ts": {
-    "mtime": 1798128160.4430883,
-    "seen": 1798129435.2464259,
-    "ast_hash": "241e0e4b15d85cf1012f74433716dc55",
+    "mtime": 1798131314.3796651,
+    "seen": 1798132138.7076848,
+    "ast_hash": "eed5edf96d97a058c739607c1c72ab53",
     "semantic_hash": ""
   },
   "src/components/app-parceiro/jornada.ts": {
-    "mtime": 1798128160.4433198,
-    "seen": 1798129435.2464283,
-    "ast_hash": "f15cc3e661e4210c22508e7f1c502ae7",
+    "mtime": 1798131955.4150617,
+    "seen": 1798132138.7076864,
+    "ast_hash": "4d78eb367029cf63ca8e1cffb4fa9a13",
     "semantic_hash": ""
   },
   "src/components/kit/Dinheiro.tsx": {
@@ -3612,33 +3612,33 @@
     "semantic_hash": ""
   },
   "src/pages/app/Vitrine.tsx": {
-    "mtime": 1798128704.033839,
-    "seen": 1798129435.246822,
-    "ast_hash": "4e8d77283a5e43a03d915f18e068028d",
+    "mtime": 1798131682.2443795,
+    "seen": 1798132138.708118,
+    "ast_hash": "f466aa0f7787b6c1ced844e0a339b69b",
     "semantic_hash": ""
   },
   "src/pages/parceiro/Cliente.tsx": {
-    "mtime": 1798124199.032637,
-    "seen": 1798125346.170281,
-    "ast_hash": "76c503f0e4f67195a8d62a48e7579ea2",
+    "mtime": 1798131365.3872187,
+    "seen": 1798132138.708139,
+    "ast_hash": "e44e9e38ebc4d82f7845e6b09ec5004c",
     "semantic_hash": ""
   },
   "src/pages/parceiro/Clientes.tsx": {
-    "mtime": 1798128160.4435968,
-    "seen": 1798129435.2468429,
-    "ast_hash": "f8f45735202cdb02e080fe3e16183faf",
+    "mtime": 1798131314.3799875,
+    "seen": 1798132138.7081409,
+    "ast_hash": "b44869bcdeacb5e80f483ba7ad120643",
     "semantic_hash": ""
   },
   "src/pages/parceiro/Marca.tsx": {
-    "mtime": 1798124926.9146402,
-    "seen": 1798125346.1703053,
-    "ast_hash": "f4f815ca3f1a7b558f2f53f9404ea5dc",
+    "mtime": 1798131466.37191,
+    "seen": 1798132138.7081523,
+    "ast_hash": "6eebe1b74f421e14b3cb2f1643739712",
     "semantic_hash": ""
   },
   "src/pages/parceiro/Parceria.tsx": {
-    "mtime": 1798128160.4392319,
-    "seen": 1798129435.2468553,
-    "ast_hash": "4029afabbdadeeb68444d1d23ae66652",
+    "mtime": 1798131466.3716993,
+    "seen": 1798132138.7081535,
+    "ast_hash": "f5db6e82909ad7fa40504887a9cb504e",
     "semantic_hash": ""
   },
   "supabase/migrations/20261223000092_select_termos_curso_prova.sql": {
@@ -3690,9 +3690,9 @@
     "semantic_hash": ""
   },
   "src/components/app-parceiro/momento.ts": {
-    "mtime": 1798060701.8834999,
-    "seen": 1798061461.1144495,
-    "ast_hash": "105f3ed541cb208070112436d0770072",
+    "mtime": 1798131753.3800583,
+    "seen": 1798132138.707688,
+    "ast_hash": "6433391abba81fafcb52ad9f2f0d1852",
     "semantic_hash": ""
   },
   "src/components/curso/BlocoDaAula.tsx": {
@@ -3714,9 +3714,9 @@
     "semantic_hash": ""
   },
   "src/components/curso/Prova.tsx": {
-    "mtime": 1798124199.0323782,
-    "seen": 1798125346.169709,
-    "ast_hash": "8164a3ece58ef95d8d359a3b288071c6",
+    "mtime": 1798131564.179902,
+    "seen": 1798132138.707771,
+    "ast_hash": "4c8980385f7a2dd4f728a6ea9e666cdb",
     "semantic_hash": ""
   },
   "src/components/kit/LinkCopiavel.tsx": {
@@ -3726,15 +3726,15 @@
     "semantic_hash": ""
   },
   "src/pages/parceiro/Curso.tsx": {
-    "mtime": 1798128160.439756,
-    "seen": 1798129435.2468493,
-    "ast_hash": "48701d404fff32fe81d09a9656e696b5",
+    "mtime": 1798131564.1792681,
+    "seen": 1798132138.7081475,
+    "ast_hash": "37d0c9c926fb3fcc26be4b04981d0a8a",
     "semantic_hash": ""
   },
   "tests/unit/menuParceiro.test.ts": {
-    "mtime": 1798128160.7175305,
-    "seen": 1798129435.2471237,
-    "ast_hash": "888218858bc485568e636e2ff8e9cc0d",
+    "mtime": 1798131753.380368,
+    "seen": 1798132138.708446,
+    "ast_hash": "1dea065842f813a271acc2bf7cfa4881",
     "semantic_hash": ""
   },
   "src/components/catalogo/SuperficieMarca.tsx": {
@@ -3756,9 +3756,9 @@
     "semantic_hash": ""
   },
   "src/components/kit/LembreteWhatsApp.tsx": {
-    "mtime": 1798125535.9170692,
-    "seen": 1798125565.5191586,
-    "ast_hash": "7172f1f0e8f7423738f78542aa1432b8",
+    "mtime": 1798131753.3793793,
+    "seen": 1798132138.7078712,
+    "ast_hash": "583006e3aa3a8d3006a422224fea535d",
     "semantic_hash": ""
   },
   "src/components/kit/NoLugar.tsx": {
@@ -3768,9 +3768,9 @@
     "semantic_hash": ""
   },
   "src/components/kit/Quadro.tsx": {
-    "mtime": 1798128160.441915,
-    "seen": 1798129435.246612,
-    "ast_hash": "c35a704666e490e68703cb5b7c437599",
+    "mtime": 1798131564.1778696,
+    "seen": 1798132138.70788,
+    "ast_hash": "fd8f553796e1c047a67f23b1cc6d185e",
     "semantic_hash": ""
   },
   "src/lib/enviarImagem.ts": {
@@ -3780,9 +3780,9 @@
     "semantic_hash": ""
   },
   "src/pages/parceiro/Contas.tsx": {
-    "mtime": 1798124926.9157205,
-    "seen": 1798125346.1702902,
-    "ast_hash": "af36496c5bf39ee9110646b0479d44a1",
+    "mtime": 1798131376.4973311,
+    "seen": 1798132138.708145,
+    "ast_hash": "ebeeaad363e878fe05ecffcc0aef6f56",
     "semantic_hash": ""
   },
   "supabase/migrations/20261226000095_termo_prova_pagina_contas.sql": {
@@ -3810,9 +3810,9 @@
     "semantic_hash": ""
   },
   "src/components/kit/Kanban.tsx": {
-    "mtime": 1798129338.113853,
-    "seen": 1798129435.2466018,
-    "ast_hash": "ae915369408f5dc10c957d7d5d426cd0",
+    "mtime": 1798131682.2423391,
+    "seen": 1798132138.70787,
+    "ast_hash": "0cc3e01d11e6492e75a8c3ea2992b492",
     "semantic_hash": ""
   },
   "src/components/kit/LinhaDeEtapas.tsx": {
@@ -3822,9 +3822,9 @@
     "semantic_hash": ""
   },
   "src/components/kit/Midia.tsx": {
-    "mtime": 1798128817.1875854,
-    "seen": 1798129435.2466092,
-    "ast_hash": "fa801c5d8d292e731f853f00ad18e0b9",
+    "mtime": 1798131779.4418364,
+    "seen": 1798132138.7078776,
+    "ast_hash": "92f4e96960ecea057d366ef6558e4b0a",
     "semantic_hash": ""
   },
   "src/lib/midia.ts": {
@@ -3846,15 +3846,81 @@
     "semantic_hash": ""
   },
   "tests/db/quadros_pagina.test.ts": {
-    "mtime": 1798129127.892016,
-    "seen": 1798129435.2470942,
-    "ast_hash": "6aa77136b74b44953f86042bb4624397",
+    "mtime": 1798132064.435335,
+    "seen": 1798132138.708416,
+    "ast_hash": "9ce08a0f9c8863c27e0cded6e1d0511d",
     "semantic_hash": ""
   },
   "tests/unit/midia.test.ts": {
     "mtime": 1798129383.5379694,
     "seen": 1798129435.247125,
     "ast_hash": "12e12f0186cbdb1b1a85b89a20d6c1a7",
+    "semantic_hash": ""
+  },
+  "pagina.json": {
+    "mtime": 1798131779.4636805,
+    "seen": 1798132138.7076416,
+    "ast_hash": "0d641e976a6f2001b61e7ce6cf6d33d5",
+    "semantic_hash": ""
+  },
+  "src/components/app-parceiro/AcompanhamentoCliente.tsx": {
+    "mtime": 1798131682.2425876,
+    "seen": 1798132138.7076755,
+    "ast_hash": "a8bfbb30f12fbf7d7cf16040b3ecd03c",
+    "semantic_hash": ""
+  },
+  "src/components/curso/FigurasProva.tsx": {
+    "mtime": 1798131815.7198615,
+    "seen": 1798132138.7077677,
+    "ast_hash": "4451d132626c80f49b214fffa261adbe",
+    "semantic_hash": ""
+  },
+  "src/components/curso/figuras/clientes.tsx": {
+    "mtime": 1798131815.7196305,
+    "seen": 1798132138.7077723,
+    "ast_hash": "e6a87f0c52d37d2359fa15beb64c7511",
+    "semantic_hash": ""
+  },
+  "src/components/curso/figuras/ganhos.tsx": {
+    "mtime": 1798131815.718797,
+    "seen": 1798132138.7077734,
+    "ast_hash": "3ba5ae6684886874d8e3315121cc2006",
+    "semantic_hash": ""
+  },
+  "src/components/curso/figuras/pecas.tsx": {
+    "mtime": 1798131815.7193987,
+    "seen": 1798132138.7077744,
+    "ast_hash": "a51d8bcfb6e4c7e25c615b691d215bd1",
+    "semantic_hash": ""
+  },
+  "src/components/curso/figuras/wise.tsx": {
+    "mtime": 1798131815.7191179,
+    "seen": 1798132138.7077756,
+    "ast_hash": "2bea5e3074dedd6204d0572580625647",
+    "semantic_hash": ""
+  },
+  "src/components/kit/Anel.tsx": {
+    "mtime": 1798131365.371813,
+    "seen": 1798132138.7078595,
+    "ast_hash": "7fbbc1ec93b3dd26daecfcfdf8dc5ad8",
+    "semantic_hash": ""
+  },
+  "src/components/kit/BarraDeEtapas.tsx": {
+    "mtime": 1798131753.378993,
+    "seen": 1798132138.7078607,
+    "ast_hash": "100f119600eef44ca5420b63084bad82",
+    "semantic_hash": ""
+  },
+  "supabase/migrations/20261228000097_etapas_do_cliente_acompanhamento.sql": {
+    "mtime": 1798132064.4330523,
+    "seen": 1798132138.7083666,
+    "ast_hash": "a56b51627f90d90898f86d2a06bbf552",
+    "semantic_hash": ""
+  },
+  "tests/db/etapas_cliente.test.ts": {
+    "mtime": 1798131905.058572,
+    "seen": 1798132138.7083974,
+    "ast_hash": "a7a07ad1ca1b50ccc114ea95203eac62",
     "semantic_hash": ""
   },
   "package-lock.json": {

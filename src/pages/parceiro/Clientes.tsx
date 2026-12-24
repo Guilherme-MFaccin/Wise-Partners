@@ -13,6 +13,7 @@ import { Dobra, Dobras } from "@/components/kit/Dobra";
 import { EsqueletoTela } from "@/components/kit/Esqueleto";
 import { CartaoKanban, Kanban } from "@/components/kit/Kanban";
 import { GrupoLinhas, Linha } from "@/components/kit/Lista";
+import { SeloVenda } from "@/components/kit/SeloVenda";
 import { useClientes, useGanhos, type ItemGanho } from "@/components/app-parceiro/dados";
 import { COMISSAO, PASSOS_CLIENTE, fraseDoCliente, lugarDoCliente, passoDoCliente, vendaDoCliente } from "@/components/app-parceiro/jornada";
 import { diaCurto } from "@/lib/formato";
@@ -20,7 +21,7 @@ import { diaCurto } from "@/lib/formato";
 // Clientes (27/12/2026): um quadro simples, com o logo de cada cliente na coluna em que ele está. Quem indicou, quem a Wise apresentou e
 // quem chegou pelo link ficam juntos; a origem aparece no detalhe. Quem espera uma resposta fica no topo da coluna, com o aviso.
 // As nove colunas são as etapas do programa da Wise (28/12/2026); a venda que não segue o programa fica na lista de baixo.
-// Quem pediu pausa ou não avançou sai do quadro e fica numa lista embaixo. A comissão mora aqui e só aparece quando existe.
+// O selo diz a venda: amarelo com proposta, verde quando fechou (29/12/2026). Quem pediu pausa ou não avançou sai do quadro e fica numa lista embaixo. A comissão mora aqui e só aparece quando existe.
 
 const semAcento = (t: string) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 
@@ -61,14 +62,16 @@ export default function Clientes() {
             {busca.trim() && <p role="status" className="text-sm text-muted-foreground">{lista.length === 0 ? `Nenhum cliente com "${busca.trim()}"` : lista.length === 1 ? "1 cliente" : `${lista.length} clientes`}</p>}
             {(noQuadro.length > 0 || outras.length === 0) && <Kanban rotulo="Clientes por etapa" chave={(c) => c.id} vazio="Ninguém aqui"
               colunas={PASSOS_CLIENTE.map((col) => ({ ...col, itens: noQuadro.filter((c) => c.passo === col.id) }))}
-              cartao={(c) => (
-                <CartaoKanban to={`/parceiro/clientes/${c.id}`} nome={c.cliente} logo={c.logo_caminho ?? null} frase={c.visivel ? passoDoCliente(c)!.frase : fraseDoCliente(c)} aviso={c.precisa ? "Responda" : undefined} etiqueta={vendaDoCliente(c) ?? undefined}
-                  rodape={c.comissao_valor != null && c.comissao_estado ? <><Dinheiro valor={c.comissao_valor} className="font-semibold text-foreground" /> <span>{COMISSAO[c.comissao_estado].curto.toLowerCase()}</span></> : undefined} />
-              )} />}
+              cartao={(c) => {
+                const venda = vendaDoCliente(c);
+                return <CartaoKanban to={`/parceiro/clientes/${c.id}`} nome={c.cliente} logo={c.logo_caminho ?? null} frase={c.visivel ? passoDoCliente(c)!.frase : fraseDoCliente(c)}
+                  aviso={c.precisa ? "Responda" : undefined} etiqueta={venda && <SeloVenda estado={venda} />} feito={venda === "fechou"} />;
+              }} />}
             <div className="max-w-2xl space-y-6">
               {outras.length > 0 && (
                 <GrupoLinhas titulo="Outras vendas">{outras.map((c) => (
-                  <Linha key={c.id} to={`/parceiro/clientes/${c.id}`} frente={<AvatarEmpresa nome={c.cliente} caminho={c.logo_caminho ?? null} className="rounded-[12px]" />} titulo={c.cliente} detalhe={fraseDoCliente(c)} />
+                  <Linha key={c.id} to={`/parceiro/clientes/${c.id}`} frente={<AvatarEmpresa nome={c.cliente} caminho={c.logo_caminho ?? null} className="rounded-[12px]" />} titulo={c.cliente} detalhe={fraseDoCliente(c)}
+                    direita={vendaDoCliente(c) && <SeloVenda estado={vendaDoCliente(c)!} />} />
                 ))}</GrupoLinhas>
               )}
               <Comissoes />

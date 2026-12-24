@@ -1,4 +1,4 @@
-// Migração 96 (27/12/2026): quadros de clientes e de RFP, etiquetas da empresa e página com vídeos, links, títulos e ordem.
+// Migração 96 (27/12/2026) e 98: quadros de clientes e de RFP, etiquetas da empresa e página com vídeos e links, na mesma estrutura para todas.
 import { beforeAll, describe, expect, it } from "vitest";
 import { P, U, prepararDados, transacao, type Q } from "./ajuda";
 
@@ -26,16 +26,17 @@ describe("Página da empresa com mídia", () => {
       await q.sql(salvar, [JSON.stringify({ materiais: [{ titulo: "Guia", link: `${P.A}/guia-1.pdf` }, { titulo: "Site", link: "https://site.com/x" }] })]);
     }));
 
-  it("título e ordem das partes: só as partes que existem, e título vazio volta ao padrão", () =>
+  it("título e ordem das partes são iguais para todas: não dá para trocar, só esconder as opcionais", () =>
     transacao(async (q) => {
       await q.como(U.parceiroA);
-      await q.sql(salvar, [JSON.stringify({ titulos: { casos: "Quem já usa", solucoes: "O que fazemos" }, ordem: ["casos", "solucoes"] })]);
-      await q.sql(salvar, [JSON.stringify({ titulos: { casos: "" } })]);
+      expect(await q.falha(salvar, [JSON.stringify({ titulos: { casos: "Quem já usa" } })])).toMatch(/mesmos para todas/);
+      expect(await q.falha(salvar, [JSON.stringify({ ordem: ["casos", "solucoes"] })])).toMatch(/mesmos para todas/);
+      await q.sql(salvar, [JSON.stringify({ atuacao: [{ nome: "Paraguai" }, { nome: "WhatsApp", imagem: `${P.A}/w.webp` }], secoes: { atuacao: true, casos: false } })]);
       const p = await pagina(q);
-      expect(p.titulos).toEqual({ solucoes: "O que fazemos" });
-      expect(p.ordem).toEqual(["casos", "solucoes"]);
-      expect(await q.falha(salvar, [JSON.stringify({ ordem: ["casos", "casos"] })])).toMatch(/ordem/);
-      expect(await q.falha(salvar, [JSON.stringify({ titulos: { rodape: "x" } })])).toMatch(/títulos/);
+      expect(p.atuacao.map((x: any) => x.nome)).toEqual(["Paraguai", "WhatsApp"]);
+      expect(p.secoes).toMatchObject({ atuacao: true, casos: false });
+      expect(p.titulos).toEqual({});
+      expect(await q.falha(salvar, [JSON.stringify({ secoes: { solucoes: false } })])).toMatch(/partes da página/);
     }));
 });
 

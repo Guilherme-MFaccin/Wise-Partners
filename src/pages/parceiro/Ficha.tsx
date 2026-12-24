@@ -11,7 +11,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Etiquetas } from "@/components/catalogo/Etiquetas";
-import { NOVO, ordemDasPartes, PaginaEmpresa, type Edicao } from "@/components/catalogo/PaginaEmpresa";
+import { NOVO, PaginaEmpresa, type Edicao } from "@/components/catalogo/PaginaEmpresa";
 import { SuperficieMarca } from "@/components/catalogo/SuperficieMarca";
 import {
   useApagarOferta, useMinhaPagina, useOfertas, useSalvarOferta, useSalvarPagina, type ConteudoPagina, type ListasPagina, type Oferta, type Parte, type PerfilComunidade,
@@ -20,7 +20,7 @@ import { enviarArquivoEmpresa, enviarImagemEmpresa } from "@/lib/enviarImagem";
 import { semTravessao } from "@/lib/formato";
 
 // Página na Comunidade (27/12/2026): a empresa edita em cima da própria página. Cada texto salva quando a pessoa sai dele e as imagens
-// salvam ao escolher. O desenho é o mesmo para todas; a empresa escolhe as partes, a ordem, os títulos e o que entra em cada uma.
+// salvam ao escolher. As partes, os títulos e a ordem são os mesmos para todas; a empresa preenche e escolhe quais opcionais aparecem.
 
 const PEDIDAS: [string, (p: PerfilComunidade) => boolean][] = [
   ["chamada", (p) => !!p.chamada], ["o que a empresa faz", (p) => !!p.o_que_faz], ["para quem é", (p) => !!p.para_quem],
@@ -54,22 +54,11 @@ function Editor({ pid, inicial }: { pid: string; inicial: PerfilComunidade }) {
 
   function mudar(parte: Partial<ConteudoPagina>) {
     const antes = p;
-    setP((x) => ({ ...x, ...parte, secoes: { ...x.secoes, ...parte.secoes }, titulos: { ...x.titulos, ...parte.titulos } }));
+    setP((x) => ({ ...x, ...parte, secoes: { ...x.secoes, ...parte.secoes } }));
     salvar.mutate(parte, { onError: () => setP(antes) });
   }
   // A lista em que se escreve cada parte
   const listaDe = (k: Parte) => (k === "numeros" ? "indicadores" : k in NOVO ? (k as keyof ListasPagina) : null);
-  // Troca com a parte vizinha que está aparecendo, pulando as escondidas
-  function mover(k: Parte, para: -1 | 1) {
-    const ordem = ordemDasPartes(p.ordem);
-    const aparecem = [...document.querySelectorAll<HTMLElement>("article > section[id]")].map((s) => s.id as Parte);
-    const vizinha = aparecem[aparecem.indexOf(k) + para];
-    if (!vizinha) return;
-    const nova = ordem.filter((x) => x !== k);
-    nova.splice(nova.indexOf(vizinha) + (para > 0 ? 1 : 0), 0, k);
-    mudar({ ordem: nova });
-    requestAnimationFrame(() => document.getElementById(k)?.scrollIntoView({ block: "start" }));
-  }
   async function trocar(funcao: "definir_logo_parceiro" | "definir_banner_parceiro", campo: "logo_caminho" | "banner_caminho", f: File) {
     const caminho = await enviarImagemEmpresa(pid, f, campo === "logo_caminho" ? "logo" : "banner", campo === "logo_caminho" ? 600 : 1800);
     const { error } = await supabase.rpc(funcao as any, { p_parceiro: pid, p_caminho: caminho });
@@ -83,7 +72,6 @@ function Editor({ pid, inicial }: { pid: string; inicial: PerfilComunidade }) {
   const edicao: Edicao = {
     salvar: mudar,
     envios: { imagem: (f) => enviarImagemEmpresa(pid, f, "pagina"), arquivo: (f) => enviarArquivoEmpresa(pid, f) },
-    mover,
     etiquetas: <Etiquetas atuais={p.categorias} aoSalvar={(etiquetas) => {
       const antes = p.categorias;
       setP((x) => ({ ...x, categorias: etiquetas }));
@@ -109,7 +97,7 @@ function Editor({ pid, inicial }: { pid: string; inicial: PerfilComunidade }) {
 
   return (
     <div>
-      <Cabecalho titulo="Página na Comunidade" descricao={vendo ? "É assim que as outras empresas veem a sua." : "Como as outras empresas veem a sua? Toque em um texto ou em uma imagem para trocar."} />
+      <Cabecalho titulo="Página na Comunidade" descricao={vendo ? "É assim que as outras empresas veem a sua." : "Como as outras empresas veem a sua? Toque em um texto ou em uma imagem para trocar e escolha as partes que aparecem."} />
       <div className="sticky top-[calc(var(--topo-app,0px)+0.75rem)] z-30 mb-5 flex w-fit max-w-full items-center gap-3 rounded-full border border-border bg-popover/95 py-1.5 pl-1.5 pr-5 shadow-sm backdrop-blur supports-[backdrop-filter]:bg-popover/80">
         <Button size="sm" variant={vendo ? "default" : "outline"} className="h-10 rounded-full pointer-coarse:h-11" onClick={() => { setVendo((v) => !v); }}>{vendo ? <Pencil aria-hidden /> : <Eye aria-hidden />}{vendo ? "Editar" : "Ver como visitante"}</Button>
         <p role="status" className="min-w-0 truncate text-sm text-muted-foreground">

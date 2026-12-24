@@ -14,7 +14,7 @@ function FundoVidro({ imagem, ativo }: { imagem: string; ativo?: boolean }) {
 }
 
 // Um item do menu. compacto: só o ícone, com o nome para o leitor de tela e na dica do navegador.
-// passageira: a Formação enquanto a prova não foi feita. Contorno e cor de aviso, com o recado de por onde começar.
+// passageira: a Formação enquanto a prova não foi feita. O quadro é igual aos outros; muda só a linha de baixo, que diz por onde começar.
 export function QuadroMenu({ to, rotulo, icone: Icone, imagem, ativo, compacto, passageira, aoTocar, className }: {
   to: string; rotulo: string; icone: LucideIcon; imagem: string; ativo?: boolean; compacto?: boolean; passageira?: boolean; aoTocar?: () => void; className?: string;
 }) {
@@ -22,13 +22,13 @@ export function QuadroMenu({ to, rotulo, icone: Icone, imagem, ativo, compacto, 
   return (
     <Link to={to} onClick={aoTocar} aria-current={ativo ? "page" : undefined} aria-label={compacto ? nome : undefined} title={compacto ? nome : undefined}
       className={cn("group pressionavel relative isolate flex min-h-[3.5rem] items-center gap-3 rounded-[16px] text-[0.9375rem] font-medium text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
-        compacto ? "justify-center" : "px-4", ativo && "font-semibold", passageira && "border-2 border-dashed border-warning/60 bg-warning/[0.06] hover:bg-warning/10", className)}>
-      {!passageira && <FundoVidro imagem={imagem} ativo={ativo} />}
-      <Icone className={cn("size-5 shrink-0", passageira ? "text-warning" : ativo ? "text-menta-400" : "text-foreground/70")} strokeWidth={ativo ? 2.4 : 2} aria-hidden />
+        compacto ? "justify-center" : "px-4", ativo && "font-semibold", className)}>
+      <FundoVidro imagem={imagem} ativo={ativo} />
+      <Icone className={cn("size-5 shrink-0", ativo ? "text-menta-400" : "text-foreground/70")} strokeWidth={ativo ? 2.4 : 2} aria-hidden />
       {!compacto && (
         <span className="min-w-0">
           <span className="block truncate">{rotulo}</span>
-          {passageira && <span className="block text-xs font-medium text-warning">Comece por aqui</span>}
+          {passageira && <span className="block text-xs font-medium text-muted-foreground">Comece por aqui</span>}
         </span>
       )}
     </Link>

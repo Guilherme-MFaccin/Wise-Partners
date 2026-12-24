@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, CheckCircle2, ExternalLink, EyeOff, FileText, Globe, Loader2, Lock, MapPin, MessageSquare, Play, Plus, ShieldCheck, Trash2 } from "lucide-react";
+import { ArrowLeft, ArrowRight, ArrowUp, CheckCircle2, ExternalLink, EyeOff, FileText, Globe, Loader2, Lock, MapPin, MessageSquare, Play, Plus, ShieldCheck, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -18,8 +18,9 @@ import { urlImagemEmpresa } from "@/lib/imagens";
 import { abrirLink, lerVideo } from "@/lib/midia";
 import { cn } from "@/lib/utils";
 
-// Página da empresa na Comunidade (27/12/2026): o banner é só a faixa de cima, com o logo e o nome logo abaixo. O desenho é igual para todas;
-// a empresa escolhe as partes, a ordem, os títulos e o conteúdo, com imagem, vídeo, reel ou link em cada item. Ela troca tudo no próprio
+// Página da empresa na Comunidade (27/12/2026): o banner é só a faixa de cima, com o logo e o nome logo abaixo. As partes, os títulos e a ordem
+// são os mesmos para todas (29/12/2026), para quem visita achar tudo no mesmo lugar; a empresa preenche cada parte, com imagem, vídeo, reel ou
+// link em cada item, e escolhe quais opcionais aparecem. Ela troca tudo no próprio
 // lugar (Ficha.tsx passa `edicao`). Quem visita só vê o que está preenchido. Sem texto da empresa, vale o que o banco tem (_pagina).
 
 export type Edicao = {
@@ -28,41 +29,30 @@ export type Edicao = {
   trocarLogo: (f: File) => Promise<unknown>;
   trocarCapa: (f: File) => Promise<unknown>;
   ligar: (parte: ParteOpcional, ligada: boolean) => void;
-  mover: (parte: Parte, para: -1 | 1) => void;
   etiquetas: ReactNode;
   oferta: ReactNode;
   temOferta: boolean;
 };
 
-/** O título de partida de cada parte. A empresa pode trocar. */
+/** O título de cada parte, igual para todas as empresas. Precisa servir a software, consultoria, advocacia, produtora, indústria e entidade. */
 export const tituloDaParte = (k: Parte, nome: string): string => ({
-  video: "Veja em vídeo", para_quem: "Para quem é", solucoes: "Soluções", beneficios: `Por que a ${nome}`, casos: "Resultados de clientes", depoimentos: "O que os clientes dizem",
-  clientes: "Quem já é cliente", numeros: "Em números", oferta: "Oferta especial da Comunidade", planos: "Preços", passos: "Como funciona", fotos: "Galeria", equipe: "Quem vai atender você",
-  livres: `Mais sobre a ${nome}`, materiais: "Materiais", perguntas: "Perguntas frequentes",
+  video: "Apresentação", para_quem: "Para quem é", solucoes: "Soluções", beneficios: `Por que a ${nome}`, atuacao: "Com o que trabalha", numeros: "Em números", passos: "Como começar",
+  casos: "Resultados", depoimentos: "Depoimentos", clientes: "Clientes", planos: "Preços", oferta: "Oferta para a Comunidade", livres: `Sobre a ${nome}`, equipe: "Equipe",
+  fotos: "Fotos e vídeos", materiais: "Materiais", perguntas: "Perguntas frequentes",
 }[k]);
 export const EXPLICA_PARTE: Record<ParteOpcional, string> = {
-  video: "Um vídeo de apresentação", casos: "Histórias com número, foto, vídeo ou reel", depoimentos: "A fala do cliente, em texto ou vídeo", clientes: "Os logos de quem você atende",
-  numeros: "Os seus números principais", oferta: "Uma condição só para a Comunidade", planos: "Planos e valores", passos: "O passo a passo do serviço", fotos: "Fotos, vídeos e reels",
-  equipe: "Quem o cliente vai conhecer", livres: "Texto livre com imagem, vídeo e botão", materiais: "PDF, apresentação ou artigo", perguntas: "O que sempre perguntam",
+  video: "Um vídeo de apresentação", casos: "Histórias com número, foto, vídeo ou reel", depoimentos: "A fala do cliente, em texto ou vídeo", clientes: "Os logos de quem você atende", atuacao: "Canais, sistemas, marcas, países ou áreas",
+  numeros: "Os seus números principais", oferta: "Uma condição só para a Comunidade", planos: "Planos e valores", passos: "O que acontece depois do primeiro contato", fotos: "Fotos, vídeos e reels",
+  equipe: "Quem o cliente vai conhecer", livres: "A sua história e o seu jeito de trabalhar", materiais: "PDF, apresentação ou artigo", perguntas: "O que sempre perguntam",
 };
 /** Um item em branco de cada lista, para começar a escrever. */
 export const NOVO: { [K in keyof ListasPagina]: ListasPagina[K][number] } = {
   solucoes: { titulo: "", descricao: null, imagem: null }, beneficios: { titulo: "", texto: null }, passos: { titulo: "", texto: null }, planos: { nome: "", preco: null, detalhe: null, itens: null },
-  casos: { cliente: "", numero: null, resultado: null, imagem: null }, depoimentos: { texto: "", autor: null, cargo: null }, clientes: { nome: "", imagem: null }, fotos: { imagem: null, legenda: null },
+  casos: { cliente: "", numero: null, resultado: null, imagem: null }, depoimentos: { texto: "", autor: null, cargo: null }, clientes: { nome: "", imagem: null }, atuacao: { nome: "", imagem: null }, fotos: { imagem: null, legenda: null },
   indicadores: { valor: "", rotulo: null }, equipe: { nome: "", cargo: null, imagem: null }, materiais: { titulo: "", descricao: null, link: null }, livres: { titulo: "", texto: null, imagem: null },
   perguntas: { pergunta: "", resposta: null },
 };
 export const OBRIGATORIAS: readonly Parte[] = ["para_quem", "solucoes", "beneficios"];
-/** A ordem que a empresa escolheu; parte que ela nunca moveu entra na posição de partida. */
-export function ordemDasPartes(salva: Parte[] | undefined): Parte[] {
-  const r = (salva ?? []).filter((k) => PARTES.includes(k));
-  PARTES.forEach((k, i) => {
-    if (r.includes(k)) return;
-    const antes = PARTES.slice(0, i).reverse().find((x) => r.includes(x));
-    r.splice(antes ? r.indexOf(antes) + 1 : 0, 0, k);
-  });
-  return r;
-}
 
 export function SeloNivelComunidade({ nivel, tipo, className }: { nivel: string | null; tipo?: string; className?: string }) {
   const rotulo = nivel === "elite" ? "Parceiro Elite" : nivel === "premium" ? "Parceiro Premium" : nivel === "select" ? "Parceiro Select"
@@ -226,15 +216,38 @@ export function PaginaEmpresa({ p, modo, edicao }: { p: PerfilComunidade; modo: 
   const tem: Record<Parte, boolean> = {
     para_quem: [p.para_quem, p.regioes].some((x) => x?.trim()) || fatos.length > 0, solucoes: p.solucoes.length > 0, beneficios: p.beneficios.length > 0, video: !!lerVideo(p.video),
     passos: p.passos.length > 0, oferta: edicao ? edicao.temOferta : p.ofertas.length > 0, planos: p.planos.length > 0, casos: p.casos.length > 0 || !!p.cases,
-    depoimentos: p.depoimentos.some((d) => d.texto || d.video), clientes: p.clientes.length > 0, fotos: p.fotos.some((f) => f.imagem || f.video), numeros: numeros.length > 0,
+    depoimentos: p.depoimentos.some((d) => d.texto || d.video), clientes: p.clientes.length > 0, atuacao: p.atuacao.length > 0, fotos: p.fotos.some((f) => f.imagem || f.video), numeros: numeros.length > 0,
     equipe: p.equipe.length > 0, livres: p.livres.length > 0, materiais: p.materiais.some((m) => m.link), perguntas: p.perguntas.length > 0,
   };
   const ligada = (k: Parte) => OBRIGATORIAS.includes(k) || (p.secoes[k as ParteOpcional] ?? tem[k]);
-  const ordem = ordemDasPartes(p.ordem);
-  const visiveis = ordem.filter((k) => ligada(k) && (e || tem[k]));
-  const escondidas = ordem.filter((k) => !ligada(k)) as ParteOpcional[];
+  const visiveis = PARTES.filter((k) => ligada(k) && (e || tem[k]));
+  const escondidas = PARTES.filter((k) => !ligada(k)) as ParteOpcional[];
   const texto = (valor: string | null | undefined, max: number, rotulo: string, exemplo: string, aoSalvar: (v: string) => void, linhas?: boolean, className?: string) =>
     <TextoNoLugar valor={valor} editar={e} max={max} rotulo={rotulo} exemplo={exemplo} aoSalvar={aoSalvar} linhas={linhas} className={className} />;
+
+  // Logos lado a lado; sem logo, o nome escrito
+  const gradeDeNomes = (k: "clientes" | "atuacao", rotulo: string, exemplo: string) => {
+    const nome = rotulo.charAt(0).toUpperCase() + rotulo.slice(1);
+    return (
+    <Itens itens={p[k]} max={12} rotulo={rotulo} editar={e} novo={NOVO[k]} mudar={(lista) => salvar({ [k]: lista })} className={cn("grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4", e && "gap-y-6")}>
+      {(x, trocar, i) => {
+        const url = abrirLink(x.link);
+        const logo = urlImagemEmpresa(x.imagem);
+        const quadro = logo ? <span className="grid h-24 place-items-center rounded-[18px] border border-border bg-puro p-4 sm:h-28"><img src={logo} alt={x.nome ?? ""} loading="lazy" className="max-h-full max-w-full object-contain" /></span>
+          : <span className="grid h-24 place-items-center rounded-[18px] border border-border bg-card p-4 text-center font-semibold sm:h-28">{x.nome}</span>;
+        return e ? (
+          <div>
+            <div className="relative h-24 overflow-hidden rounded-[18px] sm:h-28">
+              {logo && quadro}
+              <EditarMidia valor={x} campos={["imagem", "link"]} envios={edicao!.envios} cheio={!logo} rotulo={`${nome} ${i + 1}`} className={logo ? "absolute bottom-2 left-2" : undefined} aoSalvar={trocar} />
+            </div>
+            <div className="mt-2 text-center text-sm font-medium">{texto(x.nome, 60, `Nome de ${rotulo} ${i + 1}`, exemplo, (nome) => trocar({ nome }))}</div>
+          </div>
+        ) : url ? <a href={url} target="_blank" rel="noopener noreferrer" aria-label={`${x.nome || nome} (abre em outra aba)`} className="pressionavel block rounded-[18px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">{quadro}</a> : quadro;
+      }}
+    </Itens>
+    );
+  };
 
   const conteudo: Record<Parte, () => ReactNode> = {
     video: () => {
@@ -347,25 +360,8 @@ export function PaginaEmpresa({ p, modo, edicao }: { p: PerfilComunidade; modo: 
         }}
       </Itens>
     ),
-    clientes: () => (
-      <Itens itens={p.clientes} max={12} rotulo="cliente" editar={e} novo={NOVO.clientes} mudar={(clientes) => salvar({ clientes })} className={cn("grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4", e && "gap-y-6")}>
-        {(x, trocar, i) => {
-          const url = abrirLink(x.link);
-          const logo = urlImagemEmpresa(x.imagem);
-          const quadro = logo ? <span className="grid h-24 place-items-center rounded-[18px] border border-border bg-puro p-4 sm:h-28"><img src={logo} alt={x.nome ?? ""} loading="lazy" className="max-h-full max-w-full object-contain" /></span>
-            : <span className="grid h-24 place-items-center rounded-[18px] border border-border bg-card p-4 text-center font-semibold sm:h-28">{x.nome}</span>;
-          return e ? (
-            <div>
-              <div className="relative h-24 overflow-hidden rounded-[18px] sm:h-28">
-                {logo && quadro}
-                <EditarMidia valor={x} campos={["imagem", "link"]} envios={edicao!.envios} cheio={!logo} rotulo={`Cliente ${i + 1}`} className={logo ? "absolute bottom-2 left-2" : undefined} aoSalvar={trocar} />
-              </div>
-              <div className="mt-2 text-center text-sm font-medium">{texto(x.nome, 60, `Nome do cliente ${i + 1}`, "Nome do cliente", (nome) => trocar({ nome }))}</div>
-            </div>
-          ) : url ? <a href={url} target="_blank" rel="noopener noreferrer" aria-label={`${x.nome || "Cliente"} (abre em outra aba)`} className="pressionavel block rounded-[18px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">{quadro}</a> : quadro;
-        }}
-      </Itens>
-    ),
+    clientes: () => gradeDeNomes("clientes", "cliente", "Nome do cliente"),
+    atuacao: () => gradeDeNomes("atuacao", "item", "Canal, sistema, marca, país ou área"),
     numeros: () => (
       <SuperficieMarca nome={p.nome} cores={p} className="p-6 sm:p-10">
         {e && (
@@ -575,22 +571,17 @@ export function PaginaEmpresa({ p, modo, edicao }: { p: PerfilComunidade; modo: 
         </div>
       </header>
 
-      {visiveis.map((k, i) => {
-        const padrao = tituloDaParte(k, p.nome);
+      {visiveis.map((k) => {
+        const titulo = tituloDaParte(k, p.nome);
         return (
-            <section key={k} aria-labelledby={`parte-${k}`} id={k} className="scroll-mt-24">
-              <div className="mb-5 flex flex-wrap items-center justify-between gap-x-6 gap-y-3 sm:mb-7">
-                <h2 id={`parte-${k}`} className={cn(H2, e && "min-w-0 flex-1 basis-64")}>{e ? <TextoNoLugar valor={p.titulos[k] || padrao} editar max={60} rotulo={`Título da parte ${padrao}`} exemplo={padrao} aoSalvar={(v) => salvar({ titulos: { [k]: v === padrao ? null : v || null } })} /> : p.titulos[k] || padrao}</h2>
-                {edicao && (
-                  <div className="flex gap-1.5" role="group" aria-label={`Parte ${padrao}`}>
-                    <button type="button" className={ICONE} disabled={i === 0} onClick={() => edicao.mover(k, -1)} aria-label={`Subir ${padrao}`}><ArrowUp className="size-4" aria-hidden /></button>
-                    <button type="button" className={ICONE} disabled={i === visiveis.length - 1} onClick={() => edicao.mover(k, 1)} aria-label={`Descer ${padrao}`}><ArrowDown className="size-4" aria-hidden /></button>
-                    {!OBRIGATORIAS.includes(k) && <button type="button" className={ICONE} onClick={() => edicao.ligar(k as ParteOpcional, false)} aria-label={`Esconder ${padrao}`}><EyeOff className="size-4" aria-hidden /></button>}
-                  </div>
-                )}
-              </div>
-              {conteudo[k]()}
-            </section>
+          <section key={k} aria-labelledby={`parte-${k}`} id={k} className="scroll-mt-24">
+            <div className="mb-5 flex flex-wrap items-center justify-between gap-x-6 gap-y-3 sm:mb-7">
+              <h2 id={`parte-${k}`} className={H2}>{titulo}</h2>
+              {edicao && (OBRIGATORIAS.includes(k) ? <span className="text-sm text-muted-foreground">Sempre aparece</span>
+                : <Button variant="outline" size="sm" className="h-10 rounded-full pointer-coarse:h-11" onClick={() => edicao.ligar(k as ParteOpcional, false)}><EyeOff aria-hidden />Esconder<span className="sr-only"> {titulo}</span></Button>)}
+            </div>
+            {conteudo[k]()}
+          </section>
         );
       })}
 
@@ -602,7 +593,7 @@ export function PaginaEmpresa({ p, modo, edicao }: { p: PerfilComunidade; modo: 
               <li key={k}>
                 <button type="button" onClick={() => edicao.ligar(k, true)} className="pressionavel flex size-full min-h-16 items-center gap-3 rounded-[16px] border border-border bg-card px-4 py-3 text-left hover:border-foreground/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
                   <Plus className="size-5 shrink-0 text-menta-400" aria-hidden />
-                  <span className="min-w-0"><span className="block font-semibold leading-snug">{p.titulos[k] || tituloDaParte(k, p.nome)}</span><span className="block text-sm leading-snug text-muted-foreground">{EXPLICA_PARTE[k]}</span></span>
+                  <span className="min-w-0"><span className="block font-semibold leading-snug">{tituloDaParte(k, p.nome)}</span><span className="block text-sm leading-snug text-muted-foreground">{EXPLICA_PARTE[k]}</span></span>
                 </button>
               </li>
             ))}

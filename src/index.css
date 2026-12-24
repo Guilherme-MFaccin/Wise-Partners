@@ -30,6 +30,7 @@
     --accent-foreground: 240 3% 12%;
     --destructive: 4 72% 42%;         /* #b8281d */
     --destructive-foreground: 0 0% 100%;
+    --espera: 44 96% 56%;              /* #fabf24: amarelo cheio, com texto escuro, igual nos dois temas */
     --warning: 32 100% 27%;           /* #8a4b00, 4,5:1 ou mais sobre o fundo do selo */
     --border: 240 3% 12% / 0.1;
     --input: 240 3% 12% / 0.42;       /* borda de campo com 3:1 sobre branco */

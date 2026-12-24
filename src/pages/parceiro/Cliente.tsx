@@ -7,6 +7,7 @@ import { Dinheiro } from "@/components/kit/Dinheiro";
 import { EsqueletoTela } from "@/components/kit/Esqueleto";
 import { LembreteWhatsApp } from "@/components/kit/LembreteWhatsApp";
 import { BarraDeEtapas } from "@/components/kit/BarraDeEtapas";
+import { SeloVenda } from "@/components/kit/SeloVenda";
 import { LinhaDoTempo } from "@/components/kit/LinhaDoTempo";
 import { AcompanhamentoCliente } from "@/components/app-parceiro/AcompanhamentoCliente";
 import { ContarAndamento } from "@/components/app-parceiro/ContarAndamento";
@@ -56,7 +57,7 @@ function Detalhe({ c, contar }: { c: ClienteDetalhe; contar: () => void }) {
           </section>
         ) : programa ? (
           <section aria-label="Etapa do cliente" className="relative rounded-[22px] border border-border bg-card p-5 sm:p-7">
-            {venda && <span className="mb-3 inline-flex rounded-full bg-menta-500/15 px-3 py-1 text-sm font-semibold text-menta-400 sm:absolute sm:right-6 sm:top-6 sm:mb-0">{venda}</span>}
+            {venda && <SeloVenda estado={venda} className="mb-3 px-3 text-sm sm:absolute sm:right-6 sm:top-6 sm:mb-0" />}
             <BarraDeEtapas rotulo={`Etapas de ${c.cliente}`} etapas={PASSOS_CLIENTE} atual={c.passo!} />
           </section>
         ) : (

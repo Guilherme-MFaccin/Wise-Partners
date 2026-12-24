@@ -11,12 +11,15 @@ import { PassarContato } from "@/components/app-parceiro/PassarContato";
 import { PreviaPagina } from "@/components/app-parceiro/PreviaPagina";
 import { useCaminhoSelect } from "@/components/portal/CaminhoSelect";
 import { Banner } from "@/components/kit/Quadro";
+import { FaixaResultados } from "@/components/landing/Parceiros";
+import { PADRAO_CLIENTE } from "@/lib/paginas";
 import { moedaInteira } from "@/lib/formato";
 import { cn } from "@/lib/utils";
 
 // Indicar (26/12/2026): dois jeitos, lado a lado. O parceiro manda o link da página dele, ou passa o contato e a Wise fala com o
 // cliente. O formulário vale desde o primeiro dia; o link sai com a prova (as aulas são opcionais desde 27/12/2026). Em cima, quanto
-// cada cliente rende.
+// cada cliente rende; embaixo, os depoimentos em vídeo de quem já fez com a Wise.
+const resultados = PADRAO_CLIENTE.secoes.resultados;
 const cartao = "rounded-[22px] border border-border bg-card p-5 sm:p-6";
 
 export default function Indicar() {
@@ -43,6 +46,12 @@ export default function Indicar() {
               <div className={cn(cartao, !semLink && "lg:order-2")}><PassarContato titulo={semLink ? "Passe o contato" : "Ou passe o contato"} /></div>
               <div className={cn(!semLink && "max-lg:order-first")}>{semLink ? <PaginaFechada parceiroId={p.id} /> : <MinhaPagina />}</div>
             </div>
+            <section aria-labelledby="t-resultados" className="mt-12 sm:mt-16">
+              <h2 id="t-resultados" className="text-balance font-display text-[1.625rem] font-bold leading-[1.12] tracking-[-0.024em] sm:text-3xl">{resultados.titulo}</h2>
+              <p className="mb-6 mt-2 max-w-[60ch] text-base leading-relaxed text-muted-foreground lg:mb-0">{resultados.texto}</p>
+              <FaixaResultados sempreCarrossel />
+              {resultados.nota && <p className="mt-3 max-w-[80ch] text-sm text-muted-foreground">{resultados.nota}</p>}
+            </section>
           </>
         )}
     </div>

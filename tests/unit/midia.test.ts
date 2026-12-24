@@ -5,7 +5,8 @@ vi.mock("@/integrations/supabase/client", () => ({ supabase: {} }));
 vi.mock("@/lib/imagens", () => ({ urlImagemEmpresa: (c: string) => `https://arquivos/${c}` }));
 
 import { abrirLink, arrumarLink, lerVideo } from "@/lib/midia";
-import { ordemDasPartes } from "@/components/catalogo/PaginaEmpresa";
+import { PARTES } from "@/components/catalogo/dados";
+import { tituloDaParte } from "@/components/catalogo/PaginaEmpresa";
 
 const EU = "d0000000-0000-4000-a000-000000001004";
 
@@ -29,9 +30,9 @@ describe("link da página", () => {
   });
 });
 
-it("a parte que a empresa nunca moveu entra na posição de partida", () => {
-  const o = ordemDasPartes(["solucoes", "video", "para_quem"]);
-  expect(o.slice(0, 1)).toEqual(["solucoes"]);
-  expect(new Set(o).size).toBe(16);
-  expect(ordemDasPartes(undefined)[0]).toBe("video");
+it("toda parte tem um título próprio, que não fala de um tipo só de empresa, e as três obrigatórias vêm no começo", () => {
+  const titulos = PARTES.map((k) => tituloDaParte(k, "Empresa"));
+  expect(titulos.every(Boolean)).toBe(true);
+  expect(new Set(titulos).size).toBe(PARTES.length);
+  expect(PARTES.slice(0, 4)).toEqual(["video", "para_quem", "solucoes", "beneficios"]);
 });

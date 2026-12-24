@@ -641,7 +641,7 @@ insert into public.paginas_comunidade (parceiro_id, conteudo) values (pg_temp.ui
     jsonb_build_object('pergunta', 'Preciso trocar o meu ERP?', 'resposta', 'Não. O CRM conversa com o ERP que você já usa.'),
     jsonb_build_object('pergunta', 'Quanto tempo leva para começar?', 'resposta', 'Em 30 dias o time está usando.'))))
 on conflict (parceiro_id) do update set conteudo = excluded.conteudo;
--- Migração 96: vídeo e link nos itens, partes novas, título e ordem escolhidos pela empresa e mais de uma etiqueta por empresa
+-- Migrações 96 e 98: vídeo e link nos itens, partes novas e mais de uma etiqueta por empresa
 update public.paginas_comunidade set conteudo = conteudo || jsonb_build_object(
   'video', 'https://youtu.be/8YAQWHJV1cE',
   'casos', jsonb_build_array(
@@ -651,7 +651,7 @@ update public.paginas_comunidade set conteudo = conteudo || jsonb_build_object(
   'indicadores', jsonb_build_array(jsonb_build_object('valor', '30 dias', 'rotulo', 'para o time começar a usar')),
   'materiais', jsonb_build_array(jsonb_build_object('titulo', 'Guia de implantação do CRM', 'descricao', 'O passo a passo das quatro primeiras semanas.', 'link', 'https://litoralcrm.example.com/guia')),
   'livres', jsonb_build_array(jsonb_build_object('titulo', 'Integração com o seu ERP', 'texto', 'O pedido fechado no CRM entra no ERP sem digitar de novo. A equipe confere com você quais campos passam de um lado para o outro.', 'link', 'https://litoralcrm.example.com/integracoes', 'botao', 'Ver as integrações')),
-  'titulos', jsonb_build_object('casos', 'Quem já usa'),
+  'atuacao', jsonb_build_array(jsonb_build_object('nome', 'WhatsApp'), jsonb_build_object('nome', 'Outlook'), jsonb_build_object('nome', 'ERP Integra'), jsonb_build_object('nome', 'Planilhas')),
   'secoes', jsonb_build_object('equipe', false)) where parceiro_id = pg_temp.uid(1004);
 insert into public.pedidos_hub (oferta_id, ofertante_id, solicitante_id, solicitante_perfil_id, ofertante_nome, solicitante_nome, titulo_oferta, condicao, mensagem) values
   (pg_temp.uid(2001), pg_temp.uid(1004), pg_temp.uid(1010), pg_temp.uid(16), 'Litoral CRM', 'Pinhão Software', 'Implantação do CRM com treinamento do time', '20% de desconto nos 6 primeiros meses',
@@ -1325,3 +1325,7 @@ begin
             current_date - r.dados, current_date - r.diagnostico);
   end loop;
 end $$;
+
+-- O quadro do parceiro com os dois selos de venda (29/12/2026): a Rio Ivaí, que já usa o plano, fechou com a Wise; a Schmidt segue com proposta
+update public.indicacoes i set etapa = 'fechada', data_fechamento = current_date - 6, meses_pontuais = 2, valor_pontual = 9994, valor_base = 3997, prazo_meses = 4
+  from public.clientes c where c.id = i.cliente_id and c.razao_social = 'Distribuidora Rio Ivaí' and i.etapa = 'plano';

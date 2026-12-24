@@ -1,3 +1,4 @@
+import type { EstadoVenda } from "@/components/kit/SeloVenda";
 import { diaCurto, hojeISO } from "@/lib/formato";
 import type { PassoTempo } from "@/components/kit/LinhaDoTempo";
 import type { Cliente, EstadoComissao, Movimento } from "./dados";
@@ -55,10 +56,10 @@ const parou = (c: Cliente) => c.situacao === "encerrado" || c.etapa === "nutrica
 /** Onde o cliente aparece: no quadro, nas outras vendas (as que não seguem o programa da Wise) ou entre os que pararam */
 export const lugarDoCliente = (c: Cliente): "quadro" | "outras" | "parado" => (parou(c) ? "parado" : c.passo ? "quadro" : "outras");
 /** A venda, quando já há uma: proposta na mesa ou fechada. Não é etapa do programa, então vira etiqueta */
-export function vendaDoCliente(c: Cliente): string | null {
+export function vendaDoCliente(c: Cliente): EstadoVenda | null {
   if (!c.visivel) return null;
-  if (c.situacao === "fechado") return "Fechou";
-  return c.etapa === "proposta" || c.etapa === "negociacao" ? "Com proposta" : null;
+  if (c.situacao === "fechado") return "fechou";
+  return c.etapa === "proposta" || c.etapa === "negociacao" ? "proposta" : null;
 }
 export const COMISSAO: Record<EstadoComissao, { curto: string; longo: string }> = {
   aguardando_fechamento: { curto: "Se fechar", longo: "O valor é calculado quando o cliente fechar." },

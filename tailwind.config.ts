@@ -48,6 +48,7 @@ export default {
         popover: { DEFAULT: "hsl(var(--popover))", foreground: "hsl(var(--popover-foreground))" },
         card: { DEFAULT: "hsl(var(--card))", foreground: "hsl(var(--card-foreground))" },
         warning: "hsl(var(--warning))",
+        espera: "hsl(var(--espera) / <alpha-value>)",
         // Cores que acompanham o tema (claro e escuro): ver src/index.css
         white: "rgb(var(--tinta) / <alpha-value>)",
         menta: {

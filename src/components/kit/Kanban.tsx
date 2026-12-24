@@ -39,16 +39,17 @@ export function Kanban<T>({ rotulo, colunas, chave, cartao, vazio = "Nada aqui a
   );
 }
 
-// O cartão: o logo primeiro, depois o nome e uma frase do que está acontecendo. O cartão inteiro abre a página.
-export function CartaoKanban({ to, nome, logo, titulo, frase, aviso, etiqueta, rodape, className }: {
-  to: string; nome: string; logo: string | null; titulo?: string; frase: string; aviso?: string; etiqueta?: string; rodape?: ReactNode; className?: string;
+// O cartão: o logo primeiro, depois o nome e uma frase do que está acontecendo. O cartão inteiro abre a página. aviso: pede uma ação;
+// etiqueta: um selo do kit (SeloVenda); feito: deu certo, o cartão inteiro ganha o verde.
+export function CartaoKanban({ to, nome, logo, titulo, frase, aviso, etiqueta, feito, rodape, className }: {
+  to: string; nome: string; logo: string | null; titulo?: string; frase: string; aviso?: string; etiqueta?: ReactNode; feito?: boolean; rodape?: ReactNode; className?: string;
 }) {
   return (
-    <Link to={to} className={cn("pressionavel sombra-cartao block rounded-[18px] border border-border bg-card p-3.5 transition-colors hover:border-foreground/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring", aviso && "border-warning/50", className)}>
+    <Link to={to} className={cn("pressionavel sombra-cartao block rounded-[18px] border border-border bg-card p-3.5 transition-colors hover:border-foreground/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring", aviso && "border-foreground/30", feito && "border-menta-500/60 bg-menta-500/[0.07]", className)}>
       <span className="flex items-start justify-between gap-2">
         <AvatarEmpresa nome={nome} caminho={logo} tamanho="lg" className="rounded-[14px] !border-border p-1" />
-        {aviso ? <span className="rounded-full bg-warning/15 px-2.5 py-1 text-xs font-semibold text-warning">{aviso}</span>
-          : etiqueta && <span className="rounded-full bg-menta-500/15 px-2.5 py-1 text-right text-xs font-semibold leading-tight text-menta-400">{etiqueta}</span>}
+        {aviso ? <span className="rounded-full bg-foreground px-2.5 py-1 text-xs font-semibold text-background">{aviso}</span>
+          : etiqueta}
       </span>
       <span className="mt-3 line-clamp-3 break-words text-base font-semibold leading-tight tracking-[-0.012em]">{nome}</span>
       {titulo && <span className="mt-0.5 block text-[0.8125rem] leading-snug text-muted-foreground">{titulo}</span>}

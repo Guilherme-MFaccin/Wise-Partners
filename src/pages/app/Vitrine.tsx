@@ -17,6 +17,7 @@ import { Anel } from "@/components/kit/Anel";
 import { BarraDeEtapas } from "@/components/kit/BarraDeEtapas";
 import { Banner, QuadroMenu } from "@/components/kit/Quadro";
 import { Kanban, CartaoKanban } from "@/components/kit/Kanban";
+import { SeloVenda } from "@/components/kit/SeloVenda";
 import { Midia } from "@/components/kit/Midia";
 import { LinhaDeEtapas } from "@/components/kit/LinhaDeEtapas";
 import { FIGURAS, FiguraDaPergunta } from "@/components/curso/FigurasProva";
@@ -45,6 +46,7 @@ export default function Vitrine() {
       <Exemplo nome="BarraDeEtapas"><BarraDeEtapas rotulo="Etapas" atual="b" etapas={[{ id: "a", titulo: "Pedido feito", marco: "Pedido", frase: "" }, { id: "b", titulo: "Em separação", marco: "Separação", frase: "O pedido está sendo separado" }, { id: "c", titulo: "Entregue", marco: "Entrega", frase: "" }]} /></Exemplo>
       <Exemplo nome="Anel"><Anel pct={64} rotulo="Exemplo de percentual" /></Exemplo>
       <Exemplo nome="Banner"><Banner foto="/landing/evento.webp" titulo="Uma mensagem só, em destaque" texto="Uma frase que completa." acao={{ rotulo: "Uma ação", to: "#" }} /></Exemplo>
+      <Exemplo nome="SeloVenda"><div className="flex flex-wrap gap-3"><SeloVenda estado="proposta" /><SeloVenda estado="fechou" /></div></Exemplo>
       <Exemplo nome="Kanban e CartaoKanban"><Kanban rotulo="Exemplo" colunas={[{ id: "a", titulo: "Primeira", itens: ["Empresa"] }, { id: "b", titulo: "Segunda", itens: [] }]} chave={(x) => x}
         cartao={(x) => <CartaoKanban to="#" nome={x} logo={null} frase="Uma frase curta" />} /></Exemplo>
       <Exemplo nome="Midia (e EditarMidia na edição)"><div className="grid grid-cols-2 gap-4"><Midia titulo="Vídeo do YouTube" video="https://youtu.be/8YAQWHJV1cE" className="aspect-[16/10] rounded-[18px]" /><Midia titulo="Reel" video="https://www.instagram.com/reel/ABCDE12345/" className="aspect-[16/10] rounded-[18px]" /></div></Exemplo>

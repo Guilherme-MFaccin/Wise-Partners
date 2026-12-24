@@ -50,7 +50,7 @@ const classeBarra = (ativa: boolean) => cn("pressionavel flex min-h-14 w-full fl
 function MioloBarra({ icone: Icone, rotulo, ativa, passageira }: { icone: LucideIcon; rotulo: string; ativa: boolean; passageira?: boolean }) {
   return (
     <>
-      <span className={cn("grid h-8 w-12 place-items-center rounded-full baixa:h-7 baixa:w-7 baixa:max-[479px]:hidden", ativa && "bg-foreground/10", passageira && "text-warning ring-1 ring-inset ring-warning/60")}>
+      <span className={cn("grid h-8 w-12 place-items-center rounded-full baixa:h-7 baixa:w-7 baixa:max-[479px]:hidden", ativa && "bg-foreground/10")}>
         <Icone className="size-5" strokeWidth={ativa ? 2.4 : 2} aria-hidden />
       </span>
       {rotulo}{passageira && <span className="sr-only">, comece por aqui</span>}
