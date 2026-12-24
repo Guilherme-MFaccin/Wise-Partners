@@ -516,10 +516,10 @@
     "semantic_hash": ""
   },
   "src/components/parceiros/ficha/DadosEmpresa.tsx": {
-    "mtime": 1797966108.6919146,
-    "seen": 1798035978.6062198,
-    "ast_hash": "d0ed01bb888c03a8f5c4072e85aee8aa",
-    "semantic_hash": "d0ed01bb888c03a8f5c4072e85aee8aa"
+    "mtime": 1798141161.852614,
+    "seen": 1798141391.3158422,
+    "ast_hash": "37d2e0d8a7517a22cb3c42ef4e811360",
+    "semantic_hash": ""
   },
   "src/components/parceiros/ficha/ExtrairDossieDialog.tsx": {
     "mtime": 1797964903.0342379,
@@ -1692,10 +1692,10 @@
     "semantic_hash": ""
   },
   "vitest.db.config.ts": {
-    "mtime": 1797964903.0427315,
-    "seen": 1798035978.607178,
-    "ast_hash": "c3e6568f67200398379bc5b991f53ae0",
-    "semantic_hash": "c3e6568f67200398379bc5b991f53ae0"
+    "mtime": 1798141405.7568226,
+    "seen": 1798141411.5332909,
+    "ast_hash": "0e778865a5c5b92663faf441b3b20e11",
+    "semantic_hash": ""
   },
   ".specify/memory/constitution.md": {
     "mtime": 1797964902.9335384,
@@ -2628,15 +2628,15 @@
     "semantic_hash": ""
   },
   "src/components/rfp/funil.ts": {
-    "mtime": 1798128160.6994798,
-    "seen": 1798129435.2467036,
-    "ast_hash": "bf8257ca92fd3f5966020f7ba1afa78b",
+    "mtime": 1798141161.8512256,
+    "seen": 1798141391.315863,
+    "ast_hash": "ad957c9fd04f1e93cef2bf5525f6e163",
     "semantic_hash": ""
   },
   "src/pages/app/rfp/Pedido.tsx": {
-    "mtime": 1797966108.7074647,
-    "seen": 1798035978.6065526,
-    "ast_hash": "60e544f20d5b17469b3e82c57bc74e06",
+    "mtime": 1798141161.8520768,
+    "seen": 1798141391.3159897,
+    "ast_hash": "d772bdebdaede749713fb146d892e0ea",
     "semantic_hash": ""
   },
   "src/pages/app/rfp/Quadro.tsx": {
@@ -2646,9 +2646,9 @@
     "semantic_hash": ""
   },
   "src/pages/parceiro/Rfp.tsx": {
-    "mtime": 1798128160.7002294,
-    "seen": 1798129435.2468574,
-    "ast_hash": "7549b64a08734f8a21d4732d6812223e",
+    "mtime": 1798141161.850954,
+    "seen": 1798141391.3160074,
+    "ast_hash": "254cb45c758a5f164a50a76a26204110",
     "semantic_hash": ""
   },
   "supabase/migrations/20261209000065_rfp_funil.sql": {
@@ -2664,15 +2664,15 @@
     "semantic_hash": ""
   },
   "src/components/rfp/Trilha.tsx": {
-    "mtime": 1797966108.6919146,
-    "seen": 1798035978.6062703,
-    "ast_hash": "0c2cd4a0b5fe8b73615e88935c919c52",
+    "mtime": 1798141107.8535345,
+    "seen": 1798141391.3158603,
+    "ast_hash": "e20bb47fb5bba078b58f63bb9c94d371",
     "semantic_hash": ""
   },
   "src/components/rfp/trilha.ts": {
-    "mtime": 1798129247.2266538,
-    "seen": 1798129435.2467065,
-    "ast_hash": "0c09a3c7b37f5ee47b309fd3511104fc",
+    "mtime": 1798141313.1369,
+    "seen": 1798141391.3158667,
+    "ast_hash": "4a84ac058d0713325edc3dd8c734aa3e",
     "semantic_hash": ""
   },
   "supabase/migrations/20261209000066_rfp_trilhas.sql": {
@@ -2682,9 +2682,9 @@
     "semantic_hash": ""
   },
   "tests/db/rfp_trilhas.test.ts": {
-    "mtime": 1797966108.7230701,
-    "seen": 1798035978.6071017,
-    "ast_hash": "607dbed05a5e03b75752c42d30d3952e",
+    "mtime": 1798141161.852936,
+    "seen": 1798141391.3162363,
+    "ast_hash": "f8f41908f592c5459b3699e6112b1878",
     "semantic_hash": ""
   },
   "scripts/oportunidades/leads_wise_etapas.sql": {
@@ -3600,8 +3600,8 @@
     "semantic_hash": ""
   },
   "src/components/layout/AppParceiro.tsx": {
-    "mtime": 1798138002.54708,
-    "seen": 1798138393.918507,
+    "mtime": 1798141107.8541927,
+    "seen": 1798141391.3157868,
     "ast_hash": "5caf7953c2cdf1d086dee35b5fdccdfe",
     "semantic_hash": ""
   },
@@ -3612,9 +3612,9 @@
     "semantic_hash": ""
   },
   "src/pages/app/Vitrine.tsx": {
-    "mtime": 1798138120.2154958,
-    "seen": 1798138393.9187162,
-    "ast_hash": "16812267ab07402a774a5c5ed151f2b7",
+    "mtime": 1798141161.8527863,
+    "seen": 1798141391.3159728,
+    "ast_hash": "9e6d54864a143b55859e6641485b882d",
     "semantic_hash": ""
   },
   "src/pages/parceiro/Cliente.tsx": {
@@ -3810,9 +3810,9 @@
     "semantic_hash": ""
   },
   "src/components/kit/Kanban.tsx": {
-    "mtime": 1798138002.5476356,
-    "seen": 1798138393.9184802,
-    "ast_hash": "6bfc0a37ab3ee00d33c3efdad12bda11",
+    "mtime": 1798141285.073585,
+    "seen": 1798141391.3157632,
+    "ast_hash": "5229ba63c565571f9dab53877e7aa9b4",
     "semantic_hash": ""
   },
   "src/components/kit/LinhaDeEtapas.tsx": {
@@ -3834,9 +3834,9 @@
     "semantic_hash": ""
   },
   "src/pages/parceiro/RfpPedido.tsx": {
-    "mtime": 1798129338.113588,
-    "seen": 1798129435.2468586,
-    "ast_hash": "0d74b35d9137f76572a7d358b754c4ec",
+    "mtime": 1798141161.851613,
+    "seen": 1798141391.3160088,
+    "ast_hash": "8a9096843b7c6fcb41f57ccdf5157185",
     "semantic_hash": ""
   },
   "supabase/migrations/20261227000096_quadros_etiquetas_pagina.sql": {
@@ -3846,9 +3846,9 @@
     "semantic_hash": ""
   },
   "tests/db/quadros_pagina.test.ts": {
-    "mtime": 1798138031.5856702,
-    "seen": 1798138393.919012,
-    "ast_hash": "7ecb7f643262ddda3984338a54b78564",
+    "mtime": 1798141161.8531003,
+    "seen": 1798141391.3162296,
+    "ast_hash": "182d5bbab047d00db16a97f9e085fa84",
     "semantic_hash": ""
   },
   "tests/unit/midia.test.ts": {
@@ -3927,6 +3927,30 @@
     "mtime": 1798138002.584065,
     "seen": 1798138393.9189596,
     "ast_hash": "4ef587946b41b80b5970705e868b5783",
+    "semantic_hash": ""
+  },
+  "src/components/kit/BotaoI.tsx": {
+    "mtime": 1798141313.1374476,
+    "seen": 1798141391.3157537,
+    "ast_hash": "263b960eff4943d9758cdb6943f30a7d",
+    "semantic_hash": ""
+  },
+  "src/components/rfp/processos.ts": {
+    "mtime": 1798141107.851347,
+    "seen": 1798141391.315864,
+    "ast_hash": "c4da4663a90f295533b08c938534f259",
+    "semantic_hash": ""
+  },
+  "supabase/migrations/20261230000099_rfp_por_processo_de_venda.sql": {
+    "mtime": 1798141023.657574,
+    "seen": 1798141391.316184,
+    "ast_hash": "c590d3fc022fc94f495eda20e9be46cd",
+    "semantic_hash": ""
+  },
+  "tests/db/rfp_processos.test.ts": {
+    "mtime": 1798141405.7497869,
+    "seen": 1798141411.5332482,
+    "ast_hash": "a461659d48e3430e4ab7fa10e2694cd5",
     "semantic_hash": ""
   },
   "package-lock.json": {

@@ -97,6 +97,7 @@ describe("Quadros do parceiro", () => {
     transacao(async (q) => {
       await q.sistema();
       const wise = (await q.um("select id from public.empresas_grupo where codigo = 'wise'")).id;
+      await q.sql("update public.parceiros set processo_venda = 'sistema' where id = $1", [P.A]);
       const ped = (await q.um("insert into public.pedidos_rfp (cliente_nome, consultor_id, empresa_grupo_id, necessidade, estado) values ('Cliente X', $1, $2, 'CRM', 'publicado') returning id", [U.consultor, wise])).id;
       const pt = (await q.um("insert into public.rfp_participantes (pedido_id, parceiro_id, nome, convite_em, ordem) values ($1, $2, 'A', public.hoje() - 30, 1) returning id", [ped, P.A])).id;
       const registrar = "select public.rfp_registrar_andamento($1, $2, now() - interval '1 day')";

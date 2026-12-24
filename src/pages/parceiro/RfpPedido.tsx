@@ -8,7 +8,7 @@ import type { Contato } from "@/components/app-parceiro/dados";
 import { EsqueletoTela } from "@/components/kit/Esqueleto";
 import { LinhaDeEtapas } from "@/components/kit/LinhaDeEtapas";
 import { useRfpPortal, type PedidoDoFornecedor } from "@/components/rfp/funil";
-import { agoraDoFornecedor, noFuturo, passosDoFornecedor } from "@/components/rfp/trilha";
+import { agoraDoFornecedor, compromisso, passosDoFornecedor } from "@/components/rfp/trilha";
 import { data, dataHora } from "@/lib/formato";
 import { definirTituloTela } from "@/lib/tituloTela";
 
@@ -33,7 +33,7 @@ function Pedido({ p, contato }: { p: PedidoDoFornecedor; contato: Contato }) {
   const m = p.minha;
   const agora = agoraDoFornecedor(m, p.etapa, p.cliente);
   // A data só aparece enquanto está por vir: depois, a linha de etapas já mostra o dia
-  const demoMarcada = noFuturo(m.demonstracao_em, Date.now());
+  const marcada = compromisso(m);
   const local = [p.cliente_cidade, p.cliente_uf].filter(Boolean).join(", ");
   const site = p.cliente_site ? (/^https?:/.test(p.cliente_site) ? p.cliente_site : `https://${p.cliente_site}`) : null;
   const novidade = `Olá! Tenho uma novidade sobre o pedido da ${p.cliente} (${p.titulo}).`;
@@ -88,11 +88,11 @@ function Pedido({ p, contato }: { p: PedidoDoFornecedor; contato: Contato }) {
             {m.proposta_resumo && <p className="mt-3 whitespace-pre-line text-[0.9375rem] leading-relaxed">{m.proposta_resumo}</p>}
             {m.proposta_valor && m.proposta_em && <p className="mt-3 text-sm text-muted-foreground">Enviada em {data(m.proposta_em)}</p>}
           </section>
-          {(p.prazo_decisao || demoMarcada) && (
+          {(p.prazo_decisao || marcada) && (
             <section aria-labelledby="t-datas" className={caixa}>
               <h2 id="t-datas" className="flex items-center gap-2 text-xl font-semibold tracking-[-0.016em]"><CalendarClock className="size-5 text-muted-foreground" aria-hidden /> Datas</h2>
               <dl className="mt-3 divide-y divide-border text-[0.9375rem]">
-                {demoMarcada && <div className="flex flex-wrap justify-between gap-x-4 py-2.5"><dt className="text-muted-foreground">Demonstração</dt><dd className="font-medium">{dataHora(m.demonstracao_em!)}</dd></div>}
+                {marcada && <div className="flex flex-wrap justify-between gap-x-4 py-2.5"><dt className="text-muted-foreground">{marcada.nome}</dt><dd className="font-medium">{dataHora(marcada.em)}</dd></div>}
                 {p.prazo_decisao && <div className="flex flex-wrap justify-between gap-x-4 py-2.5"><dt className="text-muted-foreground">Decisão do cliente até</dt><dd className="font-medium">{data(p.prazo_decisao)}</dd></div>}
               </dl>
             </section>

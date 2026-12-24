@@ -14,7 +14,7 @@ import { hojeISO, semTravessao } from "@/lib/formato";
 import { toastErro } from "@/lib/erros";
 import { cn } from "@/lib/utils";
 import {
-  NOME_SITUACAO, OPCOES_ANDAMENTO, tituloPedido, useContatoCliente, useRegistrarAndamento,
+  NOME_SITUACAO, ehAgendamento, opcoesAndamento, tituloPedido, useContatoCliente, useRegistrarAndamento,
   type Andamento, type MarcoAndamento, type ParticipanteRfp, type PedidoRfp,
 } from "./funil";
 import {
@@ -22,7 +22,7 @@ import {
   type EstadoMarco, type MarcosFornecedor,
 } from "./trilha";
 
-// Trilha de um fornecedor (09/12/2026): cinco marcos lado a lado, cada um com a própria data. Feito em menta cheio,
+// Trilha de um fornecedor (09/12/2026): os marcos do processo de venda dele lado a lado, cada um com a própria data. Feito em menta cheio,
 // marcado (data futura ou finalista) com anel menta, pendente em cinza. A decisão mostra o resultado.
 const ESTILO_PONTO: Record<EstadoMarco, string> = {
   feito: "border-primary bg-primary text-primary-foreground",
@@ -35,7 +35,7 @@ const ESTILO_PONTO: Record<EstadoMarco, string> = {
 export function TrilhaMarcos({ p, nome, className }: { p: MarcosFornecedor; nome: string; className?: string }) {
   const marcos = trilhaDe(p);
   return (
-    <ol className={cn("grid grid-cols-5", className)} aria-label={`Trilha de ${nome}`} lang="pt-BR">
+    <ol className={cn("grid auto-cols-fr grid-flow-col", className)} aria-label={`Trilha de ${nome}`} lang="pt-BR">
       {marcos.map((m, i) => (
         <li key={m.chave} className="relative flex min-w-0 flex-col items-center text-center">
           {i > 0 && <span className="absolute right-1/2 top-3 h-px w-full -translate-y-1/2 bg-border" aria-hidden />}
@@ -164,7 +164,7 @@ export function RegistrarAndamento({ p, alvo, onClose }: { p: PedidoRfp; alvo: P
   const problema = (id: string): string | null => {
     const l = linhas[id];
     if (!l || l.marco === "nada") return null;
-    if (l.marco === "demonstracao_agendada") return !l.quando || new Date(l.quando).getTime() <= Date.now() ? "Escolha uma data e hora futuras." : null;
+    if (ehAgendamento(l.marco)) return !l.quando || new Date(l.quando).getTime() <= Date.now() ? "Escolha uma data e hora futuras." : null;
     if (!l.data || l.data > hoje) return "A data não pode estar no futuro.";
     if (l.marco === "noticia" && !l.texto.trim()) return "Escreva o que o cliente contou.";
     return null;
@@ -176,7 +176,7 @@ export function RegistrarAndamento({ p, alvo, onClose }: { p: PedidoRfp; alvo: P
       const l = linhas[x.id];
       return {
         participante: x.id, marco: l.marco as MarcoAndamento, visivel,
-        data: l.marco === "demonstracao_agendada" ? new Date(l.quando).toISOString() : new Date(`${l.data}T12:00:00-03:00`).toISOString(),
+        data: ehAgendamento(l.marco) ? new Date(l.quando).toISOString() : new Date(`${l.data}T12:00:00-03:00`).toISOString(),
         texto: semTravessao(l.texto.trim()) || null,
         valor: l.marco === "proposta" ? semTravessao(l.valor.trim()) || null : null,
       };
@@ -222,14 +222,14 @@ export function RegistrarAndamento({ p, alvo, onClose }: { p: PedidoRfp; alvo: P
                     <SelectTrigger id={`an-m-${x.id}`}><SelectValue /></SelectTrigger>
                     <SelectContent>
                       {varios && <SelectItem value="nada">Nada de novo</SelectItem>}
-                      {OPCOES_ANDAMENTO.map((o) => <SelectItem key={o.valor} value={o.valor}>{o.nome}</SelectItem>)}
+                      {opcoesAndamento(x.processo).map((o) => <SelectItem key={o.valor} value={o.valor}>{o.nome}</SelectItem>)}
                     </SelectContent>
                   </Select>
                 </div>
                 {l.marco !== "nada" && (
                   <>
                     <div className="grid gap-3 sm:grid-cols-2">
-                      {l.marco === "demonstracao_agendada" ? (
+                      {ehAgendamento(l.marco) ? (
                         <div className="space-y-1.5">
                           <Label htmlFor={`an-q-${x.id}`}>Marcada para</Label>
                           <Input id={`an-q-${x.id}`} type="datetime-local" value={l.quando} min={paraLocal(new Date())} onChange={(e) => muda(x.id, "quando", e.target.value)} />

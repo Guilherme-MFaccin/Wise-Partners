@@ -18,12 +18,12 @@ import { Textarea } from "@/components/ui/textarea";
 import { gruposDoPedido, SeletorEtapaRfp, useTrocaEtapaRfp } from "@/components/rfp/QuadroRfp";
 import { BotaoGrupo, useGruposDasEmpresas } from "@/components/mensagens/BotaoGrupo";
 import {
-  AJUDA_ETAPA_RFP, diasNaEtapaRfp, NOME_ETAPA_RFP, nomeCliente, tarefasAbertasRfp, tituloPedido, TOM_SITUACAO,
+  AJUDA_ETAPA_RFP, diasNaEtapaRfp, NOME_ETAPA_RFP, nomeCliente, tarefasAbertasRfp, tituloPedido,
   useEmpresasGrupo, useEmpresasParaRfp, useHistoricoRfp, useNovoRegistroRfp, usePedidoRfp, useRemoverParticipante, useSalvarParticipante,
   usePodeGerirRfp, useSalvarPedido, useTimeRfp, useVeRfp, type HistoricoRfp, type ParticipanteRfp, type PedidoRfp, type Requisito,
 } from "@/components/rfp/funil";
 import { PerguntarAoCliente, RegistrarAndamento, situacaoDoFornecedor, TrilhaMarcos, UltimaNoticia } from "@/components/rfp/Trilha";
-import { encerrado, precisaPerguntar, situacaoAtual } from "@/components/rfp/trilha";
+import { encerrado, precisaPerguntar, tomSituacao } from "@/components/rfp/trilha";
 import { data as dataCurta, dataHora, hojeISO, semTravessao } from "@/lib/formato";
 import { toastErro } from "@/lib/erros";
 import { cn } from "@/lib/utils";
@@ -199,7 +199,6 @@ function CartaoFornecedor({ x, pode, verFicha, aoRegistrar, aoEditar }: {
   const [linha, setLinha] = useState(false);
   const historico = useHistoricoRfp(x.pedido_id);
   const meus = (historico.data ?? []).filter((h) => h.participante_id === x.id);
-  const situacao = situacaoAtual(x);
   return (
     <li className="rounded-[12px] border p-3 sm:p-4">
       <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between sm:gap-3">
@@ -214,7 +213,7 @@ function CartaoFornecedor({ x, pode, verFicha, aoRegistrar, aoEditar }: {
           </div>
         </div>
         <div className="flex shrink-0 flex-wrap items-center gap-x-2 gap-y-1 sm:flex-col sm:items-end">
-          <Pilula tom={TOM_SITUACAO[situacao]}>{situacaoDoFornecedor(x)}</Pilula>
+          <Pilula tom={tomSituacao(x)}>{situacaoDoFornecedor(x)}</Pilula>
           <UltimaNoticia p={x} />
         </div>
       </div>

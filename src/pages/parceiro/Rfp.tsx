@@ -6,10 +6,11 @@ import { Pilula } from "@/components/comum/Selos";
 import { AvatarEmpresa } from "@/components/catalogo/Componentes";
 import { CLASSE_CARD } from "@/components/painel/Blocos";
 import {
-  AJUDA_ETAPA_RFP, ETAPAS_RFP_ABERTAS, NOME_ETAPA_RFP, TOM_SITUACAO, useRfpPortal, type EtapaRfp, type PedidoDoCliente, type Requisito,
+  AJUDA_ETAPA_RFP, ETAPAS_RFP_ABERTAS, NOME_ETAPA_RFP, useRfpPortal, type EtapaRfp, type PedidoDoCliente, type Requisito,
 } from "@/components/rfp/funil";
 import { TrilhaMarcos } from "@/components/rfp/Trilha";
-import { COLUNAS_FORNECEDOR, agoraDoFornecedor, colunaFornecedor, rotuloSituacao, situacaoAtual } from "@/components/rfp/trilha";
+import { processoDe, type EtapaVenda } from "@/components/rfp/processos";
+import { agoraDoFornecedor, colunaFornecedor, rotuloSituacao, tomSituacao } from "@/components/rfp/trilha";
 import { Dobra, Dobras } from "@/components/kit/Dobra";
 import { EsqueletoTela } from "@/components/kit/Esqueleto";
 import { CartaoKanban, Kanban } from "@/components/kit/Kanban";
@@ -18,12 +19,13 @@ import { data as dataCurta, dataHora } from "@/lib/formato";
 import { cn } from "@/lib/utils";
 
 // RFP na área da empresa. Quem fornece vê um quadro com os pedidos em que foi chamado (27/12/2026) e abre cada um na própria página:
-// só a participação dela, nunca os outros fornecedores nem quantos são. O cliente acompanha o próprio pedido inteiro.
+// só a participação dela, nunca os outros fornecedores nem quantos são. As colunas seguem o processo de venda da empresa (processos.ts). O cliente acompanha o próprio pedido inteiro.
 export default function RfpPortal() {
   const { perfil } = useAuth();
   const consulta = useRfpPortal();
   if (!perfil?.parceiro_id) return <div><Cabecalho titulo="RFP" /><Vazio titulo="Sem permissão">Esta tela é das empresas cadastradas no portal.</Vazio></div>;
-  const { como_cliente, como_fornecedor } = consulta.data ?? { como_cliente: [], como_fornecedor: [] };
+  const { como_cliente, como_fornecedor, processo } = consulta.data ?? { como_cliente: [], como_fornecedor: [], processo: "geral" };
+  const etapas = processoDe(processo).etapas;
   const cliente = como_cliente.length > 0;
   const encerrados = como_fornecedor.filter((p) => colunaFornecedor(p.minha, p.etapa) === "encerrado");
 
@@ -42,11 +44,12 @@ export default function RfpPortal() {
             <section aria-label="Pedidos em que a sua empresa é fornecedora" className="space-y-6">
               {cliente && <h2 className="text-lg font-semibold">Como fornecedora</h2>}
               <Kanban rotulo="Pedidos por etapa" chave={(p) => p.participante_id} vazio="Nenhum pedido aqui"
-                colunas={COLUNAS_FORNECEDOR.map((c) => ({ ...c, itens: como_fornecedor.filter((p) => colunaFornecedor(p.minha, p.etapa) === c.id) }))}
+                colunas={etapas.map((e, i) => ({ id: e.chave, titulo: e.titulo, ajuda: <AjudaDaEtapa e={e} seguinte={etapas[i + 1]} />, itens: como_fornecedor.filter((p) => colunaFornecedor(p.minha, p.etapa) === e.chave) }))}
                 cartao={(p) => (
                   <CartaoKanban to={`/parceiro/rfp/${p.id}`} nome={p.cliente} logo={p.cliente_logo} titulo={p.minha.solucao ?? p.titulo} frase={agoraDoFornecedor(p.minha, p.etapa, p.cliente).frase}
                     aviso={colunaFornecedor(p.minha, p.etapa) === "convite" ? "Novo" : undefined} rodape={p.minha.proposta_valor ?? undefined} />
                 )} />
+              <p className="text-[0.9375rem] text-muted-foreground">Quem move os cartões é a Wise. Teve novidade? Abra o cliente e conte.</p>
               {encerrados.length > 0 && (
                 <Dobras className="max-w-2xl"><Dobra titulo={encerrados.length === 1 ? "1 pedido encerrado" : `${encerrados.length} pedidos encerrados`}>
                   <ul className="-mx-4 -mb-4 divide-y divide-border border-t border-border">{encerrados.map((p) => (
@@ -59,6 +62,16 @@ export default function RfpPortal() {
         </div>
       )}
     </div>
+  );
+}
+
+// O "i" de cada coluna: por que o cliente está ali, quem faz o quê agora e o que leva à coluna seguinte
+function AjudaDaEtapa({ e, seguinte }: { e: EtapaVenda; seguinte?: EtapaVenda }) {
+  const linhas = [["Já aconteceu", e.chegou], [seguinte ? "Falta" : "E agora", e.falta], ...(seguinte ? [[`Vai para ${seguinte.titulo}`, `Quando ${e.passa}.`]] : [])];
+  return (
+    <dl className="space-y-3.5 text-[0.9375rem] leading-snug">
+      {linhas.map(([rotulo, texto]) => <div key={rotulo}><dt className="text-[0.8125rem] text-muted-foreground">{rotulo}</dt><dd className="mt-0.5">{texto}</dd></div>)}
+    </dl>
   );
 }
 
@@ -127,7 +140,7 @@ function PedidoCliente({ p }: { p: PedidoDoCliente }) {
         <h3 id={`forn-${p.id}`} className="text-sm font-semibold">Fornecedores</h3>
         {p.participantes.length ? (
           <ul className="mt-2 grid gap-3 md:grid-cols-2">
-            {p.participantes.map((x) => { const sit = situacaoAtual(x); return (
+            {p.participantes.map((x) => (
               <li key={x.id} className="rounded-[12px] border p-3">
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex min-w-0 items-center gap-2.5">
@@ -137,7 +150,7 @@ function PedidoCliente({ p }: { p: PedidoDoCliente }) {
                       {x.empresa && x.empresa !== x.nome && <p className="truncate text-xs text-muted-foreground">{x.empresa}</p>}
                     </div>
                   </div>
-                  <Pilula tom={TOM_SITUACAO[sit]}>{rotuloSituacao(x)}</Pilula>
+                  <Pilula tom={tomSituacao(x)}>{rotuloSituacao(x)}</Pilula>
                 </div>
                 <TrilhaMarcos p={x} nome={x.nome} className="mt-3" />
                 {x.solucao && <p className="mt-2 text-sm text-muted-foreground">{x.solucao}</p>}
@@ -145,7 +158,7 @@ function PedidoCliente({ p }: { p: PedidoDoCliente }) {
                 {x.proposta_resumo && <p className="mt-1 whitespace-pre-line text-sm">{x.proposta_resumo}</p>}
                 {x.demonstracao_em && <p className="mt-1 text-sm"><span className="text-muted-foreground">Demonstração: </span>{dataHora(x.demonstracao_em)}</p>}
               </li>
-            ); })}
+            ))}
           </ul>
         ) : <p className="mt-2 text-sm text-muted-foreground">A Wise ainda está escolhendo os fornecedores que vão concorrer.</p>}
       </section>

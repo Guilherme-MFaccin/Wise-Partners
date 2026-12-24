@@ -1,17 +1,19 @@
 import { useEffect, useState } from "react";
-import { useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Pencil, Plus, Star, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Pilula } from "@/components/comum/Selos";
 import { toastErro } from "@/lib/erros";
 import { formatarCnpj } from "@/lib/formato";
 import { NATUREZAS, PERFIS_INSTITUCIONAIS, TIPOS_PARCERIA, rotulo } from "@/lib/rotulos";
+import { LISTA_PROCESSOS, processoDe } from "@/components/rfp/processos";
 import { Campo, Info, Secao } from "../ui";
 import {
   invalidarParceiro, nomePerfil, perfisInternos, useCategorias, useParceiroCategorias, usePerfis, type Parceiro,
@@ -271,6 +273,47 @@ export function CategoriasParceiro({ parceiro: p }: { parceiro: Parceiro }) {
           <Button variant="outline" onClick={adicionar} disabled={!nova || ocupado}><Plus /> Adicionar</Button>
         </div>
       )}
+      <ProcessoDeVenda parceiroId={p.id} />
     </Secao>
+  );
+}
+
+// Como a empresa vende num RFP: as colunas do quadro dela. Sai da etiqueta principal; a Wise só escolhe quando a etiqueta engana
+// (uma empresa de segurança do trabalho que vende software, por exemplo).
+function ProcessoDeVenda({ parceiroId }: { parceiroId: string }) {
+  const { isParcerias } = useAuth();
+  const qc = useQueryClient();
+  const chave = ["parceiro", parceiroId, "processo-venda"];
+  const q = useQuery({
+    queryKey: chave,
+    queryFn: async () => {
+      const { data, error } = await (supabase.from("parceiros") as any).select("processo_venda, processo_rfp").eq("id", parceiroId).maybeSingle();
+      if (error) throw error;
+      return data as { processo_venda: string | null; processo_rfp: string } | null;
+    },
+  });
+  if (!q.data) return q.error ? <p role="alert" className="mt-5 text-sm text-destructive">O processo de venda não carregou. <button type="button" className="underline" onClick={() => q.refetch()}>Tentar de novo</button></p> : null;
+  const atual = processoDe(q.data.processo_rfp);
+  async function mudar(v: string) {
+    const { error } = await (supabase.from("parceiros") as any).update({ processo_venda: v === NENHUM ? null : v }).eq("id", parceiroId);
+    if (error) return toastErro(error);
+    toast.success("Processo de venda atualizado.");
+    qc.invalidateQueries({ queryKey: chave });
+    qc.invalidateQueries({ queryKey: ["rfp"] });
+  }
+  return (
+    <div className="mt-5 space-y-2 border-t border-border pt-4">
+      <Label htmlFor="processo-venda">Como vende no RFP</Label>
+      {isParcerias ? (
+        <Select value={q.data.processo_venda ?? NENHUM} onValueChange={mudar}>
+          <SelectTrigger id="processo-venda"><SelectValue /></SelectTrigger>
+          <SelectContent>
+            <SelectItem value={NENHUM}>Pela categoria principal{q.data.processo_venda ? "" : `: ${atual.nome}`}</SelectItem>
+            {LISTA_PROCESSOS.map((x) => <SelectItem key={x.id} value={x.id}>{x.nome}</SelectItem>)}
+          </SelectContent>
+        </Select>
+      ) : <p className="text-sm">{atual.nome}</p>}
+      <p className="text-xs text-muted-foreground">Colunas do quadro: {atual.etapas.map((e) => e.titulo).join(", ")}.</p>
+    </div>
   );
 }

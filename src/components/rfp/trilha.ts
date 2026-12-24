@@ -1,74 +1,87 @@
 import { format, parseISO } from "date-fns";
 import type { PassoTempo } from "@/components/kit/LinhaDoTempo";
 import { diaCurto } from "@/lib/formato";
-import { NOME_SITUACAO, type EtapaRfp, type SituacaoParticipante } from "./funil";
+import { NOME_SITUACAO, TOM_SITUACAO, type EtapaRfp, type SituacaoParticipante } from "./funil";
+import { processoDe, type ChaveEtapa, type EtapaVenda } from "./processos";
 
 // Trilha de cada fornecedor no RFP (09/12/2026, migração 66). Cada fornecedor anda no próprio ritmo, então a trilha não
 // segue a etapa do pedido: cada marco tem a própria data (ou fica pendente), e a última notícia diz sobre quem perguntar ao cliente.
+// Desde a migração 99, os marcos são as etapas do processo de venda da empresa (processos.ts).
 
 export type MarcosFornecedor = {
   situacao: SituacaoParticipante; situacao_desde: string; convite_em: string; reuniao_em: string | null;
   demonstracao_em: string | null; proposta_em: string | null; resultado_em: string | null;
   instalado_em?: string | null; pago_em?: string | null;
+  marcos?: Partial<Record<ChaveEtapa, string>> | null; processo?: string | null;
 };
-export type ChaveMarco = "convite" | "reuniao" | "demonstracao" | "proposta" | "decisao";
 // feito: aconteceu; marcado: tem data futura ou está em curso (finalista); positivo e negativo: o resultado da decisão
 export type EstadoMarco = "feito" | "marcado" | "pendente" | "positivo" | "negativo";
-export type Marco = { chave: ChaveMarco; nome: string; estado: EstadoMarco; data: string | null; detalhe: string };
+export type Marco = { chave: ChaveEtapa; nome: string; estado: EstadoMarco; data: string | null; detalhe: string };
 
-export const NOME_MARCO: Record<ChaveMarco, string> = {
-  convite: "Convite", reuniao: "Conversa", demonstracao: "Demonstração", proposta: "Proposta", decisao: "Decisão",
-};
 export const ENCERRADAS: SituacaoParticipante[] = ["escolhido", "nao_escolhido", "desistiu"];
 export const SEM_NOTICIA_DIAS = 7;
 
 const paraData = (d: string) => (/^\d{4}-\d{2}-\d{2}$/.test(d) ? parseISO(d + "T12:00:00") : parseISO(d));
 export const diaMes = (d: string | null | undefined) => (d ? format(paraData(d), "dd/MM") : "");
 const diaMesHora = (d: string) => format(paraData(d), "dd/MM 'às' HH:mm");
-export const noFuturo = (d: string | null, agora: number) => !!d && paraData(d).getTime() > agora;
+export const noFuturo = (d: string | null | undefined, agora: number) => !!d && paraData(d).getTime() > agora;
 
-// A mesma regra do banco: em andamento, a situação é o marco mais recente que já aconteceu (a demonstração marcada
-// vira feita quando a data passa, mesmo que ninguém tenha mexido no fornecedor desde então)
-export function situacaoAtual(p: MarcosFornecedor, agora = Date.now()): SituacaoParticipante {
-  if (!["convidado", "proposta", "demonstracao"].includes(p.situacao)) return p.situacao;
-  const demoFeita = !!p.demonstracao_em && !noFuturo(p.demonstracao_em, agora);
-  if (p.proposta_em && (!demoFeita || p.proposta_em >= format(paraData(p.demonstracao_em!), "yyyy-MM-dd"))) return "proposta";
-  if (demoFeita) return "demonstracao";
-  return "convidado";
+function dataDaEtapa(p: MarcosFornecedor, chave: ChaveEtapa): string | null {
+  switch (chave) {
+    case "convite": return p.convite_em;
+    case "reuniao": return p.reuniao_em;
+    case "demonstracao": return p.demonstracao_em;
+    case "instalado": return p.instalado_em ?? null;
+    case "proposta": return p.proposta_em;
+    case "contratado": return p.pago_em ?? (p.situacao === "escolhido" ? p.resultado_em : null);
+    default: return p.marcos?.[chave] ?? null;
+  }
+}
+const aconteceu = (p: MarcosFornecedor, chave: ChaveEtapa, agora: number) => { const d = dataDaEtapa(p, chave); return !!d && !noFuturo(d, agora); };
+
+/** A etapa em que o fornecedor está: a mais adiantada do processo que já aconteceu. O que tem data futura ainda não conta */
+export function etapaAtual(p: MarcosFornecedor, agora = Date.now()): EtapaVenda {
+  const etapas = processoDe(p.processo).etapas;
+  const ganhou = !!p.pago_em || p.situacao === "escolhido";
+  if (ganhou) return etapas[etapas.length - 1];
+  const vista = etapas.reduce((n, e, i) => (aconteceu(p, e.chave, agora) ? i : n), 0);
+  return etapas[p.situacao === "finalista" ? Math.max(vista, etapas.findIndex((e) => e.chave === "proposta")) : vista];
+}
+/** Demonstração ou visita com data marcada para a frente */
+export function compromisso(p: MarcosFornecedor, agora = Date.now()): { nome: string; em: string } | null {
+  const e = processoDe(p.processo).etapas.find((x) => noFuturo(dataDaEtapa(p, x.chave), agora));
+  return e ? { nome: e.curto, em: dataDaEtapa(p, e.chave)! } : null;
 }
 
 export function trilhaDe(p: MarcosFornecedor, agora = Date.now()): Marco[] {
-  const demoMarcada = noFuturo(p.demonstracao_em, agora);
   const s = p.situacao;
-  const decisao: Marco = s === "escolhido" ? { chave: "decisao", nome: NOME_MARCO.decisao, estado: "positivo", data: p.resultado_em, detalhe: `Escolhido em ${diaMes(p.resultado_em)}` }
-    : s === "nao_escolhido" ? { chave: "decisao", nome: NOME_MARCO.decisao, estado: "negativo", data: p.resultado_em, detalhe: `Não escolhido em ${diaMes(p.resultado_em)}` }
-    : s === "desistiu" ? { chave: "decisao", nome: NOME_MARCO.decisao, estado: "negativo", data: p.resultado_em, detalhe: `Desistiu em ${diaMes(p.resultado_em)}` }
-    : s === "finalista" ? { chave: "decisao", nome: NOME_MARCO.decisao, estado: "marcado", data: p.situacao_desde, detalhe: `Finalista desde ${diaMes(p.situacao_desde)}` }
-    : { chave: "decisao", nome: NOME_MARCO.decisao, estado: "pendente", data: null, detalhe: "Ainda sem decisão" };
-  return [
-    { chave: "convite", nome: NOME_MARCO.convite, estado: "feito", data: p.convite_em, detalhe: `Convidado em ${diaMes(p.convite_em)}` },
-    p.reuniao_em
-      ? { chave: "reuniao", nome: NOME_MARCO.reuniao, estado: "feito", data: p.reuniao_em, detalhe: `Conversou com o cliente em ${diaMes(p.reuniao_em)}` }
-      : { chave: "reuniao", nome: NOME_MARCO.reuniao, estado: "pendente", data: null, detalhe: "Ainda não conversou com o cliente" },
-    !p.demonstracao_em ? { chave: "demonstracao", nome: NOME_MARCO.demonstracao, estado: "pendente", data: null, detalhe: "Sem demonstração" }
-      : demoMarcada ? { chave: "demonstracao", nome: NOME_MARCO.demonstracao, estado: "marcado", data: p.demonstracao_em, detalhe: `Marcada para ${diaMesHora(p.demonstracao_em)}` }
-      : { chave: "demonstracao", nome: NOME_MARCO.demonstracao, estado: "feito", data: p.demonstracao_em, detalhe: `Feita em ${diaMes(p.demonstracao_em)}` },
-    p.proposta_em
-      ? { chave: "proposta", nome: NOME_MARCO.proposta, estado: "feito", data: p.proposta_em, detalhe: `Enviada em ${diaMes(p.proposta_em)}` }
-      : { chave: "proposta", nome: NOME_MARCO.proposta, estado: "pendente", data: null, detalhe: "Proposta ainda não chegou" },
-    decisao,
-  ];
+  const decisao = (estado: EstadoMarco, data: string | null, detalhe: string): Marco => ({ chave: "contratado", nome: "Decisão", estado, data, detalhe });
+  return processoDe(p.processo).etapas.map((e): Marco => {
+    if (e.chave === "contratado") {
+      return s === "escolhido" ? decisao("positivo", p.resultado_em, `Escolhido em ${diaMes(p.resultado_em)}`)
+        : s === "nao_escolhido" ? decisao("negativo", p.resultado_em, `Não escolhido em ${diaMes(p.resultado_em)}`)
+        : s === "desistiu" ? decisao("negativo", p.resultado_em, `Desistiu em ${diaMes(p.resultado_em)}`)
+        : s === "finalista" ? decisao("marcado", p.situacao_desde, `Finalista desde ${diaMes(p.situacao_desde)}`)
+        : decisao("pendente", null, "Ainda sem decisão");
+    }
+    const data = dataDaEtapa(p, e.chave);
+    if (!data) return { chave: e.chave, nome: e.curto, estado: "pendente", data: null, detalhe: "ainda não" };
+    return noFuturo(data, agora) ? { chave: e.chave, nome: e.curto, estado: "marcado", data, detalhe: `Marcada para ${diaMesHora(data)}` }
+      : { chave: e.chave, nome: e.curto, estado: "feito", data, detalhe: `${e.titulo} em ${diaMes(data)}` };
+  });
 }
 
-// O nome da situação na tela, com a nuance da trilha: quem só foi convidado mas já conversou ou tem demonstração marcada
+// O nome da situação na tela: a etapa do processo de venda da empresa, ou o resultado
 export function rotuloSituacao(p: MarcosFornecedor, agora = Date.now()) {
   if (p.pago_em) return "Contratado e pago";
-  if (p.instalado_em && !encerrado(p)) return "Instalado, falta o pagamento";
-  const sit = situacaoAtual(p, agora);
-  if (sit === "convidado" && noFuturo(p.demonstracao_em, agora)) return "Demonstração marcada";
-  if (sit === "convidado" && p.reuniao_em) return "Conversou com o cliente";
-  return NOME_SITUACAO[sit];
+  if (encerrado(p) || p.situacao === "finalista") return NOME_SITUACAO[p.situacao];
+  const marcada = compromisso(p, agora);
+  const etapa = etapaAtual(p, agora);
+  if (marcada && etapa.chave !== "proposta") return `${marcada.nome} marcada`;
+  return etapa.chave === "convite" ? NOME_SITUACAO.convidado : etapa.titulo;
 }
+export const tomSituacao = (p: MarcosFornecedor, agora = Date.now()) =>
+  encerrado(p) || p.situacao === "finalista" ? TOM_SITUACAO[p.situacao] : etapaAtual(p, agora).chave === "convite" ? "neutro" : "info";
 export const encerrado = (p: Pick<MarcosFornecedor, "situacao">) => ENCERRADAS.includes(p.situacao);
 export function diasSemNoticia(noticia_em: string, agora = Date.now()) {
   return Math.max(0, Math.floor((agora - new Date(noticia_em).getTime()) / 86_400_000));
@@ -79,14 +92,12 @@ export const textoSemNoticia = (dias: number) => (dias === 0 ? "Notícia de hoje
 
 // A pergunta ao cliente sobre um fornecedor segue o próximo marco que falta
 export function perguntaSobre(p: MarcosFornecedor & { nome: string; proposta_valor: string | null }, agora = Date.now()) {
-  const demoMarcada = noFuturo(p.demonstracao_em, agora);
-  const demoFeita = !!p.demonstracao_em && !demoMarcada;
+  const marcada = compromisso(p, agora);
+  const etapa = etapaAtual(p, agora);
   if (p.situacao === "finalista") return `${p.nome}: como está a conversa final? Falta alguma coisa para decidir?`;
-  if (demoMarcada) return `${p.nome}: a demonstração de ${diaMesHora(p.demonstracao_em!)} está mantida?`;
-  if (p.proposta_em) return `${p.nome}: a proposta${p.proposta_valor ? ` (${p.proposta_valor})` : ""} já foi avaliada? Ficou alguma dúvida?`;
-  if (demoFeita) return `${p.nome}: o que acharam da demonstração? A proposta já chegou?`;
-  if (p.reuniao_em) return `${p.nome}: depois da primeira conversa, já marcaram a demonstração?`;
-  return `${p.nome}: já conversaram com eles? Tem alguma data marcada?`;
+  if (marcada) return `${p.nome}: a ${marcada.nome.toLowerCase()} de ${diaMesHora(marcada.em)} está mantida?`;
+  if (etapa.chave === "proposta" && p.proposta_valor) return `${p.nome}: a proposta (${p.proposta_valor}) já foi avaliada? Ficou alguma dúvida?`;
+  return `${p.nome}: ${etapa.pergunta}`;
 }
 
 // Mensagem pronta para perguntar ao cliente como está cada fornecedor que ainda não teve decisão
@@ -104,59 +115,41 @@ export function mensagemParaCliente(titulo: string, contato: string | null, forn
   return linhas.join("\n");
 }
 
-// O lado do fornecedor (27/12/2026, migração 96): a coluna do quadro, a frase do cartão e os seis passos até o pagamento
-export type ColunaFornecedor = "convite" | "conversa" | "proposta" | "instalacao" | "fechado" | "encerrado";
-export const COLUNAS_FORNECEDOR: { id: Exclude<ColunaFornecedor, "encerrado">; titulo: string }[] = [
-  { id: "convite", titulo: "Convite" }, { id: "conversa", titulo: "Conversa e demo" }, { id: "proposta", titulo: "Proposta" },
-  { id: "instalacao", titulo: "Instalação" }, { id: "fechado", titulo: "Fechado" },
-];
-export function colunaFornecedor(p: MarcosFornecedor, etapa: EtapaRfp): ColunaFornecedor {
-  if (p.pago_em) return "fechado";
-  if (p.situacao === "nao_escolhido" || p.situacao === "desistiu" || etapa === "cancelado") return "encerrado";
-  if (p.instalado_em || p.situacao === "escolhido") return "instalacao";
-  if (p.proposta_em || p.situacao === "finalista") return "proposta";
-  return p.reuniao_em || p.demonstracao_em ? "conversa" : "convite";
+// O lado do fornecedor (27/12/2026, migração 96; por processo de venda desde a 99): a coluna do quadro, a frase do cartão e os passos do pedido
+export function colunaFornecedor(p: MarcosFornecedor, etapa: EtapaRfp): ChaveEtapa | "encerrado" {
+  if (!p.pago_em && (p.situacao === "nao_escolhido" || p.situacao === "desistiu" || etapa === "cancelado")) return "encerrado";
+  return etapaAtual(p).chave;
 }
 
 /** O que acontece agora, em uma frase para o cartão e, na página do pedido, com a explicação do próximo passo */
 export function agoraDoFornecedor(p: MarcosFornecedor, etapa: EtapaRfp, cliente: string, agora = Date.now()): { frase: string; proximo: string } {
-  const marcada = noFuturo(p.demonstracao_em, agora);
-  if (p.pago_em) return { frase: "Contratado e pago", proximo: `A ${cliente} contratou a sua solução e o pagamento já entrou.` };
-  if (p.situacao === "nao_escolhido") return { frase: "O cliente escolheu outra solução", proximo: "Obrigado por participar. Quando surgir outro pedido no seu perfil, a Wise chama você." };
+  const atual = etapaAtual(p, agora);
+  const marcada = compromisso(p, agora);
+  if (p.pago_em) return { frase: "Contratado e pago", proximo: `A ${cliente} contratou a sua empresa e o pagamento já entrou.` };
+  if (p.situacao === "nao_escolhido") return { frase: "O cliente escolheu outra empresa", proximo: "Obrigado por participar. Quando surgir outro pedido no seu perfil, a Wise chama você." };
   if (p.situacao === "desistiu") return { frase: "A sua empresa saiu deste pedido", proximo: "Se mudou de ideia, fale com a Wise." };
   if (etapa === "cancelado") return { frase: "O pedido foi cancelado", proximo: "O cliente decidiu não seguir com a contratação agora." };
-  if (p.instalado_em && p.proposta_em) return { frase: "Falta só o pagamento", proximo: `A solução já está em uso na ${cliente}. Falta fechar a assinatura e receber.` };
-  if (p.instalado_em) return { frase: "Instalado, falta a proposta", proximo: `A solução já está em uso na ${cliente}. Mande a proposta para fechar a assinatura.` };
-  if (p.situacao === "escolhido") return { frase: "Você foi escolhido", proximo: `Combine com a ${cliente} a data da instalação e conte para a Wise quando estiver em uso.` };
+  if (p.situacao === "escolhido") return { frase: atual.frase, proximo: atual.falta };
   if (p.situacao === "finalista") return { frase: "Você está entre os finalistas", proximo: `A ${cliente} está decidindo. Fique por perto para tirar as últimas dúvidas.` };
-  if (marcada) return { frase: `Demonstração ${diaMesHora(p.demonstracao_em!)}`, proximo: `Prepare a demonstração com o que a ${cliente} precisa resolver, na lista logo abaixo.` };
-  if (p.proposta_em) return { frase: "Avaliando a sua proposta", proximo: `A ${cliente} está avaliando a sua proposta. Pergunte se ficou alguma dúvida.` };
-  if (p.demonstracao_em) return { frase: "Demonstração feita, falta a proposta", proximo: `A ${cliente} já viu a solução. O próximo passo é mandar a proposta.` };
-  if (p.reuniao_em) return { frase: "Conversa feita, falta a demonstração", proximo: `Vocês já conversaram. O próximo passo é mostrar a solução para a ${cliente}.` };
-  return { frase: "Esperando a primeira conversa", proximo: `Fale com a ${cliente} e entenda o que precisa ser resolvido.` };
+  if (marcada) return { frase: `${marcada.nome} ${diaMesHora(marcada.em)}`, proximo: `Prepare-se com o que a ${cliente} precisa resolver, na lista logo abaixo.` };
+  if (atual.chave === "proposta" && p.processo === "sistema" && p.instalado_em) return { frase: "Falta só o pagamento", proximo: `O sistema já está em uso na ${cliente}. Falta fechar a assinatura e receber.` };
+  return { frase: atual.frase, proximo: atual.falta };
 }
 
-/** Do convite ao pagamento. Passo pulado (o seguinte já aconteceu) não aparece; a instalação vem antes da proposta quando foi assim */
+/** Do convite ao contrato, na ordem em que aconteceu. Etapa pulada (outra mais adiantada já aconteceu) não aparece */
 export function passosDoFornecedor(p: MarcosFornecedor, agora = Date.now()): PassoTempo[] {
-  const marcada = noFuturo(p.demonstracao_em, agora);
-  const proposta = { chave: "proposta", titulo: "Proposta", em: p.proposta_em };
-  const instalacao = { chave: "instalacao", titulo: "Instalação", em: p.instalado_em ?? null };
-  const antes = !!p.instalado_em && (!p.proposta_em || p.instalado_em < p.proposta_em);
-  const passos = [
-    { chave: "convite", titulo: "Convite", em: p.convite_em }, { chave: "conversa", titulo: "Conversa", em: p.reuniao_em },
-    { chave: "demonstracao", titulo: "Demonstração", em: marcada ? null : p.demonstracao_em },
-    ...(antes ? [instalacao, proposta] : [proposta, instalacao]),
-    { chave: "pagamento", titulo: "Pagamento", em: p.pago_em ?? null },
-  ];
-  const ultimo = passos.reduce((n, x, i) => (x.em ? i : n), 0);
-  const acabou = p.situacao === "nao_escolhido" || p.situacao === "desistiu";
-  const saida: PassoTempo[] = [];
-  passos.forEach((x, i) => {
-    if (x.em) saida.push({ chave: x.chave, titulo: x.titulo, quando: diaCurto(x.em), estado: "feito" });
-    else if (i > ultimo && !acabou) saida.push({ chave: x.chave, titulo: x.titulo, estado: i === ultimo + 1 ? "atual" : "depois", quando: x.chave === "demonstracao" && marcada ? diaCurto(p.demonstracao_em)
-      // Com a proposta na mesa, quem decide é o cliente: a instalação é o passo seguinte, não o de agora
-      : x.chave === "instalacao" && i === ultimo + 1 ? "A seguir" : undefined });
+  const etapas = processoDe(p.processo).etapas;
+  const ultima = etapas.indexOf(etapaAtual(p, agora));
+  const feitas = etapas.filter((e) => aconteceu(p, e.chave, agora))
+    .sort((a, b) => paraData(dataDaEtapa(p, a.chave)!).getTime() - paraData(dataDaEtapa(p, b.chave)!).getTime() || etapas.indexOf(a) - etapas.indexOf(b));
+  const saida: PassoTempo[] = feitas.map((e) => ({ chave: e.chave, titulo: e.curto, quando: diaCurto(dataDaEtapa(p, e.chave)!), estado: "feito" }));
+  if (p.situacao === "nao_escolhido" || p.situacao === "desistiu") {
+    saida.push({ chave: "fim", titulo: p.situacao === "desistiu" ? "Saiu do pedido" : "Não escolhido", quando: p.resultado_em ? diaCurto(p.resultado_em) : undefined, estado: "encerrado" });
+    return saida;
+  }
+  etapas.slice(ultima + 1).forEach((e, i) => {
+    const data = dataDaEtapa(p, e.chave);
+    saida.push({ chave: e.chave, titulo: e.curto, estado: i === 0 ? "atual" : "depois", quando: data ? diaCurto(data) : undefined });
   });
-  if (acabou) saida.push({ chave: "fim", titulo: p.situacao === "desistiu" ? "Saiu do pedido" : "Não escolhido", quando: p.resultado_em ? diaCurto(p.resultado_em) : undefined, estado: "encerrado" });
   return saida;
 }

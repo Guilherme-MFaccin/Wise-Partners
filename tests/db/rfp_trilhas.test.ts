@@ -11,6 +11,8 @@ const USUARIO_CLIENTE = "00000000-0000-4000-a000-0000000000c1";
 // Empresa cliente da Wise com um usuário, o pedido aberto pelo consultor e três fornecedores (dois parceiros e o produto da Tríade)
 async function montar(q: Q) {
   await q.sistema();
+  // Sem etiqueta, a empresa cairia na venda simples, que não tem demonstração (migração 99)
+  await q.sql("update public.parceiros set processo_venda = 'sistema' where id in ($1, $2)", [P.A, P.B]);
   const emp = (await q.sql("select codigo, id from public.empresas_grupo")).reduce((a: any, r: any) => ({ ...a, [r.codigo]: r.id }), {});
   await q.sql(
     `insert into public.parceiros (id, nome_fantasia, tipo_parceria, origem, cliente_grupo, empresa_grupo_cliente_id, consultor_cliente_id)
