@@ -474,9 +474,9 @@
     "semantic_hash": "0eb2d467e2e49eafe351050127d5e919"
   },
   "src/components/parceiros/ficha/AbaNivel.tsx": {
-    "mtime": 1798035354.6594946,
-    "seen": 1798035978.6062045,
-    "ast_hash": "d2fba82409961f685020b157f06c2859",
+    "mtime": 1798125420.777751,
+    "seen": 1798125489.1314518,
+    "ast_hash": "6a4d54b07c6df0eb51e1a848549d9c63",
     "semantic_hash": ""
   },
   "src/components/parceiros/ficha/AbaNossaParceria.tsx": {
@@ -564,9 +564,9 @@
     "semantic_hash": ""
   },
   "src/components/portal/dados.ts": {
-    "mtime": 1798124840.3389237,
-    "seen": 1798125346.1699715,
-    "ast_hash": "d3cf5f7e9926f57c5f38f823c0727156",
+    "mtime": 1798125420.7802036,
+    "seen": 1798125489.1314785,
+    "ast_hash": "e71a26cf61a19efd3872337c0a5a0b79",
     "semantic_hash": ""
   },
   "src/components/portal/dadosV2.ts": {
@@ -2586,9 +2586,9 @@
     "semantic_hash": ""
   },
   "supabase/functions/sugerir-tarefas/index.ts": {
-    "mtime": 1798035354.6785429,
-    "seen": 1798035978.606728,
-    "ast_hash": "f8c2f90614b881ffc7201881a419c21e",
+    "mtime": 1798125444.0695698,
+    "seen": 1798125489.1317239,
+    "ast_hash": "e60886827f9672b678082637f8120aa6",
     "semantic_hash": ""
   },
   "supabase/migrations/20261207000064_tarefas_sugestao_ia.sql": {
@@ -3756,9 +3756,9 @@
     "semantic_hash": ""
   },
   "src/components/kit/LembreteWhatsApp.tsx": {
-    "mtime": 1798124199.0327551,
-    "seen": 1798125346.1698213,
-    "ast_hash": "03113c25bf85d6d030c75fd0a1c57775",
+    "mtime": 1798125535.9170692,
+    "seen": 1798125565.5191586,
+    "ast_hash": "7172f1f0e8f7423738f78542aa1432b8",
     "semantic_hash": ""
   },
   "src/components/kit/NoLugar.tsx": {

@@ -1,7 +1,7 @@
 # Graph Report - wise-partners  (2026-12-24)
 
 ## Corpus Check
-- 633 files · ~828,562 words
+- 633 files · ~828,574 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 12 file(s) not represented in the graph (top: (none) 4, .bat 3, .command 2)
 
@@ -11,7 +11,7 @@
 - Token cost: 751,460 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `73b77a82`
+- Built from commit: `468bcc86`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -212,10 +212,10 @@
   DESIGN.md → .specify/memory/constitution.md
 - `Rascunho de contexto do produto para o init do Impeccable` --semantically_similar_to--> `Cinco principios do produto (pergunta por tela, numero com contexto, registrar rapido)`  [INFERRED] [semantically similar]
   docs/ux/PRODUCT_rascunho.md → PRODUCT.md
-- `on_auth_user_email` --triggers--> `auth.users`  [EXTRACTED]
-  supabase/migrations/20261226000095_termo_prova_pagina_contas.sql → tests/db/supabase_shim.sql
 - `enviar()` --indirect_call--> `icp()`  [INFERRED]
   src/pages/publico/IndicacaoLink.tsx → supabase/functions/_shared/paginas.ts
+- `on_auth_user_email` --triggers--> `auth.users`  [EXTRACTED]
+  supabase/migrations/20261226000095_termo_prova_pagina_contas.sql → tests/db/supabase_shim.sql
 
 ## Import Cycles
 - None detected.
@@ -889,7 +889,7 @@ Nodes (3): InicioInterno(), Tarefas, inicioInterno()
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `cn()` connect `cn` to `FormularioCadastro.tsx`, `QuadroFunil`, `Guia.tsx`, `LandingCliente.tsx`, `Equipe.tsx`, `landing/Parceiros.tsx`, `Pilula`, `AvatarEmpresa`, `hub/Inicio.tsx`, `Campos.tsx`, `catalogo/dados.ts`, `Mensagens.tsx`, `jornada/dados.ts`, `Comissoes.tsx`, `rotulos.ts`, `data`, `formacao/dados.ts`, `ParceiroBusca.tsx`, `SelectContent`, `hojeISO`, `Plano.tsx`, `PaginaEmpresa.tsx`, `diagnostico.ts`, `parceiro/Clientes.tsx`, `Button`, `gestao/formato.ts`, `useAuth`, `Pedido.tsx`, `PorEmpresa.tsx`, `Dados.tsx`, `PassarContato.tsx`, `chart.tsx`, `badge.tsx`, `Conexao.tsx`, `Selos.tsx`, `Bolha.tsx`, `Empresas.tsx`, `AutoavaliacaoTela.tsx`, `AceitarTermos.tsx`, `ParceiroLayout.tsx`, `marca.ts`, `AbaDiagnostico.tsx`, `Reavaliacao.tsx`, `tema.ts`, `BotaoGrupo.tsx`, `ClienteParceiro.tsx`, `GestaoRoteiros.tsx`, `FormularioEmpresa.tsx`, `Oportunidade.tsx`, `QuadroRfp.tsx`, `Campanhas.tsx`, `rfp/Trilha.tsx`, `FilaParceiros.tsx`, `Curso.tsx`, `FormularioEmpresa`, `Leitor.tsx`, `Detalhe.tsx`, `Dinheiro.tsx`, `app/Vitrine.tsx`, `TextoLegalParceiros.tsx`?**
-  _High betweenness centrality (0.075) - this node is a cross-community bridge._
+  _High betweenness centrality (0.093) - this node is a cross-community bridge._
 - **Are the 104 inferred relationships involving `toastErro()` (e.g. with `CicloCard()` and `EventoFinalDialog()`) actually correct?**
   _`toastErro()` has 104 INFERRED edges - model-reasoned connections that need verification._
 - **What connects `RFC-6716`, `DATABASE_URL`, `@playwright/mcp` to the rest of the system?**
@@ -897,7 +897,7 @@ _Questions this graph is uniquely positioned to answer:_
 - **Should `certificado.ts` be split into smaller, more focused modules?**
   _Cohesion score 0.11076923076923077 - nodes in this community are weakly interconnected._
 - **Why does `Button` connect `Button` to `FormularioCadastro.tsx`, `Guia.tsx`, `LandingCliente.tsx`, `Equipe.tsx`, `landing/Parceiros.tsx`, `mensagens/dados.ts`, `Pilula`, `landing/Blocos.tsx`, `hub/Inicio.tsx`, `Campos.tsx`, `catalogo/dados.ts`, `Mensagens.tsx`, `jornada/dados.ts`, `Comissoes.tsx`, `rotulos.ts`, `data`, `formacao/dados.ts`, `ParceiroBusca.tsx`, `SelectContent`, `cn`, `hojeISO`, `Plano.tsx`, `PaginaEmpresa.tsx`, `diagnostico.ts`, `parceiro/Clientes.tsx`, `useAuth`, `Pedido.tsx`, `PorEmpresa.tsx`, `contrato.ts`, `PassarContato.tsx`, `rfp/dados.ts`, `Conexao.tsx`, `Selos.tsx`, `oggOpus.ts`, `AutoavaliacaoTela.tsx`, `AceitarTermos.tsx`, `ParceiroLayout.tsx`, `AbaDiagnostico.tsx`, `Reavaliacao.tsx`, `BotaoGrupo.tsx`, `GestaoRoteiros.tsx`, `FormularioEmpresa.tsx`, `Oportunidade.tsx`, `QuadroRfp.tsx`, `ok`, `Campanhas.tsx`, `rfp/Trilha.tsx`, `FilaParceiros.tsx`, `Curso.tsx`, `FormularioEmpresa`, `Detalhe.tsx`, `app/Vitrine.tsx`, `TextoLegalParceiros.tsx`, `Protegida`, `FaixaVerComo`?**
-  _High betweenness centrality (0.058) - this node is a cross-community bridge._
+  _High betweenness centrality (0.052) - this node is a cross-community bridge._
 - **Should `20261024000012_onboarding_capacitacao.sql` be split into smaller, more focused modules?**
   _Cohesion score 0.06924882629107981 - nodes in this community are weakly interconnected._
 

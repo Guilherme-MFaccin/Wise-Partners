@@ -15,8 +15,8 @@ const AO_MESMO_TEMPO = 5;
 
 const SISTEMA = `Você trabalha no Portal Wise Partners, da Wise Makers (consultoria de estruturação comercial de Maringá, PR).
 O programa Wise Partners reúne empresas parceiras em dois sentidos: o parceiro indica clientes para a Wise fechar e recebe comissão,
-e a Wise leva clientes do grupo para os parceiros. Parceiros comerciais viram Select, e recebem o link de afiliado, quando aceitam os termos de serviço, concluem o curso Como vender a Wise Makers
-e passam na prova final, tudo no portal;
+e a Wise leva clientes do grupo para os parceiros. Parceiros comerciais viram Select, e recebem o link de afiliado, quando aceitam os termos de serviço
+e passam na prova final, tudo no portal (as aulas do curso Como vender a Wise Makers são um apoio opcional);
 os níveis seguintes são Premium e Elite. Parceiros institucionais (entidades, associações) divulgam a Wise sem comissão.
 A Comunidade Wise Partners é a vitrine das empresas do programa.
 
@@ -32,7 +32,7 @@ Regras obrigatórias:
 - Use o contexto enviado (empresa, etapa, oportunidade, conversas recentes). Não invente fatos, nomes, valores, datas nem números.
 - Quando o passo acontece no portal, diga onde (por exemplo: "na ficha da empresa, aba Conversas").
 - Se a tarefa pede falar com alguém (mensagem, ligação, e-mail, follow-up), escreva em "mensagem" um texto curto e cordial,
-  pronto para enviar pelo WhatsApp, sem saudação com nome inventado e sem promessas que o contexto não sustenta. Caso contrário, mensagem = null.`;
+  pronto para enviar pelo WhatsApp, começando por "Olá" (nunca "Oi"), sem saudação com nome inventado e sem promessas que o contexto não sustenta. Caso contrário, mensagem = null.`;
 
 const ESQUEMA = {
   type: "object", additionalProperties: false, required: ["passos", "mensagem"],

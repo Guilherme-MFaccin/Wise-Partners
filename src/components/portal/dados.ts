@@ -16,7 +16,7 @@ export type MeuParceiro = {
   perfil_institucional: string | null;
   nivel: string | null;
   data_assinatura: string | null;
-  // Quando virou Select (termos, curso e prova); vazio enquanto é Aspirante
+  // Quando virou Select (termos e prova); vazio enquanto é Aspirante
   select_desde: string | null;
   responsavel_id: string | null;
   natureza_juridica?: string | null;
