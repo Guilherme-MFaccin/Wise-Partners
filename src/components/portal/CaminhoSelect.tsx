@@ -47,7 +47,7 @@ function passosDe(c: Caminho, interno: boolean): Passo[] {
 
 // O próximo passo vira o único botão do cartão
 function acaoDe(c: Caminho): { to: string; texto: string } {
-  if (!c.termos.feito) return { to: "/parceiro", texto: "Ler e aceitar os termos" };
+  if (!c.termos.feito) return { to: "/parceiro/contrato", texto: "Ler e aceitar os termos" };
   if (c.prova.libera_em) return { to: "/parceiro/curso", texto: "Ver as aulas" };
   return { to: "/parceiro/curso", texto: "Fazer a prova" };
 }

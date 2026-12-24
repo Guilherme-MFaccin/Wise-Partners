@@ -14,7 +14,7 @@ function FundoVidro({ imagem, ativo }: { imagem: string; ativo?: boolean }) {
 }
 
 // Um item do menu. compacto: só o ícone, com o nome para o leitor de tela e na dica do navegador.
-// passageira: a Formação enquanto a prova não foi feita. O quadro é igual aos outros; muda só a linha de baixo, que diz por onde começar.
+// passageira: por onde começar, os Termos até o aceite e a Formação até a prova. O quadro é igual aos outros; muda só a linha de baixo, que diz por onde começar.
 export function QuadroMenu({ to, rotulo, icone: Icone, imagem, ativo, compacto, passageira, aoTocar, className }: {
   to: string; rotulo: string; icone: LucideIcon; imagem: string; ativo?: boolean; compacto?: boolean; passageira?: boolean; aoTocar?: () => void; className?: string;
 }) {

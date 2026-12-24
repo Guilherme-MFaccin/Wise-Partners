@@ -35,21 +35,25 @@ export default function RfpPortal() {
         descricao={cliente ? "Em que etapa está a escolha do seu sistema e qual é o próximo passo?" : "Em que pé está cada empresa que pediu proposta para você?"} />
       {consulta.isLoading ? <EsqueletoTela blocos={["h-96"]} rotulo="Carregando os pedidos de RFP" />
         : consulta.error ? <ErroCarga erro={consulta.error} aoTentar={() => consulta.refetch()} />
-        : !cliente && !como_fornecedor.length ? (
-        <Vazio titulo="Nenhum pedido por enquanto">Quando uma empresa atendida pela Wise procurar uma solução como a sua, o pedido aparece aqui.</Vazio>
-      ) : (
+        : (
         <div className="space-y-8">
           {como_cliente.map((p) => <PedidoCliente key={p.id} p={p} />)}
-          {como_fornecedor.length > 0 && (
+          {(como_fornecedor.length > 0 || !cliente) && (
             <section aria-label="Pedidos em que a sua empresa é fornecedora" className="space-y-6">
               {cliente && <h2 className="text-lg font-semibold">Como fornecedora</h2>}
+              {!como_fornecedor.length && (
+                <div className="rounded-[22px] border border-border bg-card p-6 sm:p-8">
+                  <h2 className="text-balance text-2xl font-semibold tracking-[-0.02em]">O primeiro pedido aparece aqui</h2>
+                  <p className="mt-2 max-w-[62ch] text-[0.9375rem] leading-relaxed text-muted-foreground">Quando um cliente da Wise procurar uma solução como a sua, você recebe um convite. Estas são as etapas até o contrato: toque no "i" para ver o que cada uma espera.</p>
+                </div>
+              )}
               <Kanban rotulo="Pedidos por etapa" chave={(p) => p.participante_id} vazio="Nenhum pedido aqui"
                 colunas={etapas.map((e, i) => ({ id: e.chave, titulo: e.titulo, ajuda: <AjudaDaEtapa e={e} seguinte={etapas[i + 1]} />, itens: como_fornecedor.filter((p) => colunaFornecedor(p.minha, p.etapa) === e.chave) }))}
                 cartao={(p) => (
                   <CartaoKanban to={`/parceiro/rfp/${p.id}`} nome={p.cliente} logo={p.cliente_logo} titulo={p.minha.solucao ?? p.titulo} frase={agoraDoFornecedor(p.minha, p.etapa, p.cliente).frase}
                     aviso={colunaFornecedor(p.minha, p.etapa) === "convite" ? "Novo" : undefined} rodape={p.minha.proposta_valor ?? undefined} />
                 )} />
-              <p className="text-[0.9375rem] text-muted-foreground">Quem move os cartões é a Wise. Teve novidade? Abra o cliente e conte.</p>
+              {como_fornecedor.length > 0 && <p className="text-[0.9375rem] text-muted-foreground">Quem move os cartões é a Wise. Teve novidade? Abra o cliente e conte.</p>}
               {encerrados.length > 0 && (
                 <Dobras className="max-w-2xl"><Dobra titulo={encerrados.length === 1 ? "1 pedido encerrado" : `${encerrados.length} pedidos encerrados`}>
                   <ul className="-mx-4 -mb-4 divide-y divide-border border-t border-border">{encerrados.map((p) => (

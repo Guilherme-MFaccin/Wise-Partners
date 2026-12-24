@@ -1692,9 +1692,9 @@
     "semantic_hash": ""
   },
   "vitest.db.config.ts": {
-    "mtime": 1798141217.3645906,
-    "seen": 1798141391.316274,
-    "ast_hash": "471a7e9d78cb44c863c3768db7695920",
+    "mtime": 1798141405.7568226,
+    "seen": 1798141411.5332909,
+    "ast_hash": "0e778865a5c5b92663faf441b3b20e11",
     "semantic_hash": ""
   },
   ".specify/memory/constitution.md": {
@@ -3948,9 +3948,9 @@
     "semantic_hash": ""
   },
   "tests/db/rfp_processos.test.ts": {
-    "mtime": 1798141217.365032,
-    "seen": 1798141391.3162353,
-    "ast_hash": "14ab139a82114c822ccd03f183933ac4",
+    "mtime": 1798141405.7497869,
+    "seen": 1798141411.5332482,
+    "ast_hash": "a461659d48e3430e4ab7fa10e2694cd5",
     "semantic_hash": ""
   },
   "package-lock.json": {

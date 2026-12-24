@@ -1,7 +1,5 @@
 import { useMemo, useState } from "react";
-import { Link, Navigate } from "react-router-dom";
 import { Search } from "lucide-react";
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Cabecalho } from "@/components/comum/Cabecalho";
 import { ErroCarga } from "@/components/comum/Estados";
@@ -9,6 +7,7 @@ import { AvatarEmpresa } from "@/components/catalogo/Componentes";
 import { BotaoContato } from "@/components/app-parceiro/FalarComWise";
 import { useMeuParceiro } from "@/components/portal/dados";
 import { BotaoEsconderValores, Dinheiro } from "@/components/kit/Dinheiro";
+import { Aviso } from "@/components/kit/Aviso";
 import { Dobra, Dobras } from "@/components/kit/Dobra";
 import { EsqueletoTela } from "@/components/kit/Esqueleto";
 import { CartaoKanban, Kanban } from "@/components/kit/Kanban";
@@ -27,7 +26,6 @@ const semAcento = (t: string) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, 
 
 export default function Clientes() {
   const q = useClientes();
-  const { data: p } = useMeuParceiro();
   const [busca, setBusca] = useState("");
   const todos = useMemo(() => q.data?.clientes ?? [], [q.data]);
   const lista = useMemo(() => {
@@ -37,9 +35,6 @@ export default function Clientes() {
   const noQuadro = lista.filter((c) => lugarDoCliente(c) === "quadro");
   const outras = lista.filter((c) => lugarDoCliente(c) === "outras");
   const parados = lista.filter((c) => lugarDoCliente(c) === "parado");
-
-  // O parceiro do programa sem cliente nenhum não vê uma tela vazia: vai para onde o primeiro cliente nasce
-  if (q.data && todos.length === 0 && p && p.tipo_parceria !== "cliente") return <Navigate to="/parceiro/indicar" replace />;
 
   return (
     <div>
@@ -52,10 +47,9 @@ export default function Clientes() {
       {q.isLoading ? <EsqueletoTela blocos={["h-96"]} rotulo="Carregando os clientes" />
         : q.error ? <ErroCarga erro={q.error} aoTentar={() => q.refetch()} />
         : todos.length === 0 ? (
-          <div className="rounded-[22px] border border-border bg-card px-6 py-10 text-center">
-            <h2 className="text-lg font-semibold">O seu primeiro cliente aparece aqui</h2>
-            <p className="mx-auto mt-1.5 max-w-[38ch] text-[0.9375rem] leading-relaxed text-muted-foreground">Você acompanha cada passo: a conversa com a Wise, a reunião, a proposta e a sua comissão.</p>
-            <Button asChild size="lg" className="mt-6"><Link to="/parceiro/indicar">Indicar um cliente</Link></Button>
+          <div className="space-y-6">
+            <Aviso titulo="O seu primeiro cliente aparece aqui" botao="Indicar um cliente" para="/parceiro/indicar">Ele entra na primeira coluna do quadro e anda conforme a Wise avança com ele. Você vê a conversa, a reunião, a proposta e a sua comissão.</Aviso>
+            <Kanban rotulo="Etapas de um cliente" chave={() => ""} cartao={() => null} vazio="Ninguém aqui" colunas={PASSOS_CLIENTE.map((col) => ({ ...col, itens: [] }))} />
           </div>
         ) : (
           <div className="space-y-6">

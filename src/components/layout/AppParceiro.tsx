@@ -18,7 +18,7 @@ import { useRolou } from "@/hooks/useRolou";
 import { SECOES_PARCEIRO, localizar, type SecaoApp } from "@/lib/navegacao";
 import { cn } from "@/lib/utils";
 
-// Área do parceiro do programa. O menu traz só o que serve agora (26/12/2026, useMomento), em quadros claros e translúcidos com uma foto do assunto
+// Área do parceiro do programa. O menu é completo e igual para todos (24/12/2026, useMomento), em quadros claros e translúcidos com uma foto do assunto
 // (27/12/2026). No computador fica na lateral e recolhe para uma coluna de ícones; no celular, a barra de baixo tem o que é do dia a
 // dia e o botão Menu puxa a folha com todos os quadros. As telas de dentro têm o botão Voltar.
 const CHAVE_MENU = "wp-menu-parceiro";

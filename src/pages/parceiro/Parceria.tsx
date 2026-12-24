@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { ChevronRight, FileText, Inbox, LogOut, MessageCircle, Palette, ShieldCheck, Store, UserCircle, UsersRound } from "lucide-react";
+import { ChevronRight, Inbox, LogOut, MessageCircle, Palette, ShieldCheck, Store, UserCircle, UsersRound } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { ErroCarga } from "@/components/comum/Estados";
 import { AvatarEmpresa } from "@/components/catalogo/Componentes";
@@ -63,7 +63,6 @@ export default function Parceria() {
         <GrupoLinhas titulo="Você">
           {conversa && <Linha icone={MessageCircle} titulo="Falar com meu gerente de parcerias" href={conversa} />}
           <Linha icone={UserCircle} titulo="Minha conta" detalhe="E-mail, telefone, senha e foto" to="/parceiro/conta" />
-          <Linha icone={FileText} titulo="Termos de serviço" to="/parceiro/contrato" />
           <Linha icone={LogOut} titulo="Sair" seta={false} onClick={async () => { await sair(); navigate("/login"); }} />
         </GrupoLinhas>
       </div>

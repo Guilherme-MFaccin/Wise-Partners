@@ -6,6 +6,7 @@ import { cn } from "@/lib/utils";
 
 // Quadro de acompanhar (27/12/2026): colunas com cartões, só para ver em que pé cada coisa está. Ninguém arrasta nada: quem muda a etapa
 // é o time da Wise. ajuda: o que a coluna espera, no "i" ao lado do título. No celular as colunas correm de lado e a primeira que tem cartão já aparece na tela.
+// Com o quadro inteiro vazio, quem usa explica em cima dele, e as colunas não repetem o recado.
 export type ColunaKanban<T> = { id: string; titulo: string; itens: T[]; ajuda?: ReactNode };
 
 export function Kanban<T>({ rotulo, colunas, chave, cartao, vazio = "Nada aqui agora" }: {
@@ -35,7 +36,7 @@ export function Kanban<T>({ rotulo, colunas, chave, cartao, vazio = "Nada aqui a
               {c.itens.length > 0 && <span className="grid h-6 min-w-6 shrink-0 place-items-center rounded-full bg-foreground/[0.08] px-1.5 text-xs font-semibold tabular-nums">{c.itens.length}<span className="sr-only">{c.itens.length === 1 ? " cartão" : " cartões"}</span></span>}
             </div>
             {c.itens.length ? <ul className="space-y-2.5">{c.itens.map((x) => <li key={chave(x)}>{cartao(x)}</li>)}</ul>
-              : <p className="px-2 pb-3 text-[0.8125rem] text-muted-foreground">{vazio}</p>}
+              : <p className={cn(primeira < 0 && "sr-only", "px-2 pb-3 text-[0.8125rem] text-muted-foreground")}>{vazio}</p>}
           </li>
         ))}
       </ol>

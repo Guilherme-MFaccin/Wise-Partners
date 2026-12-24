@@ -1,8 +1,9 @@
-import { Link, Navigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { ArrowUpRight, Lock } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Cabecalho } from "@/components/comum/Cabecalho";
 import { ErroCarga } from "@/components/comum/Estados";
+import { Aviso } from "@/components/kit/Aviso";
 import { Bloco, EsqueletoTela } from "@/components/kit/Esqueleto";
 import { LinkCopiavel } from "@/components/kit/LinkCopiavel";
 import { useLinkAfiliado } from "@/components/app-parceiro/dados";
@@ -27,8 +28,8 @@ export default function Indicar() {
   const p = q.data;
   const semLink = p?.tipo_parceria === "comercial" && !p.select_desde;
   const tabela = p?.tipo_parceria === "comercial" ? clientesQ.data?.tabela : null;
-  // Antes do aceite não há parceria: a primeira tela são os termos
-  if (termosQ.data?.precisa) return <Navigate to="/parceiro" replace />;
+  // Antes do aceite não há parceria: a tela mostra quanto rende e como é a página, e o que falta para começar
+  const faltaAceite = !!termosQ.data?.precisa;
   return (
     <div>
       <Cabecalho titulo="Indicar" descricao={semLink ? "Já tem um cliente em mente?" : "Como levar um cliente até a Wise?"} />
@@ -43,8 +44,9 @@ export default function Indicar() {
                 acao={{ rotulo: "Quanto rende cada projeto", to: "/parceiro/regras" }} />
             )}
             <div className="grid gap-5 lg:grid-cols-2 lg:items-start lg:gap-6">
-              <div className={cn(cartao, !semLink && "lg:order-2")}><PassarContato titulo={semLink ? "Passe o contato" : "Ou passe o contato"} /></div>
-              <div className={cn(!semLink && "max-lg:order-first")}>{semLink ? <PaginaFechada parceiroId={p.id} /> : <MinhaPagina />}</div>
+              {faltaAceite ? <Aviso titulo="Aceite os termos para indicar" botao="Ler e aceitar os termos" para="/parceiro/contrato">Depois do aceite, você já pode passar o contato de um cliente por aqui.</Aviso>
+                : <div className={cn(cartao, !semLink && "lg:order-2")}><PassarContato titulo={semLink ? "Passe o contato" : "Ou passe o contato"} /></div>}
+              <div className={cn(!semLink && !faltaAceite && "max-lg:order-first")}>{semLink || faltaAceite ? <PaginaFechada parceiroId={p.id} faltaAceite={faltaAceite} /> : <MinhaPagina />}</div>
             </div>
             <section aria-labelledby="t-resultados" className="mt-12 sm:mt-16">
               <h2 id="t-resultados" className="text-balance font-display text-[1.625rem] font-bold leading-[1.12] tracking-[-0.024em] sm:text-3xl">{resultados.titulo}</h2>
@@ -75,14 +77,14 @@ function MinhaPagina() {
   );
 }
 
-function PaginaFechada({ parceiroId }: { parceiroId: string }) {
+function PaginaFechada({ parceiroId, faltaAceite }: { parceiroId: string; faltaAceite: boolean }) {
   const { data: c } = useCaminhoSelect(parceiroId);
   return (
     <section aria-labelledby="t-pagina" className={cartao}>
       <h2 id="t-pagina" className="flex items-center gap-2 text-xl font-semibold tracking-[-0.015em]"><Lock className="size-5 text-muted-foreground" aria-hidden /> A sua página</h2>
       <p className="mb-5 mt-1 text-[0.9375rem] leading-relaxed text-muted-foreground">Com um link só seu, que sai na hora em que você passa na prova. São {c?.prova.perguntas ?? 18} perguntas.</p>
       <PreviaPagina />
-      <Button asChild size="lg" className="mt-5 h-12 w-full text-base"><Link to="/parceiro/curso">Fazer a prova</Link></Button>
+      {!faltaAceite && <Button asChild size="lg" className="mt-5 h-12 w-full text-base"><Link to="/parceiro/curso">Fazer a prova</Link></Button>}
     </section>
   );
 }

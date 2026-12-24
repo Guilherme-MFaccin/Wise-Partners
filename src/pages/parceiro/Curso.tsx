@@ -10,6 +10,7 @@ import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Cabecalho } from "@/components/comum/Cabecalho";
 import { ErroCarga, Vazio } from "@/components/comum/Estados";
+import { Aviso } from "@/components/kit/Aviso";
 import { Dobra, Dobras } from "@/components/kit/Dobra";
 import { EsqueletoTela } from "@/components/kit/Esqueleto";
 import { GrupoLinhas, Linha } from "@/components/kit/Lista";
@@ -132,7 +133,7 @@ export default function Curso() {
           </Banner>
         ) : provaNoAlto && (
           !p?.data_assinatura ? (
-            <Aviso id="t-prova" titulo="Falta aceitar os termos" botao="Ler e aceitar" para="/parceiro">A prova abre aqui logo depois do aceite. As aulas já estão abertas.</Aviso>
+            <Aviso id="t-prova" titulo="Falta aceitar os termos" botao="Ler e aceitar" para="/parceiro/contrato">A prova abre aqui logo depois do aceite. As aulas já estão abertas.</Aviso>
           ) : (
             <Prova key={trilha.id} trilha={trilha} perguntas={perguntas} tentativa={tentativaQ.data ?? null}
               aoAprovar={() => { qc.invalidateQueries().then(irProva); }}
@@ -238,17 +239,5 @@ function Item({ atual, aoTocar, capa, feita, titulo, rotulo }: {
         <span className={cn("line-clamp-2 text-sm leading-snug", atual ? "font-semibold" : "font-medium")}>{titulo}</span>
       </span>
     </button>
-  );
-}
-
-function Aviso({ id, titulo, botao, para, aoTocar, children }: {
-  id: string; titulo: string; botao: string; para?: string; aoTocar?: () => void; children: React.ReactNode;
-}) {
-  return (
-    <section className="rounded-[22px] border border-border bg-card p-6 sm:p-8">
-      <h2 id={id} tabIndex={-1} className="text-2xl font-semibold tracking-[-0.02em] outline-none">{titulo}</h2>
-      <p className="mt-2 text-[0.9375rem] text-muted-foreground">{children}</p>
-      <Button asChild={!!para} size="lg" className="mt-6 h-12 w-full text-base sm:w-auto sm:px-8" onClick={aoTocar}>{para ? <Link to={para}>{botao}</Link> : botao}</Button>
-    </section>
   );
 }

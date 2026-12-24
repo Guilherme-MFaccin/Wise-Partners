@@ -4,7 +4,6 @@ import { useAcessoHub } from "@/components/catalogo/dados";
 import { Carregando, ErroCarga } from "@/components/comum/Estados";
 import { EsqueletoTela } from "@/components/kit/Esqueleto";
 import { useMomento } from "@/components/app-parceiro/momento";
-import { TelaAceitarTermos } from "@/pages/parceiro/Contrato";
 import { useTemRfp } from "@/components/rfp/funil";
 
 const InicioEmpresa = lazy(() => import("@/pages/parceiro/hub/Inicio"));
@@ -26,6 +25,5 @@ function EntradaParceiro() {
   if (m.parceiroQ.error || !p) return <ErroCarga erro={m.parceiroQ.error ?? "Parceria não encontrada."} aoTentar={() => m.parceiroQ.refetch()} />;
   // Empresa só cliente: a área dela é a Comunidade (FO-19); com um RFP aberto, o RFP vem primeiro (09/12/2026)
   if (p.tipo_parceria === "cliente") return <Navigate to={rfpQ.data ? "/parceiro/rfp" : "/parceiro/catalogo"} replace />;
-  if (m.termosQ.data?.precisa) return <TelaAceitarTermos t={m.termosQ.data} />;
   return <Navigate to={m.inicio} replace />;
 }

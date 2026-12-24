@@ -1,4 +1,5 @@
-import { Link } from "react-router-dom";
+import { useRef } from "react";
+import { Link, Navigate } from "react-router-dom";
 import { Cabecalho } from "@/components/comum/Cabecalho";
 import { Carregando, ErroCarga, Vazio } from "@/components/comum/Estados";
 import { TextoLegal } from "@/components/comum/TextoLegal";
@@ -7,10 +8,10 @@ import { useTermosParceiro, type TermosDoParceiro } from "@/components/contrato/
 import { Dobra, Dobras } from "@/components/kit/Dobra";
 import { data as fmtData } from "@/lib/formato";
 
-// Minha parceria, Termos de serviço (07/12/2026): no lugar do contrato, o parceiro lê os termos e toca em
-// "Aceito os termos de serviço". Sem aceite, a mesma tela abre no Início.
+// Termos (07/12/2026, no menu de todos desde 24/12/2026): o parceiro lê os termos e toca em "Aceito os termos de serviço". Até o aceite, é a
+// primeira tela do portal; depois, guarda o registro e o texto aceito.
 
-export function TelaAceitarTermos({ t }: { t: TermosDoParceiro }) {
+function TelaAceitarTermos({ t }: { t: TermosDoParceiro }) {
   return (
     <div className="mx-auto max-w-2xl lg:mx-0 lg:max-w-4xl space-y-6">
       <Cabecalho titulo="Vamos começar" descricao={`Como funciona a parceria da ${t.empresa} com a Wise?${t.tipo === "comercial" ? " Aceite o contrato e passe na prova: são os dois passos para receber o seu link." : ""}`} />
@@ -24,6 +25,7 @@ export function TelaAceitarTermos({ t }: { t: TermosDoParceiro }) {
 
 export default function Contrato() {
   const q = useTermosParceiro();
+  const faltava = useRef(false);
   if (q.isLoading) return <Carregando texto="Abrindo os termos" />;
   if (q.error || !q.data) {
     const semPermissao = /42501|empresa parceira/.test(String((q.error as any)?.code ?? "") + String((q.error as any)?.message ?? ""));
@@ -36,7 +38,9 @@ export default function Contrato() {
     );
   }
   const t = q.data;
-  if (t.precisa) return <TelaAceitarTermos t={t} />;
+  if (t.precisa) { faltava.current = true; return <TelaAceitarTermos t={t} />; }
+  // Acabou de aceitar aqui: segue para onde o "Comece por aqui" foi, a Formação
+  if (faltava.current) return <Navigate to="/parceiro/curso" replace />;
   if (!t.termos) {
     return (
       <div>

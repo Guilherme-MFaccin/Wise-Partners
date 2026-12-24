@@ -216,12 +216,11 @@ export function localizar<T extends Aba>(secoes: { abas: T[] }[], caminho: strin
 }
 
 
-// Área do parceiro do programa (26/12/2026): o menu acompanha o momento da empresa. A maior parte dos parceiros passa semanas sem
-// cliente e sem comissão, então nenhuma tela existe só para mostrar zero.
-// Formação (28/12/2026): vem primeiro, com outra cara, até a pessoa passar na prova. Depois continua no menu, como último item, para rever
-// as aulas, ver as novas e baixar o certificado. A tela em que o parceiro entra segue sendo Indicar.
-// Clientes só entra com o primeiro cliente e traz a comissão junto. A empresa cliente e a empresa do link
-// seguem com SECOES_PARCEIRO. A primeira aba de cada seção é a tela do menu; as outras são telas de dentro, com o botão Voltar.
+// Área do parceiro do programa (24/12/2026): o menu é completo e igual para todos os parceiros, desde o primeiro acesso. O que muda com o
+// momento da empresa é só a ordem e o recado "Comece por aqui": fica em Termos até o aceite e em Formação até a pessoa passar na prova. O que
+// já foi feito vai para o fim do menu, para consultar. A tela em que o parceiro entra são os termos, até o aceite, e depois Indicar.
+// Aba sem nada ainda explica o que vai aparecer nela. A empresa cliente e a empresa do link seguem com SECOES_PARCEIRO.
+// A primeira aba de cada seção é a tela do menu; as outras são telas de dentro, com o botão Voltar.
 export type SecaoApp = SecaoNav & { passageira?: boolean };
 type ChaveApp = "termos" | "curso" | "indicar" | "clientes" | "comunidade" | "rfp" | "empresa";
 const AULAS: Aba[] = [
@@ -230,7 +229,7 @@ const AULAS: Aba[] = [
   { to: "/parceiro/ferramentas", rotulo: "Ferramentas" },
 ];
 const APP: Record<ChaveApp, SecaoApp> = {
-  termos: { id: "termos", rotulo: "Termos", icone: FileText, descricao: "Ler e aceitar os termos de serviço", abas: [{ to: "/parceiro", rotulo: "Termos", exato: true }] },
+  termos: { id: "termos", rotulo: "Termos", icone: FileText, descricao: "O combinado da parceria: ler, aceitar e consultar", abas: [{ to: "/parceiro/contrato", rotulo: "Termos" }] },
   curso: {
     id: "curso", rotulo: "Formação", icone: GraduationCap, descricao: "A prova, as aulas em vídeo e o certificado", abas: AULAS,
   },
@@ -249,7 +248,6 @@ const APP: Record<ChaveApp, SecaoApp> = {
       { to: "/parceiro/marca", rotulo: "Identidade visual" },
       { to: "/parceiro/contas", rotulo: "Contas da empresa" },
       { to: "/parceiro/regras", rotulo: "Nível e regras" },
-      { to: "/parceiro/contrato", rotulo: "Termos de serviço" },
       { to: "/parceiro/conta", rotulo: "Minha conta" },
     ],
   },
@@ -257,14 +255,13 @@ const APP: Record<ChaveApp, SecaoApp> = {
 // Abertas pelo sino, de qualquer lugar: voltam para a tela em que o parceiro entra
 const DO_SINO: Aba[] = [{ to: "/parceiro/notificacoes", rotulo: "Avisos" }, { to: "/parceiro/comunicados", rotulo: "Comunicados" }];
 
-export type MomentoParceiro = { faltaAceite: boolean; formado: boolean; temClientes: boolean };
-export function secoesDoApp({ faltaAceite, formado, temClientes }: MomentoParceiro): SecaoApp[] {
-  const clientes: ChaveApp[] = temClientes ? ["clientes"] : [];
-  const chaves: ChaveApp[] = faltaAceite ? ["termos", ...clientes, "comunidade", "empresa"] : ["indicar", ...clientes, "comunidade", "rfp", "empresa"];
-  // Antes do aceite a prova ainda não abre, então os termos vêm na frente
-  if (formado) chaves.push("curso"); else chaves.splice(faltaAceite ? 1 : 0, 0, "curso");
-  return chaves.map((c) => {
-    const abas = [...APP[c].abas, ...(c === (faltaAceite ? "termos" : "indicar") ? DO_SINO : [])];
-    return { ...APP[c], abas, passageira: c === "curso" && !formado };
-  });
+export type MomentoParceiro = { faltaAceite: boolean; formado: boolean };
+export function secoesDoApp({ faltaAceite, formado }: MomentoParceiro): SecaoApp[] {
+  const comece: ChaveApp | null = faltaAceite ? "termos" : formado ? null : "curso";
+  const chaves: ChaveApp[] = [
+    ...(faltaAceite ? ["termos" as const] : []), ...(formado ? [] : ["curso" as const]),
+    "indicar", "clientes", "comunidade", "rfp", "empresa",
+    ...(formado ? ["curso" as const] : []), ...(faltaAceite ? [] : ["termos" as const]),
+  ];
+  return chaves.map((c) => ({ ...APP[c], abas: [...APP[c].abas, ...(c === (faltaAceite ? "termos" : "indicar") ? DO_SINO : [])], passageira: c === comece }));
 }

@@ -864,9 +864,9 @@
     "semantic_hash": ""
   },
   "src/lib/navegacao.ts": {
-    "mtime": 1798131753.379753,
-    "seen": 1798132138.7080712,
-    "ast_hash": "ac699b428ac7e029f78262919be2def4",
+    "mtime": 1798143753.6690192,
+    "seen": 1798143992.88073,
+    "ast_hash": "6dfe39db7a7cd665b83709f77cfb05ac",
     "semantic_hash": ""
   },
   "src/lib/paginas.ts": {
@@ -1038,15 +1038,15 @@
     "semantic_hash": ""
   },
   "src/pages/parceiro/Indicar.tsx": {
-    "mtime": 1798138002.5504968,
-    "seen": 1798138393.9187484,
-    "ast_hash": "290b983f8189ecefea352e762c75f2f0",
+    "mtime": 1798143753.6700017,
+    "seen": 1798143992.8808494,
+    "ast_hash": "ae3202d9d52f2469606a542e94a9a1ec",
     "semantic_hash": ""
   },
   "src/pages/parceiro/Inicio.tsx": {
-    "mtime": 1798060701.8937604,
-    "seen": 1798061461.1149776,
-    "ast_hash": "da7f2a6d39491c15bc9dd259fc8e7021",
+    "mtime": 1798143753.6693501,
+    "seen": 1798143992.8808508,
+    "ast_hash": "b865bbeb414787f4fe738f73a75a4bf7",
     "semantic_hash": ""
   },
   "src/pages/parceiro/Regras.tsx": {
@@ -2400,9 +2400,9 @@
     "semantic_hash": ""
   },
   "src/pages/parceiro/Contrato.tsx": {
-    "mtime": 1798124342.174843,
-    "seen": 1798125346.1702929,
-    "ast_hash": "5aa86b718c76459a9142bd69ae763a65",
+    "mtime": 1798143871.3621356,
+    "seen": 1798143992.880845,
+    "ast_hash": "59fbe6a74b967a437f697d5c57db5dab",
     "semantic_hash": ""
   },
   "supabase/migrations/20261205000059_contrato_aceite_portal.sql": {
@@ -2646,9 +2646,9 @@
     "semantic_hash": ""
   },
   "src/pages/parceiro/Rfp.tsx": {
-    "mtime": 1798141161.850954,
-    "seen": 1798141391.3160074,
-    "ast_hash": "254cb45c758a5f164a50a76a26204110",
+    "mtime": 1798143753.6706643,
+    "seen": 1798143992.8808563,
+    "ast_hash": "dccd4e0ad584de364dc81464c5ed6598",
     "semantic_hash": ""
   },
   "supabase/migrations/20261209000065_rfp_funil.sql": {
@@ -3504,9 +3504,9 @@
     "semantic_hash": ""
   },
   "src/components/portal/CaminhoSelect.tsx": {
-    "mtime": 1798131564.1783693,
-    "seen": 1798132138.7079577,
-    "ast_hash": "e7dd76043aae937cfcf2d5bc1b043adf",
+    "mtime": 1798143753.6698332,
+    "seen": 1798143992.8806415,
+    "ast_hash": "bdb28eade88ba84b3077b00481349816",
     "semantic_hash": ""
   },
   "tests/db/select_caminho.test.ts": {
@@ -3600,9 +3600,9 @@
     "semantic_hash": ""
   },
   "src/components/layout/AppParceiro.tsx": {
-    "mtime": 1798141107.8541927,
-    "seen": 1798141391.3157868,
-    "ast_hash": "5caf7953c2cdf1d086dee35b5fdccdfe",
+    "mtime": 1798143753.6708403,
+    "seen": 1798143992.880574,
+    "ast_hash": "0c6de2e107778663d0d1067e7c332504",
     "semantic_hash": ""
   },
   "src/lib/whatsapp.ts": {
@@ -3612,9 +3612,9 @@
     "semantic_hash": ""
   },
   "src/pages/app/Vitrine.tsx": {
-    "mtime": 1798141161.8527863,
-    "seen": 1798141391.3159728,
-    "ast_hash": "9e6d54864a143b55859e6641485b882d",
+    "mtime": 1798143753.6712976,
+    "seen": 1798143992.8808155,
+    "ast_hash": "a1a001aef0346c4bc742c72e49f78b6c",
     "semantic_hash": ""
   },
   "src/pages/parceiro/Cliente.tsx": {
@@ -3624,9 +3624,9 @@
     "semantic_hash": ""
   },
   "src/pages/parceiro/Clientes.tsx": {
-    "mtime": 1798138174.5498798,
-    "seen": 1798138393.9187384,
-    "ast_hash": "c12e1dc1ad52449f5da9bf18eceeaee3",
+    "mtime": 1798143753.6704707,
+    "seen": 1798143992.880839,
+    "ast_hash": "5d855b79c1e8baec316c1563c48504a1",
     "semantic_hash": ""
   },
   "src/pages/parceiro/Marca.tsx": {
@@ -3636,9 +3636,9 @@
     "semantic_hash": ""
   },
   "src/pages/parceiro/Parceria.tsx": {
-    "mtime": 1798131466.3716993,
-    "seen": 1798132138.7081535,
-    "ast_hash": "f5db6e82909ad7fa40504887a9cb504e",
+    "mtime": 1798143753.6696947,
+    "seen": 1798143992.8808532,
+    "ast_hash": "2fafd4fad2e246a52ea39a248136cb42",
     "semantic_hash": ""
   },
   "supabase/migrations/20261223000092_select_termos_curso_prova.sql": {
@@ -3690,9 +3690,9 @@
     "semantic_hash": ""
   },
   "src/components/app-parceiro/momento.ts": {
-    "mtime": 1798131753.3800583,
-    "seen": 1798132138.707688,
-    "ast_hash": "6433391abba81fafcb52ad9f2f0d1852",
+    "mtime": 1798143753.669214,
+    "seen": 1798143992.8803532,
+    "ast_hash": "4ace9284e54e05eb55e921ead961e966",
     "semantic_hash": ""
   },
   "src/components/curso/BlocoDaAula.tsx": {
@@ -3726,15 +3726,15 @@
     "semantic_hash": ""
   },
   "src/pages/parceiro/Curso.tsx": {
-    "mtime": 1798131564.1792681,
-    "seen": 1798132138.7081475,
-    "ast_hash": "37d0c9c926fb3fcc26be4b04981d0a8a",
+    "mtime": 1798143753.6677105,
+    "seen": 1798143992.8808467,
+    "ast_hash": "9fe1e90deba973f543555c867a059ca1",
     "semantic_hash": ""
   },
   "tests/unit/menuParceiro.test.ts": {
-    "mtime": 1798131753.380368,
-    "seen": 1798132138.708446,
-    "ast_hash": "1dea065842f813a271acc2bf7cfa4881",
+    "mtime": 1798143753.671449,
+    "seen": 1798143992.8811407,
+    "ast_hash": "84acec1f0a1693e6278ee7cb948a06b4",
     "semantic_hash": ""
   },
   "src/components/catalogo/SuperficieMarca.tsx": {
@@ -3768,9 +3768,9 @@
     "semantic_hash": ""
   },
   "src/components/kit/Quadro.tsx": {
-    "mtime": 1798138002.546551,
-    "seen": 1798138393.918491,
-    "ast_hash": "04a934517315eab3b93d385517dc4bc5",
+    "mtime": 1798143753.671128,
+    "seen": 1798143992.8805594,
+    "ast_hash": "50cca88a6b7b65482763145ca63c1009",
     "semantic_hash": ""
   },
   "src/lib/enviarImagem.ts": {
@@ -3810,9 +3810,9 @@
     "semantic_hash": ""
   },
   "src/components/kit/Kanban.tsx": {
-    "mtime": 1798141285.073585,
-    "seen": 1798141391.3157632,
-    "ast_hash": "5229ba63c565571f9dab53877e7aa9b4",
+    "mtime": 1798143753.6701365,
+    "seen": 1798143992.880549,
+    "ast_hash": "f562214cb2240f4d9f1b00e92ce6a1b9",
     "semantic_hash": ""
   },
   "src/components/kit/LinhaDeEtapas.tsx": {
@@ -3951,6 +3951,12 @@
     "mtime": 1798141405.7497869,
     "seen": 1798141411.5332482,
     "ast_hash": "a461659d48e3430e4ab7fa10e2694cd5",
+    "semantic_hash": ""
+  },
+  "src/components/kit/Aviso.tsx": {
+    "mtime": 1798143753.63097,
+    "seen": 1798143992.8805356,
+    "ast_hash": "4e8ea94ddb1f1e00e5931571eccf38ae",
     "semantic_hash": ""
   },
   "package-lock.json": {

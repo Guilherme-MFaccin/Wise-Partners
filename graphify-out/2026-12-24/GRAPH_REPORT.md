@@ -1,7 +1,7 @@
 # Graph Report - wise-partners  (2026-12-24)
 
 ## Corpus Check
-- 658 files · ~856,727 words
+- 658 files · ~856,731 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 12 file(s) not represented in the graph (top: (none) 4, .bat 3, .command 2)
 
@@ -952,7 +952,7 @@ Nodes (4): ciclo_ativo_por_parceiro, public.trg_ciclo_proposta(), t_ciclo_propos
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `cn()` connect `cn` to `react`, `Guia.tsx`, `LandingCliente.tsx`, `empresa/dados.ts`, `PaginaEmpresa.tsx`, `AutoavaliacaoTela.tsx`, `ok`, `Resultados.tsx`, `FigurasProva.tsx`, `Pedido.tsx`, `hub/Inicio.tsx`, `diagnostico360.ts`, `Campos.tsx`, `catalogo/dados.ts`, `EditorPlano.tsx`, `jornada/dados.ts`, `toastErro`, `formacao/dados.ts`, `CalculadoraTela.tsx`, `Mensagens.tsx`, `Pecas.tsx`, `data`, `Plano.tsx`, `ParceiroBusca.tsx`, `diagnostico.ts`, `parceiro/Parceria.tsx`, `Button`, `gestao/formato.ts`, `Oportunidade.tsx`, `PorEmpresa.tsx`, `Dados.tsx`, `Rfp.tsx`, `chart.tsx`, `landing/Parceiros.tsx`, `ContaParceiro.tsx`, `CaminhoSelect.tsx`, `Bolha.tsx`, `calculadoras.ts`, `AceitarTermos.tsx`, `ParceiroLayout.tsx`, `marca.ts`, `AbaDiagnostico.tsx`, `api.ts`, `tema.ts`, `Logo`, `FormularioEmpresa.tsx`, `useAuth`, `app/Vitrine.tsx`, `Campanhas.tsx`, `app/Tarefas.tsx`, `FilaParceiros.tsx`, `Curso.tsx`, `Conexao.tsx`, `Leitor.tsx`, `QuadroRfp.tsx`, `parceiro/Clientes.tsx`, `Indicar.tsx`, `Reavaliacao.tsx`, `landing.ts`, `BotaoGrupo.tsx`, `Empresas.tsx`, `rfp/Trilha.tsx`, `QuadroFunil`?**
-  _High betweenness centrality (0.052) - this node is a cross-community bridge._
+  _High betweenness centrality (0.073) - this node is a cross-community bridge._
 - **Are the 104 inferred relationships involving `toastErro()` (e.g. with `CicloCard()` and `EventoFinalDialog()`) actually correct?**
   _`toastErro()` has 104 INFERRED edges - model-reasoned connections that need verification._
 - **What connects `RFC-6716`, `DATABASE_URL`, `@playwright/mcp` to the rest of the system?**
@@ -960,7 +960,7 @@ _Questions this graph is uniquely positioned to answer:_
 - **Should `certificado.ts` be split into smaller, more focused modules?**
   _Cohesion score 0.11076923076923077 - nodes in this community are weakly interconnected._
 - **Why does `Button` connect `Button` to `react`, `Guia.tsx`, `LandingCliente.tsx`, `empresa/dados.ts`, `PaginaEmpresa.tsx`, `AutoavaliacaoTela.tsx`, `ok`, `Rotas do App`, `catalogo/dados.ts`, `Pedido.tsx`, `hub/Inicio.tsx`, `Campos.tsx`, `catalogo/dados.ts`, `EditorPlano.tsx`, `jornada/dados.ts`, `toastErro`, `formacao/dados.ts`, `CalculadoraTela.tsx`, `Mensagens.tsx`, `Pecas.tsx`, `data`, `Plano.tsx`, `ParceiroBusca.tsx`, `diagnostico.ts`, `parceiro/Parceria.tsx`, `Oportunidade.tsx`, `PorEmpresa.tsx`, `contrato.ts`, `landing/Parceiros.tsx`, `mensagens/dados.ts`, `ContaParceiro.tsx`, `CaminhoSelect.tsx`, `cn`, `AceitarTermos.tsx`, `ParceiroLayout.tsx`, `AbaDiagnostico.tsx`, `api.ts`, `Logo`, `Login.tsx`, `FormularioEmpresa.tsx`, `useAuth`, `app/Vitrine.tsx`, `Campanhas.tsx`, `app/Tarefas.tsx`, `FilaParceiros.tsx`, `Curso.tsx`, `diagnostico360.test.ts`, `Conexao.tsx`, `PaginaRfp.tsx`, `QuadroRfp.tsx`, `parceiro/Clientes.tsx`, `Indicar.tsx`, `Reavaliacao.tsx`, `landing.ts`, `BotaoGrupo.tsx`, `LeituraIA.tsx`, `rfp/Trilha.tsx`, `RfpPedido.tsx`, `PassarContato.tsx`?**
-  _High betweenness centrality (0.045) - this node is a cross-community bridge._
+  _High betweenness centrality (0.051) - this node is a cross-community bridge._
 - **Should `20261024000012_onboarding_capacitacao.sql` be split into smaller, more focused modules?**
   _Cohesion score 0.06773211567732115 - nodes in this community are weakly interconnected._
 
