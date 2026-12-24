@@ -525,7 +525,7 @@ export default function Mensagens({ clientes = false }: { clientes?: boolean }) 
           </Vazio>
         ) : (
           <div className={cn("grid grid-cols-1 overflow-hidden rounded-[18px] border bg-card shadow-[var(--sombra-cartao)] md:h-[calc(100dvh-15rem)] md:min-h-[28rem] md:grid-cols-[minmax(18rem,24rem)_minmax(0,1fr)]",
-            conversa ? "h-[calc(100dvh-9.5rem)] min-h-[22rem]" : "h-[calc(100dvh-17rem)] min-h-[22rem]")}>
+            conversa ? "h-[calc(100dvh-9.5rem-var(--barra-app))] min-h-[22rem]" : "h-[calc(100dvh-17rem-var(--barra-app))] min-h-[22rem]")}>
             <div className={cn("min-h-0 min-w-0 flex-col md:flex md:border-r", conversa ? "hidden" : "flex")}>
               <ListaConversas conversas={conversas.data ?? []} fotos={fotos.data} envios={envios.data ?? []} selecionado={selecionado} aoEscolher={escolher} vistas={vistas} clientes={clientes} />
             </div>

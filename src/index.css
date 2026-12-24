@@ -215,14 +215,14 @@
 /* As medidas ficam na moldura (para o conteúdo) e na página (para a rolagem); as outras áreas do portal não têm barra embaixo */
 /* Capa da empresa que ainda não escolheu as cores: o verde escuro da Wise (o mesmo de --verde-wise) */
 .superficie-wise { --background: 162 100% 9%; --card: 162 60% 14%; --muted: 162 45% 18%; }
-.app-parceiro { --barra-app: calc(4.25rem + env(safe-area-inset-bottom, 0px)); }
-html:has(.app-parceiro) { --barra-app: calc(4.25rem + env(safe-area-inset-bottom, 0px)); --topo-app: calc(4.25rem + env(safe-area-inset-top, 0px)); }
+.com-barra { --barra-app: calc(4.25rem + env(safe-area-inset-bottom, 0px)); }
+html:has(.com-barra) { --barra-app: calc(4.25rem + env(safe-area-inset-bottom, 0px)); --topo-app: calc(4.25rem + env(safe-area-inset-top, 0px)); }
 @media (max-height: 480px) {
-  .app-parceiro { --barra-app: calc(2.75rem + env(safe-area-inset-bottom, 0px)); }
-  html:has(.app-parceiro) { --barra-app: calc(2.75rem + env(safe-area-inset-bottom, 0px)); --topo-app: 0px; }
+  .com-barra { --barra-app: calc(2.75rem + env(safe-area-inset-bottom, 0px)); }
+  html:has(.com-barra) { --barra-app: calc(2.75rem + env(safe-area-inset-bottom, 0px)); --topo-app: 0px; }
 }
-@media (min-width: 1024px) { .app-parceiro { --barra-app: 0px; } html:has(.app-parceiro) { --barra-app: 0px; } }
-html:has(.app-parceiro) { scroll-padding: calc(var(--topo-app) + 0.5rem) 0 calc(var(--barra-app) + 0.75rem); }
+@media (min-width: 1024px) { .com-barra { --barra-app: 0px; } html:has(.com-barra) { --barra-app: 0px; } }
+html:has(.com-barra) { scroll-padding: calc(var(--topo-app) + 0.5rem) 0 calc(var(--barra-app) + 0.75rem); }
 
 /* Cores forçadas (alto contraste do Windows): o sistema apaga os fundos, então o que está escolhido e o que é botão ganham cor do sistema */
 @media (forced-colors: active) {

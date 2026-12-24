@@ -121,7 +121,7 @@ export function AbaNossaParceria({ parceiro: p }: { parceiro: Parceiro }) {
         </div>
       </Secao>
 
-      <div className="sticky bottom-2 flex justify-start sm:justify-end">
+      <div className="sticky bottom-[calc(var(--barra-app,0px)+0.5rem)] flex justify-start sm:justify-end">
         <Button onClick={salvar} disabled={!mudou || salvando}>
           {salvando ? <Loader2 className="animate-spin" /> : <Save />} Salvar
         </Button>

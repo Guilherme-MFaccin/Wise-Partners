@@ -233,7 +233,7 @@ function Rascunho({ plano: p, indicacaoId, cliente, aoGerar, gerando, irParaDiag
       )}
 
       {sujo && (
-        <div className="sticky bottom-4 z-10 flex flex-wrap items-center justify-between gap-3 rounded-[14px] border border-white/10 bg-card/90 p-3 sombra-flutuante backdrop-blur-xl">
+        <div className="sticky bottom-[calc(var(--barra-app,0px)+1rem)] z-10 flex flex-wrap items-center justify-between gap-3 rounded-[14px] border border-white/10 bg-card/90 p-3 sombra-flutuante backdrop-blur-xl">
           <span className="text-sm font-medium">Alterações não salvas</span>
           <div className="flex gap-2">
             <Button variant="ghost" onClick={() => { setConteudo(p.conteudo ? structuredClone(p.conteudo) : null); setSujo(false); }} disabled={salvar.isPending}>Descartar</Button>

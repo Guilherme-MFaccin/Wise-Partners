@@ -161,7 +161,7 @@ export function EditorQuestionario({ aoSalvar }: { aoSalvar?: () => void }) {
             </fieldset>
           ))}
 
-          <div className="sticky bottom-3 flex flex-wrap items-center justify-end gap-3 rounded-[14px] border border-white/10 bg-card/90 p-3 backdrop-blur">
+          <div className="sticky bottom-[calc(var(--barra-app,0px)+0.75rem)] flex flex-wrap items-center justify-end gap-3 rounded-[14px] border border-white/10 bg-card/90 p-3 backdrop-blur">
             <p id="editor-situacao" className="mr-auto text-sm text-muted-foreground" aria-live="polite">
               {comTraco ? "Há travessão em algum texto. Troque antes de salvar." : mudou ? "Há mudanças não salvas." : "Nada mudou."}
             </p>

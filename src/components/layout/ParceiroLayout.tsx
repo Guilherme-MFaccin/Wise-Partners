@@ -1,13 +1,11 @@
-import { useState } from "react";
 import { Link, Outlet, useNavigate } from "react-router-dom";
-import { LogOut, Menu, UserCircle } from "lucide-react";
+import { LogOut, UserCircle } from "lucide-react";
 import { PainelAvisos } from "@/components/comum/PainelAvisos";
 import { useAuth } from "@/hooks/useAuth";
 import { AvisoSenhaProvisoria } from "@/components/conta/AvisoSenhaProvisoria";
 import { useNaoLidas } from "@/hooks/useNotificacoes";
 import { LogoMarca, useMarcaDoPortal } from "@/components/layout/MarcaParceiro";
 import { Button } from "@/components/ui/button";
-import { Sheet, SheetContent, SheetTrigger, SheetTitle } from "@/components/ui/sheet";
 import { cn } from "@/lib/utils";
 import { AvatarEmpresa } from "@/components/catalogo/Componentes";
 import { useRolou } from "@/hooks/useRolou";
@@ -17,6 +15,7 @@ import { ORDEM_MEMBRO, SECOES_EMPRESA_HUB, SECOES_PARCEIRO, type AbaParceiro } f
 import { useAcessoHub, usePedidosAbertos } from "@/components/catalogo/dados";
 import { BarraAbas, MenuSecoes, PularParaConteudo, filtrarSecoes, useTrocaDeTela } from "@/components/layout/Navegacao";
 import { useTemRfp } from "@/components/rfp/funil";
+import { MenuCelular } from "@/components/layout/MenuCelular";
 import { AppParceiro } from "@/components/layout/AppParceiro";
 import { Carregando } from "@/components/comum/Estados";
 
@@ -68,9 +67,9 @@ function useContadores() {
   return { comunicados, notificacoes, pedidos };
 }
 
-function Navegacao({ onNavegar }: { onNavegar?: () => void }) {
+function Navegacao() {
   const c = useContadores();
-  return <MenuSecoes secoes={useSecoes()} onNavegar={onNavegar}
+  return <MenuSecoes secoes={useSecoes()}
     extra={(s) => (s.id === "catalogo" ? <Contador n={c.pedidos} /> : null)} />;
 }
 
@@ -90,17 +89,18 @@ export function ParceiroLayout() {
 function LayoutEmpresa() {
   const { perfil, sair } = useAuth();
   const navigate = useNavigate();
-  const [menu, setMenu] = useState(false);
   // A empresa que veio pelo link de um parceiro não está na Comunidade: o selo "Comunidade Wise Partners" não vale para ela
   const empresaHub = !!useAcessoHub().data?.cliente_hub;
   const rolou = useRolou();
   const hub = useAcessoHub();
   const ehMembroSemParceria = !!hub.data && !hub.data.parceiroPrograma;
   const marca = useMarcaDoPortal();
-  const { conteudo, anuncio } = useTrocaDeTela(useSecoes());
+  const secoes = useSecoes();
+  const { pedidos } = useContadores();
+  const { conteudo, anuncio } = useTrocaDeTela(secoes);
   const rodape = (
     <div className="borda-material shrink-0 border-t pt-4">
-      <Link to="/parceiro/conta" onClick={() => setMenu(false)} className="pressionavel flex items-center gap-2 rounded-[10px] px-2 py-1.5 hover:bg-white/5">
+      <Link to="/parceiro/conta" className="pressionavel flex items-center gap-2 rounded-[10px] px-2 py-1.5 hover:bg-white/5">
         {/* Foto da conta; nas contas de empresa cliente, a logo da empresa (migração 90) */}
         {perfil?.foto_caminho
           ? <AvatarEmpresa nome={perfil.nome ?? ""} caminho={perfil.foto_caminho} tamanho="sm" />
@@ -116,9 +116,9 @@ function LayoutEmpresa() {
     </div>
   );
   return (
-    <div className="min-h-screen lg:grid lg:grid-cols-[250px_1fr] print:block">
+    <div className="com-barra min-h-screen lg:grid lg:grid-cols-[250px_1fr] print:block">
       <PularParaConteudo anuncio={anuncio} />
-      <aside className="material-lateral borda-material sticky top-0 hidden h-screen print:!hidden flex-col gap-4 border-r p-4 lg:flex">
+      <aside className="material-lateral borda-material sticky top-0 hidden h-[calc(100dvh-var(--faixa-ver-como,0px))] print:!hidden flex-col gap-4 border-r p-4 lg:flex">
         <Link to="/parceiro" className="block shrink-0 px-2 pt-1">
           <LogoMarca marca={marca} />
           {!marca && !empresaHub && <p className="mt-1 text-xs font-semibold uppercase tracking-wider text-menta-400">Comunidade Wise Partners</p>}
@@ -130,25 +130,14 @@ function LayoutEmpresa() {
       </aside>
       <div className="min-w-0">
         <header className={cn("material-barra sticky top-0 z-30 print:hidden flex items-center justify-between gap-2 border-b px-4 py-3 transition-colors duration-200 lg:justify-end", rolou ? "borda-material" : "border-transparent")}>
-          <div className="flex items-center gap-2 lg:hidden">
-            <Sheet open={menu} onOpenChange={setMenu}>
-              <SheetTrigger asChild><Button variant="ghost" size="icon" aria-label="Menu"><Menu /></Button></SheetTrigger>
-              <SheetContent side="left" className="flex w-72 flex-col gap-4 bg-neutro-900 p-4">
-                <SheetTitle className="sr-only">Menu</SheetTitle>
-                <LogoMarca marca={marca} />
-                <div className="-mx-1 min-h-0 flex-1 overflow-y-auto px-1">
-                  <Navegacao onNavegar={() => setMenu(false)} />
-                </div>
-                {rodape}
-              </SheetContent>
-            </Sheet>
-            <LogoMarca marca={marca} />
-          </div>
+          <Link to="/parceiro" className="lg:hidden"><LogoMarca marca={marca} /></Link>
           <PainelAvisos comunicados={ehMembroSemParceria ? undefined : "/parceiro/comunicados"} />
         </header>
         <AvisoSenhaProvisoria />
-        <main id="conteudo" ref={conteudo} tabIndex={-1} className="outline-none mx-auto w-full max-w-6xl px-4 pb-10 pt-4 sm:px-6"><div className="print:hidden"><AbasDaSecao /></div><Outlet /></main>
+        <main id="conteudo" ref={conteudo} tabIndex={-1} className="outline-none mx-auto w-full max-w-6xl px-4 pb-[calc(var(--barra-app)+2.5rem)] pt-4 sm:px-6 print:pb-0"><div className="print:hidden"><AbasDaSecao /></div><Outlet /></main>
       </div>
+      {secoes.length > 0 && <MenuCelular secoes={secoes} conta="/parceiro/conta" aoSair={async () => { await sair(); navigate("/login"); }}
+        extra={(s) => (s.id === "catalogo" && pedidos > 0 ? <Contador n={pedidos} /> : null)} />}
     </div>
   );
 }

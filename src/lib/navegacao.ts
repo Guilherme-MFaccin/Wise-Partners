@@ -8,7 +8,7 @@ import {
 // A marcação Financeiro conta como o papel "financeiro" para o menu.
 
 export type Aba = { to: string; rotulo: string; papeis?: string[]; exato?: boolean; prefixos?: string[] };
-export type SecaoNav = { id: string; rotulo: string; icone: LucideIcon; descricao: string; abas: Aba[] };
+export type SecaoNav = { id: string; rotulo: string; curto?: string; icone: LucideIcon; descricao: string; abas: Aba[] };
 
 const GESTAO = ["admin", "parcerias"];
 const TIME = ["consultor", "comercial"];
@@ -67,7 +67,7 @@ export const SECOES_INTERNAS: SecaoNav[] = [
   {
     // 11/12/2026: as empresas da área do cliente (Wise Hub integrado): quem fez o diagnóstico com a Wise e quem montou o plano
     // sozinho pelo formulário guiado, o conteúdo que elas estudam e o roteiro e os prompts do diagnóstico.
-    id: "hub", rotulo: "Empresas clientes", icone: Building2, descricao: "Empresas com plano de ação no portal, conteúdo e método do diagnóstico",
+    id: "hub", rotulo: "Empresas clientes", curto: "Clientes", icone: Building2, descricao: "Empresas com plano de ação no portal, conteúdo e método do diagnóstico",
     abas: [
       { to: "/app/hub/empresas", rotulo: "Empresas", papeis: GESTAO_E_TIME },
       { to: "/app/hub/conteudos", rotulo: "Conteúdos", papeis: GESTAO, prefixos: ["/app/hub/conteudos/"] },
@@ -157,7 +157,7 @@ export const SECOES_PARCEIRO: SecaoParceiro[] = [
     abas: [{ to: "/parceiro/equipe", rotulo: "Equipe", lideranca: true }],
   },
   {
-    id: "empresa", rotulo: "Minha empresa", icone: Building2, descricao: "Dados da empresa, quem acompanha e quem trouxe você",
+    id: "empresa", rotulo: "Minha empresa", curto: "Empresa", icone: Building2, descricao: "Dados da empresa, quem acompanha e quem trouxe você",
     abas: [{ to: "/parceiro/empresa", rotulo: "Minha empresa", membro: true, empresaHub: true }],
   },
   {
@@ -183,7 +183,7 @@ export const SECOES_PARCEIRO: SecaoParceiro[] = [
     ],
   },
   {
-    id: "parceria", rotulo: "Minha parceria", icone: Award, descricao: "Termos de serviço e as regras do programa",
+    id: "parceria", rotulo: "Minha parceria", curto: "Parceria", icone: Award, descricao: "Termos de serviço e as regras do programa",
     abas: [
       { to: "/parceiro/contrato", rotulo: "Termos de serviço" },
       { to: "/parceiro/regras", rotulo: "Regras" },

@@ -167,7 +167,7 @@ export default function Tarefas() {
       </dl>
 
       <div className="mb-4 flex flex-col gap-2 lg:flex-row lg:items-center">
-        <div role="radiogroup" aria-label="Visão" className="flex w-fit shrink-0 gap-1 rounded-[10px] border border-white/10 bg-card p-1">
+        <div role="radiogroup" aria-label="Visão" className="flex w-fit max-w-full shrink-0 gap-1 overflow-x-auto rounded-[10px] border border-white/10 bg-card p-1">
           {([["quadro", "Quadro", Columns3], ["lista", "Lista", List], ["calendario", "Calendário", CalendarDays]] as const).map(([v, r, I]) => (
             <button key={v} type="button" role="radio" aria-checked={prefs.visao === v} onClick={() => setPrefs((p) => ({ ...p, visao: v }))}
               className={cn("flex min-h-9 items-center gap-1.5 rounded-[8px] px-3 text-sm font-medium text-neutro-300 hover:text-white", prefs.visao === v && "bg-white/10 text-white")}>

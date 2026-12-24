@@ -108,7 +108,7 @@ export function AbaPerfil({ parceiro: p }: { parceiro: Parceiro }) {
       ))}
 
       {editando && (
-        <div className="sticky bottom-20 z-20 flex justify-end gap-2 rounded-[14px] border border-white/10 bg-background/95 p-3 backdrop-blur lg:bottom-4">
+        <div className="sticky bottom-[calc(var(--barra-app,0px)+5rem)] z-20 flex justify-end gap-2 rounded-[14px] border border-white/10 bg-background/95 p-3 backdrop-blur lg:bottom-4">
           <Button variant="outline" onClick={() => { setEditando(false); setRascunho({}); }}>Cancelar</Button>
           <Button onClick={salvar} disabled={salvando}>{salvando ? "Salvando..." : "Salvar campos"}</Button>
         </div>

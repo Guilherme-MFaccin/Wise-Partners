@@ -1,15 +1,14 @@
 import { useState } from "react";
 import { Link, Outlet, useLocation, useNavigate } from "react-router-dom";
-import { type LucideIcon, ChevronLeft, ClipboardList, FileText, LayoutGrid, LogOut, MessageCircleQuestion, PanelLeftClose, PanelLeftOpen, UserCircle } from "lucide-react";
+import { ChevronLeft, ClipboardList, FileText, LogOut, MessageCircleQuestion, PanelLeftClose, PanelLeftOpen, UserCircle } from "lucide-react";
 import { PainelAvisos } from "@/components/comum/PainelAvisos";
 import { AvisoSenhaProvisoria } from "@/components/conta/AvisoSenhaProvisoria";
 import { AvatarEmpresa } from "@/components/catalogo/Componentes";
 import { BarraAbas, PularParaConteudo, useTrocaDeTela } from "@/components/layout/Navegacao";
+import { MenuCelular } from "@/components/layout/MenuCelular";
 import { Logo } from "@/components/comum/Logo";
-import { Folha } from "@/components/kit/Folha";
 import { GrupoLinhas, Linha } from "@/components/kit/Lista";
 import { QuadroMenu } from "@/components/kit/Quadro";
-import { Dialog, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { useMomento } from "@/components/app-parceiro/momento";
 import { useRfpPortal } from "@/components/rfp/funil";
 import { colunaFornecedor } from "@/components/rfp/trilha";
@@ -22,7 +21,6 @@ import { cn } from "@/lib/utils";
 // (27/12/2026). No computador fica na lateral e recolhe para uma coluna de ícones; no celular, a barra de baixo tem o que é do dia a
 // dia e o botão Menu puxa a folha com todos os quadros. As telas de dentro têm o botão Voltar.
 const CHAVE_MENU = "wp-menu-parceiro";
-const NA_BARRA = 4;
 
 const FORMACAO = SECOES_PARCEIRO.filter((s) => s.id === "formacao");
 const NENHUMA: SecaoApp[] = [];
@@ -45,19 +43,6 @@ function Pendencias({ momento }: { momento: ReturnType<typeof useMomento> }) {
   );
 }
 
-const classeBarra = (ativa: boolean) => cn("pressionavel flex min-h-14 w-full flex-col items-center justify-end gap-1 rounded-[14px] pb-1.5 pt-1 text-[0.6875rem] font-medium leading-none baixa:min-h-11 baixa:flex-row baixa:justify-center baixa:gap-1.5 baixa:py-0 baixa:text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
-  ativa ? "text-foreground" : "text-muted-foreground");
-function MioloBarra({ icone: Icone, rotulo, ativa, passageira }: { icone: LucideIcon; rotulo: string; ativa: boolean; passageira?: boolean }) {
-  return (
-    <>
-      <span className={cn("grid h-8 w-12 place-items-center rounded-full baixa:h-7 baixa:w-7 baixa:max-[479px]:hidden", ativa && "bg-foreground/10")}>
-        <Icone className="size-5" strokeWidth={ativa ? 2.4 : 2} aria-hidden />
-      </span>
-      {rotulo}{passageira && <span className="sr-only">, comece por aqui</span>}
-    </>
-  );
-}
-
 export function AppParceiro() {
   const { perfil, sair } = useAuth();
   const navigate = useNavigate();
@@ -65,7 +50,6 @@ export function AppParceiro() {
   const momento = useMomento();
   const secoes = momento.carregando ? NENHUMA : momento.secoes;
   const rolou = useRolou();
-  const [aberto, setAberto] = useState(false);
   const [recolhido, setRecolhido] = useState(() => { try { return localStorage.getItem(CHAVE_MENU) === "recolhido"; } catch { return false; } });
   function alternar() {
     setRecolhido(!recolhido);
@@ -81,15 +65,13 @@ export function AppParceiro() {
   const largura = /^\/parceiro\/(clientes|rfp)\/?$/.test(pathname) ? "max-w-[92rem]" : "max-w-5xl";
   const volta = dentro ? secao!.abas[0] : null;
   const sairDaConta = async () => { await sair(); navigate("/login"); };
-  const naBarra = secoes.slice(0, NA_BARRA);
-  const foraDaBarra = !!secao && !naBarra.includes(secao);
   const classeVoltar = "pressionavel -ml-2 inline-flex min-h-11 items-center gap-1 rounded-full pl-1 pr-3 text-[0.9375rem] font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
 
   return (
-    <div className={cn("app-parceiro min-h-dvh lg:grid print:block", recolhido ? "lg:grid-cols-[92px_1fr]" : "lg:grid-cols-[264px_1fr]")}>
+    <div className={cn("com-barra min-h-dvh lg:grid print:block", recolhido ? "lg:grid-cols-[92px_1fr]" : "lg:grid-cols-[264px_1fr]")}>
       <PularParaConteudo anuncio={anuncio} />
 
-      <aside className="material-lateral borda-material sticky top-0 hidden h-dvh flex-col border-r p-4 lg:flex print:!hidden">
+      <aside className="material-lateral borda-material sticky top-0 hidden h-[calc(100dvh-var(--faixa-ver-como,0px))] flex-col border-r p-4 lg:flex print:!hidden">
         <div className={cn("mb-5 flex items-center gap-2", recolhido ? "justify-center" : "justify-between")}>
           {!recolhido && <Link to="/parceiro" aria-label="Wise Partners, primeira tela" className="block w-fit rounded-[8px] px-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"><Logo /></Link>}
           <button type="button" onClick={alternar} aria-expanded={!recolhido} aria-controls="menu-lateral" aria-label={recolhido ? "Abrir o menu" : "Recolher o menu"} title={recolhido ? "Abrir o menu" : "Recolher o menu"}
@@ -141,33 +123,9 @@ export function AppParceiro() {
         </main>
       </div>
 
-      <nav aria-label="Principal" className="material-barra borda-material fixed inset-x-0 bottom-0 z-40 border-t pb-[env(safe-area-inset-bottom,0px)] pl-[env(safe-area-inset-left,0px)] pr-[env(safe-area-inset-right,0px)] lg:hidden print:hidden">
-        <ul className="mx-auto flex h-[4.25rem] max-w-lg items-center px-1 baixa:h-11 baixa:max-w-3xl">
-          {naBarra.map((s) => {
-            const ativa = s.id === secao?.id;
-            return <li key={s.id} className="min-w-0 flex-1"><Link to={s.abas[0].to} aria-current={ativa ? "page" : undefined} className={classeBarra(ativa)}><MioloBarra icone={s.icone} rotulo={s.rotulo} ativa={ativa} passageira={s.passageira} /></Link></li>;
-          })}
-          {secoes.length > 0 && (
-            <li className="min-w-0 flex-1">
-              <button type="button" onClick={() => setAberto(true)} aria-haspopup="dialog" aria-expanded={aberto} className={classeBarra(foraDaBarra)}><MioloBarra icone={LayoutGrid} rotulo="Menu" ativa={foraDaBarra} /></button>
-            </li>
-          )}
-        </ul>
-      </nav>
-
-      <Dialog open={aberto} onOpenChange={setAberto}>
-        <Folha className="gap-4">
-          <DialogTitle>Menu</DialogTitle>
-          <DialogDescription className="sr-only">Todas as partes do portal</DialogDescription>
-          <ul className="grid grid-cols-2 gap-2.5">
-            {secoes.map((s) => <li key={s.id}><QuadroMenu to={s.abas[0].to} rotulo={s.rotulo} icone={s.icone} imagem={s.id} ativo={s.id === secao?.id} passageira={s.passageira} aoTocar={() => setAberto(false)} className="min-h-[4.75rem] px-3.5" /></li>)}
-          </ul>
-          <div className="grid grid-cols-2 gap-2.5">
-            <Link to="/parceiro/conta" onClick={() => setAberto(false)} className="pressionavel flex min-h-12 items-center gap-2.5 rounded-[14px] border border-border px-3.5 text-[0.9375rem] font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"><UserCircle className="size-5 shrink-0 text-muted-foreground" aria-hidden /> Minha conta</Link>
-            <button type="button" onClick={sairDaConta} className="pressionavel flex min-h-12 items-center gap-2.5 rounded-[14px] border border-border px-3.5 text-[0.9375rem] font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"><LogOut className="size-5 shrink-0 text-muted-foreground" aria-hidden /> Sair</button>
-          </div>
-        </Folha>
-      </Dialog>
+      {secoes.length > 0 && <MenuCelular secoes={secoes} conta="/parceiro/conta" aoSair={sairDaConta} item={(s, ativa, fechar) => (
+        <QuadroMenu to={s.abas[0].to} rotulo={s.rotulo} icone={s.icone} imagem={s.id} ativo={ativa} passageira={s.passageira} aoTocar={fechar} className="min-h-[4.75rem] px-3.5" />
+      )} />}
     </div>
   );
 }
