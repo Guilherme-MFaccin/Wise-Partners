@@ -20,7 +20,7 @@ import { BotaoGrupo, useGruposDasEmpresas } from "@/components/mensagens/BotaoGr
 import {
   AJUDA_ETAPA_RFP, diasNaEtapaRfp, NOME_ETAPA_RFP, nomeCliente, tarefasAbertasRfp, tituloPedido,
   useEmpresasGrupo, useEmpresasParaRfp, useHistoricoRfp, useNovoRegistroRfp, usePedidoRfp, useRemoverParticipante, useSalvarParticipante,
-  usePodeGerirRfp, useSalvarPedido, useTimeRfp, useVeRfp, type HistoricoRfp, type ParticipanteRfp, type PedidoRfp, type Requisito,
+  usePodeGerirRfp, useSalvarPedido, useTimeRfp, useVeRfp, type HistoricoRfp, type ParticipanteRfp, type PedidoRfp, type Requisito, logoParticipante,
 } from "@/components/rfp/funil";
 import { PerguntarAoCliente, RegistrarAndamento, situacaoDoFornecedor, TrilhaMarcos, UltimaNoticia } from "@/components/rfp/Trilha";
 import { encerrado, precisaPerguntar, tomSituacao } from "@/components/rfp/trilha";
@@ -203,7 +203,7 @@ function CartaoFornecedor({ x, pode, verFicha, aoRegistrar, aoEditar }: {
     <li className="rounded-[12px] border p-3 sm:p-4">
       <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between sm:gap-3">
         <div className="flex min-w-0 items-center gap-2.5">
-          <AvatarEmpresa nome={x.nome} caminho={x.parceiro?.logo_caminho ?? null} tamanho="sm" />
+          <AvatarEmpresa nome={x.nome} caminho={logoParticipante(x)} tamanho="sm" />
           <div className="min-w-0">
             <p className="font-semibold leading-snug">{x.nome}</p>
             <p className="truncate text-xs text-muted-foreground">

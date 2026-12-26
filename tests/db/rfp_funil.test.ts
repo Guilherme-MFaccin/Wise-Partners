@@ -55,6 +55,8 @@ describe("RFP em funil", () => {
       const pedido = r.como_cliente[0];
       expect(pedido).toMatchObject({ titulo: "CRM para a Papelaria", etapa: "levantamento", investimento: "Até R$ 600 por mês" });
       expect(pedido.participantes.map((p: any) => p.nome)).toEqual(["Parceiro Alfa", "Parceiro Beta", "Tríade OS"]);
+      // A empresa do grupo, sem ficha própria, aparece com a logo da Tríade (migração 102)
+      expect(pedido.participantes[2].logo_caminho).toMatch(/^\/comunidade\/.+\/logo\.png$/);
       expect(JSON.stringify(pedido)).not.toMatch(/nota_interna|Preço alto|Boa demonstração/);
       expect(await q.sql("select id from public.pedidos_rfp")).toHaveLength(0);
       expect(await q.sql("select id from public.rfp_participantes")).toHaveLength(0);

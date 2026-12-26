@@ -2616,9 +2616,9 @@
     "semantic_hash": ""
   },
   "src/components/rfp/QuadroRfp.tsx": {
-    "mtime": 1797966108.6919146,
-    "seen": 1798035978.6062646,
-    "ast_hash": "92f108ccecdc8b823d7bc2cd1e2fc9d2",
+    "mtime": 1798325505.2794595,
+    "seen": 1798325600.2785447,
+    "ast_hash": "1a776fc93aff8855ea3dc5452294ba0b",
     "semantic_hash": ""
   },
   "src/components/rfp/RfpsDaEmpresa.tsx": {
@@ -2628,15 +2628,15 @@
     "semantic_hash": ""
   },
   "src/components/rfp/funil.ts": {
-    "mtime": 1798321694.6565285,
-    "seen": 1798322407.5973556,
-    "ast_hash": "ca9b3573920cb36c2ea4d3df3d23604d",
+    "mtime": 1798325499.0364566,
+    "seen": 1798325600.278552,
+    "ast_hash": "71591b6ff7ad28b88a416f1ba5642ff7",
     "semantic_hash": ""
   },
   "src/pages/app/rfp/Pedido.tsx": {
-    "mtime": 1798141161.8520768,
-    "seen": 1798141391.3159897,
-    "ast_hash": "d772bdebdaede749713fb146d892e0ea",
+    "mtime": 1798325505.3011022,
+    "seen": 1798325600.2786784,
+    "ast_hash": "8f6872f441548d648179add3a793c459",
     "semantic_hash": ""
   },
   "src/pages/app/rfp/Quadro.tsx": {
@@ -2658,15 +2658,15 @@
     "semantic_hash": ""
   },
   "tests/db/rfp_funil.test.ts": {
-    "mtime": 1797966108.7230701,
-    "seen": 1798035978.6070993,
-    "ast_hash": "43566a4cfd1e7875d3f88a99f4b207f6",
+    "mtime": 1798325512.796498,
+    "seen": 1798325600.2789264,
+    "ast_hash": "5947789d9bda93657b73eee7e016ed56",
     "semantic_hash": ""
   },
   "src/components/rfp/Trilha.tsx": {
-    "mtime": 1798141107.8535345,
-    "seen": 1798141391.3158603,
-    "ast_hash": "e20bb47fb5bba078b58f63bb9c94d371",
+    "mtime": 1798325505.2586813,
+    "seen": 1798325600.2785482,
+    "ast_hash": "214f0ab19b3b2d8626fe084a8dc84c57",
     "semantic_hash": ""
   },
   "src/components/rfp/trilha.ts": {
@@ -4035,6 +4035,12 @@
     "mtime": 1798321787.0784926,
     "seen": 1798322407.5977955,
     "ast_hash": "4dfd5ab69f0dd8bfd4cf641ab530b51f",
+    "semantic_hash": ""
+  },
+  "supabase/migrations/20270101000102_logo_empresa_grupo.sql": {
+    "mtime": 1798325499.019552,
+    "seen": 1798325600.278877,
+    "ast_hash": "abcd250bb5ac59d278d045e43b8270f1",
     "semantic_hash": ""
   },
   "package-lock.json": {

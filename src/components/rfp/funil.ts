@@ -47,8 +47,11 @@ export type ParticipanteRfp = {
   /** O processo de venda da empresa (processos.ts), que diz as etapas */
   processo: string;
   parceiro: { nome_fantasia: string; logo_caminho: string | null } | null;
-  empresa_grupo: { nome: string } | null;
+  empresa_grupo: { nome: string; logo_caminho: string | null } | null;
 };
+
+/** A logo da empresa que concorre: a da ficha dela ou, sem ficha, a da empresa do grupo */
+export const logoParticipante = (x: ParticipanteRfp) => x.parceiro?.logo_caminho ?? x.empresa_grupo?.logo_caminho ?? null;
 
 export type PedidoRfp = {
   id: string; titulo: string | null; cliente_nome: string; cliente_parceiro_id: string | null; consultor_id: string; empresa_grupo_id: string;
@@ -72,7 +75,7 @@ const SELECT_PEDIDO = `id, titulo, cliente_nome, cliente_parceiro_id, consultor_
   consultor:perfis!pedidos_rfp_consultor_id_fkey(id, nome),
   participantes:rfp_participantes(id, pedido_id, parceiro_id, empresa_grupo_id, nome, solucao, situacao, situacao_desde, proposta_valor,
     proposta_resumo, demonstracao_em, nota_interna, ordem, convite_em, reuniao_em, proposta_em, resultado_em, instalado_em, pago_em, marcos, noticia_em, parceiro:parceiros(nome_fantasia, logo_caminho, processo_rfp),
-    empresa_grupo:empresas_grupo(nome, processo_venda)),
+    empresa_grupo:empresas_grupo(nome, logo_caminho, processo_venda)),
   tarefas(id, titulo, prazo, status)`;
 
 const PAPEIS_RFP = ["admin", "parcerias", "consultor", "comercial"];

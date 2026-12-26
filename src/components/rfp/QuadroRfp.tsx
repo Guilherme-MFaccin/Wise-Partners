@@ -20,7 +20,7 @@ import { toastErro } from "@/lib/erros";
 import { cn } from "@/lib/utils";
 import {
   diasNaEtapaRfp, ETAPAS_RFP, ETAPAS_RFP_ABERTAS, NOME_ETAPA_RFP, nomeCliente, tarefasAbertasRfp, tituloPedido,
-  useSalvarPedido, type EtapaRfp, type PedidoRfp,
+  useSalvarPedido, type EtapaRfp, type PedidoRfp, logoParticipante,
 } from "./funil";
 import { situacaoDoFornecedor, TrilhaMini } from "./Trilha";
 import { diasSemNoticia, encerrado, precisaPerguntar } from "./trilha";
@@ -239,7 +239,7 @@ export function CartaoRfp({ p, podeEditar, aoEscolher, aoAbrir, grupos = [] }: {
             return (
               <li key={x.id} className="flex items-center justify-between gap-2 text-xs">
                 <span className="flex min-w-0 items-center gap-1.5">
-                  <AvatarEmpresa nome={x.nome} caminho={x.parceiro?.logo_caminho ?? null} tamanho="xs" />
+                  <AvatarEmpresa nome={x.nome} caminho={logoParticipante(x)} tamanho="xs" />
                   <span className="min-w-0">
                     <span className="block truncate">{x.nome}</span>
                     <span className="block truncate text-[0.6875rem] text-muted-foreground">{situacaoDoFornecedor(x)}</span>

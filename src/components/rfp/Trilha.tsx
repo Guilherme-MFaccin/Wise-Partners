@@ -15,7 +15,7 @@ import { toastErro } from "@/lib/erros";
 import { cn } from "@/lib/utils";
 import {
   NOME_SITUACAO, ehAgendamento, opcoesAndamento, tituloPedido, useContatoCliente, useRegistrarAndamento,
-  type Andamento, type MarcoAndamento, type ParticipanteRfp, type PedidoRfp,
+  type Andamento, type MarcoAndamento, type ParticipanteRfp, type PedidoRfp, logoParticipante,
 } from "./funil";
 import {
   diasSemNoticia, encerrado, mensagemParaCliente, precisaPerguntar, rotuloSituacao, textoSemNoticia, trilhaDe,
@@ -209,7 +209,7 @@ export function RegistrarAndamento({ p, alvo, onClose }: { p: PedidoRfp; alvo: P
                 )}
                 {varios && (
                   <div className="flex items-center gap-2.5" aria-hidden>
-                    <AvatarEmpresa nome={x.nome} caminho={x.parceiro?.logo_caminho ?? null} tamanho="xs" />
+                    <AvatarEmpresa nome={x.nome} caminho={logoParticipante(x)} tamanho="xs" />
                     <span className="min-w-0">
                       <span className="block truncate text-sm font-semibold">{x.nome}</span>
                       <span className="block text-xs text-muted-foreground">{situacaoDoFornecedor(x)} · <UltimaNoticia p={x} className="text-xs" /></span>
