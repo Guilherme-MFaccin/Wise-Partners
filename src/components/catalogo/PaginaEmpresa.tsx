@@ -1,19 +1,16 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { ArrowLeft, ArrowRight, ArrowUp, CheckCircle2, ExternalLink, EyeOff, FileText, Globe, Loader2, Lock, MapPin, MessageSquare, Play, Plus, ShieldCheck, Trash2 } from "lucide-react";
-import { toast } from "sonner";
+import { ArrowLeft, ArrowRight, ArrowUp, CheckCircle2, ExternalLink, EyeOff, FileText, Globe, Lock, MapPin, Play, Plus, ShieldCheck, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
-import { AvatarEmpresa, CapaEmpresa, DialogoPedido } from "@/components/catalogo/Componentes";
+import { AvatarEmpresa, CapaEmpresa } from "@/components/catalogo/Componentes";
+import { FalarSobreEmpresa } from "@/components/catalogo/FalarSobreEmpresa";
 import { SuperficieMarca } from "@/components/catalogo/SuperficieMarca";
 import {
-  PARTES, useMapaCategorias, usePedirContato, type ConteudoPagina, type ListasPagina, type OfertaCatalogo, type OfertaPerfil, type Parte, type ParteOpcional, type PerfilComunidade,
+  PARTES, useMapaCategorias, type ConteudoPagina, type ListasPagina, type OfertaPerfil, type Parte, type ParteOpcional, type PerfilComunidade,
 } from "@/components/catalogo/dados";
 import { EditarMidia, Midia, type EnviosMidia } from "@/components/kit/Midia";
 import { TextoNoLugar, TrocarImagem } from "@/components/kit/NoLugar";
 import { infoCategoria } from "@/lib/areasCategoria";
-import { data as fmtData, moeda, semTravessao } from "@/lib/formato";
+import { data as fmtData, moeda } from "@/lib/formato";
 import { urlImagemEmpresa } from "@/lib/imagens";
 import { abrirLink, lerVideo } from "@/lib/midia";
 import { cn } from "@/lib/utils";
@@ -36,8 +33,8 @@ export type Edicao = {
 
 /** O título de cada parte, igual para todas as empresas. Precisa servir a software, consultoria, advocacia, produtora, indústria e entidade. */
 export const tituloDaParte = (k: Parte, nome: string): string => ({
-  video: "Apresentação", para_quem: "Para quem é", solucoes: "Soluções", beneficios: `Por que a ${nome}`, atuacao: "Com o que trabalha", numeros: "Em números", passos: "Como começar",
-  casos: "Resultados", depoimentos: "Depoimentos", clientes: "Clientes", planos: "Preços", oferta: "Oferta para a Comunidade", livres: `Sobre a ${nome}`, equipe: "Equipe",
+  video: "Apresentação", para_quem: "Para quem é", solucoes: "Soluções", beneficios: `Por que escolher ${nome}`, atuacao: "Com o que trabalha", numeros: "Em números", passos: "Como começar",
+  casos: "Resultados", depoimentos: "Depoimentos", clientes: "Clientes", planos: "Preços", oferta: "Oferta para a Comunidade", livres: `Mais sobre ${nome}`, equipe: "Equipe",
   fotos: "Fotos e vídeos", materiais: "Materiais", perguntas: "Perguntas frequentes",
 }[k]);
 export const EXPLICA_PARTE: Record<ParteOpcional, string> = {
@@ -62,50 +59,6 @@ export function SeloNivelComunidade({ nivel, tipo, className }: { nivel: string 
       nivel === "elite" ? "bg-menta-500 text-primary-foreground" : nivel ? "bg-menta-500/15 text-menta-400" : "bg-white/10 text-muted-foreground", className)}>
       <ShieldCheck className="h-3.5 w-3.5" aria-hidden />{rotulo}
     </span>
-  );
-}
-
-function DialogoContato({ perfil, aberto, fechar }: { perfil: PerfilComunidade; aberto: boolean; fechar: () => void }) {
-  const pedir = usePedirContato();
-  const [mensagem, setMensagem] = useState("");
-  const [protocolo, setProtocolo] = useState<string | null>(null);
-  useEffect(() => { if (aberto) { setMensagem(""); setProtocolo(null); } }, [aberto]);
-  return (
-    <Dialog open={aberto} onOpenChange={(v) => !v && fechar()}>
-      <DialogContent className="sm:max-w-lg">
-        {protocolo ? (
-          <>
-            <DialogHeader>
-              <DialogTitle className="flex items-center gap-2"><CheckCircle2 className="h-5 w-5 text-menta-400" aria-hidden />Contato enviado</DialogTitle>
-              <DialogDescription>
-                Protocolo <strong className="font-mono text-foreground">{protocolo}</strong>. A {perfil.nome} recebeu o seu contato e vai falar com você.
-                Você acompanha em Comunidade, Pedidos.
-              </DialogDescription>
-            </DialogHeader>
-            <DialogFooter><Button onClick={fechar}>Fechar</Button></DialogFooter>
-          </>
-        ) : (
-          <>
-            <DialogHeader>
-              <DialogTitle>Fale com a {perfil.nome}</DialogTitle>
-              <DialogDescription>Conte o que a sua empresa precisa. O contato fica registrado no portal.</DialogDescription>
-            </DialogHeader>
-            <div className="space-y-1.5">
-              <Label htmlFor="contato-msg">Mensagem (opcional)</Label>
-              <Textarea id="contato-msg" rows={4} maxLength={1000} value={mensagem} onChange={(e) => setMensagem(e.target.value)} placeholder="O que você precisa e quando quer começar" />
-            </div>
-            <p className="text-xs text-muted-foreground">A {perfil.nome} recebe o seu nome, e-mail e telefone para falar com você. A Wise vê o contato.</p>
-            <DialogFooter>
-              <Button variant="ghost" onClick={fechar}>Cancelar</Button>
-              <Button disabled={pedir.isPending}
-                onClick={() => pedir.mutate({ parceiroId: perfil.parceiro_id, mensagem: semTravessao(mensagem.trim()) }, { onSuccess: setProtocolo })}>
-                {pedir.isPending && <Loader2 className="animate-spin" aria-hidden />}Enviar contato
-              </Button>
-            </DialogFooter>
-          </>
-        )}
-      </DialogContent>
-    </Dialog>
   );
 }
 
@@ -148,7 +101,7 @@ function Itens<T extends object>({ itens, max, novo, rotulo, editar, emPe, mudar
 }
 
 // Oferta especial como quem visita vê. `CartaoOferta` é a mesma peça da edição (Ficha.tsx).
-export function CartaoOferta({ o, p, liberada, aoPedir }: { o: OfertaPerfil; p: PerfilComunidade; liberada: boolean; aoPedir?: () => void }) {
+export function CartaoOferta({ o, p, liberada, acao }: { o: OfertaPerfil; p: PerfilComunidade; liberada: boolean; acao?: ReactNode }) {
   return (
     <SuperficieMarca nome={p.nome} cores={p} className="grid gap-8 p-6 sm:p-10 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] lg:items-center">
       <div>
@@ -169,7 +122,7 @@ export function CartaoOferta({ o, p, liberada, aoPedir }: { o: OfertaPerfil; p: 
           </>
         ) : <p className="flex items-start gap-2.5 text-[0.9375rem] text-foreground/80"><Lock className="mt-0.5 size-4 shrink-0" aria-hidden />A condição aparece para clientes do grupo e parceiros Premium e Elite.</p>}
         {o.validade && <p className="mt-2 text-[0.9375rem] text-foreground/70">Válida até {fmtData(o.validade)}</p>}
-        {aoPedir && liberada && <Button size="lg" className="mt-5 h-12 px-7 text-base" onClick={aoPedir}>Quero esta condição</Button>}
+        {acao && liberada && <div className="mt-5">{acao}</div>}
       </div>
     </SuperficieMarca>
   );
@@ -191,21 +144,13 @@ const colunas = (n: number) => (n === 1 ? "" : n === 2 || n === 4 ? "sm:grid-col
 
 // modo: "visitante" (empresa logada vendo outra), "propria" (a empresa vendo a própria página) ou "interno" (time da Wise)
 export function PaginaEmpresa({ p, modo, edicao }: { p: PerfilComunidade; modo: "visitante" | "propria" | "interno"; edicao?: Edicao }) {
-  const [contato, setContato] = useState(false);
   const mapa = useMapaCategorias().data;
-  const [pedindo, setPedindo] = useState<OfertaCatalogo | null>(null);
   const e = !!edicao;
   const salvar = (parte: Partial<ConteudoPagina>) => edicao?.salvar(parte);
   const anos = p.ano_fundacao ? Math.max(0, new Date().getFullYear() - p.ano_fundacao) : null;
   const site = p.site && /^https?:\/\//i.test(p.site) ? p.site : p.site ? `https://${p.site}` : null;
   const lugar = [p.cidade, p.uf].filter(Boolean).join(", ");
-  const paraOferta = (o: OfertaPerfil): OfertaCatalogo => ({
-    oferta_id: o.oferta_id, titulo: o.titulo, descricao: o.descricao, para_quem: o.para_quem, condicao: o.condicao, como_usar: o.como_usar,
-    validade: o.validade, parceiro_id: p.parceiro_id, empresa: p.nome, site: p.site, cliente_grupo: p.cliente_grupo, categoria: p.categorias[0] ?? null,
-    categorias: p.categorias, propria: p.propria, liberada: p.condicoes_liberadas, logo_caminho: p.logo_caminho, cidade: p.cidade, uf: p.uf,
-  });
-  const falar = () => (modo === "visitante" && p.pode_contatar ? setContato(true) : toast.info(modo === "interno" ? "As empresas da Comunidade falam com ela por este botão." : "É por este botão que as outras empresas falam com você."));
-  const botaoFalar = <Button size="lg" className="h-12 px-7 text-base" onClick={falar}><MessageSquare aria-hidden />Falar com a {p.nome}</Button>;
+  const falar = <FalarSobreEmpresa p={p} previa={modo !== "visitante"} />;
 
   const fatos = ([["Segmentos", p.segmentos], ["Porte", p.porte_cliente], ["Cobrança", p.modelo_cobranca], ["Certificações", p.certificacoes]] as [string, string | null][]).filter(([, v]) => v);
   const numeros = [
@@ -395,7 +340,7 @@ export function PaginaEmpresa({ p, modo, edicao }: { p: PerfilComunidade; modo: 
     ),
     oferta: () => (edicao ? edicao.oferta : (
       <div className="space-y-5">
-        {p.ofertas.map((o) => <CartaoOferta key={o.oferta_id} o={o} p={p} liberada={p.condicoes_liberadas} aoPedir={modo === "visitante" ? () => setPedindo(paraOferta(o)) : undefined} />)}
+        {p.ofertas.map((o) => <CartaoOferta key={o.oferta_id} o={o} p={p} liberada={p.condicoes_liberadas} acao={modo === "visitante" ? <FalarSobreEmpresa p={p} oferta={o} /> : undefined} />)}
       </div>
     )),
     planos: () => (
@@ -562,9 +507,10 @@ export function PaginaEmpresa({ p, modo, edicao }: { p: PerfilComunidade; modo: 
               <div className="mt-3 max-w-[66ch] text-[1.0625rem] leading-relaxed text-muted-foreground">{texto(p.o_que_faz, 600, "O que a empresa faz", "Quem é a sua empresa, em duas ou três frases", (v) => salvar({ o_que_faz: v }), true)}</div>
               {(lugar || p.cliente_grupo) && <p className="mt-4 flex items-center gap-1.5 text-[0.9375rem] text-muted-foreground"><MapPin className="size-4 shrink-0" aria-hidden />{lugar}{p.cliente_grupo && `${lugar ? ". " : ""}Cliente do Grupo Tríade`}</p>}
             </div>
-            <div className="flex flex-col gap-2.5 sm:flex-row lg:w-64 lg:flex-col [&>*]:w-full sm:[&>*]:w-auto lg:[&>*]:w-full">
-              {botaoFalar}
-              {site && <Button asChild size="lg" variant="outline" className="h-12 px-6 text-base"><a href={site} target="_blank" rel="noopener noreferrer"><ExternalLink aria-hidden />Visitar o site<span className="sr-only"> (abre em outra aba)</span></a></Button>}
+            <div className="flex flex-col gap-2.5 sm:flex-row lg:w-80 lg:flex-col">
+              {falar}
+              {/* Quem visita fala com a Wise, nunca direto com a empresa (01/2027): o site fica só para o time e para a própria empresa */}
+              {site && modo !== "visitante" && <Button asChild size="lg" variant="outline" className="h-12 px-6 text-base"><a href={site} target="_blank" rel="noopener noreferrer"><ExternalLink aria-hidden />Visitar o site<span className="sr-only"> (abre em outra aba)</span></a></Button>}
             </div>
           </div>
           {edicao?.etiquetas}
@@ -602,17 +548,14 @@ export function PaginaEmpresa({ p, modo, edicao }: { p: PerfilComunidade; modo: 
       )}
 
       <SuperficieMarca nome={p.nome} cores={p} className="px-6 py-9 sm:px-10 sm:py-12">
-        <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
+        <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between lg:gap-12">
           <div>
-            <h2 className="text-balance font-display text-3xl font-bold leading-[1.08] tracking-[-0.028em] sm:text-4xl">Fale com a {p.nome}</h2>
-            <p className="mt-2 max-w-[52ch] text-[1.0625rem] text-foreground/80">Conte o que a sua empresa precisa e receba uma proposta.</p>
+            <h2 className="text-balance font-display text-3xl font-bold leading-[1.08] tracking-[-0.028em] sm:text-4xl">Gostou do que viu?</h2>
+            <p className="mt-2 max-w-[52ch] text-[1.0625rem] text-foreground/80">Conte o que você precisa. A Wise entende o seu caso, abre o pedido de proposta e acompanha até a decisão.</p>
           </div>
-          <div className="shrink-0">{botaoFalar}</div>
+          <div className="flex shrink-0 flex-col gap-2.5 lg:w-80">{falar}</div>
         </div>
       </SuperficieMarca>
-
-      {modo === "visitante" && <DialogoContato perfil={p} aberto={contato} fechar={() => setContato(false)} />}
-      <DialogoPedido oferta={pedindo} fechar={() => setPedindo(null)} />
     </article>
   );
 }

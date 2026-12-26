@@ -10,6 +10,7 @@ import { EsqueletoTela } from "@/components/kit/Esqueleto";
 import { GrupoLinhas, Linha } from "@/components/kit/Lista";
 import { linkDoContato } from "@/lib/whatsapp";
 import { useInicio } from "@/components/app-parceiro/dados";
+import { NoTopo } from "@/components/layout/TopoDaTela";
 import { useMeuParceiro } from "@/components/portal/dados";
 import { useMeuNivel } from "@/components/portal/dadosV2";
 import { nomeNivel } from "@/lib/rotulos";
@@ -35,6 +36,7 @@ export default function Parceria() {
 
   return (
     <div>
+      <NoTopo>
       <SuperficieMarca nome={p.nome_fantasia} cores={p} imagem={p.banner_caminho} reserva="/landing/equipe.webp" wise>
         <div className="flex flex-col justify-center p-5 pb-7 sm:min-h-[22rem] sm:w-[68%] sm:p-10">
           <AvatarEmpresa nome={p.nome_fantasia} caminho={p.logo_caminho ?? null} tamanho="lg" className="size-20 rounded-[20px] sm:size-24 sm:rounded-[24px]" />
@@ -50,10 +52,12 @@ export default function Parceria() {
           {comercial && p.select_desde && <ProximoNivel />}
           {comercial && !p.select_desde && <p className="mt-3 max-w-[46ch] text-[0.9375rem] leading-relaxed text-foreground/80">Passe na prova para virar Select e receber o seu link.</p>}
           {p.cliente_grupo && <p className="mt-3 text-[0.9375rem] font-medium">Cliente da Wise</p>}
+          <Link to="/parceiro/ficha" className="pressionavel mt-6 inline-flex min-h-11 w-fit items-center gap-1.5 rounded-full bg-foreground/15 px-5 text-[0.9375rem] font-semibold backdrop-blur-md transition-colors hover:bg-foreground/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">Completar a página da empresa<ChevronRight className="size-4" aria-hidden /></Link>
         </div>
       </SuperficieMarca>
+      </NoTopo>
 
-      <div className="mt-8 grid gap-6 lg:grid-cols-2 lg:items-start lg:gap-8">
+      <div className="grid gap-6 lg:grid-cols-2 lg:items-start lg:gap-8">
         <GrupoLinhas titulo="A sua empresa">
           <Linha icone={Palette} titulo="Identidade visual da empresa" detalhe="Logo, banner e cores" to="/parceiro/marca" />
           <Linha icone={Store} titulo="Página na Comunidade" detalhe="Como as outras empresas veem a sua" to="/parceiro/ficha" />

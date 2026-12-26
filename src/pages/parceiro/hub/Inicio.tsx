@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { Calculator, ChevronRight, GraduationCap, Sparkles } from "lucide-react";
 import { toast } from "sonner";
 import { Cabecalho } from "@/components/comum/Cabecalho";
-import { Banner } from "@/components/kit/Quadro";
+import { BannerDaTela } from "@/components/layout/TopoDaTela";
 import { ErroCarga } from "@/components/comum/Estados";
 import { useAuth } from "@/hooks/useAuth";
 import { data } from "@/lib/formato";
@@ -60,7 +60,7 @@ export default function Inicio() {
 
   // A mesma mensagem para todas as empresas; a cor e o brilho são do parceiro que trouxe a empresa (tokens --faixa-*)
   const banner = (
-    <Banner foto="/banners/inicio.webp" id="inicio-banner" titulo="Reestruture seu time de vendas"
+    <BannerDaTela foto="/banners/inicio.webp" id="inicio-banner" titulo="Reestruture seu time de vendas"
       texto="Cada pessoa com a sua função, uma rotina que se repete e metas com número. O caminho já está dividido em tarefas."
       acao={r.plano ? { rotulo: "Ir para as tarefas", to: rotas.tarefas } : jornada ? { rotulo: "Ver o levantamento", to: "/parceiro/diagnostico" } : { rotulo: "Conhecer as aulas", to: rotas.aulas }} />
   );

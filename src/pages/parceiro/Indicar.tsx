@@ -11,7 +11,7 @@ import { useMomento } from "@/components/app-parceiro/momento";
 import { PassarContato } from "@/components/app-parceiro/PassarContato";
 import { PreviaPagina } from "@/components/app-parceiro/PreviaPagina";
 import { useCaminhoSelect } from "@/components/portal/CaminhoSelect";
-import { Banner } from "@/components/kit/Quadro";
+import { BannerDaTela } from "@/components/layout/TopoDaTela";
 import { FaixaResultados } from "@/components/landing/Parceiros";
 import { PADRAO_CLIENTE } from "@/lib/paginas";
 import { moedaInteira } from "@/lib/formato";
@@ -38,10 +38,12 @@ export default function Indicar() {
         : (
           <>
             {tabela && (
-              <Banner className="mb-6" foto="/landing/evento.webp"
+              <BannerDaTela foto="/landing/evento.webp"
                 titulo={<>Um cliente que fecha rende até <span className="whitespace-nowrap text-[rgb(var(--wise-500))]">{moedaInteira(tabela.continuo_semanal)}</span> para você</>}
                 texto={`A partir de ${moedaInteira(tabela.projeto_1_mes)} no projeto de um mês. Você apresenta a empresa e a Wise conduz a venda.`}
-                acao={{ rotulo: "Quanto rende cada projeto", to: "/parceiro/regras" }} />
+                acao={{ rotulo: "Indicar agora", to: "#tela" }}>
+                <Link to="/parceiro/regras" className="mt-3 inline-flex min-h-11 w-fit items-center rounded-full px-5 text-[0.9375rem] font-medium text-puro/85 underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-puro">Quanto rende cada projeto</Link>
+              </BannerDaTela>
             )}
             <div className="grid gap-5 lg:grid-cols-2 lg:items-start lg:gap-6">
               {faltaAceite ? <Aviso titulo="Aceite os termos para indicar" botao="Ler e aceitar os termos" para="/parceiro/contrato">Depois do aceite, você já pode passar o contato de um cliente por aqui.</Aviso>

@@ -8,7 +8,7 @@ import { data, moeda } from "@/lib/formato";
 import { mesesDoPlano, type PlanoConteudo } from "@/lib/hub/plano";
 import { useRotasHub } from "@/lib/hub/rotas";
 import { cn } from "@/lib/utils";
-import { Banner } from "@/components/kit/Quadro";
+import { BannerDaTela } from "@/components/layout/TopoDaTela";
 import { Partes } from "@/components/kit/Partes";
 import { mesAtual, useDadosEmpresa, useMarcaAtual, usePlanosEmpresa, useResumoEmpresa, useTarefasEmpresa, type PlanoResumo } from "@/components/hub/empresa/dados";
 import { EsqueletoCartoes, SemAcesso, SemPlano } from "@/components/hub/empresa/Partes";
@@ -108,7 +108,7 @@ export default function Plano() {
     <div className="space-y-8 sm:space-y-10">
       <div className="space-y-4">
         {cabecalho}
-        <Banner foto="/banners/plano.webp" id="plano-banner" titulo={`O caminho para vender mais em ${meses} meses`} texto={`${quem}${periodo}`}
+        <BannerDaTela foto="/banners/plano.webp" id="plano-banner" titulo={`O caminho para vender mais em ${meses} meses`} texto={`${quem}${periodo}`}
           acao={plano.situacao === "publicado" ? { rotulo: "Abrir as tarefas", to: rotas.tarefas } : undefined} />
         {provisorio && plano.situacao === "publicado" && dadosFaltando && <AvisoProvisorio {...dadosFaltando} />}
         {plano.situacao === "arquivado" && (

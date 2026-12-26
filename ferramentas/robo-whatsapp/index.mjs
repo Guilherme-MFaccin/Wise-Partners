@@ -22,9 +22,9 @@ import { fileURLToPath } from "node:url";
 import pino from "pino";
 import qrcode from "qrcode-terminal";
 import makeWASocket, { Browsers, DisconnectReason, downloadMediaMessage, fetchLatestBaileysVersion, useMultiFileAuthState } from "baileys";
-import { ehGrupo, ehParticular, executar, paraPortal, passaPessoa, procurarConversas } from "./acoes.mjs";
+import { ehGrupo, ehParticular, executar, jidDoNumero, paraPortal, passaPessoa, procurarConversas } from "./acoes.mjs";
 
-const VERSAO = "1.5.0";
+const VERSAO = "1.6.0";
 const pasta = path.dirname(fileURLToPath(import.meta.url));
 const arquivoConfig = path.join(pasta, "config.json");
 if (!fs.existsSync(arquivoConfig)) {
@@ -225,6 +225,27 @@ async function conferirFotos(conhecidas) {
   }
 }
 
+// 1.6: foto do perfil do WhatsApp de quem tem conta no portal. O portal diz os números e qual foto já tem; quem escondeu a foto fica sem.
+async function conferirFotosDasContas(contas) {
+  for (const { numero, ref: atual } of contas ?? []) {
+    if (!aberto) return;
+    try {
+      const [achado] = (await sock.onWhatsApp(numero).catch(() => [])) || [];
+      const jid = achado?.exists ? achado.jid : jidDoNumero(numero);
+      const url = await sock.profilePictureUrl(jid, "image").catch(() => undefined);
+      if (!url) continue;
+      const ref = new URL(url).pathname;
+      if (ref === atual) continue;
+      const r = await fetch(url);
+      if (!r.ok) continue;
+      await chamar({ acao: "foto_conta", numero, ref, imagem: Buffer.from(await r.arrayBuffer()).toString("base64") });
+      await esperar(1500);
+    } catch (e) {
+      log("Não consegui mandar a foto de uma conta:", e.message);
+    }
+  }
+}
+
 // Avisa o portal quais grupos existem (nome e quantidade de pessoas, sem mensagens) e recebe a lista dos ligados
 async function sinal() {
   if (!sock || !aberto) return;
@@ -241,6 +262,7 @@ async function sinal() {
     const r = await chamar({ acao: "sinal", grupos, versao: VERSAO });
     log(`Portal avisado: ${grupos.length} grupos vistos, ${ativos.size} conversas ligadas.`);
     await conferirFotos(r.fotos);
+    await conferirFotosDasContas(r.contas);
   } catch (e) {
     log("Não consegui falar com o portal agora:", e.message);
   }

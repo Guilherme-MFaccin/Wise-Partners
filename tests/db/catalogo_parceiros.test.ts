@@ -55,7 +55,7 @@ describe("Empresa cliente do grupo", () => {
 });
 
 describe("Pedidos", () => {
-  it("o pedido sai com protocolo; quem oferece vê o contato e marca se fechou; outro parceiro não vê", () =>
+  it("o pedido sai com protocolo; só a Wise vê o contato e marca se fechou", () =>
     transacao(async (q) => {
       await q.sistema();
       await q.sql(nivel(P.A, "A"));
@@ -65,9 +65,14 @@ describe("Pedidos", () => {
       await q.como(U.parceiroB);
       const prot = (await q.um(`select public.pedir_condicao('${oferta}', 'Queremos começar') p`)).p;
       expect(prot).toMatch(/^WP-\d{4}-\d{5}$/);
-      await q.como(U.parceiroA);
       const pedido = (await q.um(`select id from public.pedidos_hub where protocolo = '${prot}'`)).id;
+      // A empresa da oferta não vê o interesse nem o contato: quem conduz é a Wise (migração 103)
+      await q.como(U.parceiroA);
+      expect(await q.sql(`select * from public.contato_do_pedido('${pedido}')`)).toEqual([]);
+      await q.falha(`select public.marcar_pedido('${pedido}', 'fechado')`);
+      await q.como(U.consultor);
       expect((await q.sql(`select * from public.contato_do_pedido('${pedido}')`)).length).toBe(1);
+      await q.como(U.parcerias);
       await q.sql(`select public.marcar_pedido('${pedido}', 'fechado')`);
       await q.como(U.parceiroB);
       await q.falha(`select public.marcar_pedido('${pedido}', 'nao_avancou')`);

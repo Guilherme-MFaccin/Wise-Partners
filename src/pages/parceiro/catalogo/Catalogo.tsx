@@ -15,7 +15,7 @@ import { AREAS_CATEGORIA, infoCategoria, rotuloArea, type InfoCategoria } from "
 
 // Comunidade Wise Partners (28/11/2026, respostas T1 e X2): vitrine de parceiros no modelo de hub de soluções.
 // A empresa busca pelo que precisa, começa pela dor ou filtra por categoria, nível e selo, abre a página do parceiro e fala
-// com ele pelo portal (o contato fica registrado). O consultor manda o link já filtrado: ?categoria=, ?dor= ou ?busca=.
+// com o gerente de parcerias ou com o consultor da Wise (o interesse fica registrado). O consultor manda o link já filtrado: ?categoria=, ?dor= ou ?busca=.
 const PERGUNTA = "Quem resolve o gargalo da sua empresa, e com que condição especial?";
 
 // Comece pela dor: cada dor leva às categorias que costumam resolvê-la
@@ -36,6 +36,10 @@ export const TIPOS_COMUNIDADE: { id: string; rotulo: string }[] = [
 export const NIVEIS_COMUNIDADE: { id: string; rotulo: string }[] = [
   { id: "elite", rotulo: "Parceiro Elite" }, { id: "premium", rotulo: "Parceiro Premium" }, { id: "select", rotulo: "Parceiro Select" },
 ];
+
+const CHAVE_FILTROS = "wise.comunidade.filtros";
+const lerGuardado = () => { try { return localStorage.getItem(CHAVE_FILTROS); } catch { return null; } };
+const guardar = (v: string) => { try { localStorage.setItem(CHAVE_FILTROS, v); } catch { /* sem armazenamento, vale só nesta visita */ } };
 
 const semAcento = (t: string) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 
@@ -232,6 +236,9 @@ export default function Catalogo({ interno = false, acoes }: { interno?: boolean
   const [params, setParams] = useSearchParams();
   const [parceria, setParceria] = useState(false);
   const [filtrosAbertos, setFiltrosAbertos] = useState(false);
+  // No computador, os filtros recolhem para sobrar só a lista. A escolha fica guardada no aparelho.
+  const [mostraFiltros, setMostraFiltros] = useState(() => lerGuardado() !== "0");
+  const alternarFiltros = () => setMostraFiltros((v) => { guardar(v ? "0" : "1"); return !v; });
   const [quantas, setQuantas] = useState(12);
   const busca = params.get("busca") ?? "";
   const categoria = params.get("categoria") ?? "";
@@ -285,30 +292,49 @@ export default function Catalogo({ interno = false, acoes }: { interno?: boolean
   const filtros = <Filtros contar={contar} tipo={tipo} setTipo={(v) => mudar("tipo", v)} nivel={nivel} setNivel={(v) => mudar("nivel", v)} area={area} categoria={categoria}
     setArea={(v) => mudar("area", v)} setCategoria={(v) => { mudar("categoria", v); if (v) setFiltrosAbertos(false); }} selo={selo} setSelo={(v) => mudar("selo", v)} mapa={mapa} />;
 
+  const dores = (nasFolhas: boolean) => (
+    <>
+      <p className="mb-2 text-sm font-semibold">Comece pela sua dor</p>
+      <div className="flex flex-wrap gap-2" role="group" aria-label="Comece pela sua dor">
+        {DORES.map((d) => (
+          <button key={d.id} type="button" aria-pressed={dor === d.id} onClick={() => { mudar("dor", dor === d.id ? "" : d.id); if (nasFolhas) setFiltrosAbertos(false); }}
+            className={cn("pressionavel min-h-9 [@media(pointer:coarse)]:min-h-11 rounded-full border px-4 text-sm", dor === d.id ? "border-menta-500 bg-menta-500/10 font-semibold text-foreground" : "border-border text-muted-foreground hover:text-foreground")}>
+            {d.rotulo}
+          </button>
+        ))}
+      </div>
+    </>
+  );
+
   return (
     <div>
       {cab}
       {!interno && <AvisoAcesso aoPedirParceria={() => setParceria(true)} />}
 
-      <section aria-label="Busca" className="mb-6 rounded-[18px] border border-white/10 bg-card p-4 sm:p-6">
-        <div className="relative">
-          <Search className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-muted-foreground" aria-hidden />
-          <Input type="search" value={busca} onChange={(e) => mudar("busca", e.target.value)} placeholder="Busque soluções, empresas ou categorias"
-            aria-label="Buscar na comunidade" className="h-12 rounded-full pl-12 text-base" />
+      <section aria-label="Busca" className="mb-6 rounded-[22px] border border-border bg-card p-3 sm:p-4">
+        <div className="flex items-center gap-2 sm:gap-3">
+          <div className="relative min-w-0 flex-1">
+            <Search className="pointer-events-none absolute left-4 top-1/2 size-5 -translate-y-1/2 text-muted-foreground" aria-hidden />
+            <Input type="search" value={busca} onChange={(e) => mudar("busca", e.target.value)} placeholder="Busque soluções ou empresas"
+              aria-label="Buscar na comunidade" className="h-12 rounded-full pl-12 text-base" />
+          </div>
+          <Button variant="outline" className="hidden h-12 shrink-0 rounded-full px-5 lg:inline-flex" onClick={alternarFiltros} aria-expanded={mostraFiltros} aria-controls="filtros-comunidade">
+            <SlidersHorizontal aria-hidden />{mostraFiltros ? "Recolher filtros" : "Mostrar filtros"}
+          </Button>
+          <Sheet open={filtrosAbertos} onOpenChange={setFiltrosAbertos}>
+            <SheetTrigger asChild><Button variant="outline" size="icon" className="size-12 shrink-0 rounded-full lg:hidden" aria-label="Filtros"><SlidersHorizontal className="size-5" aria-hidden /></Button></SheetTrigger>
+            <SheetContent side="left" className="w-[88vw] max-w-sm overflow-y-auto p-4">
+              <SheetTitle className="mb-4">Filtros</SheetTitle>
+              <div className="mb-5">{dores(true)}</div>
+              {filtros}
+            </SheetContent>
+          </Sheet>
         </div>
-        <p className="mb-2 mt-4 text-sm font-medium text-muted-foreground">Comece pela sua dor</p>
-        <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 [scrollbar-width:none]" role="group" aria-label="Comece pela sua dor">
-          {DORES.map((d) => (
-            <button key={d.id} type="button" aria-pressed={dor === d.id} onClick={() => mudar("dor", dor === d.id ? "" : d.id)}
-              className={cn("pressionavel min-h-9 [@media(pointer:coarse)]:min-h-11 shrink-0 rounded-full border px-4 text-sm", dor === d.id ? "border-menta-500 bg-menta-500/10 font-semibold text-foreground" : "border-white/15 text-muted-foreground hover:text-foreground")}>
-              {d.rotulo}
-            </button>
-          ))}
-        </div>
+        {mostraFiltros && <div className="mt-4 hidden px-1 lg:block">{dores(false)}</div>}
       </section>
 
-      <div className="grid gap-6 lg:grid-cols-[260px_minmax(0,1fr)]">
-        <aside className="hidden lg:block" aria-label="Filtros">{filtros}</aside>
+      <div className={cn("grid gap-6", mostraFiltros && "lg:grid-cols-[260px_minmax(0,1fr)]")}>
+        <aside id="filtros-comunidade" className={cn("hidden", mostraFiltros && "lg:block")} aria-label="Filtros">{filtros}</aside>
         <div className="min-w-0">
           <h2 className="sr-only">Empresas</h2>
           <div className="mb-4 flex flex-wrap items-center gap-3">
@@ -324,13 +350,6 @@ export default function Catalogo({ interno = false, acoes }: { interno?: boolean
               </button>
             ))}
             {ativos.length > 1 && <Button variant="ghost" size="sm" onClick={() => setParams({}, { replace: true })}>Limpar tudo</Button>}
-            <Sheet open={filtrosAbertos} onOpenChange={setFiltrosAbertos}>
-              <SheetTrigger asChild><Button variant="outline" size="sm" className="ml-auto lg:hidden"><SlidersHorizontal className="h-4 w-4" aria-hidden />Filtros</Button></SheetTrigger>
-              <SheetContent side="left" className="w-[88vw] max-w-sm overflow-y-auto p-4">
-                <SheetTitle className="mb-4">Filtros</SheetTitle>
-                {filtros}
-              </SheetContent>
-            </Sheet>
           </div>
 
           {lista.isLoading && <EsqueletoCatalogo />}
@@ -345,7 +364,7 @@ export default function Catalogo({ interno = false, acoes }: { interno?: boolean
           )}
           {lista.isSuccess && visiveis.length > 0 && (
             <>
-              <ul className="grid gap-2.5 md:grid-cols-2 md:gap-4 2xl:grid-cols-3">{visiveis.slice(0, quantas).map((p) => <CartaoParceiro key={p.parceiro_id} p={p} base={base} mapa={mapa} />)}</ul>
+              <ul className={cn("grid gap-2.5 md:grid-cols-2 md:gap-4", mostraFiltros ? "2xl:grid-cols-3" : "lg:grid-cols-3")}>{visiveis.slice(0, quantas).map((p) => <CartaoParceiro key={p.parceiro_id} p={p} base={base} mapa={mapa} />)}</ul>
               {visiveis.length > quantas && <Button variant="outline" size="lg" className="mx-auto mt-6 flex" onClick={() => setQuantas((n) => n + 12)}>Mostrar mais</Button>}
             </>
           )}

@@ -5,6 +5,7 @@ import { Cabecalho } from "@/components/comum/Cabecalho";
 import { ErroCarga, Vazio } from "@/components/comum/Estados";
 import { Dinheiro } from "@/components/kit/Dinheiro";
 import { EsqueletoTela } from "@/components/kit/Esqueleto";
+import { BannerDaTela, NoTopo } from "@/components/layout/TopoDaTela";
 import { LembreteWhatsApp } from "@/components/kit/LembreteWhatsApp";
 import { BarraDeEtapas } from "@/components/kit/BarraDeEtapas";
 import { SeloVenda } from "@/components/kit/SeloVenda";
@@ -48,7 +49,8 @@ function Detalhe({ c, contar }: { c: ClienteDetalhe; contar: () => void }) {
   return (
     <>
       <Cabecalho titulo={c.cliente} descricao={recebido ? "Em que pé está a sua venda?" : `Em que pé está a conversa com a ${c.destino}?`} />
-      {mensagem && <LembreteWhatsApp nome={c.cliente} logo={c.logo_caminho} titulo={`Lembre a ${c.cliente} de seguir com a ${c.destino}`} texto={mensagem} destaque={ganho} className="mb-5" />}
+      {mensagem ? <NoTopo><LembreteWhatsApp nome={c.cliente} logo={c.logo_caminho} titulo={`Lembre a ${c.cliente} de seguir com a ${c.destino}`} texto={mensagem} destaque={ganho} /></NoTopo>
+        : recebido && <BannerDaTela foto="/banners/rfp.webp" titulo="Um cliente que a Wise apresentou a você" texto="Conte como está a conversa. Com a novidade em mãos, a Wise ajuda a fazer esta venda sair." acao={{ rotulo: "Ver o andamento", to: "#tela" }} />}
       <div className="space-y-5">
         {!c.visivel ? (
           <section className="rounded-[22px] border border-border bg-card p-5">

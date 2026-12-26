@@ -35,14 +35,49 @@ describe("Comunidade: vitrine de parceiros", () => {
       await q.como(U.parceiroB);
       const prot = (await q.um(`select public.pedir_contato_comunidade('${P.A}', 'Queremos um ERP') p`)).p as string;
       expect(prot).toMatch(/^WP-\d{4}-\d{5}$/);
-      expect(await q.falha(`select public.pedir_contato_comunidade('${P.A}', 'De novo')`)).toMatch(/já falou/);
+      // De novo no mesmo dia: abre a mesma conversa, sem outro registro
+      expect((await q.um(`select public.pedir_contato_comunidade('${P.A}', 'De novo') p`)).p).toBe(prot);
       expect(await q.falha(`select public.pedir_contato_comunidade('${P.B}', 'Eu mesmo')`)).toMatch(/própria empresa/);
       await q.sistema();
       const pedido = await q.um(`select solicitante_id, titulo_oferta, mensagem from public.pedidos_hub where protocolo = '${prot}'`);
-      expect(pedido).toEqual({ solicitante_id: P.B, titulo_oferta: "Contato pela página na comunidade", mensagem: "Queremos um ERP" });
+      expect(pedido).toEqual({ solicitante_id: P.B, titulo_oferta: "Interesse pela página na Comunidade", mensagem: "Queremos um ERP" });
       expect((await q.um(`select count(*)::int n from public.notificacoes where tipo = 'pedido_hub' and mensagem like '%${prot}%'`)).n).toBeGreaterThan(0);
+      // Quem recebe é a Wise. A empresa procurada não é avisada nem vê o registro
+      expect(await q.sql(`select 1 from public.notificacoes n join public.perfis f on f.id = n.usuario_id where n.mensagem like '%${prot}%' and f.parceiro_id is not null`)).toEqual([]);
+      await q.como(U.parceiroA);
+      expect(await q.sql(`select 1 from public.pedidos_hub where protocolo = '${prot}'`)).toEqual([]);
       await q.como(U.consultor);
       expect(await q.falha(`select public.pedir_contato_comunidade('${P.A}', 'Interno')`)).toMatch(/acesso da sua empresa/);
+    }));
+
+  it("a foto do WhatsApp só é pedida para conta sem foto escolhida pela pessoa", () =>
+    transacao(async (q) => {
+      await q.sistema();
+      await q.sql(`update public.perfis set telefone = '(41) 99999-0101', foto_caminho = null where id = '${U.parceiroB}'`);
+      const conta = () => q.um(`select numero from public.contas_para_foto() where perfil_id = '${U.parceiroB}'`);
+      expect((await conta()).numero).toBe("5541999990101");
+      await q.sql(`update public.perfis set foto_caminho = 'perfis/${U.parceiroB}/minha.jpg' where id = '${U.parceiroB}'`);
+      expect(await conta()).toBeUndefined();
+      await q.como(U.parceiroB);
+      expect(await q.falha("select * from public.contas_para_foto()")).toMatch(/permission denied/);
+    }));
+
+  it("os contatos da empresa: gerente sempre, consultor só para cliente da Wise", () =>
+    transacao(async (q) => {
+      await q.sistema();
+      await q.sql(`update public.parceiros set responsavel_id = '${U.consultor}', consultor_cliente_id = '${U.admin}', cliente_grupo = false where id = '${P.B}'`);
+      await q.como(U.parceiroB);
+      const antes = (await q.um("select public.meus_contatos_wise() c")).c;
+      expect(antes.gerente.nome).toBeTruthy();
+      expect(antes.consultor).toBeNull();
+      await q.sistema();
+      await q.sql(`update public.parceiros set cliente_grupo = true where id = '${P.B}'`);
+      await q.como(U.parceiroB);
+      const depois = (await q.um("select public.meus_contatos_wise() c")).c;
+      expect(depois.gerente).toEqual(antes.gerente);
+      expect(depois.consultor.nome).toBeTruthy();
+      await q.como(U.consultor);
+      expect(await q.falha("select public.meus_contatos_wise()")).toMatch(/Sem permissão/);
     }));
 
   it("a própria empresa ajusta a chamada e as soluções da página; outra empresa não", () =>

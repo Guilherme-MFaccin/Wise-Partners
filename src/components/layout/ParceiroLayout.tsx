@@ -1,6 +1,7 @@
 import { Link, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { Inbox } from "lucide-react";
 import { PainelAvisos } from "@/components/comum/PainelAvisos";
+import { TopoDaTela } from "@/components/layout/TopoDaTela";
 import { useAuth } from "@/hooks/useAuth";
 import { AvisoSenhaProvisoria } from "@/components/conta/AvisoSenhaProvisoria";
 import { useNaoLidas } from "@/hooks/useNotificacoes";
@@ -104,7 +105,7 @@ function LayoutEmpresa() {
     <div className={cn("com-barra min-h-dvh lg:grid print:block", colunas)}>
       <PularParaConteudo anuncio={anuncio} />
       {/* Foto da conta; nas contas de empresa cliente, a logo da empresa (migração 90) */}
-      <MenuLateral secoes={secoes} conta="/parceiro/conta" nome={perfil?.nome} foto={perfil?.foto_caminho} aoSair={sairDaConta} recolhido={recolhido} alternar={alternar} extra={contador}
+      <MenuLateral publico="empresa" secoes={secoes} conta="/parceiro/conta" nome={perfil?.nome} foto={perfil?.foto_caminho} aoSair={sairDaConta} recolhido={recolhido} alternar={alternar} extra={contador}
         topo={(
           <Link to="/parceiro" className="block min-w-0 rounded-[8px] px-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
             <LogoMarca marca={marca} empilhada />
@@ -117,12 +118,15 @@ function LayoutEmpresa() {
           <PainelAvisos comunicados={ehMembroSemParceria ? undefined : "/parceiro/comunicados"} />
         </header>
         <AvisoSenhaProvisoria />
-        <main id="conteudo" ref={conteudo} tabIndex={-1} className="outline-none mx-auto w-full max-w-6xl px-4 pb-[calc(var(--barra-app)+2.5rem)] pt-4 sm:px-6 print:pb-0"><div className="print:hidden"><AbasDaSecao /></div>
+        <main id="conteudo" ref={conteudo} tabIndex={-1} className="outline-none mx-auto w-full max-w-6xl px-4 pb-[calc(var(--barra-app)+2.5rem)] pt-4 sm:px-6 print:pb-0">
           {/* A aba Pedidos saiu (26/12/2026): quem recebeu um pedido de contato vê o recado na Comunidade */}
-          {pathname === "/parceiro/catalogo" && pedidos > 0 && <PedidosDeContato n={pedidos} />}
-          <Outlet /></main>
+          <TopoDaTela publico="empresa" abas={<>
+            <div className="print:hidden"><AbasDaSecao /></div>
+            {pathname === "/parceiro/catalogo" && pedidos > 0 && <PedidosDeContato n={pedidos} />}
+          </>}><Outlet /></TopoDaTela>
+        </main>
       </div>
-      {secoes.length > 0 && <MenuCelular secoes={secoes} conta="/parceiro/conta" aoSair={sairDaConta} extra={contador} />}
+      {secoes.length > 0 && <MenuCelular publico="empresa" secoes={secoes} conta="/parceiro/conta" aoSair={sairDaConta} extra={contador} />}
     </div>
   );
 }

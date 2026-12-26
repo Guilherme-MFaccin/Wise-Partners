@@ -10,7 +10,8 @@ Especificações em `specs/`, princípios em `.specify/memory/constitution.md`, 
 - Cores só por tokens (`src/index.css`): os mesmos papéis no claro (`:root`) e no escuro (`.dark`). As áreas logadas seguem a escolha da pessoa (Minha conta, Aparência) ou o sistema; as páginas públicas ficam no escuro (`src/lib/tema.ts`). Para branco literal sobre foto ou cor sólida, use `puro`, não `white` (que acompanha o tema).
 - UI/UX Pro Max serve só para consulta de tipo de gráfico e checklist de UX. Não aplicar estilos, paletas nem fontes dela.
 - Antes de criar componente, procurar em `src/components/kit/`, no shadcn e na vitrine `/app/vitrine`. Componente novo vai para o kit e para a vitrine.
-- Toda tela começa com `PageHeader` e responde a uma pergunta escrita no subtítulo.
+- Toda tela das áreas logadas começa com o banner (01/2027), acima do título, das abas da seção e de qualquer recado. Quem desenha é o layout (`TopoDaTela`), com o texto de `src/lib/telas.ts`: tela nova precisa de uma entrada lá (banner com ação, parágrafos e esquema do "i") e `noMenu` se for aba do menu. Para trocar o banner pela situação da pessoa, use `BannerDaTela`; nunca ponha banner no meio da página. Depois do banner vêm o `Cabecalho` e a pergunta que a tela responde, no subtítulo.
+- Na Comunidade ninguém fala direto com a empresa: os botões abrem o WhatsApp do gerente de parcerias da conta e, para cliente da Wise, também o do consultor (`FalarSobreEmpresa`, migração 103).
 - Toda tela e componente de dados tem os estados: carregando, vazio, erro, parcial, sem permissão.
 - Gráficos só com shadcn chart (Recharts) e tokens `--chart-*`. Componente não agrega dados: o banco entrega séries prontas.
 - Antes de dizer que terminou uma tela: capturas em 375, 768 e 1440 px com o seed de demonstração, crítica e auditoria do Impeccable sem itens críticos ou altos, nenhum texto com travessão.

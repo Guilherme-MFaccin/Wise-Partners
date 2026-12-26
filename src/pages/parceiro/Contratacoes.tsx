@@ -7,7 +7,6 @@ import { CartaoMais, CartaoServico } from "@/components/kit/CartaoServico";
 import { Dobra, Dobras } from "@/components/kit/Dobra";
 import { EsqueletoTela } from "@/components/kit/Esqueleto";
 import { GrupoLinhas, Linha } from "@/components/kit/Lista";
-import { Banner } from "@/components/kit/Quadro";
 import { BotaoContato } from "@/components/app-parceiro/FalarComWise";
 import { andamentoDaCompra, nomeDoServico, ordenarConcorrentes } from "@/components/rfp/contratacao";
 import { useRfpPortal, type PedidoDoCliente } from "@/components/rfp/funil";
@@ -33,11 +32,6 @@ export default function Contratacoes() {
   return (
     <div>
       {cabecalho}
-      {comunidade && (
-        <Banner className="mb-8" foto="/banners/contratacoes.webp" titulo="O que mais a sua empresa precisa resolver?"
-          texto="A Comunidade tem empresas de vendas, tecnologia, marketing e gestão. A Wise ajuda você a comparar e a escolher."
-          acao={{ rotulo: "Escolher na Comunidade", to: "/parceiro/catalogo" }} />
-      )}
       {q.isLoading ? <EsqueletoTela blocos={["h-56", "h-56"]} rotulo="Carregando as contratações" />
         : q.error ? <ErroCarga erro={q.error} aoTentar={() => q.refetch()} />
         : (
@@ -46,7 +40,7 @@ export default function Contratacoes() {
               <h2 id="t-abertas" className="mb-4 text-xl font-semibold tracking-[-0.016em]">{abertos.length ? "Em andamento" : "Nenhuma contratação em andamento"}</h2>
               <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 {abertos.map((p) => <li key={p.id} className="grid"><Cartao p={p} /></li>)}
-                {comunidade && <li className="grid"><CartaoMais to="/parceiro/catalogo" titulo={abertos.length ? "Contratar outro serviço" : "Contratar um serviço"} texto="Escolha uma empresa da Comunidade e peça o contato." /></li>}
+                {comunidade && <li className="grid"><CartaoMais to="/parceiro/catalogo" titulo={abertos.length ? "Contratar outro serviço" : "Contratar um serviço"} texto="Escolha uma empresa da Comunidade e a Wise pede a proposta." /></li>}
               </ul>
               {q.data?.contato && <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-3">
                 <p className="text-[0.9375rem] text-muted-foreground">Não sabe por onde começar? Conte o problema e a Wise procura quem resolve.</p>
@@ -62,10 +56,10 @@ export default function Contratacoes() {
             )}
 
             {feitosQ.error ? <ErroCarga erro={feitosQ.error} aoTentar={() => feitosQ.refetch()} /> : feitos.length > 0 && (
-              <GrupoLinhas titulo="Contatos que você pediu na Comunidade" className="max-w-2xl">
+              <GrupoLinhas titulo="Empresas em que você se interessou" className="max-w-2xl">
                 {feitos.map((f) => (
                   <Linha key={f.id} to={`/parceiro/catalogo/${f.ofertante_id}`} frente={<AvatarEmpresa nome={f.ofertante_nome || f.ofertante?.nome_fantasia || "Empresa"} caminho={null} className="rounded-[12px] !border-border" />}
-                    titulo={f.ofertante_nome || f.ofertante?.nome_fantasia} detalhe={`${f.titulo_oferta}. Pedido em ${data(f.created_at)}`} direita={<span className="text-[0.8125rem] text-muted-foreground">{RESULTADOS[f.resultado]}</span>} />
+                    titulo={f.ofertante_nome || f.ofertante?.nome_fantasia} detalhe={`${f.titulo_oferta}. Em ${data(f.created_at)}`} direita={<span className="text-[0.8125rem] text-muted-foreground">{RESULTADOS[f.resultado]}</span>} />
                 ))}
               </GrupoLinhas>
             )}

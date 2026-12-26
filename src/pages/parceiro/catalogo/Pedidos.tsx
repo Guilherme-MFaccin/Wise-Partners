@@ -21,7 +21,7 @@ export default function Pedidos() {
       {acesso.data && !acesso.data.ofertar ? <Vazio titulo="Sem permissão">Só empresas que oferecem na Comunidade recebem pedidos.</Vazio> : (
         <section aria-label="Pedidos recebidos">
           {recebidos.isLoading ? <Carregando /> : recebidos.error ? <ErroCarga erro={recebidos.error} /> : (recebidos.data ?? []).length === 0
-            ? <Vazio titulo="Nenhum pedido recebido">Quando alguém pedir uma oferta sua, o contato aparece aqui e você recebe um aviso.</Vazio>
+            ? <Vazio titulo="Nenhum pedido recebido">Quem se interessa pela sua empresa fala primeiro com a Wise. Quando houver um pedido de proposta para você, ele aparece na aba RFP.</Vazio>
             : <ul className="space-y-3">{recebidos.data!.map((p) => <Recebido key={p.id} p={p} />)}</ul>}
         </section>
       )}

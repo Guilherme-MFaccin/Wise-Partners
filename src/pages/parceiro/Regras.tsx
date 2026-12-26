@@ -18,7 +18,7 @@ const REGRAS: { titulo: string; itens: string[] }[] = [
     itens: [
       "Mande o seu link de afiliado, liberado no nível Select, ou registre a indicação no portal, com a empresa, a pessoa e a necessidade.",
       "A Wise confere se o cliente está no perfil e faz o primeiro contato em até 2 dias úteis.",
-      "Você acompanha cada cliente em Clientes.",
+      "Você acompanha cada cliente em Clientes indicados.",
     ],
   },
   {

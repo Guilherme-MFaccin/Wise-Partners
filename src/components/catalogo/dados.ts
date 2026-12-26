@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
+import type { Contato } from "@/components/app-parceiro/dados";
 import { toastErro } from "@/lib/erros";
 import { type InfoCategoria } from "@/lib/areasCategoria";
 
@@ -150,16 +151,32 @@ export function usePedidosAbertos() {
   });
 }
 
-export function usePedirCondicao() {
+/** Quem atende a empresa na Wise: o gerente de parcerias, sempre, e o consultor, quando ela é cliente da Wise */
+export type ContatosWise = { gerente: Contato | null; consultor: Contato | null };
+export function useMeusContatosWise(ativo = true) {
+  const { perfil } = useAuth();
+  return useQuery({
+    queryKey: ["contatos-wise", perfil?.parceiro_id], enabled: ativo && !!perfil?.parceiro_id, staleTime: 5 * 60_000,
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc("meus_contatos_wise" as any);
+      if (error) throw error;
+      return data as unknown as ContatosWise;
+    },
+  });
+}
+
+// O interesse em uma empresa ou em uma oferta dela fica registrado enquanto a conversa abre no WhatsApp. Não trava a conversa: se o registro
+// falhar, a pessoa já está falando com a Wise.
+export function useRegistrarInteresse() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async ({ ofertaId, mensagem }: { ofertaId: string; mensagem: string }) => {
-      const { data, error } = await supabase.rpc("pedir_condicao" as any, { p_oferta: ofertaId, p_mensagem: mensagem || null });
+    mutationFn: async ({ parceiroId, ofertaId, com }: { parceiroId: string; ofertaId?: string; com: "gerente" | "consultor" }) => {
+      const { error } = ofertaId
+        ? await supabase.rpc("pedir_condicao" as any, { p_oferta: ofertaId, p_com: com })
+        : await supabase.rpc("pedir_contato_comunidade" as any, { p_parceiro: parceiroId, p_com: com });
       if (error) throw error;
-      return data as string;
     },
     onSuccess: () => qc.invalidateQueries({ queryKey: ["pedidos-hub"] }),
-    onError: toastErro,
   });
 }
 
@@ -276,19 +293,6 @@ export function useComunidadeParceiro(id: string | undefined) {
       if (error) throw error;
       return (data ?? null) as PerfilComunidade | null;
     },
-  });
-}
-
-export function usePedirContato() {
-  const qc = useQueryClient();
-  return useMutation({
-    mutationFn: async ({ parceiroId, mensagem }: { parceiroId: string; mensagem: string }) => {
-      const { data, error } = await supabase.rpc("pedir_contato_comunidade" as any, { p_parceiro: parceiroId, p_mensagem: mensagem || null });
-      if (error) throw error;
-      return data as string;
-    },
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["pedidos-hub"] }),
-    onError: toastErro,
   });
 }
 

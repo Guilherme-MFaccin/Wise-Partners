@@ -17,6 +17,8 @@ import { TextoNoLugar, TrocarImagem } from "@/components/kit/NoLugar";
 import { Anel } from "@/components/kit/Anel";
 import { BarraDeEtapas } from "@/components/kit/BarraDeEtapas";
 import { Banner, QuadroMenu } from "@/components/kit/Quadro";
+import { EntendaTela } from "@/components/kit/EntendaTela";
+import { telaDe } from "@/lib/telas";
 import { Partes } from "@/components/kit/Partes";
 import { Kanban, CartaoKanban } from "@/components/kit/Kanban";
 import { Aviso } from "@/components/kit/Aviso";
@@ -50,7 +52,8 @@ export default function Vitrine() {
       <Exemplo nome="BarraDeEtapas"><BarraDeEtapas rotulo="Etapas" atual="b" etapas={[{ id: "a", titulo: "Pedido feito", marco: "Pedido", frase: "" }, { id: "b", titulo: "Em separação", marco: "Separação", frase: "O pedido está sendo separado" }, { id: "c", titulo: "Entregue", marco: "Entrega", frase: "" }]} /></Exemplo>
       <Exemplo nome="Anel"><Anel pct={64} rotulo="Exemplo de percentual" /></Exemplo>
       <Exemplo nome="Partes"><ExemploPartes /></Exemplo>
-      <Exemplo nome="Banner"><Banner foto="/landing/evento.webp" titulo="Uma mensagem só, em destaque" texto="Uma frase que completa." acao={{ rotulo: "Uma ação", to: "#" }} /></Exemplo>
+      <Exemplo nome="Banner"><Banner foto="/landing/evento.webp" titulo="Uma mensagem só, em destaque" texto="Uma frase que completa. É a primeira coisa de toda tela: o texto está em src/lib/telas.ts." acao={{ rotulo: "Uma ação", to: "#tela" }} /></Exemplo>
+      <Exemplo nome="EntendaTela"><EntendaTela tela={telaDe("parceiro", "/parceiro/clientes")!} /></Exemplo>
       <Exemplo nome="SeloVenda"><div className="flex flex-wrap gap-3"><SeloVenda estado="proposta" /><SeloVenda estado="fechou" /></div></Exemplo>
       <Exemplo nome="Aviso"><Aviso titulo="O que falta" botao="Fazer agora" para="#">Por que falta e o que acontece depois.</Aviso></Exemplo>
       <Exemplo nome="BotaoI"><p className="flex items-center gap-1 font-semibold">Um título <BotaoI sobre="Um título">Uma explicação curta, só para quem quer saber.</BotaoI></p></Exemplo>

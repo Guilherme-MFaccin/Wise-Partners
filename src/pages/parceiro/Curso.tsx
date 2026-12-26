@@ -14,7 +14,7 @@ import { Aviso } from "@/components/kit/Aviso";
 import { Dobra, Dobras } from "@/components/kit/Dobra";
 import { EsqueletoTela } from "@/components/kit/Esqueleto";
 import { GrupoLinhas, Linha } from "@/components/kit/Lista";
-import { Banner } from "@/components/kit/Quadro";
+import { BannerDaTela } from "@/components/layout/TopoDaTela";
 import { BlocoDaAula } from "@/components/curso/BlocoDaAula";
 import { Equipe } from "@/components/curso/Equipe";
 import { MaterialAula } from "@/components/curso/MaterialAula";
@@ -122,7 +122,7 @@ export default function Curso() {
         <Cabecalho titulo={daWise ? "Formação" : trilha.titulo} descricao={pergunta} />
 
         {cert ? (
-          <Banner id="t-prova" foto="/landing/equipe.webp" titulo="Você passou na prova"
+          <BannerDaTela id="t-prova" foto="/landing/equipe.webp" titulo="Você passou na prova"
             texto={daWise && p?.select_desde ? "A sua página está no ar e o certificado é seu. As aulas continuam aqui embaixo para rever quando quiser." : "O certificado é seu. As aulas continuam aqui embaixo para rever quando quiser."}>
             <div className="mt-5 flex flex-wrap gap-2">
               {daWise && !!p?.select_desde && <Button asChild size="lg" className="h-12 px-6 text-base"><Link to="/parceiro/indicar">Mandar o meu link</Link></Button>}
@@ -130,7 +130,7 @@ export default function Curso() {
                 <Download className="size-4" aria-hidden /> Baixar o certificado
               </button>
             </div>
-          </Banner>
+          </BannerDaTela>
         ) : provaNoAlto && (
           !p?.data_assinatura ? (
             <Aviso id="t-prova" titulo="Falta aceitar os termos" botao="Ler e aceitar" para="/parceiro/contrato">A prova abre aqui logo depois do aceite. As aulas já estão abertas.</Aviso>
@@ -141,9 +141,11 @@ export default function Curso() {
           )
         )}
 
-        {provaNoAlto && <Banner className="mt-12" foto="/landing/aula-bant.webp" titulo="As respostas estão nas aulas" texto={`${modulos.length} aulas curtas${duracao > 0 ? `, ${minutos(duracao)} minutos no total. Em velocidade 2x, menos de ${Math.ceil(duracao / 120)}` : ""}. Veja as que quiser, na ordem que quiser.`} />}
-        <div className={cn("mb-4 flex flex-wrap items-center justify-between gap-3", cert ? "mt-10" : provaNoAlto ? "mt-6" : "")}>
-          <h2 className="text-xl font-semibold tracking-[-0.018em] sm:text-2xl">Aulas</h2>
+        <div className={cn("mb-4 flex flex-wrap items-center justify-between gap-3", provaNoAlto && "mt-12")}>
+          <div>
+            <h2 className="text-xl font-semibold tracking-[-0.018em] sm:text-2xl">{provaNoAlto ? "As respostas estão nas aulas" : "Aulas"}</h2>
+            {provaNoAlto && <p className="mt-1 max-w-[60ch] text-[0.9375rem] leading-relaxed text-muted-foreground">{`${modulos.length} aulas curtas${duracao > 0 ? `, ${minutos(duracao)} minutos no total. Em velocidade 2x, menos de ${Math.ceil(duracao / 120)}` : ""}. Veja as que quiser, na ordem que quiser.`}</p>}
+          </div>
           <Velocidade valor={velocidade} aoMudar={mudarVelocidade} />
         </div>
         <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_17.5rem] lg:gap-8">

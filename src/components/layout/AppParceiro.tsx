@@ -12,6 +12,7 @@ import { usePedidosAbertos } from "@/components/catalogo/dados";
 import { nomeDoServico } from "@/components/rfp/contratacao";
 import { useRfpPortal } from "@/components/rfp/funil";
 import { colunaFornecedor } from "@/components/rfp/trilha";
+import { TopoDaTela } from "@/components/layout/TopoDaTela";
 import { useAuth } from "@/hooks/useAuth";
 import { useRolou } from "@/hooks/useRolou";
 import { SECOES_PARCEIRO, localizar, type SecaoApp } from "@/lib/navegacao";
@@ -73,7 +74,7 @@ export function AppParceiro() {
     <div className={cn("com-barra min-h-dvh lg:grid print:block", colunas)}>
       <PularParaConteudo anuncio={anuncio} />
 
-      <MenuLateral secoes={secoes} conta="/parceiro/conta" nome={perfil?.nome} foto={perfil?.foto_caminho} aoSair={sairDaConta} recolhido={recolhido} alternar={alternar}
+      <MenuLateral publico="parceiro" secoes={secoes} conta="/parceiro/conta" nome={perfil?.nome} foto={perfil?.foto_caminho} aoSair={sairDaConta} recolhido={recolhido} alternar={alternar}
         topo={<Link to="/parceiro" aria-label="Wise Partners, primeira tela" className="block w-fit rounded-[8px] px-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"><Logo /></Link>} />
 
       <div className="min-w-0">
@@ -90,13 +91,14 @@ export function AppParceiro() {
         <AvisoSenhaProvisoria />
         <main id="conteudo" ref={conteudo} tabIndex={-1} className={cn("lados-seguros mx-auto w-full pb-[calc(var(--barra-app)+2rem)] pt-3 outline-none lg:pb-12 print:pb-0", largura)}>
           {/* Aulas e Ferramentas são duas visões do mesmo lugar: as únicas abas que ficaram */}
-          <div className="print:hidden"><BarraAbas secoes={FORMACAO} /></div>
-          {pathname === momento.inicio && !search && !momento.carregando && <Pendencias momento={momento} />}
-          <Outlet />
+          <TopoDaTela publico="parceiro" abas={<>
+            <div className="print:hidden"><BarraAbas secoes={FORMACAO} /></div>
+            {pathname === momento.inicio && !search && !momento.carregando && <Pendencias momento={momento} />}
+          </>}><Outlet /></TopoDaTela>
         </main>
       </div>
 
-      {secoes.length > 0 && <MenuCelular secoes={secoes} conta="/parceiro/conta" aoSair={sairDaConta} />}
+      {secoes.length > 0 && <MenuCelular publico="parceiro" secoes={secoes} conta="/parceiro/conta" aoSair={sairDaConta} />}
     </div>
   );
 }

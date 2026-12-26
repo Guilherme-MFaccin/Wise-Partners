@@ -3,6 +3,7 @@ import { Link, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { Plus, UserPlus, type LucideIcon } from "lucide-react";
 import { CadastrarEmpresa } from "@/components/comum/CadastrarEmpresa";
 import { PainelAvisos } from "@/components/comum/PainelAvisos";
+import { TopoDaTela } from "@/components/layout/TopoDaTela";
 import { useAuth } from "@/hooks/useAuth";
 import { AvisoSenhaProvisoria } from "@/components/conta/AvisoSenhaProvisoria";
 import { RegistroRapidoProvider, useRegistroRapido } from "@/hooks/useRegistroRapido";
@@ -72,7 +73,7 @@ function Estrutura() {
   return (
     <div className={cn("com-barra min-h-dvh lg:grid", colunas)}>
       <PularParaConteudo anuncio={anuncio} />
-      <MenuLateral secoes={secoes} conta="/app/conta" nome={perfil?.nome} foto={perfil?.foto_caminho} aoSair={sairDaConta} recolhido={recolhido} alternar={alternar}
+      <MenuLateral publico="wise" secoes={secoes} conta="/app/conta" nome={perfil?.nome} foto={perfil?.foto_caminho} aoSair={sairDaConta} recolhido={recolhido} alternar={alternar}
         detalhe={perfil ? `${PAPEIS[perfil.papel]}${perfil.is_diretor ? ", Diretor" : ""}` : undefined}
         acao={<BotaoRegistro compacto={recolhido} />}
         topo={(
@@ -89,12 +90,11 @@ function Estrutura() {
         </header>
         <AvisoSenhaProvisoria />
         <main id="conteudo" ref={conteudo} tabIndex={-1} className="outline-none mx-auto w-full max-w-7xl px-4 pb-[calc(var(--barra-app)+6rem)] pt-4 sm:px-6">
-          <AbasDaSecao />
-          <Outlet />
+          <TopoDaTela publico="wise" abas={<AbasDaSecao />}><Outlet /></TopoDaTela>
         </main>
       </div>
 
-      {secoes.length > 0 && <MenuCelular secoes={secoes} conta="/app/conta" aoSair={sairDaConta} />}
+      {secoes.length > 0 && <MenuCelular publico="wise" secoes={secoes} conta="/app/conta" aoSair={sairDaConta} />}
       {podeRegistrar && !emMensagens && (
         <Button
           onClick={() => abrir()}

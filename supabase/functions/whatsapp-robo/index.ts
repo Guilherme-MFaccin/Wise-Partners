@@ -8,6 +8,7 @@
 //              buscar convite, trocar foto. Também diz de quanto em quanto tempo voltar (3 s com Mensagens aberta, 30 s fora)
 //              (04/12/2026, robô 1.3) também buscar mensagens anteriores de um grupo e reconectar para trazer o histórico
 //   resultado: conta como foi cada pedido da fila
+//   foto_conta: (1.6) foto do perfil do WhatsApp de quem tem conta no portal e não escolheu outra foto
 //   foto:      foto atual de um grupo ligado, para a Gestão ver no portal
 //   (05/12/2026, robô 1.4) conversas particulares, mídia e participantes:
 //   - mensagens de conversa particular registram a conversa (ligada ao contato da empresa, ou em triagem) antes de gravar
@@ -58,6 +59,8 @@ Deno.serve(async (req) => {
       const { data } = await sb.from("whatsapp_grupos").select("jid, tipo, ativado_em, foto_ref").eq("ativo", true);
       return new Map((data ?? []).map((g) => [g.jid as string, g as { jid: string; tipo: string; ativado_em: string | null; foto_ref: string | null }]));
     };
+    // Contas de parceiros sem foto escolhida pela pessoa, com o número dela (1.6)
+    const contasParaFoto = async () => ((await sb.rpc("contas_para_foto")).data ?? []) as { perfil_id: string; numero: string; ref: string | null; foto_caminho: string | null }[];
     const filtroPessoas = async () => (await sb.rpc("whatsapp_filtro_pessoas")).data ?? null;
 
     // Conversas particulares que aparecem nas mensagens: registra (ligada ao contato da empresa, ou em triagem) antes de gravar
@@ -140,7 +143,7 @@ Deno.serve(async (req) => {
       }
       await limparMidias().catch(() => undefined);
       return json({ ok: true, ativos: [...ligados.keys()], fotos: Object.fromEntries([...ligados.values()].filter((g) => g.tipo === "grupo").map((g) => [g.jid, g.foto_ref])),
-        pessoas: await filtroPessoas() });
+        pessoas: await filtroPessoas(), contas: (await contasParaFoto()).map((c) => ({ numero: c.numero, ref: c.ref })) });
     }
 
     if (corpo.acao === "mensagens") {
@@ -225,6 +228,26 @@ Deno.serve(async (req) => {
       const { error } = await sb.storage.from("whatsapp").upload(caminho, bytes, { contentType: "image/jpeg", upsert: true });
       if (error) throw error;
       await sb.from("whatsapp_grupos").update({ foto_ref: ref, foto_caminho: caminho, foto_em: agora() }).eq("jid", jid);
+      return json({ ok: true });
+    }
+
+    if (corpo.acao === "foto_conta") {
+      const numero = String(corpo.numero ?? "").replace(/\D/g, "");
+      const ref = corpo.ref ? String(corpo.ref).slice(0, 300) : null;
+      // Só entra foto de quem o portal pediu: o número precisa ser de uma conta ainda sem foto própria
+      const contas = (await contasParaFoto()).filter((c) => c.numero === numero);
+      if (!contas.length || !ref || !corpo.imagem) return erro("Esta conta não precisa de foto.");
+      if (corpo.imagem.length > 2_000_000) return erro("Foto grande demais.");
+      const bytes = Uint8Array.from(atob(corpo.imagem), (c) => c.charCodeAt(0));
+      if (bytes[0] !== 0xff || bytes[1] !== 0xd8) return erro("A foto precisa ser JPEG.");
+      for (const c of contas) {
+        const caminho = `perfis/${c.perfil_id}/whatsapp-${Date.now()}.jpg`;
+        const { error } = await sb.storage.from("logos").upload(caminho, bytes, { contentType: "image/jpeg" });
+        if (error) throw error;
+        const { error: e2 } = await sb.from("perfis").update({ foto_caminho: caminho, foto_whatsapp_ref: ref }).eq("id", c.perfil_id);
+        if (e2) throw e2;
+        if (c.foto_caminho?.startsWith(`perfis/${c.perfil_id}/whatsapp-`)) await sb.storage.from("logos").remove([c.foto_caminho]);
+      }
       return json({ ok: true });
     }
 

@@ -1,5 +1,5 @@
 import { ArrowDown } from "lucide-react";
-import { Banner } from "@/components/kit/Quadro";
+import { BannerDaTela } from "@/components/layout/TopoDaTela";
 import { Cabecalho } from "@/components/comum/Cabecalho";
 import { ErroCarga } from "@/components/comum/Estados";
 import { useAuth } from "@/hooks/useAuth";
@@ -49,7 +49,7 @@ export default function Diagnostico() {
       <div>
         {cabecalho}
         {total > 0 && (
-          <Banner foto="/banners/levantamento.webp" id="levantamento-banner"
+          <BannerDaTela foto="/banners/levantamento.webp" id="levantamento-banner"
             titulo={faltam === 0 ? "Tudo o que a Wise pediu chegou" : faltam === 1 ? "Falta só 1 informação" : `Faltam ${faltam} informações para fechar o seu diagnóstico`}
             texto={faltam === 0 ? "Com tudo em mãos, o diagnóstico e o plano ficam fechados com números reais."
               : j.plano_publicado ? "Hoje o plano parte do que foi contado na conversa. Com estes dados, as metas passam a usar os números reais da empresa."
@@ -65,7 +65,7 @@ export default function Diagnostico() {
                 Mandar agora<ArrowDown className="size-4" aria-hidden />
               </button>
             )}
-          </Banner>
+          </BannerDaTela>
         )}
       </div>
 

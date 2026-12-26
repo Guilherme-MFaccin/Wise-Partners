@@ -5,6 +5,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { useAuth } from "@/hooks/useAuth";
+import { useSemBannerNoCelular } from "@/components/layout/TopoDaTela";
 import { Cabecalho } from "@/components/comum/Cabecalho";
 import { Carregando, ErroCarga, Vazio } from "@/components/comum/Estados";
 import { Button } from "@/components/ui/button";
@@ -498,6 +499,7 @@ export default function Mensagens({ clientes = false }: { clientes?: boolean }) 
     if (!v && params.get("conexao")) { const p = new URLSearchParams(params); p.delete("conexao"); setParams(p, { replace: true }); }
   };
 
+  useSemBannerNoCelular(!!conversa);
   const tituloPagina = clientes ? "Possíveis clientes" : "Mensagens";
   if (!isParcerias) return <div><Cabecalho titulo={tituloPagina} /><Vazio titulo="Sem permissão">Só a Gestão vê e responde as mensagens.</Vazio></div>;
   return (

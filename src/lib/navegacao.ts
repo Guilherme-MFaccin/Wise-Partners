@@ -173,7 +173,7 @@ export const SECOES_PARCEIRO: SecaoParceiro[] = [
     id: "oportunidades", rotulo: "Indicar", icone: Send, descricao: "Indicar a Wise Makers e acompanhar quem você indicou",
     abas: [
       { to: "/parceiro/indicar", rotulo: "Indicar", membro: true, indicar: true },
-      { to: "/parceiro/clientes", rotulo: "Meus clientes", membro: true, indicar: true },
+      { to: "/parceiro/clientes", rotulo: "Clientes indicados", membro: true, indicar: true },
       { to: "/parceiro/wise-makers", rotulo: "O que a Wise faz", membro: true },
     ],
   },
@@ -237,7 +237,7 @@ const APP: Record<ChaveApp, SecaoApp> = {
     id: "curso", rotulo: "Formação", icone: GraduationCap, descricao: "A prova, as aulas em vídeo e o certificado", abas: AULAS,
   },
   indicar: { id: "indicar", rotulo: "Indicar", icone: Send, descricao: "O link, a página da empresa e o formulário", abas: [{ to: "/parceiro/indicar", rotulo: "Indicar" }] },
-  clientes: { id: "clientes", rotulo: "Clientes", icone: Users, descricao: "Em que pé está cada cliente e a comissão", abas: [{ to: "/parceiro/clientes", rotulo: "Clientes" }] },
+  clientes: { id: "clientes", rotulo: "Clientes indicados", curto: "Indicados", icone: Users, descricao: "As empresas que você apresentou à Wise Makers e em que pé está cada uma", abas: [{ to: "/parceiro/clientes", rotulo: "Clientes indicados" }] },
   comunidade: {
     id: "comunidade", rotulo: "Comunidade", icone: Store, descricao: "As empresas parceiras e as ofertas delas",
     abas: [{ to: "/parceiro/catalogo", rotulo: "Comunidade" }],

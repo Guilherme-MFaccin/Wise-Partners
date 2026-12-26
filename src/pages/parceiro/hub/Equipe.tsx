@@ -4,7 +4,7 @@ import { ChevronDown, Loader2, Lock, MessageCircle, UserRound } from "lucide-rea
 import { toast } from "sonner";
 import { Cabecalho } from "@/components/comum/Cabecalho";
 import { ErroCarga } from "@/components/comum/Estados";
-import { Banner } from "@/components/kit/Quadro";
+import { BannerDaTela } from "@/components/layout/TopoDaTela";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -62,7 +62,7 @@ function EquipeDaEmpresa() {
     <div className="space-y-8">
       <div>
         {cabecalho}
-        <Banner foto="/banners/equipe.webp" id="equipe-banner" titulo="Uma conta para cada pessoa"
+        <BannerDaTela foto="/banners/equipe.webp" id="equipe-banner" titulo="Uma conta para cada pessoa" acao={whats ? undefined : { rotulo: "Ver a equipe", to: "#tela" }}
           texto="Se mais gente da empresa vai cuidar das tarefas durante a consultoria, cada pessoa entra com a própria conta. Aqui você acompanha todas.">
           {whats && (
             <a href={`https://wa.me/${whats}?text=${encodeURIComponent(pedido)}`} target="_blank" rel="noopener noreferrer"
@@ -70,7 +70,7 @@ function EquipeDaEmpresa() {
               <MessageCircle className="size-4" aria-hidden />Pedir mais uma conta<span className="sr-only"> (abre o WhatsApp em outra aba)</span>
             </a>
           )}
-        </Banner>
+        </BannerDaTela>
       </div>
       <Contas e={e} aberta={aberta} tarefa={params.get("tarefa")}
         alternar={(id) => definir({ conta: aberta === id ? null : id, tarefa: null })} abrirTarefa={(id) => definir({ tarefa: id })} />

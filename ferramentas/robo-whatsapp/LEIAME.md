@@ -78,6 +78,9 @@ as conversas que não estão no portal ficam guardadas neste computador (arquivo
 descartadas. Quando a Gestão liga uma delas a uma empresa (na ficha da empresa ou em Mensagens, inclusive pelo botão
 **Procurar no celular**), o robô manda as mensagens guardadas e a conversa vira contexto da empresa.
 
+**Da 1.5 para a 1.6:** nada a fazer depois de atualizar. O robô passa a buscar a foto do perfil do WhatsApp de quem tem conta
+no portal e ainda não escolheu uma foto. Quem escondeu a foto no WhatsApp continua com as iniciais.
+
 ## Desligar ou trocar de número
 
 * Para parar e tirar do início do computador: dois cliques em `remover-mac.command` ou `remover-windows.bat`, na pasta

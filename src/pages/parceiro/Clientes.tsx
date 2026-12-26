@@ -17,6 +17,7 @@ import { useClientes, useGanhos, type ItemGanho } from "@/components/app-parceir
 import { COMISSAO, PASSOS_CLIENTE, fraseDoCliente, lugarDoCliente, passoDoCliente, vendaDoCliente } from "@/components/app-parceiro/jornada";
 import { diaCurto } from "@/lib/formato";
 
+// Clientes indicados (nome desde 01/2027: "Clientes" parecia ser a lista de clientes da própria empresa)
 // Clientes (27/12/2026): um quadro simples, com o logo de cada cliente na coluna em que ele está. Quem indicou, quem a Wise apresentou e
 // quem chegou pelo link ficam juntos; a origem aparece no detalhe. Quem espera uma resposta fica no topo da coluna, com o aviso.
 // As nove colunas são as etapas do programa da Wise (28/12/2026); a venda que não segue o programa fica na lista de baixo.
@@ -38,7 +39,7 @@ export default function Clientes() {
 
   return (
     <div>
-      <Cabecalho titulo="Clientes" descricao="Em que pé está cada cliente?" acoes={todos.length > 8 && (
+      <Cabecalho titulo="Clientes que você indicou" descricao="Em que pé está cada empresa que você apresentou à Wise Makers?" acoes={todos.length > 8 && (
         <div className="relative w-full sm:w-64">
           <Search className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
           <Input type="search" enterKeyHint="search" aria-label="Buscar cliente" placeholder="Buscar cliente" value={busca} onChange={(e) => setBusca(e.target.value)} className="h-11 rounded-full bg-card pl-10" />
@@ -48,7 +49,7 @@ export default function Clientes() {
         : q.error ? <ErroCarga erro={q.error} aoTentar={() => q.refetch()} />
         : todos.length === 0 ? (
           <div className="space-y-6">
-            <Aviso titulo="O seu primeiro cliente aparece aqui" botao="Indicar um cliente" para="/parceiro/indicar">Ele entra na primeira coluna do quadro e anda conforme a Wise avança com ele. Você vê a conversa, a reunião, a proposta e a sua comissão.</Aviso>
+            <Aviso titulo="A primeira empresa que você indicar aparece aqui" botao="Indicar um cliente" para="/parceiro/indicar">Ela entra na primeira coluna do quadro e anda conforme a Wise avança. Você vê a conversa, a reunião, a proposta e a sua comissão.</Aviso>
             <Kanban rotulo="Etapas de um cliente" chave={() => ""} cartao={() => null} vazio="Ninguém aqui" colunas={PASSOS_CLIENTE.map((col) => ({ ...col, itens: [] }))} />
           </div>
         ) : (

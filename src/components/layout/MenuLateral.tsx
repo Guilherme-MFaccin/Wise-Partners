@@ -4,6 +4,7 @@ import { LogOut, PanelLeftClose, PanelLeftOpen, UserCircle } from "lucide-react"
 import { AvatarEmpresa } from "@/components/catalogo/Componentes";
 import { QuadroMenu } from "@/components/kit/Quadro";
 import { localizar, type SecaoNav } from "@/lib/navegacao";
+import { noMenu, type Publico } from "@/lib/telas";
 import { cn } from "@/lib/utils";
 
 // O menu do computador, igual em todas as áreas logadas (26/12/2026: parceiro, empresa cliente e time da Wise). Quadros com foto,
@@ -21,8 +22,8 @@ export function useMenuRecolhido() {
 
 type Secao = SecaoNav & { passageira?: boolean };
 
-export function MenuLateral<S extends Secao>({ secoes, topo, acao, extra, conta, nome, detalhe = "Minha conta", foto, aoSair, recolhido, alternar }: {
-  secoes: S[]; topo: ReactNode; acao?: ReactNode; extra?: (s: S) => ReactNode; conta: string; nome?: string | null; detalhe?: string; foto?: string | null;
+export function MenuLateral<S extends Secao>({ publico, secoes, topo, acao, extra, conta, nome, detalhe = "Minha conta", foto, aoSair, recolhido, alternar }: {
+  publico: Publico; secoes: S[]; topo: ReactNode; acao?: ReactNode; extra?: (s: S) => ReactNode; conta: string; nome?: string | null; detalhe?: string; foto?: string | null;
   aoSair: () => void; recolhido: boolean; alternar: () => void;
 }) {
   const { pathname } = useLocation();
@@ -43,7 +44,7 @@ export function MenuLateral<S extends Secao>({ secoes, topo, acao, extra, conta,
         <ul className="space-y-2">
           {secoes.map((s, i) => (
             <li key={s.id}>
-              <QuadroMenu to={s.abas[0].to} rotulo={s.rotulo} icone={s.icone} imagem={s.id} ativo={atual?.secao === i} compacto={recolhido} passageira={s.passageira} extra={extra?.(s)} />
+              <QuadroMenu to={s.abas[0].to} rotulo={s.rotulo} icone={s.icone} imagem={s.id} ativo={atual?.secao === i} compacto={recolhido} passageira={s.passageira} extra={extra?.(s)} sobre={noMenu(publico, s.id, s.abas)} />
             </li>
           ))}
         </ul>
