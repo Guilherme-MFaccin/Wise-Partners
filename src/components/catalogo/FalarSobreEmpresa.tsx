@@ -10,13 +10,13 @@ import { linkDoContato } from "@/lib/whatsapp";
 // parcerias que atende a conta; o cliente da Wise fala também com o consultor dele. O interesse fica registrado enquanto a conversa abre.
 // previa: a própria empresa e o time da Wise veem os botões como quem visita, sem abrir conversa.
 type Quem = "consultor" | "gerente";
-const ROTULO: Record<Quem, string> = { consultor: "Falar com o meu consultor da Wise", gerente: "Falar com o gerente de parcerias" };
+const ROTULO: Record<Quem, string> = { consultor: "Falar com meu consultor da Wise", gerente: "Falar com o gerente de parcerias" };
 
 export function FalarSobreEmpresa({ p, oferta, previa }: { p: { parceiro_id: string; nome: string }; oferta?: { oferta_id: string; titulo: string }; previa?: boolean }) {
   const { perfil } = useAuth();
   const q = useMeusContatosWise(!previa);
   const registrar = useRegistrarInteresse();
-  const classe = "h-auto min-h-12 w-full whitespace-normal text-balance px-5 py-2.5 text-center text-base leading-tight sm:w-auto lg:w-full";
+  const classe = "h-auto min-h-12 w-full whitespace-normal text-balance px-4 py-2.5 text-center text-[0.9375rem] tracking-tight leading-tight sm:w-auto lg:w-full";
   if (previa) return <Button size="lg" className={classe} onClick={() => toast.info("Quem se interessar fala com o gerente de parcerias da Wise por este botão.")}><MessageCircle aria-hidden />{ROTULO.gerente}</Button>;
   if (q.isLoading) return <Button size="lg" className={classe} disabled><MessageCircle aria-hidden />{ROTULO.gerente}</Button>;
   if (q.error) return <Button size="lg" variant="outline" className={classe} onClick={() => q.refetch()}>Não carregou. Tentar de novo</Button>;
