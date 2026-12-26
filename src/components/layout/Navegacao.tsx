@@ -12,32 +12,6 @@ export function filtrarSecoes<A extends Aba, S extends Secao<A>>(secoes: S[], vi
   return secoes.map((s) => ({ ...s, abas: s.abas.filter(visivel) })).filter((s) => s.abas.length > 0);
 }
 
-// Menu lateral: uma linha por seção. A seção ativa é a que contém a página atual.
-export function MenuSecoes<A extends Aba>({ secoes, onNavegar, extra }: {
-  secoes: Secao<A>[]; onNavegar?: () => void; extra?: (s: Secao<A>) => ReactNode;
-}) {
-  const { pathname } = useLocation();
-  const atual = localizar(secoes, pathname);
-  return (
-    <nav aria-label="Seções" className="flex flex-col gap-0.5">
-      {secoes.map((s, i) => {
-        const ativa = atual?.secao === i;
-        return (
-          <Link key={s.id} to={s.abas[0].to} onClick={onNavegar} aria-current={ativa ? "page" : undefined}
-            className={cn(
-              "pressionavel flex min-h-10 items-center gap-3 rounded-[10px] px-3 py-2 text-sm font-medium text-neutro-300 transition-colors hover:bg-white/[0.06] hover:text-white",
-              ativa && "bg-menta-500/[0.14] font-semibold text-menta-400 hover:bg-menta-500/[0.14] hover:text-menta-400",
-            )}>
-            <s.icone className="h-4 w-4 shrink-0" aria-hidden />
-            <span className="min-w-0 flex-1 truncate">{s.rotulo}</span>
-            {extra?.(s)}
-          </Link>
-        );
-      })}
-    </nav>
-  );
-}
-
 // Abas da seção atual, no topo do conteúdo. Some quando a seção tem uma aba só.
 export function BarraAbas<A extends Aba>({ secoes, rotuloExtra }: { secoes: Secao<A>[]; rotuloExtra?: (a: A) => ReactNode }) {
   const { pathname } = useLocation();

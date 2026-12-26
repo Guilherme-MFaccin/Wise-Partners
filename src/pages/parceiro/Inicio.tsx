@@ -4,7 +4,7 @@ import { useAcessoHub } from "@/components/catalogo/dados";
 import { Carregando, ErroCarga } from "@/components/comum/Estados";
 import { EsqueletoTela } from "@/components/kit/Esqueleto";
 import { useMomento } from "@/components/app-parceiro/momento";
-import { useTemRfp } from "@/components/rfp/funil";
+import { useRfpPortal } from "@/components/rfp/funil";
 
 const InicioEmpresa = lazy(() => import("@/pages/parceiro/hub/Inicio"));
 
@@ -19,11 +19,11 @@ export default function Inicio() {
 // 26/12/2026: o parceiro não tem mais uma tela de Início. Ele entra direto no que serve agora: os termos, o curso ou o link.
 function EntradaParceiro() {
   const m = useMomento();
-  const rfpQ = useTemRfp();
+  const rfpQ = useRfpPortal();
   const p = m.parceiroQ.data;
   if (m.carregando || rfpQ.isLoading) return <EsqueletoTela blocos={["h-16", "h-96"]} rotulo="Carregando" />;
   if (m.parceiroQ.error || !p) return <ErroCarga erro={m.parceiroQ.error ?? "Parceria não encontrada."} aoTentar={() => m.parceiroQ.refetch()} />;
-  // Empresa só cliente: a área dela é a Comunidade (FO-19); com um RFP aberto, o RFP vem primeiro (09/12/2026)
-  if (p.tipo_parceria === "cliente") return <Navigate to={rfpQ.data ? "/parceiro/rfp" : "/parceiro/catalogo"} replace />;
+  // Empresa só da Comunidade: com uma contratação aberta, ela vem primeiro; senão, a Comunidade
+  if (p.tipo_parceria === "cliente") return <Navigate to={rfpQ.data?.como_cliente.length ? "/parceiro/contratacoes" : "/parceiro/catalogo"} replace />;
   return <Navigate to={m.inicio} replace />;
 }

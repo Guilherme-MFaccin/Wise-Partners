@@ -107,12 +107,12 @@ export function inicioInterno(papeis: string[]) {
 
 // Área logada das empresas (Comunidade Wise Partners). Filtros: `responsavel` (só o responsável nomeado), `onboarding` (só com plano),
 // `comercial` (só parceria comercial), `hub` (abas do Catálogo, pelo acesso do banco), `membro` (aba que a empresa sem parceria
-// também vê: cliente do grupo ou empresa cadastrada na comunidade), `indicar` (só com o link liberado: parceiro ou cliente confirmado), `rfp` (só quando a empresa tem um RFP, como cliente ou fornecedora).
+// também vê: cliente do grupo ou empresa cadastrada na comunidade), `indicar` (só com o link liberado: parceiro ou cliente confirmado), `rfp` (só quando a empresa concorre num RFP como fornecedora), `compra` (Contratações; na empresa do link, só com uma em aberto).
 // Para quem não é parceiro, o Catálogo vem primeiro e as seções usam `rotuloMembro`.
 // `plano`: só para empresa com plano de ação (cliente_hub ou plano publicado); `empresaHub`: só para a empresa que veio pelo link de um
 // parceiro (cliente_hub); `livre`: todo mundo da área logada vê (Formação e Ferramentas, sem custo para ninguém).
 export type AbaParceiro = Aba & {
-  responsavel?: boolean; onboarding?: boolean; comercial?: boolean; contador?: "comunicados" | "notificacoes" | "pedidos"; hub?: "ver" | "ofertar" | "pedidos"; membro?: boolean; indicar?: boolean; rfp?: boolean;
+  responsavel?: boolean; onboarding?: boolean; comercial?: boolean; contador?: "comunicados" | "notificacoes"; hub?: "ver" | "ofertar"; membro?: boolean; indicar?: boolean; rfp?: boolean; compra?: boolean;
   plano?: boolean; empresaHub?: boolean; livre?: boolean;
   // 13/12/2026: cliente do parceiro com diagnóstico (lead da Wise ligado à empresa)
   jornada?: boolean;
@@ -143,11 +143,10 @@ export const SECOES_PARCEIRO: SecaoParceiro[] = [
     abas: [{ to: "/parceiro/diagnostico", rotulo: "Levantamento", jornada: true }],
   },
   {
-    // 11/12/2026: aulas, Método Wise e ferramentas do antigo Wise Hub, livres para todas as empresas da área logada
-    id: "formacao", rotulo: "Formação", icone: GraduationCap, descricao: "Aulas, o Método Wise e as ferramentas de cálculo",
+    // 11/12/2026: aulas e ferramentas do antigo Wise Hub, livres para todas as empresas da área logada. O Método Wise saiu em 26/12/2026
+    id: "formacao", rotulo: "Formação", icone: GraduationCap, descricao: "As aulas e as ferramentas de cálculo",
     abas: [
       { to: "/parceiro/formacao", rotulo: "Aulas", livre: true, prefixos: ["/parceiro/formacao/"] },
-      { to: "/parceiro/formacao/metodo", rotulo: "Método Wise", livre: true },
       { to: "/parceiro/ferramentas", rotulo: "Ferramentas", livre: true, prefixos: ["/parceiro/ferramentas/"] },
     ],
   },
@@ -161,8 +160,13 @@ export const SECOES_PARCEIRO: SecaoParceiro[] = [
     abas: [{ to: "/parceiro/empresa", rotulo: "Minha empresa", membro: true, empresaHub: true }],
   },
   {
-    // 09/12/2026: o pedido de RFP do cliente e a participação do fornecedor (só aparece para quem tem um)
-    id: "rfp", rotulo: "RFP", icone: ClipboardList, descricao: "O seu pedido de RFP ou a sua participação como fornecedora",
+    // 26/12/2026: quem compra. Os serviços que a empresa está escolhendo e quem concorre em cada um
+    id: "contratacoes", rotulo: "Contratações", icone: Handshake, descricao: "Os serviços que a sua empresa está contratando e quem concorre em cada um",
+    abas: [{ to: "/parceiro/contratacoes", rotulo: "Contratações", membro: true, compra: true }],
+  },
+  {
+    // 09/12/2026: quem vende. A participação da empresa como fornecedora (só aparece para quem tem uma)
+    id: "rfp", rotulo: "RFP", icone: ClipboardList, descricao: "Os clientes que pediram proposta para a sua empresa",
     abas: [{ to: "/parceiro/rfp", rotulo: "RFP", membro: true, rfp: true }],
   },
   {
@@ -175,11 +179,10 @@ export const SECOES_PARCEIRO: SecaoParceiro[] = [
   },
   {
     // Toda empresa tem a sua página na Comunidade (28/11/2026); Minhas ofertas virou parte dela
-    id: "catalogo", rotulo: "Comunidade", icone: Store, descricao: "Comunidade Wise Partners: empresas, a sua página e os pedidos",
+    id: "catalogo", rotulo: "Comunidade", icone: Store, descricao: "Comunidade Wise Partners: as empresas e a sua página",
     abas: [
       { to: "/parceiro/catalogo", rotulo: "Comunidade", hub: "ver", membro: true },
       { to: "/parceiro/ficha", rotulo: "Minha página", membro: true },
-      { to: "/parceiro/pedidos", rotulo: "Pedidos", hub: "pedidos", membro: true, contador: "pedidos" },
     ],
   },
   {
@@ -193,10 +196,10 @@ export const SECOES_PARCEIRO: SecaoParceiro[] = [
 
 // Ordem para a empresa da comunidade (com ou sem o selo de cliente do grupo): o RFP (quando tem), a Comunidade, depois Indicar.
 // Notificações e comunicados ficam no sino do topo.
-export const ORDEM_MEMBRO = ["tarefas", "plano", "rfp", "catalogo", "oportunidades", "formacao", "empresa"];
-// Empresa que veio pelo link de um parceiro (antigo Wise Hub), na ordem pedida em 16/12/2026: Início, Tarefas, Formação, Meu plano,
-// Levantamento e Minha empresa; sem Comunidade nem Indicar. Equipe (21/12/2026) só para a liderança
-export const SECOES_EMPRESA_HUB = ["inicio", "tarefas", "formacao", "plano", "diagnostico", "equipe", "empresa", "rfp"];
+export const ORDEM_MEMBRO = ["tarefas", "plano", "contratacoes", "rfp", "catalogo", "oportunidades", "formacao", "empresa"];
+// Empresa que veio pelo link de um parceiro (antigo Wise Hub). 26/12/2026: Formação foi para o fim, porque a empresa segue as tarefas e as
+// aulas já estão dentro delas; sem Comunidade nem Indicar. Equipe (21/12/2026) só para a liderança
+export const SECOES_EMPRESA_HUB = ["inicio", "tarefas", "plano", "diagnostico", "equipe", "empresa", "contratacoes", "rfp", "formacao"];
 
 // A aba ativa é a de caminho mais específico que casa com a URL
 export function casaAba(aba: Aba, caminho: string) {
@@ -222,7 +225,7 @@ export function localizar<T extends Aba>(secoes: { abas: T[] }[], caminho: strin
 // Aba sem nada ainda explica o que vai aparecer nela. A empresa cliente e a empresa do link seguem com SECOES_PARCEIRO.
 // A primeira aba de cada seção é a tela do menu; as outras são telas de dentro, com o botão Voltar.
 export type SecaoApp = SecaoNav & { passageira?: boolean };
-type ChaveApp = "termos" | "curso" | "indicar" | "clientes" | "comunidade" | "rfp" | "empresa";
+type ChaveApp = "termos" | "curso" | "indicar" | "clientes" | "tarefas" | "plano" | "comunidade" | "contratacoes" | "rfp" | "empresa";
 const AULAS: Aba[] = [
   { to: "/parceiro/curso", rotulo: "Formação", prefixos: ["/parceiro/curso/"] },
   { to: "/parceiro/formacao", rotulo: "Aulas e ferramentas" },
@@ -237,8 +240,13 @@ const APP: Record<ChaveApp, SecaoApp> = {
   clientes: { id: "clientes", rotulo: "Clientes", icone: Users, descricao: "Em que pé está cada cliente e a comissão", abas: [{ to: "/parceiro/clientes", rotulo: "Clientes" }] },
   comunidade: {
     id: "comunidade", rotulo: "Comunidade", icone: Store, descricao: "As empresas parceiras e as ofertas delas",
-    abas: [{ to: "/parceiro/catalogo", rotulo: "Comunidade" }, { to: "/parceiro/pedidos", rotulo: "Pedidos" }],
+    abas: [{ to: "/parceiro/catalogo", rotulo: "Comunidade" }],
   },
+  // Quem já é cliente da Wise e tem um plano publicado acompanha o plano aqui
+  tarefas: { id: "tarefas", rotulo: "Tarefas", icone: ListChecks, descricao: "O que fazer em cada semana do plano", abas: [{ to: "/parceiro/tarefas", rotulo: "Tarefas" }] },
+  plano: { id: "plano", rotulo: "Meu plano", icone: Target, descricao: "O plano de ação da sua empresa", abas: [{ to: "/parceiro/plano", rotulo: "Meu plano" }] },
+  // Quem compra (Contratações) e quem vende (RFP) são telas separadas (26/12/2026)
+  contratacoes: { id: "contratacoes", rotulo: "Contratações", icone: Handshake, descricao: "Os serviços que a sua empresa está contratando", abas: [{ to: "/parceiro/contratacoes", rotulo: "Contratações" }] },
   rfp: { id: "rfp", rotulo: "RFP", icone: ClipboardList, descricao: "Pedidos de proposta de clientes da Wise", abas: [{ to: "/parceiro/rfp", rotulo: "RFP" }] },
   empresa: {
     id: "empresa", rotulo: "Empresa", icone: Building2, descricao: "Nível, identidade, página e contas",
@@ -247,6 +255,7 @@ const APP: Record<ChaveApp, SecaoApp> = {
       { to: "/parceiro/ficha", rotulo: "Página na Comunidade" },
       { to: "/parceiro/marca", rotulo: "Identidade visual" },
       { to: "/parceiro/contas", rotulo: "Contas da empresa" },
+      { to: "/parceiro/pedidos", rotulo: "Pedidos recebidos" },
       { to: "/parceiro/regras", rotulo: "Nível e regras" },
       { to: "/parceiro/conta", rotulo: "Minha conta" },
     ],
@@ -255,12 +264,12 @@ const APP: Record<ChaveApp, SecaoApp> = {
 // Abertas pelo sino, de qualquer lugar: voltam para a tela em que o parceiro entra
 const DO_SINO: Aba[] = [{ to: "/parceiro/notificacoes", rotulo: "Avisos" }, { to: "/parceiro/comunicados", rotulo: "Comunicados" }];
 
-export type MomentoParceiro = { faltaAceite: boolean; formado: boolean };
-export function secoesDoApp({ faltaAceite, formado }: MomentoParceiro): SecaoApp[] {
+export type MomentoParceiro = { faltaAceite: boolean; formado: boolean; temPlano?: boolean };
+export function secoesDoApp({ faltaAceite, formado, temPlano }: MomentoParceiro): SecaoApp[] {
   const comece: ChaveApp | null = faltaAceite ? "termos" : formado ? null : "curso";
   const chaves: ChaveApp[] = [
     ...(faltaAceite ? ["termos" as const] : []), ...(formado ? [] : ["curso" as const]),
-    "indicar", "clientes", "comunidade", "rfp", "empresa",
+    "indicar", "clientes", ...(temPlano ? ["tarefas" as const, "plano" as const] : []), "comunidade", "contratacoes", "rfp", "empresa",
     ...(formado ? ["curso" as const] : []), ...(faltaAceite ? [] : ["termos" as const]),
   ];
   return chaves.map((c) => ({ ...APP[c], abas: [...APP[c].abas, ...(c === (faltaAceite ? "termos" : "indicar") ? DO_SINO : [])], passageira: c === comece }));

@@ -68,10 +68,11 @@ function hslParaRgb(h: number, s: number, l: number): Rgb {
 }
 
 // Escurece (fundo claro) ou clareia (fundo escuro) só a luminosidade até chegar ao contraste pedido
-function ajustar(cor: Rgb, fundo: Rgb, alvo: number): Rgb {
-  if (contraste(cor, fundo) >= alvo) return cor;
+const ajustar = (cor: Rgb, fundo: Rgb, alvo: number) => ajustarPara(cor, fundo, alvo, luminancia(fundo) > 0.5);
+function ajustarPara(cor: Rgb, fundo: Rgb, alvo: number, escurecer: boolean): Rgb {
+  const certo = contraste(cor, fundo) >= alvo && (luminancia(cor) < luminancia(fundo)) === escurecer;
+  if (certo) return cor;
   const [h, s, l0] = rgbParaHsl(cor);
-  const escurecer = luminancia(fundo) > 0.5;
   for (let l = l0; l >= 0 && l <= 100; l += escurecer ? -1 : 1) {
     const c = hslParaRgb(h, s, l);
     if (contraste(c, fundo) >= alvo) return c;
@@ -87,9 +88,22 @@ const canais = (c: Rgb) => c.join(" ");
 const PRETO: Rgb = [17, 17, 19];
 const BRANCO: Rgb = [255, 255, 255];
 
+// O texto na cor do parceiro também aparece sobre selos e quadros tingidos com ela (até 15%), dentro de cartões:
+// o contraste é medido nesse pior caso (26/12/2026), senão o selo ficava abaixo de 4,5:1.
+const CARTAO_ESCURO: Rgb = [28, 28, 33];
+const misturar = (cor: Rgb, fundo: Rgb, parte: number) => fundo.map((f, i) => Math.round(f + (cor[i] - f) * parte)) as Rgb;
+function fundoTingido(cor: Rgb, fundo: Rgb) {
+  const base = luminancia(fundo) > 0.5 || luminancia(fundo) > luminancia(CARTAO_ESCURO) ? fundo : CARTAO_ESCURO;
+  return misturar(cor, base, 0.15);
+}
+
 function tokens(cor: Rgb, fundo: Rgb) {
   const botao = ajustar(cor, fundo, 3);
-  const texto = ajustar(cor, fundo, 4.5);
+  const claro = luminancia(fundo) > 0.5;
+  const alvos = [fundo, fundoTingido(cor, fundo)];
+  // Pior caso: o fundo mais escuro no claro, o mais claro no escuro
+  const pior = alvos.sort((a, b) => (claro ? 1 : -1) * (luminancia(a) - luminancia(b)))[0];
+  const texto = ajustarPara(cor, pior, 4.6, claro);
   const sobre = contraste(botao, PRETO) >= contraste(botao, BRANCO) ? PRETO : BRANCO;
   return [
     `--primary: ${hsl(botao)};`,
@@ -103,12 +117,24 @@ function tokens(cor: Rgb, fundo: Rgb) {
   ].join(" ");
 }
 
+/** Banners e quadros do menu na identidade do parceiro: o fundo é sempre escuro o bastante para o texto branco (7:1). */
+function tokensDaFaixa(m: CoresDaFaixa, principal: Rgb) {
+  const base = m.cor_fundo ? hexParaRgb(m.cor_fundo) : null;
+  const segunda = m.cor_destaque ? hexParaRgb(m.cor_destaque) : null;
+  return [
+    `--faixa-fundo: ${canais(ajustar(base ?? principal, BRANCO, base ? 7 : 10))};`,
+    `--faixa-brilho: ${canais(principal)};`,
+    `--faixa-brilho-2: ${canais(segunda ?? principal)};`,
+  ].join(" ");
+}
+type CoresDaFaixa = Pick<Marca, "cor_fundo" | "cor_destaque">;
+
 export function corValida(hex: string | null | undefined): hex is string {
   return !!hex && !!hexParaRgb(hex);
 }
 
 /** Aplica (ou retira, com null) a cor do parceiro nos tokens de destaque das duas aparências. */
-export function aplicarCores(cor: string | null | undefined) {
+export function aplicarCores(cor: string | null | undefined, faixa: CoresDaFaixa = {}) {
   if (typeof document === "undefined") return;
   const atual = document.getElementById(ID_ESTILO);
   const rgb = cor ? hexParaRgb(cor) : null;
@@ -118,7 +144,7 @@ export function aplicarCores(cor: string | null | undefined) {
   }
   const claro = tokens(rgb, hexParaRgb(FUNDO_CLARO)!);
   const escuro = tokens(rgb, hexParaRgb(FUNDO_ESCURO)!);
-  const css = `:root{${claro}} .dark{${escuro}}`;
+  const css = `:root{${claro} ${tokensDaFaixa(faixa, rgb)}} .dark{${escuro}}`;
   const el = atual ?? Object.assign(document.createElement("style"), { id: ID_ESTILO });
   if (el.textContent !== css) el.textContent = css;
   if (!atual) document.head.appendChild(el);
@@ -212,11 +238,11 @@ export function useIconeDaMarca(url: string | null | undefined) {
 }
 
 /** Aplica a cor enquanto o componente está na tela e devolve o padrão ao sair. */
-export function useCoresDaMarca(cor: string | null | undefined) {
+export function useCoresDaMarca(cor: string | null | undefined, { cor_fundo, cor_destaque }: CoresDaFaixa = {}) {
   useEffect(() => {
-    aplicarCores(cor);
+    aplicarCores(cor, { cor_fundo, cor_destaque });
     return () => aplicarCores(null);
-  }, [cor]);
+  }, [cor, cor_fundo, cor_destaque]);
 }
 
 export function guardarMarca(m: Marca | null) {

@@ -14,10 +14,13 @@ import type { Tarefa } from "./dados";
 // ("Marialva Odonto Excellence" vira "Marialv."). Vale para todas as empresas, mesmo com uma conta só.
 // Tarefa sem conta é da empresa toda e aparece com a conta principal.
 
-const Conta = z.object({ id: z.string(), nome: z.string(), lideranca: z.boolean(), foto_caminho: z.string().nullable() });
+const Conta = z.object({ id: z.string(), nome: z.string(), lideranca: z.boolean(), foto_caminho: z.string().nullable(), pessoa: z.string().nullable().optional() });
 export type ContaEmpresa = z.infer<typeof Conta>;
 
 export { siglaConta };
+
+/** "Império Grill, Ana Souza": o nome da conta e quem usa, sem repetir quando são o mesmo */
+export const nomeComPessoa = (c: { nome?: string; pessoa?: string | null }) => (c.pessoa && c.pessoa !== c.nome ? `${c.nome}, ${c.pessoa}` : c.nome ?? "");
 
 export function useContasEmpresa() {
   const { perfil } = useAuth();
@@ -56,10 +59,10 @@ export function useContaDaTarefa(t: Pick<Tarefa, "responsavel_perfil_id">) {
 
 export function SeloConta({ conta, className }: { conta: ContaEmpresa; className?: string }) {
   return (
-    <span className={cn("inline-flex min-w-0 items-center gap-1.5 text-xs font-medium text-foreground", className)} title={conta.nome}>
+    <span className={cn("inline-flex min-w-0 items-center gap-1.5 text-xs font-medium text-foreground", className)} title={nomeComPessoa(conta)}>
       <AvatarEmpresa nome={conta.nome} caminho={conta.foto_caminho} tamanho="xs" />
       <span className="truncate">{siglaConta(conta.nome)}</span>
-      <span className="sr-only">, conta {conta.nome}</span>
+      <span className="sr-only">, conta {nomeComPessoa(conta)}</span>
     </span>
   );
 }
@@ -78,7 +81,7 @@ export function SeletorConta({ id, valor, aoMudar, todas, className, rotulo = "C
           <SelectItem key={c.id} value={c.id}>
             <span className="flex items-center gap-2">
               <AvatarEmpresa nome={c.nome} caminho={c.foto_caminho} tamanho="xs" />
-              <span className="truncate">{c.nome}</span>
+              <span className="truncate">{nomeComPessoa(c)}</span>
             </span>
           </SelectItem>
         ))}

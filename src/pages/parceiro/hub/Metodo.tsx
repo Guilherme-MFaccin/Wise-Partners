@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { Link } from "react-router-dom";
+import { Link, Navigate } from "react-router-dom";
 import { ArrowRight, Check, CheckCircle2, Circle } from "lucide-react";
 import { Cabecalho } from "@/components/comum/Cabecalho";
 import { ErroCarga, Vazio } from "@/components/comum/Estados";
@@ -21,6 +21,13 @@ const SENTIDO_FASE: Record<string, string> = {
 
 // Método Wise: as etapas em sequência, como ordem sugerida e sem trava. Cada etapa leva à aula, trilha ou ferramenta.
 export default function Metodo() {
+  const r = useRotasHub();
+  // 26/12/2026: o Método Wise ficou só no lado da Wise; nas empresas, o endereço antigo leva às aulas
+  if (!r.interno) return <Navigate to={r.aulas} replace />;
+  return <Etapas />;
+}
+
+function Etapas() {
   const r = useRotasHub();
   const metodoQ = useMetodo();
   const feitoQ = useMetodoFeito();

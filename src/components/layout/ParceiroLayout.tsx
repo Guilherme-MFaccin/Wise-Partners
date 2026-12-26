@@ -1,21 +1,21 @@
-import { Link, Outlet, useNavigate } from "react-router-dom";
-import { LogOut, UserCircle } from "lucide-react";
+import { Link, Outlet, useLocation, useNavigate } from "react-router-dom";
+import { Inbox } from "lucide-react";
 import { PainelAvisos } from "@/components/comum/PainelAvisos";
 import { useAuth } from "@/hooks/useAuth";
 import { AvisoSenhaProvisoria } from "@/components/conta/AvisoSenhaProvisoria";
 import { useNaoLidas } from "@/hooks/useNotificacoes";
 import { LogoMarca, useMarcaDoPortal } from "@/components/layout/MarcaParceiro";
-import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { AvatarEmpresa } from "@/components/catalogo/Componentes";
 import { useRolou } from "@/hooks/useRolou";
 import { useMeuParceiro } from "@/components/portal/dados";
 import { useComunicadosNaoLidos, usePlanoOnboarding } from "@/components/portal/dadosV2";
 import { ORDEM_MEMBRO, SECOES_EMPRESA_HUB, SECOES_PARCEIRO, type AbaParceiro } from "@/lib/navegacao";
 import { useAcessoHub, usePedidosAbertos } from "@/components/catalogo/dados";
-import { BarraAbas, MenuSecoes, PularParaConteudo, filtrarSecoes, useTrocaDeTela } from "@/components/layout/Navegacao";
-import { useTemRfp } from "@/components/rfp/funil";
+import { BarraAbas, PularParaConteudo, filtrarSecoes, useTrocaDeTela } from "@/components/layout/Navegacao";
+import { useRfpPortal } from "@/components/rfp/funil";
 import { MenuCelular } from "@/components/layout/MenuCelular";
+import { MenuLateral, useMenuRecolhido } from "@/components/layout/MenuLateral";
+import { GrupoLinhas, Linha } from "@/components/kit/Lista";
 import { AppParceiro } from "@/components/layout/AppParceiro";
 import { Carregando } from "@/components/comum/Estados";
 
@@ -26,16 +26,17 @@ export function useSecoes() {
   const onboardingQ = usePlanoOnboarding();
   const parceiroQ = useMeuParceiro();
   const hub = useAcessoHub();
-  const temRfp = !!useTemRfp().data;
+  const rfp = useRfpPortal().data;
   const temPlano = !!onboardingQ.data?.plano;
   const comercial = parceiroQ.data?.tipo_parceria === "comercial";
   const a = hub.data;
   const membro = !!a && !a.parceiroPrograma;
-  const verHub = (x: AbaParceiro) => x.hub === "ver" ? true : x.hub === "ofertar" ? !!a?.ofertar : !!(a?.ver || a?.ofertar);
+  const verHub = (x: AbaParceiro) => x.hub === "ver" ? true : !!a?.ofertar;
   const empresaHub = !!a?.cliente_hub;
   const comPlano = empresaHub || !!a?.tem_plano;
   const secoes = filtrarSecoes(SECOES_PARCEIRO, (x: AbaParceiro) => {
-    if (x.rfp && !temRfp) return false;
+    if (x.rfp && !rfp?.como_fornecedor.length) return false;
+    if (x.compra && empresaHub) return !!rfp?.como_cliente.length;
     if (x.jornada) return empresaHub && !!a?.jornada;
     if (x.lideranca) return empresaHub && !!perfil?.is_responsavel_parceiro;
     if (x.livre) return true;
@@ -59,18 +60,11 @@ function Contador({ n }: { n: number }) {
   );
 }
 
-// Contadores do menu: comunicados e notificações não lidos, e pedidos recebidos ainda sem resposta
+// Contadores do menu: comunicados e notificações não lidos
 function useContadores() {
   const { data: comunicados = 0 } = useComunicadosNaoLidos();
   const { data: notificacoes = 0 } = useNaoLidas();
-  const { data: pedidos = 0 } = usePedidosAbertos();
-  return { comunicados, notificacoes, pedidos };
-}
-
-function Navegacao() {
-  const c = useContadores();
-  return <MenuSecoes secoes={useSecoes()}
-    extra={(s) => (s.id === "catalogo" ? <Contador n={c.pedidos} /> : null)} />;
+  return { comunicados, notificacoes };
 }
 
 function AbasDaSecao() {
@@ -86,6 +80,10 @@ export function ParceiroLayout() {
   return hub.data?.parceiroPrograma && !hub.data.cliente_hub ? <AppParceiro /> : <LayoutEmpresa />;
 }
 
+export function PedidosDeContato({ n }: { n: number }) {
+  return <GrupoLinhas className="mb-6"><Linha icone={Inbox} titulo={n === 1 ? "1 empresa quer falar com você" : `${n} empresas querem falar com você`} detalhe="Veja o contato de quem pediu" to="/parceiro/pedidos" /></GrupoLinhas>;
+}
+
 function LayoutEmpresa() {
   const { perfil, sair } = useAuth();
   const navigate = useNavigate();
@@ -96,48 +94,35 @@ function LayoutEmpresa() {
   const ehMembroSemParceria = !!hub.data && !hub.data.parceiroPrograma;
   const marca = useMarcaDoPortal();
   const secoes = useSecoes();
-  const { pedidos } = useContadores();
+  const { data: pedidos = 0 } = usePedidosAbertos();
+  const { pathname } = useLocation();
   const { conteudo, anuncio } = useTrocaDeTela(secoes);
-  const rodape = (
-    <div className="borda-material shrink-0 border-t pt-4">
-      <Link to="/parceiro/conta" className="pressionavel flex items-center gap-2 rounded-[10px] px-2 py-1.5 hover:bg-white/5">
-        {/* Foto da conta; nas contas de empresa cliente, a logo da empresa (migração 90) */}
-        {perfil?.foto_caminho
-          ? <AvatarEmpresa nome={perfil.nome ?? ""} caminho={perfil.foto_caminho} tamanho="sm" />
-          : <UserCircle className="h-5 w-5 shrink-0 text-neutro-300" aria-hidden="true" />}
-        <span className="min-w-0">
-          <span className="block truncate text-sm font-semibold">{perfil?.nome}</span>
-          <span className="block truncate text-xs text-muted-foreground">Minha conta</span>
-        </span>
-      </Link>
-      <Button variant="ghost" size="sm" className="mt-2 w-full justify-start" onClick={async () => { await sair(); navigate("/login"); }}>
-        <LogOut /> Sair
-      </Button>
-    </div>
-  );
+  const { recolhido, alternar, colunas } = useMenuRecolhido();
+  const sairDaConta = async () => { await sair(); navigate("/login"); };
+  const contador = (s: { id: string }) => (s.id === "catalogo" && pedidos > 0 ? <Contador n={pedidos} /> : null);
   return (
-    <div className="com-barra min-h-screen lg:grid lg:grid-cols-[250px_1fr] print:block">
+    <div className={cn("com-barra min-h-dvh lg:grid print:block", colunas)}>
       <PularParaConteudo anuncio={anuncio} />
-      <aside className="material-lateral borda-material sticky top-0 hidden h-[calc(100dvh-var(--faixa-ver-como,0px))] print:!hidden flex-col gap-4 border-r p-4 lg:flex">
-        <Link to="/parceiro" className="block shrink-0 px-2 pt-1">
-          <LogoMarca marca={marca} />
-          {!marca && !empresaHub && <p className="mt-1 text-xs font-semibold uppercase tracking-wider text-menta-400">Comunidade Wise Partners</p>}
-        </Link>
-        <div className="-mx-1 min-h-0 flex-1 overflow-y-auto px-1">
-          <Navegacao />
-        </div>
-        {rodape}
-      </aside>
+      {/* Foto da conta; nas contas de empresa cliente, a logo da empresa (migração 90) */}
+      <MenuLateral secoes={secoes} conta="/parceiro/conta" nome={perfil?.nome} foto={perfil?.foto_caminho} aoSair={sairDaConta} recolhido={recolhido} alternar={alternar} extra={contador}
+        topo={(
+          <Link to="/parceiro" className="block min-w-0 rounded-[8px] px-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+            <LogoMarca marca={marca} empilhada />
+            {!marca && !empresaHub && <p className="mt-1 text-xs text-muted-foreground">Comunidade Wise Partners</p>}
+          </Link>
+        )} />
       <div className="min-w-0">
         <header className={cn("material-barra sticky top-0 z-30 print:hidden flex items-center justify-between gap-2 border-b px-4 py-3 transition-colors duration-200 lg:justify-end", rolou ? "borda-material" : "border-transparent")}>
           <Link to="/parceiro" className="lg:hidden"><LogoMarca marca={marca} /></Link>
           <PainelAvisos comunicados={ehMembroSemParceria ? undefined : "/parceiro/comunicados"} />
         </header>
         <AvisoSenhaProvisoria />
-        <main id="conteudo" ref={conteudo} tabIndex={-1} className="outline-none mx-auto w-full max-w-6xl px-4 pb-[calc(var(--barra-app)+2.5rem)] pt-4 sm:px-6 print:pb-0"><div className="print:hidden"><AbasDaSecao /></div><Outlet /></main>
+        <main id="conteudo" ref={conteudo} tabIndex={-1} className="outline-none mx-auto w-full max-w-6xl px-4 pb-[calc(var(--barra-app)+2.5rem)] pt-4 sm:px-6 print:pb-0"><div className="print:hidden"><AbasDaSecao /></div>
+          {/* A aba Pedidos saiu (26/12/2026): quem recebeu um pedido de contato vê o recado na Comunidade */}
+          {pathname === "/parceiro/catalogo" && pedidos > 0 && <PedidosDeContato n={pedidos} />}
+          <Outlet /></main>
       </div>
-      {secoes.length > 0 && <MenuCelular secoes={secoes} conta="/parceiro/conta" aoSair={async () => { await sair(); navigate("/login"); }}
-        extra={(s) => (s.id === "catalogo" && pedidos > 0 ? <Contador n={pedidos} /> : null)} />}
+      {secoes.length > 0 && <MenuCelular secoes={secoes} conta="/parceiro/conta" aoSair={sairDaConta} extra={contador} />}
     </div>
   );
 }

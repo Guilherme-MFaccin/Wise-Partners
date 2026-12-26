@@ -12,7 +12,7 @@ select x.id, pf.id, pf.nome, 'Conta de demonstração', pf.email, '44000000000',
        coalesce((select termo_uso_versao from public.config_comunidade limit 1), '2026-11-23'), '2026-11-07',
        case when x.cliente_grupo then now() end, case when x.cliente_grupo then 'Conta de demonstração' end
   from public.parceiros x join public.perfis pf on pf.parceiro_id = x.id
- where x.demonstracao and x.tipo_parceria = 'cliente'
+ where x.demonstracao and (x.tipo_parceria = 'cliente' or x.cliente_grupo)
 on conflict (parceiro_id) do nothing;
 
 select pf.email, public.tipo_acesso(pf) tipo, pf.demonstracao from public.perfis pf where pf.demonstracao order by 2;

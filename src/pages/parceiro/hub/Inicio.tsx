@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { Calculator, ChevronRight, GraduationCap, Sparkles } from "lucide-react";
 import { toast } from "sonner";
 import { Cabecalho } from "@/components/comum/Cabecalho";
+import { Banner } from "@/components/kit/Quadro";
 import { ErroCarga } from "@/components/comum/Estados";
 import { useAuth } from "@/hooks/useAuth";
 import { data } from "@/lib/formato";
@@ -39,8 +40,12 @@ export default function Inicio() {
   const jornadaQ = useMinhaJornada(comJornada);
   const jornada = jornadaQ.data;
   const r = resumoQ.data;
-  const nome = perfil?.nome?.split(" ")[0];
+  const rotas = useRotasHub();
   const empresa = r?.empresa ?? dadosQ.data?.nome ?? "a empresa";
+  // A conta leva o nome da empresa e é de uma pessoa (migração 100): cumprimenta a pessoa; sem ela, a empresa pelo nome inteiro
+  const conta = perfil?.nome ?? "";
+  const nome = (perfil as { pessoa_nome?: string | null } | null)?.pessoa_nome?.split(" ")[0]
+    ?? (r?.empresa && conta.toLowerCase().includes(r.empresa.toLowerCase()) ? conta : conta.split(" ")[0]);
 
   const cabecalho = (
     <Cabecalho titulo={nome ? `${saudacao()}, ${nome}` : saudacao()}
@@ -53,10 +58,17 @@ export default function Inicio() {
   if (resumoQ.error) return <>{cabecalho}<ErroCarga erro={resumoQ.error} aoTentar={() => resumoQ.refetch()} /></>;
   if (!r) return <>{cabecalho}<SemAcesso /></>;
 
+  // A mesma mensagem para todas as empresas; a cor e o brilho são do parceiro que trouxe a empresa (tokens --faixa-*)
+  const banner = (
+    <Banner foto="/banners/inicio.webp" id="inicio-banner" titulo="Reestruture seu time de vendas"
+      texto="Cada pessoa com a sua função, uma rotina que se repete e metas com número. O caminho já está dividido em tarefas."
+      acao={r.plano ? { rotulo: "Ir para as tarefas", to: rotas.tarefas } : jornada ? { rotulo: "Ver o levantamento", to: "/parceiro/diagnostico" } : { rotulo: "Conhecer as aulas", to: rotas.aulas }} />
+  );
+
   if (!r.plano) {
     return (
       <div className="space-y-6">
-        {cabecalho}
+        <div>{cabecalho}{banner}</div>
         {jornada ? <CartaoJornada jornada={jornada} />
           : <SemPlano gerando={r.gerando} caminho={dadosQ.data?.caminho} consultor={dadosQ.data?.consultor?.nome} />}
         <CartaoParceria marca={marcaQ.data} />
@@ -67,7 +79,7 @@ export default function Inicio() {
 
   return (
     <div className="space-y-5">
-      {cabecalho}
+      <div>{cabecalho}{banner}</div>
       <Progresso resumo={r} />
       <div className="grid gap-5 lg:grid-cols-12">
         <ProximasTarefas className="lg:col-span-8 lg:self-start" />
@@ -118,10 +130,10 @@ function Progresso({ resumo }: { resumo: NonNullable<ReturnType<typeof useResumo
           ))}
         </ol>
       </div>
-      <dl className="grid grid-cols-2 gap-3 md:grid-cols-1 md:gap-2">
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-1 md:gap-2">
         <Numero rotulo="Atrasadas" valor={atrasadas} tom={atrasadas > 0 ? "perigo" : "neutro"} to={`${rotas.tarefas}?status=abertas`} />
         <Numero rotulo="Vencem na semana" valor={semana} tom={semana > 0 ? "alerta" : "neutro"} to={`${rotas.tarefas}?status=abertas`} />
-      </dl>
+      </div>
     </section>
   );
 }
@@ -129,8 +141,8 @@ function Progresso({ resumo }: { resumo: NonNullable<ReturnType<typeof useResumo
 function Numero({ rotulo, valor, tom, to }: { rotulo: string; valor: number; tom: "perigo" | "alerta" | "neutro"; to: string }) {
   return (
     <Link to={to} className="pressionavel flex items-center justify-between gap-3 rounded-[10px] bg-white/[0.04] px-3 py-2 hover:bg-white/[0.07] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-      <dt className="text-xs text-muted-foreground">{rotulo}</dt>
-      <dd className={cn("text-lg font-bold tabular-nums", tom === "perigo" ? "text-red-300" : tom === "alerta" ? "text-warning" : "text-muted-foreground")}>{valor}</dd>
+      <span className="text-xs text-muted-foreground">{rotulo}</span>
+      <span className={cn("text-lg font-bold tabular-nums", tom === "perigo" ? "text-red-300" : tom === "alerta" ? "text-warning" : "text-muted-foreground")}>{valor}</span>
     </Link>
   );
 }
@@ -220,7 +232,7 @@ function DadosQueFaltam({ jornada }: { jornada: Jornada }) {
 function Atalhos({ aulasFeitas, aulasTotal, className }: { aulasFeitas: number; aulasTotal: number; className?: string }) {
   const rotas = useRotasHub();
   const itens = [
-    { to: rotas.aulas, icone: GraduationCap, titulo: "Aulas", detalhe: aulasTotal ? `${aulasFeitas} de ${aulasTotal} aulas concluídas` : "Aulas curtas ligadas ao plano" },
+    { to: rotas.aulas, icone: GraduationCap, titulo: "Aulas", detalhe: aulasTotal ? `${aulasFeitas} de ${aulasTotal} concluídas` : "As mesmas das suas tarefas" },
     { to: rotas.ferramentas, icone: Calculator, titulo: "Ferramentas", detalhe: "Calculadoras para o dia a dia" },
   ];
   return (

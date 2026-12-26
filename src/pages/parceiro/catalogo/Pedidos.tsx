@@ -9,42 +9,22 @@ import { RESULTADOS, contatoDoPedido, useAcessoHub, useMarcarPedido, usePedidos,
 import { dataHora, somenteDigitos } from "@/lib/formato";
 import { toastErro } from "@/lib/erros";
 
-// Pedidos do catálogo: os que a empresa recebeu (com o contato de quem pediu) e os que ela fez. Protocolo, sem etapas.
+// Pedidos recebidos pela Comunidade, com o contato de quem pediu. Os que a empresa fez ficam em Contratações (26/12/2026).
 export default function Pedidos() {
   const { perfil } = useAuth();
   const pid = perfil?.parceiro_id ?? null;
   const acesso = useAcessoHub();
   const recebidos = usePedidos({ ofertanteId: pid });
-  const feitos = usePedidos({ solicitanteId: pid });
   return (
     <div className="mx-auto max-w-2xl space-y-8 lg:mx-0">
-      <Cabecalho titulo="Pedidos" descricao="Quem quer falar com a sua empresa?" />
-      {acesso.data?.ofertar && (
-        <section aria-labelledby="recebidos">
-          <h2 id="recebidos" className="mb-3 font-semibold">Recebidos</h2>
+      <Cabecalho titulo="Pedidos recebidos" descricao="Quem quer falar com a sua empresa?" />
+      {acesso.data && !acesso.data.ofertar ? <Vazio titulo="Sem permissão">Só empresas que oferecem na Comunidade recebem pedidos.</Vazio> : (
+        <section aria-label="Pedidos recebidos">
           {recebidos.isLoading ? <Carregando /> : recebidos.error ? <ErroCarga erro={recebidos.error} /> : (recebidos.data ?? []).length === 0
             ? <Vazio titulo="Nenhum pedido recebido">Quando alguém pedir uma oferta sua, o contato aparece aqui e você recebe um aviso.</Vazio>
             : <ul className="space-y-3">{recebidos.data!.map((p) => <Recebido key={p.id} p={p} />)}</ul>}
         </section>
       )}
-      <section aria-labelledby="feitos">
-        <h2 id="feitos" className="mb-3 font-semibold">Feitos pela sua empresa</h2>
-        {feitos.isLoading ? <Carregando /> : feitos.error ? <ErroCarga erro={feitos.error} /> : (feitos.data ?? []).length === 0
-          ? <Vazio titulo="Nenhum pedido feito">Peça uma oferta na Comunidade e o protocolo aparece aqui.</Vazio>
-          : (
-            <ul className="divide-y divide-white/10 rounded-[14px] border border-white/10 bg-card">
-              {feitos.data!.map((p) => (
-                <li key={p.id} className="flex flex-col gap-1 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
-                  <div className="min-w-0">
-                    <p className="font-medium">{p.titulo_oferta} <span className="text-neutro-300">· {p.ofertante_nome || p.ofertante?.nome_fantasia}</span></p>
-                    <p className="text-xs text-neutro-300"><span className="font-mono">{p.protocolo}</span> · {dataHora(p.created_at)} · {p.condicao}</p>
-                  </div>
-                  <Pilula tom={p.resultado === "fechado" ? "menta" : "neutro"} className="self-start">{RESULTADOS[p.resultado]}</Pilula>
-                </li>
-              ))}
-            </ul>
-          )}
-      </section>
     </div>
   );
 }

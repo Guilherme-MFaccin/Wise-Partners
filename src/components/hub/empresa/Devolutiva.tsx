@@ -1,6 +1,7 @@
 // Seções do plano na forma da devolutiva (questionário v2, 18/12/2026): os 3 pontos que travam a venda, a grade 5x5,
 // a meta em escada e as hipóteses. Mais o PDF (impressão do navegador) e o resumo pronto para o WhatsApp.
 // Cada seção some quando o plano não traz o dado, então planos antigos seguem iguais.
+import { useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { FileDown, MessageCircle, RefreshCw } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
@@ -126,6 +127,18 @@ function imprimir() {
   const volta = () => { if (escuro) html.classList.add("dark"); window.removeEventListener("afterprint", volta); };
   window.addEventListener("afterprint", volta);
   window.print();
+}
+
+/** No papel tudo aparece aberto: as partes recolhidas abrem na hora de imprimir e voltam como estavam. */
+export function useAbrirNaImpressao() {
+  useEffect(() => {
+    let fechadas: HTMLDetailsElement[] = [];
+    const abre = () => { fechadas = [...document.querySelectorAll<HTMLDetailsElement>("main details:not([open])")]; fechadas.forEach((d) => { d.open = true; }); };
+    const fecha = () => { fechadas.forEach((d) => { d.open = false; }); fechadas = []; };
+    window.addEventListener("beforeprint", abre);
+    window.addEventListener("afterprint", fecha);
+    return () => { window.removeEventListener("beforeprint", abre); window.removeEventListener("afterprint", fecha); };
+  }, []);
 }
 
 export function AcoesPlano({ c }: { c: PlanoConteudo }) {

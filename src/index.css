@@ -47,6 +47,10 @@
     --n-900: 245 245 247;             /* fundo de barras e áreas */
     --wise-500: 0 225 147;            /* verde menta fixo da Wise: a identidade do parceiro nunca troca este */
     --verde-wise: 0 46 32;            /* verde escuro fixo da Wise: fundo dos quadros do menu e das faixas, igual no claro e no escuro */
+    /* Banners e quadros do menu: na área do cliente de um parceiro viram a cor dele (src/lib/marca.ts) */
+    --faixa-fundo: var(--verde-wise);
+    --faixa-brilho: var(--wise-500);
+    --faixa-brilho-2: var(--wise-500);
     --m-200: 0 107 67;                /* menta para texto, com 4,5:1 ou mais sobre branco */
     --m-300: 0 115 72;
     --m-400: 0 117 74;

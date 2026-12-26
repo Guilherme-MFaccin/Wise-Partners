@@ -86,6 +86,30 @@ export function PassosJornada({ jornada, className }: { jornada: Jornada; classN
   );
 }
 
+/** Os quatro passos em lista curta, para a lateral do Levantamento (26/12/2026) */
+export function PassosCurtos({ jornada, className }: { jornada: Jornada; className?: string }) {
+  const atual = jornada.passo ?? 0;
+  return (
+    <ol className={cn("space-y-1", className)} aria-label="Passos do trabalho">
+      {PASSOS_JORNADA.map((p) => {
+        const feito = p.n < atual || (p.n === 4 && jornada.situacao === "cliente");
+        const agora = p.n === atual && !feito;
+        const quando = dataDoPasso(jornada, p.n);
+        return (
+          <li key={p.n} aria-current={agora ? "step" : undefined} className="flex min-h-10 items-center gap-3">
+            <span aria-hidden className={cn("flex size-6 shrink-0 items-center justify-center rounded-full text-xs font-semibold tabular-nums",
+              feito ? "bg-primary text-primary-foreground" : agora ? "border-2 border-primary" : "border border-border text-muted-foreground")}>
+              {feito ? <Check className="size-3.5" strokeWidth={3} /> : p.n}
+            </span>
+            <span className={cn("min-w-0 flex-1 text-sm", agora ? "font-semibold" : !feito && "text-muted-foreground")}>{p.titulo}<span className="sr-only">{feito ? ", concluído" : agora ? ", passo atual" : ", próximo"}</span></span>
+            {quando && <span className="shrink-0 text-xs tabular-nums text-muted-foreground">{quando}</span>}
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
+
 /** Frase do momento: o que está acontecendo e o que a empresa precisa fazer */
 export function fraseDaJornada(j: Jornada) {
   const faltam = j.dados.pendentes + j.dados.ajustar;
@@ -107,20 +131,20 @@ export function fraseDaJornada(j: Jornada) {
 }
 
 /** Quem acompanha: consultor, parceiro que indicou e o grupo de WhatsApp */
-export function QuemAcompanha({ jornada, className }: { jornada: Jornada; className?: string }) {
+export function QuemAcompanha({ jornada, className, colunas = true }: { jornada: Jornada; className?: string; colunas?: boolean }) {
   const j = jornada;
   if (!j.consultor && !j.parceiro && !j.grupo) return null;
   return (
-    <dl className={cn("grid gap-3 text-sm sm:grid-cols-3", className)}>
+    <dl className={cn("grid gap-3 text-sm", colunas && "sm:grid-cols-3", className)}>
       {j.consultor && (
         <div className="min-w-0">
           <dt className="text-xs text-muted-foreground">Quem cuida na Wise</dt>
           <dd className="mt-0.5 truncate font-medium">{j.consultor.nome}</dd>
-          {j.consultor.email && <dd className="truncate text-xs"><a className="underline underline-offset-2 hover:text-foreground text-muted-foreground" href={`mailto:${j.consultor.email}`}>{j.consultor.email}</a></dd>}
+          {j.consultor.email && <dd className="truncate text-xs"><a className="inline-flex min-h-6 items-center underline underline-offset-2 hover:text-foreground text-muted-foreground" href={`mailto:${j.consultor.email}`}>{j.consultor.email}</a></dd>}
           {numeroWhatsApp(j.consultor.telefone) && (
             <dd className="mt-0.5 text-xs">
               <a href={`https://wa.me/${numeroWhatsApp(j.consultor.telefone)}`} target="_blank" rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 font-medium text-foreground underline-offset-2 hover:underline">
+                className="inline-flex min-h-6 items-center gap-1 font-medium text-foreground underline-offset-2 hover:underline">
                 <MessageCircle className="size-3.5 text-primary" aria-hidden />WhatsApp {telefoneLegivel(j.consultor.telefone)}<span className="sr-only"> (abre em outra aba)</span>
               </a>
             </dd>

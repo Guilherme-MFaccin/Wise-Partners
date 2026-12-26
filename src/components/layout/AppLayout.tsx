@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, Outlet, useLocation, useNavigate } from "react-router-dom";
-import { LogOut, Plus, UserCircle, UserPlus } from "lucide-react";
+import { Plus, UserPlus, type LucideIcon } from "lucide-react";
 import { CadastrarEmpresa } from "@/components/comum/CadastrarEmpresa";
 import { PainelAvisos } from "@/components/comum/PainelAvisos";
 import { useAuth } from "@/hooks/useAuth";
@@ -13,7 +13,8 @@ import { useRolou } from "@/hooks/useRolou";
 import { PAPEIS } from "@/lib/rotulos";
 import { SECOES_INTERNAS } from "@/lib/navegacao";
 import { MenuCelular } from "@/components/layout/MenuCelular";
-import { BarraAbas, MenuSecoes, filtrarSecoes, PularParaConteudo, useTrocaDeTela } from "@/components/layout/Navegacao";
+import { MenuLateral, useMenuRecolhido } from "@/components/layout/MenuLateral";
+import { BarraAbas, filtrarSecoes, PularParaConteudo, useTrocaDeTela } from "@/components/layout/Navegacao";
 
 // Seções pela cadeia de valor do to-be (src/lib/navegacao.ts), filtradas pelo papel de quem entrou
 function useSecoes() {
@@ -25,42 +26,22 @@ function useSecoes() {
   return filtrarSecoes(SECOES_INTERNAS, (a) => !a.papeis || a.papeis.some((x) => meus.includes(x)));
 }
 
-function Navegacao() {
-  return <MenuSecoes secoes={useSecoes()} />;
-}
-
-function BarraUsuario() {
-  const { perfil, sair } = useAuth();
-  const navigate = useNavigate();
-  return (
-    <div className="borda-material border-t pt-4">
-      <Link to="/app/conta" className="pressionavel flex items-center gap-2 rounded-[10px] px-2 py-1.5 hover:bg-white/[0.06]">
-        <UserCircle className="h-5 w-5 text-neutro-300" />
-        <div className="min-w-0">
-          <p className="truncate text-sm font-semibold">{perfil?.nome}</p>
-          <p className="truncate text-xs text-muted-foreground">{perfil ? PAPEIS[perfil.papel] : ""}{perfil?.is_diretor ? " · Diretor" : ""}</p>
-        </div>
-      </Link>
-      <Button variant="ghost" size="sm" className="mt-2 w-full justify-start" onClick={async () => { await sair(); navigate("/login"); }}>
-        <LogOut /> Sair
-      </Button>
-    </div>
-  );
-}
-
 // Gestão registra contato com parceiro; o Time do grupo cadastra a empresa de um cliente com o formulário da página (28/11/2026)
-function BotaoRegistro({ className }: { className?: string }) {
+function BotaoRegistro({ compacto }: { compacto: boolean }) {
   const { abrir } = useRegistroRapido();
   const { perfil } = useAuth();
   const [cadastro, setCadastro] = useState(false);
   if (!perfil) return null;
-  if (["admin", "parcerias"].includes(perfil.papel)) {
-    return <Button onClick={() => abrir()} className={className}><Plus /> Registrar contato</Button>;
-  }
+  const botao = (rotulo: string, Icone: LucideIcon, aoTocar: () => void) => (
+    <Button onClick={aoTocar} aria-label={compacto ? rotulo : undefined} title={compacto ? rotulo : undefined} className={compacto ? "size-11 rounded-full p-0" : "min-h-11 w-full"}>
+      <Icone aria-hidden /> {!compacto && rotulo}
+    </Button>
+  );
+  if (["admin", "parcerias"].includes(perfil.papel)) return botao("Registrar contato", Plus, () => abrir());
   if (["consultor", "comercial"].includes(perfil.papel) && !perfil.is_financeiro) {
     return (
       <>
-        <Button onClick={() => setCadastro(true)} className={className}><UserPlus /> Cadastrar empresa</Button>
+        {botao("Cadastrar empresa", UserPlus, () => setCadastro(true))}
         <CadastrarEmpresa aberto={cadastro} fechar={() => setCadastro(false)} />
       </>
     );
@@ -83,23 +64,23 @@ function Estrutura() {
   const { conteudo, anuncio } = useTrocaDeTela(secoes);
   const { abrir } = useRegistroRapido();
   const { perfil, sair } = useAuth();
+  const { recolhido, alternar, colunas } = useMenuRecolhido();
+  const sairDaConta = async () => { await sair(); navigate("/login"); };
   const podeRegistrar = !!perfil && ["admin", "parcerias"].includes(perfil.papel);
   // Em Mensagens o botão flutuante cobriria o botão de enviar
   const emMensagens = useLocation().pathname.startsWith("/app/mensagens");
   return (
-    <div className="com-barra min-h-screen lg:grid lg:grid-cols-[240px_1fr]">
+    <div className={cn("com-barra min-h-dvh lg:grid", colunas)}>
       <PularParaConteudo anuncio={anuncio} />
-      <aside className="material-lateral borda-material sticky top-0 hidden h-[calc(100dvh-var(--faixa-ver-como,0px))] flex-col justify-between border-r p-4 lg:flex">
-        <div className="space-y-6 overflow-y-auto">
-          <Link to="/app" className="block px-2 pt-1">
+      <MenuLateral secoes={secoes} conta="/app/conta" nome={perfil?.nome} foto={perfil?.foto_caminho} aoSair={sairDaConta} recolhido={recolhido} alternar={alternar}
+        detalhe={perfil ? `${PAPEIS[perfil.papel]}${perfil.is_diretor ? ", Diretor" : ""}` : undefined}
+        acao={<BotaoRegistro compacto={recolhido} />}
+        topo={(
+          <Link to="/app" className="block w-fit rounded-[8px] px-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
             <Logo />
-            <p className="mt-1 text-xs font-semibold uppercase tracking-wider text-menta-400">Wise Partners</p>
+            <p className="mt-1 text-xs text-muted-foreground">Wise Partners</p>
           </Link>
-          <BotaoRegistro className="w-full" />
-          <Navegacao />
-        </div>
-        <BarraUsuario />
-      </aside>
+        )} />
 
       <div className="min-w-0">
         <header className={cn("material-barra sticky top-0 z-30 flex items-center justify-between gap-2 border-b px-4 py-3 transition-colors duration-200 lg:justify-end", rolou ? "borda-material" : "border-transparent")}>
@@ -113,7 +94,7 @@ function Estrutura() {
         </main>
       </div>
 
-      {secoes.length > 0 && <MenuCelular secoes={secoes} conta="/app/conta" aoSair={async () => { await sair(); navigate("/login"); }} />}
+      {secoes.length > 0 && <MenuCelular secoes={secoes} conta="/app/conta" aoSair={sairDaConta} />}
       {podeRegistrar && !emMensagens && (
         <Button
           onClick={() => abrir()}

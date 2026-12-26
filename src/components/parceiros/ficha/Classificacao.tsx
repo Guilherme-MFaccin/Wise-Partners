@@ -92,7 +92,7 @@ export function Classificacao({ parceiro: p }: { parceiro: Parceiro }) {
               onChange={(e) => setF((x) => ({ ...x, motivo: e.target.value }))} />
           </Campo>
         )}
-        <Info rotulo="Nível atual">{comercial && !p.data_assinatura ? <Pilula>Ainda não é parceira</Pilula> : <SeloNivelParceiro p={p} />}</Info>
+        <Info rotulo="Nível atual">{comercial && !p.data_assinatura && !p.cliente_grupo ? <Pilula>Ainda não é parceira</Pilula> : <SeloNivelParceiro p={p} />}</Info>
       </div>
       {isParcerias && mudou && (
         <div className="mt-4 flex flex-wrap justify-end gap-2">

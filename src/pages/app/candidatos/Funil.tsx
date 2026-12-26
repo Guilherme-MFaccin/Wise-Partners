@@ -26,7 +26,8 @@ export default function Funil() {
       <Cabecalho titulo="Funil" descricao="Quem se cadastrou pela página e em que etapa da entrada está cada empresa que pode virar parceira?"
         acoes={isParcerias ? <Button onClick={() => setNovo(true)}><Plus /> Novo parceiro</Button> : undefined} />
       {erro ? <ErroCarga erro={erro} aoTentar={() => { parceiros.refetch(); etapas.refetch(); }} /> : carregando ? <Carregando /> : (
-        <QuadroFunil parceiros={parceiros.data ?? []} etapas={etapas.data ?? []} vinculos={vinculos.data ?? []}
+        // O cliente da Wise entra direto como Aspirante: só aparece aqui depois de aceitar os termos (26/12/2026)
+        <QuadroFunil parceiros={(parceiros.data ?? []).filter((p) => !p.cliente_grupo || p.data_assinatura)} etapas={etapas.data ?? []} vinculos={vinculos.data ?? []}
           categorias={categorias.data ?? []} passos={passos.data ?? []} podeEditar={isParcerias}
           antes={isParcerias ? <FilaParceiros modo="coluna" /> : undefined} />
       )}

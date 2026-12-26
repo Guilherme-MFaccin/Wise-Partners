@@ -1,3 +1,5 @@
+import { ArrowDown } from "lucide-react";
+import { Banner } from "@/components/kit/Quadro";
 import { Cabecalho } from "@/components/comum/Cabecalho";
 import { ErroCarga } from "@/components/comum/Estados";
 import { useAuth } from "@/hooks/useAuth";
@@ -5,17 +7,15 @@ import { useDadosEmpresa, useMarcaAtual } from "@/components/hub/empresa/dados";
 import { EsqueletoCartoes, SemAcesso } from "@/components/hub/empresa/Partes";
 import { SeloParceria } from "@/components/hub/empresa/Parceria";
 import { useDadosPedidos, useMinhaJornada } from "@/components/hub/jornada/dados";
-import { PassosJornada, QuemAcompanha, fraseDaJornada, progressoDados } from "@/components/hub/jornada/Jornada";
+import { PassosCurtos, QuemAcompanha, fraseDaJornada, progressoDados } from "@/components/hub/jornada/Jornada";
 import { ListaDadosCliente } from "@/components/hub/jornada/ListaDados";
-import { cn } from "@/lib/utils";
 
-// Levantamento do cliente do parceiro (13/12/2026; chamado Diagnóstico até 16/12/2026, quando ganhou o nome novo para não
-// repetir a visão Diagnóstico de Meu plano).
-// Pergunta da tela: "O que a Wise precisa receber, e em que passo está o trabalho?"
-// 16/12/2026: o passo 2 tem o anel do que chegou e a barra dos dados ficou grande, dizendo que sem eles o plano é provisório.
-// Ordem: a frase do momento e os quatro passos, quem acompanha, e a lista do que a Wise pediu, item por item.
+// Levantamento do cliente do parceiro (13/12/2026; chamado Diagnóstico até 16/12/2026).
+// Pergunta da tela: "O que ainda falta mandar para a Wise?"
+// 26/12/2026: resumido. O banner, na cor do parceiro, diz quanto falta e leva ao primeiro item; depois o que falta, e recolhido o que
+// a Wise já recebeu. Os passos do trabalho e quem acompanha ficam ao lado.
 // Estados: carregando (esqueleto), erro (tentar de novo), sem permissão (conta sem diagnóstico), vazio (lista ainda não
-// montada), parcial (parte enviada: a contagem diz quanto falta).
+// montada), parcial (parte enviada: a barra diz quanto falta).
 
 export default function Diagnostico() {
   const { perfil } = useAuth();
@@ -28,7 +28,7 @@ export default function Diagnostico() {
 
   const cabecalho = (
     <Cabecalho titulo="Levantamento"
-      descricao={`O que a Wise precisa receber de ${empresa}, e em que passo está o trabalho?`}
+      descricao={`O que ${empresa} ainda precisa mandar para a Wise?`}
       acoes={<SeloParceria marca={marcaQ.data} />} />
   );
 
@@ -37,77 +37,60 @@ export default function Diagnostico() {
   if (jornadaQ.error) return <>{cabecalho}<ErroCarga erro={jornadaQ.error} aoTentar={() => jornadaQ.refetch()} /></>;
   if (!j) return <>{cabecalho}<SemAcesso /></>;
 
-  const { feitos, faltam, pct } = progressoDados(j);
+  const { feitos, faltam, total, pct } = progressoDados(j);
+  const irAoQueFalta = () => {
+    const alvo = document.getElementById("falta-titulo");
+    alvo?.scrollIntoView({ block: "start", behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    alvo?.focus({ preventScroll: true });
+  };
 
   return (
-    <div className="space-y-6">
-      {cabecalho}
-
-      <section aria-labelledby="momento" className="sombra-cartao space-y-5 rounded-[14px] border border-border bg-card p-5 sm:p-6">
-        <div>
-          <h2 id="momento" className="text-lg font-semibold leading-tight">Em que passo estamos</h2>
-          <p className="mt-1 max-w-[65ch] text-sm text-muted-foreground" aria-live="polite">{fraseDaJornada(j)}</p>
-        </div>
-        <PassosJornada jornada={j} />
-        <QuemAcompanha jornada={j} className="border-t border-border pt-4" />
-      </section>
-
-      {j.dados.total > 0 && <BarraDados feitos={feitos} faltam={faltam} total={j.dados.total} pct={pct} planoPublicado={j.plano_publicado} />}
-
-      <section aria-labelledby="pedidos" className="space-y-4">
-        <div className="min-w-0">
-          <h2 id="pedidos" className="text-lg font-semibold leading-tight">O que a Wise pediu</h2>
-          <p className="mt-1 max-w-[65ch] text-sm text-muted-foreground">
-            Responda aqui, item por item, com texto ou arquivos. A Wise é avisada a cada envio e confere o que chegou.
-            Se algo estiver difícil de tirar do sistema, conte no item ou no grupo.
-          </p>
-        </div>
-
-        {itensQ.isLoading ? <EsqueletoCartoes linhas={2} />
-          : itensQ.error ? <ErroCarga erro={itensQ.error} aoTentar={() => itensQ.refetch()} />
-          : !itensQ.data?.length ? (
-            <div className="rounded-[14px] border border-dashed border-border p-6">
-              <h3 className="font-semibold">A lista ainda não está pronta</h3>
-              <p className="mt-1 max-w-[60ch] text-sm text-muted-foreground">
-                {j.passo === 1
-                  ? "Na conversa de diagnóstico a Wise combina com você o que precisa receber. A lista aparece aqui depois."
-                  : "A Wise está montando a lista do que precisa receber. Ela aparece aqui assim que estiver pronta, e você é avisado no sino."}
-              </p>
+    <div className="space-y-8 sm:space-y-10">
+      <div>
+        {cabecalho}
+        {total > 0 && (
+          <Banner foto="/banners/levantamento.webp" id="levantamento-banner"
+            titulo={faltam === 0 ? "Tudo o que a Wise pediu chegou" : faltam === 1 ? "Falta só 1 informação" : `Faltam ${faltam} informações para fechar o seu diagnóstico`}
+            texto={faltam === 0 ? "Com tudo em mãos, o diagnóstico e o plano ficam fechados com números reais."
+              : j.plano_publicado ? "Hoje o plano parte do que foi contado na conversa. Com estes dados, as metas passam a usar os números reais da empresa."
+              : "Com os números reais da empresa, a Wise monta um plano feito para ela, e não uma estimativa."}>
+            <div className="mt-6 max-w-[22rem]">
+              <div role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct} aria-label="Informações que a Wise já recebeu" className="h-2 overflow-hidden rounded-full bg-puro/25">
+                <div className="h-full rounded-full bg-puro" style={{ width: `${pct}%` }} />
+              </div>
+              <p className="mt-2 text-sm tabular-nums text-puro/85">{feitos} de {total} já recebidas</p>
             </div>
-          ) : <ListaDadosCliente itens={itensQ.data} />}
-      </section>
-    </div>
-  );
-}
+            {faltam > 0 && !!itensQ.data?.length && (
+              <button type="button" onClick={irAoQueFalta} className="pressionavel mt-5 inline-flex min-h-11 w-fit items-center gap-1.5 rounded-full bg-puro/15 px-5 text-[0.9375rem] font-semibold backdrop-blur-md transition-colors hover:bg-puro/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-puro">
+                Mandar agora<ArrowDown className="size-4" aria-hidden />
+              </button>
+            )}
+          </Banner>
+        )}
+      </div>
 
-// ------------------------------------------------------------------ quanto dos dados chegou (16/12/2026)
-// O número mais importante da tela: sem os dados, a Wise não consegue fechar o diagnóstico e o plano fica provisório.
-function BarraDados({ feitos, faltam, total, pct, planoPublicado }: { feitos: number; faltam: number; total: number; pct: number; planoPublicado: boolean }) {
-  const completo = faltam === 0;
-  return (
-    <section aria-labelledby="dados-titulo"
-      className={cn("sombra-cartao rounded-[14px] border p-5 sm:p-6", completo ? "border-border bg-card" : "border-warning/50 bg-warning/[0.06]")}>
-      <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+      <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_19rem] lg:gap-10">
         <div className="min-w-0">
-          <h2 id="dados-titulo" className="text-sm font-medium text-muted-foreground">Dados enviados à Wise</h2>
-          <p className="mt-1 flex items-baseline gap-3">
-            <span className="font-display text-[3.5rem] font-bold leading-none tracking-[-0.03em] tabular-nums sm:text-[4.5rem]">{pct}%</span>
-            <span className="text-base"><span className="font-semibold tabular-nums">{feitos} de {total}</span> <span className="text-muted-foreground">itens</span></span>
-          </p>
+          {itensQ.isLoading ? <EsqueletoCartoes linhas={2} />
+            : itensQ.error ? <ErroCarga erro={itensQ.error} aoTentar={() => itensQ.refetch()} />
+            : !itensQ.data?.length ? (
+              <section className="rounded-[20px] border border-dashed border-border p-6">
+                <h2 className="font-semibold">A lista ainda não está pronta</h2>
+                <p className="mt-1 max-w-[60ch] text-sm leading-relaxed text-muted-foreground">
+                  {j.passo === 1
+                    ? "Na conversa de diagnóstico a Wise combina com você o que precisa receber. A lista aparece aqui depois."
+                    : "A Wise está montando a lista do que precisa receber. Ela aparece aqui assim que estiver pronta, e você é avisado no sino."}
+                </p>
+              </section>
+            ) : <ListaDadosCliente itens={itensQ.data} />}
         </div>
-        {!completo && <p className="text-lg font-semibold text-warning tabular-nums">Faltam {faltam} {faltam === 1 ? "item" : "itens"}</p>}
+        <aside aria-labelledby="momento" className="sombra-cartao self-start rounded-[20px] border border-border bg-card p-5 sm:p-6 lg:sticky lg:top-24">
+          <h2 id="momento" className="font-semibold">Em que passo estamos</h2>
+          {total === 0 && <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{fraseDaJornada(j)}</p>}
+          <PassosCurtos jornada={j} className="mt-3" />
+          <QuemAcompanha jornada={j} colunas={false} className="mt-4 border-t border-border pt-4" />
+        </aside>
       </div>
-      <div role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct} aria-label="Dados enviados à Wise"
-        className={cn("mt-4 h-5 overflow-hidden rounded-full", completo ? "bg-muted" : "bg-warning/25")}>
-        <div className="h-full rounded-full bg-primary transition-[width] duration-700 ease-out motion-reduce:transition-none" style={{ width: `${pct}%` }} />
-      </div>
-      <p className="mt-4 max-w-[70ch] text-sm leading-relaxed">
-        {completo
-          ? "Tudo o que a Wise pediu chegou. Com os dados completos, o diagnóstico e o plano ficam fechados com números reais."
-          : planoPublicado
-            ? <>Sem esses dados, a Wise não conseguiu fechar o diagnóstico com números reais. Por isso o plano em Meu plano é <strong>provisório</strong>: ele parte do que foi contado na conversa. Assim que os itens que faltam chegarem, a Wise revisa o diagnóstico e o plano.</>
-            : <>Sem esses dados, a Wise não consegue fechar o diagnóstico com números reais e o plano sai <strong>provisório</strong>. Mande os itens que faltam logo abaixo.</>}
-      </p>
-    </section>
+    </div>
   );
 }

@@ -79,6 +79,7 @@ export function CabecalhoFicha({ parceiro: p, estrategico }: { parceiro: Parceir
           {p.razao_social && <p className="break-words text-sm text-muted-foreground">{p.razao_social}</p>}
           <div className="flex flex-wrap items-center gap-1.5">
             <SeloNivelParceiro p={p} />
+            {p.cliente_grupo && <Pilula tom="info">Cliente da Wise</Pilula>}
             <SeloStatus status={p.status_atividade} />
             <Pilula tom={etapaPerda(etapas, p.etapa) ? "perigo" : "menta"}>{rotulo(ETAPAS, p.etapa)}</Pilula>
             {estrategico && <Pilula tom="info">Estratégico</Pilula>}

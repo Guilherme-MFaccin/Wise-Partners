@@ -1,7 +1,8 @@
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { z } from "zod";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
+import { toastErro } from "@/lib/erros";
 
 // Equipe da empresa (migração 89, 21/12/2026): a liderança vê, por pessoa, as aulas estudadas e as tarefas do plano que concluiu.
 // Migração 90 (22/12/2026): por conta, o andamento das tarefas (a fazer, fazendo, feitas, atrasadas e a próxima).
@@ -19,6 +20,9 @@ const ANDAMENTO_VAZIO = { total: 0, a_fazer: 0, fazendo: 0, feitas: 0, atrasadas
 const Pessoa = z.object({
   id: z.string(),
   nome: z.string(),
+  // Migração 100 (26/12/2026): quem usa a conta. null = falta dizer; undefined = banco ainda sem a migração
+  pessoa: z.string().nullable().optional(),
+  cargo: z.string().nullable().optional(),
   email: z.string().nullable(),
   lideranca: z.boolean(),
   voce: z.boolean(),
@@ -55,5 +59,18 @@ export function useEquipeEmpresa() {
       if (error) throw error.code === "42501" ? new SemPermissaoEquipe(error.message) : error;
       return Equipe.parse(data);
     },
+  });
+}
+
+/** Diz quem usa a conta (migração 100): a própria pessoa ou a conta principal */
+export function useDefinirPessoa() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (v: { conta: string; nome: string; cargo: string }) => {
+      const { error } = await supabase.rpc("definir_pessoa_da_conta" as never, { p_perfil: v.conta, p_nome: v.nome, p_cargo: v.cargo } as never);
+      if (error) throw error;
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["hub-empresa"] }),
+    onError: toastErro,
   });
 }

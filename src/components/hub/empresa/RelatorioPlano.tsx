@@ -1,6 +1,6 @@
-import { lazy, Suspense, useMemo, useState } from "react";
+import { createContext, lazy, Suspense, useContext, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { AlertTriangle, ArrowRight, BookOpen, Check, ChevronDown, CircleHelp, ClipboardList, Clock, PlayCircle, Wrench } from "lucide-react";
+import { AlertTriangle, ArrowRight, BookOpen, Check, ChevronDown, CircleHelp, ClipboardList, PlayCircle, Wrench } from "lucide-react";
 import { Pilula } from "@/components/comum/Selos";
 import { mapaProgresso, useConteudos, useProgresso, useTrilhas } from "@/components/hub/formacao/dados";
 import { mesesDoPlano, type PlanoConteudo } from "@/lib/hub/plano";
@@ -15,11 +15,60 @@ const BarrasSensibilidade = lazy(() => import("@/components/hub/empresa/Graficos
 
 export const TRILHA_IMERSAO = "imersao-wise-makers";
 
+// Dentro de Recolhidas, cada seção vira uma linha que abre ao toque: a página fica curta e nada do relatório se perde.
+const EmLinhas = createContext(false);
+export function Recolhidas({ titulo, texto, children }: { titulo: string; texto?: string; children: React.ReactNode }) {
+  return (
+    <section aria-label={titulo}>
+      <TituloParte titulo={titulo} texto={texto} />
+      <EmLinhas.Provider value>
+        <div className="sombra-cartao overflow-hidden rounded-[20px] border border-border bg-card [&>*+*]:border-t [&>*+*]:border-border">{children}</div>
+      </EmLinhas.Provider>
+    </section>
+  );
+}
+
+/** Título de uma parte da página do plano */
+export function TituloParte({ titulo, texto, id }: { titulo: string; texto?: string; id?: string }) {
+  return (
+    <header className="mb-5 max-w-[44rem]">
+      <h2 id={id} className="text-balance font-display text-[1.5rem] font-bold leading-[1.12] tracking-[-0.022em] sm:text-[1.875rem]">{titulo}</h2>
+      {texto && <p className="mt-2 text-[0.9375rem] leading-relaxed text-muted-foreground">{texto}</p>}
+    </header>
+  );
+}
+
+/** Tira as marcas de fonte do meio da frase ("[Reunião 1 · 17:33]"). Elas continuam em Evidência e em De onde vieram as informações. */
+export function semFontes(t: string): string;
+export function semFontes(t?: string | null): string | undefined;
+export function semFontes(t?: string | null) {
+  return t?.replace(/\s*\[(?:Reuni(?:ão|ões)|Doc|Vídeo|Mercado|Dados?|Site)\b[^\]]*\]/g, "").trim() || undefined;
+}
+
 export function Cartao({ titulo, id, children, className, acao, subtitulo }: {
   titulo: string; id: string; children: React.ReactNode; className?: string; acao?: React.ReactNode; subtitulo?: string;
 }) {
+  if (useContext(EmLinhas)) {
+    return (
+      <details className="group/linha">
+        <summary className="flex min-h-[3.75rem] cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 transition-colors duration-100 hover:bg-muted/50 active:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring sm:px-6 [&::-webkit-details-marker]:hidden">
+          <h3 id={id} className="min-w-0 text-base font-semibold leading-snug">{titulo}</h3>
+          <ChevronDown className="size-5 shrink-0 text-muted-foreground transition-transform duration-200 group-open/linha:rotate-180 motion-reduce:transition-none" aria-hidden />
+        </summary>
+        <div className="px-5 pb-6 pt-1 sm:px-6">
+          {(subtitulo || acao) && (
+            <div className="mb-4 flex items-start justify-between gap-3">
+              {subtitulo && <p className="max-w-[68ch] text-sm leading-relaxed text-muted-foreground">{subtitulo}</p>}
+              {acao}
+            </div>
+          )}
+          {children}
+        </div>
+      </details>
+    );
+  }
   return (
-    <section aria-labelledby={id} className={cn("sombra-cartao min-w-0 rounded-[14px] border border-white/10 bg-card p-5 sm:p-6", className)}>
+    <section aria-labelledby={id} className={cn("sombra-cartao min-w-0 rounded-[20px] border border-border bg-card p-5 sm:p-6", className)}>
       <div className="mb-4 flex items-start justify-between gap-3">
         <div className="min-w-0">
           <h2 id={id} className="text-[1.0625rem] font-semibold leading-snug">{titulo}</h2>
@@ -51,75 +100,93 @@ function Bloco({ titulo, children, className }: { titulo: string; children: Reac
 }
 
 // ------------------------------------------------------------------ decisões que não esperam
+// O que decidir e quem decide ficam à vista; o porquê e a evidência abrem ao toque.
+const RESUMO = "inline-flex min-h-11 cursor-pointer list-none items-center gap-1 rounded-[6px] text-sm font-medium text-menta-400 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden";
 export function Decisoes({ c }: { c: PlanoConteudo }) {
   const lista = c.decisoes_criticas ?? [];
   const antes = c.antes_do_recesso ?? [];
   if (!lista.length && !antes.length) return null;
   return (
-    <Cartao titulo="Decisões que não podem esperar" id="plano-decisoes" subtitulo={c.decisoes_criticas_resumo}>
-      <ol className="grid gap-3 lg:grid-cols-3">
+    <section aria-labelledby="plano-decisoes">
+      <TituloParte id="plano-decisoes" titulo="Decisões que não podem esperar" texto={semFontes(c.decisoes_criticas_resumo)} />
+      <ol className={cn("grid gap-3 sm:gap-4", lista.length > 2 ? "lg:grid-cols-3" : "md:grid-cols-2")}>
         {lista.map((d, i) => (
-          <li key={d.decisao} className="flex min-w-0 flex-col gap-3 rounded-[10px] bg-white/[0.03] p-4">
-            <div className="flex gap-3">
-              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-warning/15 text-sm font-bold tabular-nums text-warning" aria-hidden>{i + 1}</span>
-              <p className="font-semibold leading-snug">{d.decisao}</p>
-            </div>
-            {d.quem_decide && <p className="text-sm"><span className="text-muted-foreground">Quem decide: </span>{d.quem_decide}</p>}
-            {d.por_que_agora && <p className="text-sm"><span className="text-muted-foreground">Por que agora: </span>{d.por_que_agora}</p>}
-            {d.se_nao_decidir_em_30_dias && <p className="text-sm"><span className="text-muted-foreground">Se não decidir em 30 dias: </span>{d.se_nao_decidir_em_30_dias}</p>}
-            {d.evidencia && <p className="border-t border-white/10 pt-3 text-xs leading-relaxed text-muted-foreground">{d.evidencia}</p>}
+          <li key={d.decisao} className="sombra-cartao flex min-w-0 flex-col rounded-[20px] border border-border bg-card p-5 sm:p-6">
+            <span className="font-display text-[2rem] font-bold leading-none tabular-nums text-menta-400" aria-hidden>{i + 1}</span>
+            <h3 className="mt-3 text-[1.0625rem] font-semibold leading-snug">{semFontes(d.decisao)}</h3>
+            {d.quem_decide && <p className="mt-2 text-sm text-muted-foreground">Quem decide: <span className="text-foreground">{d.quem_decide}</span></p>}
+            {(d.por_que_agora || d.se_nao_decidir_em_30_dias || d.evidencia) && (
+              <details className="group mt-auto pt-3">
+                <summary className={RESUMO}>Por que agora<ChevronDown className="size-4 transition-transform duration-200 group-open:rotate-180 motion-reduce:transition-none" aria-hidden /></summary>
+                <div className="space-y-3 pt-1 text-sm leading-relaxed">
+                  {d.por_que_agora && <p>{semFontes(d.por_que_agora)}</p>}
+                  {d.se_nao_decidir_em_30_dias && <p><span className="text-muted-foreground">Se não decidir em 30 dias: </span>{semFontes(d.se_nao_decidir_em_30_dias)}</p>}
+                  {d.evidencia && <p className="border-t border-border pt-3 text-xs text-muted-foreground">{d.evidencia}</p>}
+                </div>
+              </details>
+            )}
           </li>
         ))}
       </ol>
       {antes.length > 0 && (
-        <div className="mt-4 rounded-[10px] border border-warning/30 bg-warning/[0.06] p-4">
-          <h3 className="flex items-center gap-2 text-sm font-semibold"><Clock className="h-4 w-4 text-warning" aria-hidden />{c.antes_do_recesso_titulo ?? "Antes do recesso"}</h3>
-          <ul className="mt-2 space-y-1.5 text-sm">{antes.map((a) => <li key={a} className="flex gap-2"><span aria-hidden className="text-warning">•</span>{a}</li>)}</ul>
-        </div>
+        <details className="group mt-4 rounded-[20px] border border-border bg-card px-5 py-1.5 sm:px-6">
+          <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 text-[0.9375rem] font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
+            {c.antes_do_recesso_titulo ?? "Antes do recesso"}<ChevronDown className="size-5 text-muted-foreground transition-transform duration-200 group-open:rotate-180 motion-reduce:transition-none" aria-hidden />
+          </summary>
+          <ul className="list-disc space-y-1.5 pb-4 pl-5 text-sm leading-relaxed">{antes.map((a) => <li key={a}>{semFontes(a)}</li>)}</ul>
+        </details>
       )}
-    </Cartao>
+    </section>
   );
 }
 
 // ------------------------------------------------------------------ prioridades com impacto, esforço e risco
+// Uma linha por prioridade, com o mês; o que fazer e as notas abrem ao toque.
 const NOTA_1_5 = ["", "muito baixo", "baixo", "médio", "alto", "muito alto"];
 export function Prioridades({ c }: { c: PlanoConteudo }) {
   const lista = [...(c.prioridades ?? [])].sort((a, b) => a.ordem - b.ordem);
   if (!lista.length) return null;
-  const temNotas = lista.some((p) => p.impacto != null);
   return (
-    <Cartao titulo="Prioridades, em ordem" id="plano-objetivos" subtitulo={c.prioridades_resumo}>
-      <ol className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+    <section aria-labelledby="plano-objetivos">
+      <TituloParte id="plano-objetivos" titulo="O que vem primeiro" texto={semFontes(c.prioridades_resumo)} />
+      <ol className="sombra-cartao divide-y divide-border overflow-hidden rounded-[20px] border border-border bg-card">
         {lista.map((p) => (
-          <li key={p.ordem} className="flex min-w-0 gap-3 rounded-[10px] bg-white/[0.03] p-4">
-            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-primary/10 text-sm font-bold tabular-nums text-menta-400" aria-hidden>{p.ordem}</span>
-            <div className="min-w-0 flex-1">
-              <div className="flex flex-wrap items-start justify-between gap-2">
-                <h3 className="font-semibold leading-snug">{p.titulo}</h3>
-                {p.quando && <Pilula tom={/próxima|depois/i.test(p.quando) ? "neutro" : "menta"}>{p.quando}</Pilula>}
+          <li key={p.ordem}>
+            <details className="group">
+              <summary className="flex min-h-[3.75rem] cursor-pointer list-none items-center gap-4 px-5 py-3.5 transition-colors duration-100 hover:bg-muted/50 active:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring sm:px-6 [&::-webkit-details-marker]:hidden">
+                <span className="w-6 shrink-0 font-display text-xl font-bold tabular-nums text-menta-400" aria-hidden>{p.ordem}</span>
+                <span className="min-w-0 flex-1 sm:flex sm:items-baseline sm:justify-between sm:gap-4">
+                  <span className="block text-[0.9375rem] font-semibold leading-snug sm:text-base">{p.titulo}</span>
+                  {p.quando && <span className="mt-0.5 block text-[0.8125rem] text-muted-foreground sm:mt-0 sm:max-w-[16rem] sm:shrink-0 sm:text-right">{p.quando}</span>}
+                </span>
+                <ChevronDown className="size-5 shrink-0 text-muted-foreground transition-transform duration-200 group-open:rotate-180 motion-reduce:transition-none" aria-hidden />
+              </summary>
+              <div className="grid gap-5 px-5 pb-6 text-sm leading-relaxed sm:pl-[4rem] sm:pr-6 md:grid-cols-[minmax(0,1fr)_15rem]">
+                <div className="space-y-2">
+                  {p.o_que_fazer && <p className="max-w-[68ch]">{semFontes(p.o_que_fazer)}</p>}
+                  {p.impacto_esperado && <p><span className="text-muted-foreground">Resultado esperado: </span>{semFontes(p.impacto_esperado)}</p>}
+                  {p.se_nao_fizer && <p><span className="text-muted-foreground">Se não fizer: </span>{semFontes(p.se_nao_fizer)}</p>}
+                  {!!p.causas_raiz?.length && <p className="text-muted-foreground">Resolve: {p.causas_raiz.join("; ")}</p>}
+                </div>
+                {p.impacto != null && (
+                  <dl className="space-y-2.5 self-start text-[0.8125rem]">
+                    {([["Impacto", p.impacto], ["Esforço", p.esforco], ["Risco de não fazer", p.risco_nao_fazer]] as const).map(([nome, v]) => (
+                      <div key={nome}>
+                        <dt className="flex justify-between gap-2"><span className="text-muted-foreground">{nome}</span><span>{v ? NOTA_1_5[v] : "sem nota"}</span></dt>
+                        <dd className="mt-1 flex gap-1" aria-label={v ? `${v} de 5` : "sem nota"}>
+                          {[1, 2, 3, 4, 5].map((n) => <span key={n} aria-hidden className={cn("h-1.5 flex-1 rounded-full", v && n <= v ? "bg-primary" : "bg-muted")} />)}
+                        </dd>
+                      </div>
+                    ))}
+                  </dl>
+                )}
               </div>
-              {p.o_que_fazer && <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{p.o_que_fazer}</p>}
-              {temNotas && (
-                <dl className="mt-3 grid grid-cols-3 gap-2 text-xs">
-                  {([["Impacto", "Impacto", p.impacto], ["Esforço", "Esforço", p.esforco], ["Risco", "Risco de não fazer", p.risco_nao_fazer]] as const).map(([r, nome, v]) => (
-                    <div key={r} className="min-w-0">
-                      <dt className="text-muted-foreground" title={nome}>{r}</dt>
-                      <dd className="mt-1 flex gap-0.5" aria-label={v ? `${nome}: ${v} de 5, ${NOTA_1_5[v]}` : `${nome}: sem nota`}>
-                        {[1, 2, 3, 4, 5].map((n) => <span key={n} aria-hidden className={cn("h-1.5 flex-1 rounded-full", v && n <= v ? "bg-primary" : "bg-white/10")} />)}
-                      </dd>
-                    </div>
-                  ))}
-                </dl>
-              )}
-              {p.impacto_esperado && <p className="mt-2 text-sm"><span className="text-muted-foreground">Resultado esperado: </span>{p.impacto_esperado}</p>}
-              {p.se_nao_fizer && <p className="mt-1 text-xs text-muted-foreground">Se não fizer: {p.se_nao_fizer}</p>}
-              {!!p.causas_raiz?.length && <p className="mt-2 text-xs text-muted-foreground">Ataca: {p.causas_raiz.join("; ")}</p>}
-            </div>
+            </details>
           </li>
         ))}
       </ol>
-      <Leitura>{c.prioridades_leitura}</Leitura>
-    </Cartao>
+      {c.prioridades_leitura && <p className="mt-3 max-w-[72ch] px-1 text-[0.8125rem] leading-relaxed text-muted-foreground">{semFontes(c.prioridades_leitura)}</p>}
+    </section>
   );
 }
 

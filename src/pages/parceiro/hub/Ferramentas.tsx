@@ -12,6 +12,7 @@ import {
   type CalculoSalvo, type RespostaSalva,
 } from "@/components/hub/ferramentas/dados";
 import { AvisoParcial, dataCurta, EsqueletoCartoes, SemPermissao } from "@/components/hub/ferramentas/Partes";
+import { MesmasDasTarefas } from "@/components/hub/empresa/MesmasDasTarefas";
 import { useRotasHub } from "@/lib/hub/rotas";
 
 // Pergunta da tela: "Qual conta ou autoavaliação ajuda você agora?"
@@ -42,6 +43,7 @@ export default function Ferramentas() {
   return (
     <div className="mx-auto max-w-6xl">
       <Cabecalho titulo="Ferramentas" descricao="Qual conta ou autoavaliação ajuda você agora?" />
+      {!rotas.interno && <MesmasDasTarefas oque="ferramentas" />}
 
       <Grupo id="g-calculadoras" titulo="Calculadoras" linha="Contas rápidas com os seus números. Salve o resultado para comparar depois.">
         {calculos.error && !semPermissao(calculos.error) && (

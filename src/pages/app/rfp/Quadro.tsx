@@ -122,8 +122,8 @@ function NovoRfp({ aberto, onOpenChange, onCriado }: { aberto: boolean; onOpenCh
   const [f, setF] = useState(VAZIO_FORM);
   useEffect(() => { if (aberto) setF({ ...VAZIO_FORM, consultor: perfil?.id ?? "" }); }, [aberto, perfil?.id]);
   const lista = empresas.data ?? [];
-  const clientes = lista.filter((e) => e.tipo_parceria === "cliente");
-  const outras = lista.filter((e) => e.tipo_parceria !== "cliente");
+  const clientes = lista.filter((e) => e.tipo_parceria === "cliente" || e.cliente_grupo);
+  const outras = lista.filter((e) => e.tipo_parceria !== "cliente" && !e.cliente_grupo);
   const escolhida = lista.find((e) => e.id === f.cliente);
   const nomeCli = escolhida?.nome_fantasia ?? f.outroCliente.trim();
   const wise = (grupo.data ?? []).find((g) => g.codigo === "wise")?.id ?? perfil?.empresa_grupo_id ?? null;

@@ -1,5 +1,5 @@
 import { useId, useRef, useState } from "react";
-import { AlertCircle, Check, FileText, Loader2, Paperclip, Pencil, X } from "lucide-react";
+import { Check, ChevronDown, FileText, Loader2, Paperclip, Pencil, X } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -9,7 +9,7 @@ import { data as dataCurta, semTravessao } from "@/lib/formato";
 import { toastErro } from "@/lib/erros";
 import { cn } from "@/lib/utils";
 import {
-  LIMITE_ARQUIVO, ROTULO_STATUS, agrupar, linkArquivo, tamanhoArquivo, useEnviarDado, useNaoTenho,
+  LIMITE_ARQUIVO, ROTULO_STATUS, linkArquivo, tamanhoArquivo, useEnviarDado, useNaoTenho,
   type ArquivoPedido, type DadoPedido, type StatusPedido,
 } from "./dados";
 
@@ -148,76 +148,90 @@ function FormularioItem({ item, aoFechar }: { item: DadoPedido; aoFechar: () => 
   );
 }
 
-function ItemCliente({ item }: { item: DadoPedido }) {
+// 26/12/2026: sem etiquetas. O que falta vem primeiro, na ordem de importância, com um botão só; o que já foi mandado fica recolhido,
+// com uma frase dizendo em que pé está.
+const precisaDeResposta = (i: DadoPedido) => i.status === "pendente" || i.status === "ajustar";
+
+function ItemFalta({ item, numero }: { item: DadoPedido; numero: number }) {
   const [aberto, setAberto] = useState(false);
-  const podeResponder = item.status !== "recebido";
-  const respondido = item.status === "enviado" || item.status === "nao_tem";
+  const ajustar = item.status === "ajustar";
   return (
-    <li className="py-4 first:pt-0 last:pb-0">
-      <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
-        <div className="min-w-0">
-          <p className="text-sm font-medium leading-snug">{item.titulo}</p>
-          {item.ajuda && <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">{item.ajuda}</p>}
+    <li className="px-5 py-5 sm:px-6">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:gap-5">
+        <span className="hidden w-6 shrink-0 font-display text-xl font-bold leading-tight tabular-nums text-menta-400 sm:block" aria-hidden>{numero}</span>
+        <div className="min-w-0 flex-1">
+          <h3 className="text-base font-semibold leading-snug">{item.titulo}</h3>
+          {item.ajuda && <p className="mt-1 max-w-[62ch] text-sm leading-relaxed text-muted-foreground">{item.ajuda}</p>}
+          {ajustar && item.comentario_wise && <p className="mt-2 max-w-[62ch] text-sm leading-relaxed"><span className="font-semibold">A Wise pediu: </span>{item.comentario_wise}</p>}
         </div>
-        <div className="flex shrink-0 flex-wrap items-center gap-1.5">
-          {item.essencial && item.status === "pendente" && <Pilula tom="alerta">Essencial</Pilula>}
-          <SeloStatusDado status={item.status} />
-        </div>
+        {!aberto && <Button type="button" variant="outline" className="h-11 shrink-0 self-start rounded-full px-5" onClick={() => setAberto(true)} aria-label={`${ajustar ? "Ajustar" : "Responder"}: ${item.titulo}`}>{ajustar ? "Ajustar" : "Responder"}</Button>}
       </div>
-
-      {item.status === "ajustar" && item.comentario_wise && (
-        <p className="mt-2 flex items-start gap-2 rounded-[10px] bg-warning/10 p-3 text-sm">
-          <AlertCircle className="mt-0.5 size-4 shrink-0 text-warning" aria-hidden />
-          <span className="min-w-0"><span className="font-medium">A Wise pediu: </span>{item.comentario_wise}</span>
-        </p>
-      )}
-
-      {!aberto && (respondido || item.status === "recebido" || (item.status === "ajustar" && (item.resposta || item.arquivos.length > 0))) && (
-        <div className="mt-2 space-y-2">
-          {item.resposta && <p className="whitespace-pre-line text-sm text-muted-foreground">{item.status === "nao_tem" ? `Não tem: ${item.resposta}` : item.resposta}</p>}
-          <ArquivosDoItem arquivos={item.arquivos} />
-          {item.enviado_em && <p className="text-xs text-muted-foreground">Enviado em {dataCurta(item.enviado_em)}{item.status === "recebido" && item.conferido_em ? `, conferido em ${dataCurta(item.conferido_em)}` : ""}</p>}
-        </div>
-      )}
-
-      {aberto ? (
-        <div className="mt-3"><FormularioItem item={item} aoFechar={() => setAberto(false)} /></div>
-      ) : podeResponder && (
-        <div className="mt-3">
-          <Button type="button" size="sm" variant={respondido ? "ghost" : item.status === "ajustar" ? "default" : "outline"} onClick={() => setAberto(true)}>
-            {respondido ? <><Pencil aria-hidden />Mudar o que mandei</> : item.status === "ajustar" ? "Ajustar" : "Responder"}
-          </Button>
-        </div>
-      )}
-      {item.status === "recebido" && (
-        <p className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-primary"><Check className="size-3.5" aria-hidden />A Wise conferiu e está tudo certo</p>
-      )}
+      {aberto && <div className="mt-4 sm:pl-11"><FormularioItem item={item} aoFechar={() => setAberto(false)} /></div>}
     </li>
   );
 }
 
-export function ListaDadosCliente({ itens }: { itens: DadoPedido[] }) {
-  const grupos = agrupar(itens);
+function situacao(i: DadoPedido) {
+  if (i.status === "recebido") return i.conferido_em ? `Conferido pela Wise em ${dataCurta(i.conferido_em)}` : "Conferido pela Wise";
+  if (i.status === "nao_tem") return "A empresa não tem este dado";
+  return i.enviado_em ? `Mandado em ${dataCurta(i.enviado_em)}, a Wise vai conferir` : "Mandado, a Wise vai conferir";
+}
+
+function ItemMandado({ item }: { item: DadoPedido }) {
+  const [mudar, setMudar] = useState(false);
   return (
-    <div className="space-y-5">
-      {grupos.map((g) => {
-        const faltam = g.itens.filter((i) => i.status === "pendente" || i.status === "ajustar").length;
-        return (
-          <section key={g.nome ?? "sem-grupo"} aria-label={g.nome ?? "Dados pedidos"} className="sombra-cartao rounded-[14px] border border-border bg-card p-4 sm:p-5">
-            {(g.nome || grupos.length > 1) && (
-              <div className="mb-4 flex items-baseline justify-between gap-3">
-                <h3 className="font-semibold">{g.nome ?? "Outros"}</h3>
-                <span className={cn("text-xs tabular-nums", faltam ? "text-muted-foreground" : "text-primary")}>
-                  {faltam ? `${faltam} ${faltam === 1 ? "falta" : "faltam"}` : "Tudo enviado"}
-                </span>
-              </div>
-            )}
-            <ul className="divide-y divide-border">
-              {g.itens.map((i) => <ItemCliente key={i.id} item={i} />)}
-            </ul>
-          </section>
-        );
-      })}
+    <li>
+      <details className="group">
+        <summary className="flex min-h-[3.75rem] cursor-pointer list-none items-center gap-4 px-5 py-3 transition-colors duration-100 hover:bg-muted/50 active:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring sm:px-6 [&::-webkit-details-marker]:hidden">
+          <Check className={cn("size-5 shrink-0", item.status === "recebido" ? "text-menta-400" : "text-muted-foreground")} strokeWidth={2.5} aria-hidden />
+          <span className="min-w-0 flex-1">
+            <span className="block text-[0.9375rem] font-medium leading-snug">{item.titulo}</span>
+            <span className="mt-0.5 block text-[0.8125rem] text-muted-foreground">{situacao(item)}</span>
+          </span>
+          <ChevronDown className="size-5 shrink-0 text-muted-foreground transition-transform duration-200 group-open:rotate-180 motion-reduce:transition-none" aria-hidden />
+        </summary>
+        <div className="space-y-3 px-5 pb-5 sm:pl-[3.75rem] sm:pr-6">
+          {item.resposta ? <p className="max-w-[68ch] whitespace-pre-line text-sm leading-relaxed">{item.resposta}</p> : !item.arquivos.length && <p className="text-sm text-muted-foreground">Sem texto nem arquivo.</p>}
+          <ArquivosDoItem arquivos={item.arquivos} />
+          {item.status !== "recebido" && (mudar ? <FormularioItem item={item} aoFechar={() => setMudar(false)} />
+            : <Button type="button" variant="outline" className="h-11 rounded-full px-5" onClick={() => setMudar(true)}><Pencil aria-hidden />Mudar a resposta</Button>)}
+        </div>
+      </details>
+    </li>
+  );
+}
+
+const cartaoLista = "sombra-cartao divide-y divide-border overflow-hidden rounded-[20px] border border-border bg-card";
+
+export function ListaDadosCliente({ itens }: { itens: DadoPedido[] }) {
+  const faltam = itens.filter(precisaDeResposta).sort((a, b) => Number(b.status === "ajustar") - Number(a.status === "ajustar") || Number(b.essencial) - Number(a.essencial) || a.ordem - b.ordem);
+  const mandados = itens.filter((i) => !precisaDeResposta(i)).sort((a, b) => a.ordem - b.ordem);
+  // Quando nem tudo tem o mesmo peso, a lista se divide em duas frases, em vez de marcar item por item
+  const primeiro = faltam.filter((i) => i.essencial || i.status === "ajustar");
+  const depois = faltam.filter((i) => !primeiro.includes(i));
+  return (
+    <div className="space-y-10">
+      {faltam.length > 0 && (
+        <section aria-labelledby="falta-titulo" className="space-y-4">
+          <div>
+            <h2 id="falta-titulo" tabIndex={-1} className="scroll-mt-24 font-display text-[1.5rem] font-bold leading-tight tracking-[-0.022em] outline-none">O que falta mandar</h2>
+            <p className="mt-1.5 max-w-[60ch] text-[0.9375rem] leading-relaxed text-muted-foreground">Pode ser texto, planilha, foto ou print. Se a empresa não tiver o dado, diga no próprio item.</p>
+          </div>
+          {primeiro.length > 0 && <ol className={cartaoLista}>{primeiro.map((i, n) => <ItemFalta key={i.id} item={i} numero={n + 1} />)}</ol>}
+          {depois.length > 0 && (
+            <>
+              {primeiro.length > 0 && <h3 className="pt-3 text-[0.9375rem] font-semibold">Depois, para completar</h3>}
+              <ol className={cartaoLista} start={primeiro.length + 1}>{depois.map((i, n) => <ItemFalta key={i.id} item={i} numero={primeiro.length + n + 1} />)}</ol>
+            </>
+          )}
+        </section>
+      )}
+      {mandados.length > 0 && (
+        <section aria-labelledby="mandado-titulo" className="space-y-4">
+          <h2 id="mandado-titulo" className="font-display text-[1.5rem] font-bold leading-tight tracking-[-0.022em]">O que a Wise já recebeu</h2>
+          <ul className={cartaoLista}>{mandados.map((i) => <ItemMandado key={i.id} item={i} />)}</ul>
+        </section>
+      )}
     </div>
   );
 }

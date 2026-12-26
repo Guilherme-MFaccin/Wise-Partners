@@ -34,7 +34,7 @@ describe("Formulário único da página do portal", () => {
       await q.falha(`select public.aprovar_cadastro_landing('${r.cadastro_id}')`);
       const a = (await q.um(`select public.aprovar_cadastro_comunidade('${r.cadastro_id}', true, '${grupo}') a`)).a;
       expect(await q.um(`select tipo_parceria, cliente_grupo, uf from public.parceiros where id = '${a.parceiro_id}'`))
-        .toMatchObject({ tipo_parceria: "cliente", cliente_grupo: true, uf: "PR" });
+        .toMatchObject({ tipo_parceria: "comercial", cliente_grupo: true, uf: "PR" });
       expect(await q.um(`select vinculo_cliente, interesses from public.membros_comunidade where parceiro_id = '${a.parceiro_id}'`))
         .toMatchObject({ vinculo_cliente: "confirmado", interesses: ["comprar", "oferecer"] });
       expect((await q.um(`select status from public.cadastros_landing where id = '${r.cadastro_id}'`)).status).toBe("aprovado");

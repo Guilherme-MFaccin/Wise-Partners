@@ -271,7 +271,7 @@ export function useNovoRegistroRfp() {
 }
 
 // Empresas que podem ser cliente do pedido (qualquer empresa do portal, clientes primeiro) e fornecedores possíveis
-export type EmpresaOpcao = { id: string; nome_fantasia: string; tipo_parceria: string; logo_caminho: string | null };
+export type EmpresaOpcao = { id: string; nome_fantasia: string; tipo_parceria: string; cliente_grupo: boolean; logo_caminho: string | null };
 export function useEmpresasParaRfp() {
   const ve = useVeRfp();
   return useQuery({
@@ -280,7 +280,7 @@ export function useEmpresasParaRfp() {
     staleTime: 60_000,
     queryFn: async () => {
       const { data, error } = await (supabase.from("parceiros" as any) as any)
-        .select("id, nome_fantasia, tipo_parceria, logo_caminho").eq("demonstracao", false).order("nome_fantasia");
+        .select("id, nome_fantasia, tipo_parceria, cliente_grupo, logo_caminho").eq("demonstracao", false).order("nome_fantasia");
       if (error) throw error;
       return (data ?? []) as EmpresaOpcao[];
     },
@@ -318,6 +318,8 @@ export function useTimeRfp() {
 export type ParticipanteDoCliente = MarcosFornecedor & {
   id: string; nome: string; solucao: string | null; proposta_valor: string | null; proposta_resumo: string | null;
   empresa: string | null; logo_caminho: string | null; site: string | null;
+  /** A página da empresa na Comunidade, quando ela tem uma */
+  pagina?: string | null;
 };
 export type PedidoDoCliente = {
   id: string; titulo: string; necessidade: string; etapa: EtapaRfp; etapa_desde: string; prazo_decisao: string | null;
@@ -342,20 +344,6 @@ export function useRfpPortal() {
       const r = (data ?? {}) as any;
       return { contato: (r.contato ?? null) as Contato, como_cliente: (r.como_cliente ?? []) as PedidoDoCliente[], como_fornecedor: (r.como_fornecedor ?? []) as PedidoDoFornecedor[],
         processo: (r.processo ?? "geral") as string };
-    },
-  });
-}
-
-export function useTemRfp() {
-  const { perfil } = useAuth();
-  return useQuery({
-    queryKey: ["rfp", "tem", perfil?.parceiro_id],
-    enabled: !!perfil?.parceiro_id,
-    staleTime: 120_000,
-    queryFn: async () => {
-      const { data, error } = await supabase.rpc("rfp_tem_portal" as any);
-      if (error) throw error;
-      return !!data;
     },
   });
 }

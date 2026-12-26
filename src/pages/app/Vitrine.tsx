@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { BookOpen, FileText, MessageCircle, Send, UserPlus } from "lucide-react";
+import { AlertTriangle, BookOpen, FileText, Map, MessageCircle, Send, Stethoscope, UserPlus } from "lucide-react";
 import { Cabecalho } from "@/components/comum/Cabecalho";
 import { LinkCopiavel } from "@/components/kit/LinkCopiavel";
 import { BotaoEsconderValores, Dinheiro } from "@/components/kit/Dinheiro";
@@ -8,6 +8,7 @@ import { Escolha } from "@/components/kit/Escolha";
 import { Dialog, DialogDescription, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Folha } from "@/components/kit/Folha";
+import { CartaoMais, CartaoServico } from "@/components/kit/CartaoServico";
 import { EsqueletoTela } from "@/components/kit/Esqueleto";
 import { LinhaDoTempo } from "@/components/kit/LinhaDoTempo";
 import { GrupoLinhas, Linha } from "@/components/kit/Lista";
@@ -16,6 +17,7 @@ import { TextoNoLugar, TrocarImagem } from "@/components/kit/NoLugar";
 import { Anel } from "@/components/kit/Anel";
 import { BarraDeEtapas } from "@/components/kit/BarraDeEtapas";
 import { Banner, QuadroMenu } from "@/components/kit/Quadro";
+import { Partes } from "@/components/kit/Partes";
 import { Kanban, CartaoKanban } from "@/components/kit/Kanban";
 import { Aviso } from "@/components/kit/Aviso";
 import { BotaoI } from "@/components/kit/BotaoI";
@@ -47,6 +49,7 @@ export default function Vitrine() {
       <Exemplo nome="QuadroMenu"><div className="space-y-3"><QuadroMenu to="#" rotulo="Item do menu" icone={Send} imagem="indicar" ativo /><QuadroMenu to="#" rotulo="Item passageiro" icone={FileText} imagem="curso" passageira /></div></Exemplo>
       <Exemplo nome="BarraDeEtapas"><BarraDeEtapas rotulo="Etapas" atual="b" etapas={[{ id: "a", titulo: "Pedido feito", marco: "Pedido", frase: "" }, { id: "b", titulo: "Em separação", marco: "Separação", frase: "O pedido está sendo separado" }, { id: "c", titulo: "Entregue", marco: "Entrega", frase: "" }]} /></Exemplo>
       <Exemplo nome="Anel"><Anel pct={64} rotulo="Exemplo de percentual" /></Exemplo>
+      <Exemplo nome="Partes"><ExemploPartes /></Exemplo>
       <Exemplo nome="Banner"><Banner foto="/landing/evento.webp" titulo="Uma mensagem só, em destaque" texto="Uma frase que completa." acao={{ rotulo: "Uma ação", to: "#" }} /></Exemplo>
       <Exemplo nome="SeloVenda"><div className="flex flex-wrap gap-3"><SeloVenda estado="proposta" /><SeloVenda estado="fechou" /></div></Exemplo>
       <Exemplo nome="Aviso"><Aviso titulo="O que falta" botao="Fazer agora" para="#">Por que falta e o que acontece depois.</Aviso></Exemplo>
@@ -59,8 +62,23 @@ export default function Vitrine() {
       <Exemplo nome="TextoNoLugar e TrocarImagem"><div className="space-y-4"><TextoNoLugar editar valor={texto} aoSalvar={setTexto} max={80} rotulo="Texto de exemplo" /><TrocarImagem rotulo="Trocar a imagem" aoEscolher={async () => undefined} /></div></Exemplo>
       <Exemplo nome="LembreteWhatsApp"><LembreteWhatsApp nome="Cliente" titulo="Lembre o cliente de seguir com a Wise" texto="Olá, como está a avaliação da proposta?" /></Exemplo>
       <Exemplo nome="FiguraDaPergunta (prova do curso)"><FigurasDaProva /></Exemplo>
+      <Exemplo nome="CartaoServico e CartaoMais"><div className="grid gap-4 sm:grid-cols-2">
+        <CartaoServico to="/app/vitrine" nome="CRM" empresas={["Empresa Um", "Empresa Dois", "Empresa Três"].map((n) => ({ id: n, nome: n, logo: null }))} vazio="Ainda sem empresas." frase="Comparando as propostas" />
+        <CartaoMais to="/app/vitrine" titulo="Contratar outro serviço" texto="Escolha uma empresa da Comunidade." />
+      </div></Exemplo>
       <Exemplo nome="EsqueletoTela"><EsqueletoTela blocos={["h-16", "h-24"]} /></Exemplo>
     </div>
+  );
+}
+
+function ExemploPartes() {
+  const [parte, setParte] = useState("plano");
+  return (
+    <Partes rotulo="Partes do plano" valor={parte} onChange={setParte} opcoes={[
+      { id: "plano", rotulo: "O plano", texto: "O que fazer em cada mês", icone: Map },
+      { id: "diagnostico", rotulo: "O diagnóstico", texto: "Por que as vendas travam hoje", icone: Stethoscope },
+      { id: "riscos", rotulo: "Os riscos", texto: "O que pode atrapalhar o caminho", icone: AlertTriangle },
+    ]} />
   );
 }
 

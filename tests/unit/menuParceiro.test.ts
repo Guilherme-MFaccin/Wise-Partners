@@ -6,22 +6,34 @@ const comece = (faltaAceite: boolean, formado: boolean) => secoesDoApp({ faltaAc
 
 // O menu do parceiro é completo e igual para todos (24/12/2026); o momento muda a ordem e o recado "Comece por aqui"
 describe("menu do parceiro", () => {
-  it("todos os parceiros veem as sete abas, em qualquer momento", () => {
-    const todas = ["clientes", "comunidade", "curso", "empresa", "indicar", "rfp", "termos"];
+  it("todos os parceiros veem as oito abas, em qualquer momento", () => {
+    const todas = ["clientes", "comunidade", "contratacoes", "curso", "empresa", "indicar", "rfp", "termos"];
     for (const aceite of [true, false]) for (const formado of [true, false]) expect(ids(aceite, formado).sort()).toEqual(todas);
   });
   it("antes do aceite, começa nos termos, e só eles dizem comece por aqui", () => {
-    expect(ids(true, false)).toEqual(["termos", "curso", "indicar", "clientes", "comunidade", "rfp", "empresa"]);
+    expect(ids(true, false)).toEqual(["termos", "curso", "indicar", "clientes", "comunidade", "contratacoes", "rfp", "empresa"]);
     expect(comece(true, false)).toEqual(["Termos"]);
     expect(comece(true, true)).toEqual(["Termos"]);
   });
   it("depois do aceite e sem a prova, começa na formação, e os termos vão para o fim", () => {
-    expect(ids(false, false)).toEqual(["curso", "indicar", "clientes", "comunidade", "rfp", "empresa", "termos"]);
+    expect(ids(false, false)).toEqual(["curso", "indicar", "clientes", "comunidade", "contratacoes", "rfp", "empresa", "termos"]);
     expect(comece(false, false)).toEqual(["Formação"]);
   });
   it("com tudo feito, formação e termos ficam no fim, para consultar", () => {
-    expect(ids(false, true)).toEqual(["indicar", "clientes", "comunidade", "rfp", "empresa", "curso", "termos"]);
+    expect(ids(false, true)).toEqual(["indicar", "clientes", "comunidade", "contratacoes", "rfp", "empresa", "curso", "termos"]);
     expect(comece(false, true)).toEqual([]);
+  });
+  it("quem já é cliente da Wise e tem plano vê Tarefas e Meu plano; os demais não", () => {
+    const comPlano = secoesDoApp({ faltaAceite: false, formado: true, temPlano: true }).map((s) => s.id);
+    expect(comPlano).toEqual(["indicar", "clientes", "tarefas", "plano", "comunidade", "contratacoes", "rfp", "empresa", "curso", "termos"]);
+  });
+  it("quem compra e quem vende têm telas separadas, e Pedidos saiu da Comunidade", () => {
+    const s = secoesDoApp({ faltaAceite: false, formado: true });
+    expect(s[localizar(s, "/parceiro/contratacoes/abc")!.secao].id).toBe("contratacoes");
+    expect(s[localizar(s, "/parceiro/rfp/abc")!.secao].id).toBe("rfp");
+    expect(s.find((x) => x.id === "comunidade")!.abas.map((a) => a.to)).toEqual(["/parceiro/catalogo"]);
+    expect(s[localizar(s, "/parceiro/pedidos")!.secao].id).toBe("empresa");
+    expect(JSON.stringify(s.map((x) => [x.rotulo, x.descricao, x.abas.map((a) => a.rotulo)]))).not.toContain("Método Wise");
   });
   it("o endereço dos termos acende a aba Termos, não a Empresa", () => {
     const s = secoesDoApp({ faltaAceite: false, formado: true });

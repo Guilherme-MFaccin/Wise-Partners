@@ -3,12 +3,13 @@ import { Link, useLocation } from "react-router-dom";
 import { Menu, LogOut, UserCircle, type LucideIcon } from "lucide-react";
 import { Dialog, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { Folha } from "@/components/kit/Folha";
+import { QuadroMenu } from "@/components/kit/Quadro";
 import { localizar, type SecaoNav } from "@/lib/navegacao";
 import { cn } from "@/lib/utils";
 
 // O menu no celular, igual em todas as áreas logadas (24/12/2026): a barra de baixo tem as primeiras seções, com nome, e o botão Menu puxa a
 // folha com todas, a conta e o sair. Quem usa põe a classe `com-barra` no layout, que reserva o espaço da barra (--barra-app, src/index.css).
-// extra: o contador da seção. item: um desenho próprio para cada seção na folha (o parceiro usa os quadros com foto).
+// extra: o contador da seção.
 const NA_BARRA = 4;
 type Secao = Omit<SecaoNav, "abas"> & { abas: SecaoNav["abas"]; passageira?: boolean };
 const foco = "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
@@ -21,15 +22,15 @@ function Botao({ icone: Icone, rotulo, ativa, passageira, extra }: { icone: Luci
         <Icone className="size-5" strokeWidth={ativa ? 2.4 : 2} aria-hidden />
         {extra && <span className="absolute -right-0.5 -top-1">{extra}</span>}
       </span>
-      <span className="max-w-full truncate">{rotulo}</span>{passageira && <span className="sr-only">, comece por aqui</span>}
+      <span className={cn("max-w-full truncate", rotulo.length > 10 && "tracking-[-0.035em] max-[359px]:text-[0.5625rem] max-[359px]:tracking-[-0.05em]")}>{rotulo}</span>{passageira && <span className="sr-only">, comece por aqui</span>}
     </>
   );
 }
 const classeBotao = (ativa: boolean) => cn("pressionavel flex min-h-14 w-full flex-col items-center justify-end gap-1 rounded-[14px] pb-1.5 pt-1 text-[0.6875rem] font-medium leading-none max-[359px]:text-[0.625rem] max-[359px]:tracking-tight baixa:min-h-11 baixa:flex-row baixa:justify-center baixa:gap-1.5 baixa:py-0 baixa:text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
   ativa ? "text-foreground" : "text-muted-foreground");
 
-export function MenuCelular<S extends Secao>({ secoes, conta, aoSair, extra, item }: {
-  secoes: S[]; conta: string; aoSair: () => void; extra?: (s: S) => ReactNode; item?: (s: S, ativa: boolean, fechar: () => void) => ReactNode;
+export function MenuCelular<S extends Secao>({ secoes, conta, aoSair, extra }: {
+  secoes: S[]; conta: string; aoSair: () => void; extra?: (s: S) => ReactNode;
 }) {
   const { pathname } = useLocation();
   const [aberto, setAberto] = useState(false);
@@ -67,15 +68,7 @@ export function MenuCelular<S extends Secao>({ secoes, conta, aoSair, extra, ite
           <ul className="grid grid-cols-2 gap-2.5">
             {secoes.map((s) => (
               <li key={s.id}>
-                {item ? item(s, s === secao, fechar) : (
-                  <Link to={s.abas[0].to} onClick={fechar} aria-current={s === secao ? "page" : undefined}
-                    className={cn("pressionavel flex min-h-[4.25rem] items-center gap-3 rounded-[16px] px-3.5 text-[0.9375rem] font-medium leading-tight", foco,
-                      s === secao ? "bg-menta-500/[0.14] font-semibold" : "bg-foreground/[0.05]")}>
-                    <s.icone className={cn("size-5 shrink-0", s === secao ? "text-menta-400" : "text-foreground/70")} aria-hidden />
-                    <span className="min-w-0 flex-1">{s.rotulo}</span>
-                    {extra?.(s)}
-                  </Link>
-                )}
+                <QuadroMenu to={s.abas[0].to} rotulo={s.rotulo} icone={s.icone} imagem={s.id} ativo={s === secao} passageira={s.passageira} extra={extra?.(s)} aoTocar={fechar} className="min-h-[4.75rem] gap-2.5 px-3 max-[389px]:gap-2 max-[389px]:text-sm max-[359px]:gap-1.5 max-[359px]:px-2 max-[359px]:text-[0.8125rem] max-[359px]:tracking-tight" />
               </li>
             ))}
           </ul>

@@ -37,7 +37,7 @@ export default function MinhaEmpresa() {
   return (
     <div className="space-y-5">
       {cabecalho}
-      <div className="grid gap-5 lg:grid-cols-12">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-5 lg:grid-cols-12">
         <QuemEsta d={d} className="lg:col-span-7" />
         <DadosCadastro d={d} className="lg:col-span-5" />
       </div>

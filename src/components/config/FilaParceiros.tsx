@@ -296,7 +296,7 @@ export function FilaParceiros({ agendaUrl: agendaProp, modo: exibicao = "tabela"
           </DialogHeader>
           <RadioGroup value={modo} onValueChange={(v) => setModo(v as Modo)} className="space-y-2" aria-label="Como a empresa entra">
             {([
-              ["cliente", "Cliente do Grupo Tríade", "Entra na Comunidade com as condições do catálogo, pode publicar ofertas e indicar a Wise Makers."],
+              ["cliente", "Cliente do Grupo Tríade", "Entra no programa como Aspirante: contrata serviços da Comunidade desde já e indica depois dos termos e da prova."],
               ["comunidade", "Empresa da comunidade", "Vê as empresas e as ofertas, sem as condições, e o minicurso da Wise Makers."],
               ["parceiro", "Parceiro do programa", "Depois da conversa de entrada: onboarding por etapas, com o aceite do termo feito na página. O nível Select e o link vêm com a prova."],
             ] as const).map(([v, rotulo, texto]) => {

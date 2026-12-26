@@ -1260,6 +1260,19 @@ begin
   update public.tarefas_empresa set status = 'feito' where plano_id = v_pl3 and acao_id in ('M1-A1', 'M1-A2');
   insert into public.convites (email, nome, papel, parceiro_id, is_responsavel_parceiro) values ('joao@distribuidorario.demo', 'João Ribas', 'parceiro', v_emp2, true);
   insert into auth.users (id, email) values (pg_temp.uid(41), 'joao@distribuidorario.demo');
+  -- O Levantamento da Rio Ivaí pela metade (26/12/2026): parte enviada, um pedido de ajuste e o resto em falta
+  insert into public.dados_pedidos (indicacao_id, ordem, grupo, chave, titulo, ajuda, essencial, status, resposta, comentario_wise, enviado_em)
+  select v_lead2, x.ordem, x.grupo, 'demo_' || x.ordem, x.titulo, x.ajuda, x.essencial, x.status, x.resposta, x.comentario, case when x.status <> 'pendente' then now() - interval '17 days' end
+    from (values
+      (1, 'Vendas', 'Vendas dos últimos 12 meses', 'Uma linha por mês com o total vendido.', true, 'recebido', 'Enviado pelo João na primeira semana.', null),
+      (2, 'Vendas', 'Vendas por vendedor', 'O total de cada vendedor, mês a mês.', true, 'ajustar', 'Planilha de janeiro a junho.', 'Faltou o segundo semestre. Pode mandar de julho a dezembro?'),
+      (3, 'Vendas', 'Orçamentos em aberto', null, false, 'pendente', null, null),
+      (4, 'Clientes', 'Lista de clientes ativos', 'Quem comprou nos últimos 6 meses.', true, 'recebido', 'Exportado do sistema.', null),
+      (5, 'Clientes', 'Clientes que pararam de comprar', null, true, 'pendente', null, null),
+      (6, 'Time', 'Nome e função de cada pessoa do comercial', null, false, 'enviado', 'João, Carla, Rui e Denise.', null),
+      (7, 'Time', 'Como a comissão é paga hoje', 'Pode ser um áudio ou um texto curto.', true, 'pendente', null, null),
+      (8, 'Time', 'Metas do último trimestre', null, false, 'nao_tem', 'Ainda não trabalhamos com meta.', null)
+    ) x(ordem, grupo, titulo, ajuda, essencial, status, resposta, comentario);
 end $$;
 
 -- Ferramentas: cálculos salvos e autoavaliações respondidas pela empresa de demonstração

@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { AulasParceiro } from "@/components/app-parceiro/Aulas";
 import { useAcessoHub } from "@/components/catalogo/dados";
+import { MesmasDasTarefas } from "@/components/hub/empresa/MesmasDasTarefas";
 import { useRotasHub } from "@/lib/hub/rotas";
 import { cn } from "@/lib/utils";
 import {
@@ -84,7 +85,7 @@ function Biblioteca() {
   const favoritar = (c: Conteudo, p?: Progresso) => marcar.mutate({ conteudo: c.id, favorito: !p?.favorito });
 
   const cabecalho = (
-    <Cabecalho titulo="Formação" descricao="O que vale aprender agora para vender melhor?" />
+    <><Cabecalho titulo={r.interno ? "Formação" : "Aulas"} descricao={r.interno ? "O que vale aprender agora para vender melhor?" : "Qual aula você quer rever?"} />{!r.interno && <MesmasDasTarefas oque="aulas" />}</>
   );
 
   if (conteudosQ.error) {
@@ -174,8 +175,8 @@ function Biblioteca() {
 
         {carregando ? <EsqueletoCartoes /> : conteudos.length === 0 ? (
           <Vazio titulo="A biblioteca está sendo montada">
-            As aulas, os playbooks e as planilhas aparecem aqui assim que a Wise publicar. Enquanto isso, siga o Método Wise.
-            <div className="mt-4"><Button asChild variant="outline"><Link to={r.metodo}>Abrir o Método Wise</Link></Button></div>
+            As aulas, os playbooks e as planilhas aparecem aqui assim que a Wise publicar.
+            {r.interno && <div className="mt-4"><Button asChild variant="outline"><Link to={r.metodo}>Abrir o Método Wise</Link></Button></div>}
           </Vazio>
         ) : filtrados.length === 0 ? (
           <Vazio titulo={favoritos && !termo && tipo === TODOS && tema === TODOS ? "Nenhum favorito ainda" : "Nada encontrado com esses filtros"}>

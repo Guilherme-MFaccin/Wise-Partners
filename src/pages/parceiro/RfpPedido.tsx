@@ -20,7 +20,7 @@ export default function RfpPedido() {
   if (q.isLoading) return <EsqueletoTela blocos={["h-96", "h-40", "h-72"]} rotulo="Carregando o pedido" />;
   if (q.error) return <ErroCarga erro={q.error} aoTentar={() => q.refetch()} />;
   const p = q.data?.como_fornecedor.find((x) => x.id === id);
-  if (!p && q.data?.como_cliente.some((x) => x.id === id)) return <Navigate to="/parceiro/rfp" replace />;
+  if (!p && q.data?.como_cliente.some((x) => x.id === id)) return <Navigate to={`/parceiro/contratacoes/${id}`} replace />;
   if (!p) return <Vazio titulo="Pedido não encontrado">Ele pode ter sido retirado ou não fazer parte da sua empresa.</Vazio>;
   return <Pedido p={p} contato={q.data!.contato} />;
 }

@@ -3,11 +3,14 @@ import { Link } from "react-router-dom";
 import { ChevronRight, type LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-// Fundo dos quadros do menu: vidro claro com um toque do verde da Wise e a foto quase transparente do lado direito
+// A foto de cada item do menu (public/menu). Quem não está aqui tem uma foto com o próprio nome
+const FOTO: Record<string, string> = { formacao: "curso", catalogo: "comunidade", oportunidades: "indicar", parceria: "termos", hub: "clientes" };
+
+// Fundo dos quadros do menu: vidro claro com um toque da cor da casa (verde da Wise, ou a do parceiro na área do cliente dele) e a foto quase transparente do lado direito
 function FundoVidro({ imagem, ativo }: { imagem: string; ativo?: boolean }) {
   return (
-    <span aria-hidden className={cn("absolute inset-0 -z-10 overflow-hidden rounded-[inherit] transition-colors duration-200", ativo ? "bg-[rgb(var(--wise-500)/0.2)]" : "bg-[rgb(var(--wise-500)/0.07)] group-hover:bg-[rgb(var(--wise-500)/0.13)]")}>
-      <img src={`/menu/${imagem}.webp`} alt="" width={560} height={200} decoding="async"
+    <span aria-hidden className={cn("absolute inset-0 -z-10 overflow-hidden rounded-[inherit] transition-colors duration-200", ativo ? "bg-[rgb(var(--faixa-brilho)/0.2)]" : "bg-[rgb(var(--faixa-brilho)/0.07)] group-hover:bg-[rgb(var(--faixa-brilho)/0.13)]")}>
+      <img src={`/menu/${FOTO[imagem] ?? imagem}.webp`} alt="" width={560} height={200} decoding="async"
         className={cn("size-full object-cover mix-blend-multiply [mask-image:linear-gradient(90deg,transparent_35%,black)] dark:mix-blend-screen", ativo ? "opacity-40" : "opacity-25")} />
     </span>
   );
@@ -15,8 +18,8 @@ function FundoVidro({ imagem, ativo }: { imagem: string; ativo?: boolean }) {
 
 // Um item do menu. compacto: só o ícone, com o nome para o leitor de tela e na dica do navegador.
 // passageira: por onde começar, os Termos até o aceite e a Formação até a prova. O quadro é igual aos outros; muda só a linha de baixo, que diz por onde começar.
-export function QuadroMenu({ to, rotulo, icone: Icone, imagem, ativo, compacto, passageira, aoTocar, className }: {
-  to: string; rotulo: string; icone: LucideIcon; imagem: string; ativo?: boolean; compacto?: boolean; passageira?: boolean; aoTocar?: () => void; className?: string;
+export function QuadroMenu({ to, rotulo, icone: Icone, imagem, ativo, compacto, passageira, extra, aoTocar, className }: {
+  to: string; rotulo: string; icone: LucideIcon; imagem: string; ativo?: boolean; compacto?: boolean; passageira?: boolean; extra?: ReactNode; aoTocar?: () => void; className?: string;
 }) {
   const nome = passageira ? `${rotulo}, comece por aqui` : rotulo;
   return (
@@ -27,20 +30,22 @@ export function QuadroMenu({ to, rotulo, icone: Icone, imagem, ativo, compacto, 
       <Icone className={cn("size-5 shrink-0", ativo ? "text-menta-400" : "text-foreground/70")} strokeWidth={ativo ? 2.4 : 2} aria-hidden />
       {!compacto && (
         <span className="min-w-0">
-          <span className="block truncate">{rotulo}</span>
+          <span className="block truncate max-[359px]:whitespace-normal max-[359px]:leading-tight">{rotulo}</span>
           {passageira && <span className="block text-xs font-medium text-muted-foreground">Comece por aqui</span>}
         </span>
       )}
+      {extra && <span className={compacto ? "absolute right-1 top-1" : "ml-auto shrink-0"}>{extra}</span>}
     </Link>
   );
 }
 
-// O fundo dos banners: verde da Wise com a foto em cores do lado direito, que se desfaz antes do texto. Quem usa põe `relative isolate`.
+// O fundo dos banners: a cor escura da casa com a foto em cores do lado direito, que se desfaz antes do texto. Na área do cliente de um
+// parceiro, a cor é a do parceiro (--faixa-*, src/lib/marca.ts); no resto do portal, o verde da Wise. Quem usa põe `relative isolate`.
 export function FundoBanner({ foto }: { foto: string }) {
   return (
-    <span aria-hidden className="absolute inset-0 -z-10 overflow-hidden rounded-[inherit] bg-verde-wise">
+    <span aria-hidden className="absolute inset-0 -z-10 overflow-hidden rounded-[inherit] bg-[rgb(var(--faixa-fundo))]">
       <img src={foto} alt="" decoding="async" className="absolute inset-y-0 right-0 h-full w-full object-cover opacity-30 [mask-image:linear-gradient(90deg,transparent,black_85%)] sm:w-[64%] sm:opacity-100 sm:[mask-image:linear-gradient(90deg,transparent,black_62%)]" />
-      <span className="absolute inset-0 bg-[radial-gradient(70%_130%_at_0%_100%,rgb(var(--wise-500)/0.28),transparent_70%)]" />
+      <span className="absolute inset-0 bg-[radial-gradient(70%_130%_at_0%_100%,rgb(var(--faixa-brilho)/0.28),transparent_70%),radial-gradient(38%_90%_at_52%_0%,rgb(var(--faixa-brilho-2)/0.16),transparent_70%)]" />
     </span>
   );
 }

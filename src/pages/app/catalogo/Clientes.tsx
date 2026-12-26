@@ -4,6 +4,7 @@ import { Copy, KeyRound, Loader2, MessageCircle, Plus, UserMinus } from "lucide-
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
+import { SeloNivelParceiro } from "@/components/comum/Selos";
 import { Cabecalho } from "@/components/comum/Cabecalho";
 import { Visoes } from "@/components/comum/Visoes";
 import { Carregando, ErroCarga, Vazio } from "@/components/comum/Estados";
@@ -20,7 +21,7 @@ import { gerarSenha } from "@/lib/senha";
 // Clientes do Grupo Tríade no catálogo (FO-19): a CS da Tríade e os consultores da Wise cadastram a empresa cliente,
 // criam o acesso (senha provisória) e mandam a mensagem com os benefícios. A empresa vê o catálogo e também pode oferecer.
 type Cliente = {
-  id: string; nome_fantasia: string; cnpj: string | null; tipo_parceria: string;
+  id: string; nome_fantasia: string; cnpj: string | null; tipo_parceria: string; nivel: string | null; select_desde: string | null; cliente_grupo: boolean;
   empresa: { nome: string } | null; consultor: { nome: string } | null; usuarios: { id: string; nome: string; email: string; ativo: boolean }[];
 };
 
@@ -36,7 +37,7 @@ export default function ClientesGrupo() {
     enabled: pode,
     queryFn: async () => {
       const { data, error } = await (supabase.from("parceiros" as any) as any)
-        .select("id, nome_fantasia, cnpj, tipo_parceria, empresa:empresas_grupo!parceiros_empresa_grupo_cliente_id_fkey(nome), consultor:perfis!parceiros_consultor_cliente_id_fkey(nome), usuarios:perfis!perfis_parceiro_fk(id, nome, email, ativo)")
+        .select("id, nome_fantasia, cnpj, tipo_parceria, nivel, select_desde, cliente_grupo, empresa:empresas_grupo!parceiros_empresa_grupo_cliente_id_fkey(nome), consultor:perfis!parceiros_consultor_cliente_id_fkey(nome), usuarios:perfis!perfis_parceiro_fk(id, nome, email, ativo)")
         .eq("cliente_grupo", true).order("nome_fantasia");
       if (error) throw error;
       return (data ?? []) as unknown as Cliente[];
@@ -47,7 +48,7 @@ export default function ClientesGrupo() {
       const { error } = await supabase.rpc("encerrar_cliente_grupo" as any, { p_parceiro: id });
       if (error) throw error;
     },
-    onSuccess: () => { toast.success("A empresa saiu do catálogo como cliente do grupo."); qc.invalidateQueries({ queryKey: ["clientes-grupo"] }); },
+    onSuccess: () => { toast.success("A empresa deixou de ser cliente do grupo e continua no programa de parceiros."); qc.invalidateQueries({ queryKey: ["clientes-grupo"] }); },
     onError: toastErro,
   });
 
@@ -57,7 +58,7 @@ export default function ClientesGrupo() {
     <div>
       <Visoes rotulo="Empresas" itens={[{ to: "/app/parceiros", rotulo: "Todas as empresas" }, { to: "/app/catalogo/membros", rotulo: "Membros da comunidade" }, { to: "/app/catalogo/clientes", rotulo: "Clientes do grupo" }]} />
       <Cabecalho titulo="Clientes do grupo"
-        descricao="Quais clientes do Grupo Tríade já entraram no catálogo de parceiros e quem ainda precisa do acesso?"
+        descricao="Quais clientes do Grupo Tríade já entram no portal e em que nível do programa estão?"
         acoes={<Button onClick={() => setNovo(true)}><Plus /> Cadastrar cliente</Button>} />
       {lista.isLoading && <Carregando />}
       {lista.error && <ErroCarga erro={lista.error} />}
@@ -69,17 +70,16 @@ export default function ClientesGrupo() {
             <li key={c.id} className="rounded-[14px] border border-white/10 bg-card p-4 sm:p-5">
               <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
                 <div className="min-w-0">
-                  <p className="font-semibold">{c.nome_fantasia}</p>
+                  <p className="flex flex-wrap items-center gap-2 font-semibold">{c.nome_fantasia} <SeloNivelParceiro p={c} /></p>
                   <p className="text-sm text-neutro-300">
                     {c.cnpj ? formatarCnpj(c.cnpj) : "Sem CNPJ"} · cliente {c.empresa?.nome ?? "do grupo"}{c.consultor ? ` · ${c.consultor.nome}` : ""}
-                    {c.tipo_parceria !== "cliente" ? " · também é parceiro do programa" : ""}
                   </p>
                   <p className="mt-1 text-sm">{ativos.length ? ativos.map((u) => `${u.nome} (${u.email})`).join(", ") : <span className="text-warning">Ainda sem acesso</span>}</p>
                 </div>
                 <div className="flex shrink-0 flex-wrap gap-2">
                   <Button size="sm" variant={ativos.length ? "outline" : "default"} onClick={() => setAcessoPara(c)}><KeyRound /> {ativos.length ? "Novo acesso" : "Criar acesso"}</Button>
                   <Button size="sm" variant="ghost" className="text-red-300 hover:text-red-200" disabled={encerrar.isPending}
-                    onClick={() => window.confirm(`Tirar ${c.nome_fantasia} do catálogo como cliente do grupo? O acesso continua se a empresa também for parceira.`) && encerrar.mutate(c.id)}>
+                    onClick={() => window.confirm(`A ${c.nome_fantasia} deixou de ser cliente do grupo? Ela continua no programa de parceiros, com o mesmo acesso.`) && encerrar.mutate(c.id)}>
                     <UserMinus /> Encerrar
                   </Button>
                 </div>
@@ -133,7 +133,7 @@ function NovoCliente({ aberto, fechar }: { aberto: boolean; fechar: () => void }
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>Cadastrar cliente do grupo</DialogTitle>
-          <DialogDescription>Se a empresa já for parceira do programa, ela ganha também o papel de cliente, com o mesmo login.</DialogDescription>
+          <DialogDescription>Todo cliente entra no programa de parceiros como Aspirante. Se a empresa já for parceira, ela continua no nível em que está.</DialogDescription>
         </DialogHeader>
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="space-y-1.5 sm:col-span-2"><Label htmlFor="cg-nome">Empresa</Label><Input id="cg-nome" value={f.nome} onChange={(e) => setF({ ...f, nome: e.target.value })} /></div>
@@ -169,7 +169,7 @@ function NovoAcesso({ cliente, fechar, aoCriar }: { cliente: Cliente | null; fec
       const primeiro = f.nome.trim().split(" ")[0];
       aoCriar({
         nome: f.nome.trim(), whatsapp: (() => { const d = somenteDigitos(f.whatsapp); return d ? (d.length <= 11 ? "55" + d : d) : undefined; })(),
-        texto: `${primeiro}, a ${cliente.nome_fantasia} agora faz parte do ecossistema de parceiros do Grupo Tríade. No Catálogo de parceiros você encontra empresas que atendem indústrias, com condições especiais só para clientes do grupo, e também pode oferecer os produtos e serviços da sua empresa aos outros membros.\n\nEntre em ${portal}/login com o e-mail ${f.email.trim().toLowerCase()} e a senha provisória ${senha}. No primeiro acesso, o portal pede para você criar uma senha sua.`,
+        texto: `${primeiro}, a ${cliente.nome_fantasia} agora faz parte do Wise Partners. No portal você contrata serviços das empresas da Comunidade, com condições especiais, e acompanha cada contratação. Quando aceitar os termos e passar na prova, também pode indicar a Wise Makers.\n\nEntre em ${portal}/login com o e-mail ${f.email.trim().toLowerCase()} e a senha provisória ${senha}. No primeiro acesso, o portal pede para você criar uma senha sua.`,
       });
       setF({ nome: "", email: "", whatsapp: "" });
     } catch (e) { toastErro(e); } finally { setEnviando(false); }

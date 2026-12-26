@@ -49,6 +49,7 @@ export default function Parceria() {
           </div>
           {comercial && p.select_desde && <ProximoNivel />}
           {comercial && !p.select_desde && <p className="mt-3 max-w-[46ch] text-[0.9375rem] leading-relaxed text-foreground/80">Passe na prova para virar Select e receber o seu link.</p>}
+          {p.cliente_grupo && <p className="mt-3 text-[0.9375rem] font-medium">Cliente da Wise</p>}
         </div>
       </SuperficieMarca>
 

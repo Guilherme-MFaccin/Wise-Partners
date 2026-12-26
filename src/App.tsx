@@ -26,6 +26,8 @@ const QuadroRfp = lazy(() => import("@/pages/app/rfp/Quadro"));
 const PedidoRfp = lazy(() => import("@/pages/app/rfp/Pedido"));
 const PRfp = lazy(() => import("@/pages/parceiro/Rfp"));
 const PRfpPedido = lazy(() => import("@/pages/parceiro/RfpPedido"));
+const PContratacoes = lazy(() => import("@/pages/parceiro/Contratacoes"));
+const PContratacao = lazy(() => import("@/pages/parceiro/Contratacao"));
 const RedirecionarOportunidade = lazy(() => import("@/pages/app/oportunidades/Redirecionar"));
 const Comissoes = lazy(() => import("@/pages/app/Comissoes"));
 const BaseAtiva = lazy(() => import("@/pages/app/BaseAtiva"));
@@ -243,6 +245,8 @@ export default function App() {
                   <Route path="contas" element={<PContas />} />
                   <Route path="rfp" element={<PRfp />} />
                   <Route path="rfp/:id" element={<PRfpPedido />} />
+                  <Route path="contratacoes" element={<PContratacoes />} />
+                  <Route path="contratacoes/:id" element={<PContratacao />} />
                   <Route path="diagnostico" element={<HDiagnostico />} />
                   <Route path="plano" element={<HPlano />} />
                   <Route path="tarefas" element={<HTarefas />} />

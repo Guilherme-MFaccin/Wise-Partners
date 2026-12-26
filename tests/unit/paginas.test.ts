@@ -69,10 +69,10 @@ describe("navegação da área logada", () => {
     const doMembro = SECOES_PARCEIRO.filter((s) => s.abas.some((a) => a.membro || a.livre)).map((s) => s.id);
     expect(doMembro.sort()).toEqual([...ORDEM_MEMBRO].sort());
     // 16/12/2026: com plano, Tarefas e Meu plano vêm primeiro; sem plano, as duas somem e o RFP e a Comunidade abrem a lista
-    expect(ORDEM_MEMBRO.slice(0, 4)).toEqual(["tarefas", "plano", "rfp", "catalogo"]);
+    expect(ORDEM_MEMBRO.slice(0, 5)).toEqual(["tarefas", "plano", "contratacoes", "rfp", "catalogo"]);
     // 16/12/2026: a empresa que veio pelo link do parceiro vê Início, Tarefas, Formação, Meu plano, Levantamento e Minha empresa;
-    // 21/12/2026: Equipe (só a conta principal) entra antes de Minha empresa
-    expect(SECOES_EMPRESA_HUB.slice(0, 7)).toEqual(["inicio", "tarefas", "formacao", "plano", "diagnostico", "equipe", "empresa"]);
+    // 21/12/2026: Equipe (só a conta principal) entra antes de Minha empresa; 26/12/2026: Formação foi para o fim, porque o conteúdo já está nas tarefas
+    expect(SECOES_EMPRESA_HUB.slice(0, 7)).toEqual(["inicio", "tarefas", "plano", "diagnostico", "equipe", "empresa", "contratacoes"]);
     const rotulos = SECOES_PARCEIRO.map((s) => s.rotulo);
     expect(rotulos).not.toContain("Diagnóstico");
     const indicar = SECOES_PARCEIRO.flatMap((s) => s.abas).filter((a) => a.indicar).map((a) => a.to);

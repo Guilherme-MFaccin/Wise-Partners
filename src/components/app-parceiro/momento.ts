@@ -3,6 +3,7 @@ import { useProgresso } from "@/components/capacitacao-parceiro/dados";
 import { useTermosParceiro } from "@/components/contrato/termos";
 import { useMeuParceiro } from "@/components/portal/dados";
 import { secoesDoApp } from "@/lib/navegacao";
+import { useAcessoHub } from "@/components/catalogo/dados";
 import { useClientes } from "./dados";
 
 // Em que momento a empresa está. O menu, a primeira tela e o que cada tela mostra saem daqui (src/lib/navegacao.ts).
@@ -14,11 +15,12 @@ export function useMomento() {
   const termosQ = useTermosParceiro(!!perfil?.parceiro_id && doPrograma);
   const clientesQ = useClientes();
   const progressoQ = useProgresso("eu");
+  const acessoQ = useAcessoHub();
   const temLink = !!p && (p.tipo_parceria === "comercial" ? !!p.select_desde : true);
-  const secoes = secoesDoApp({ faltaAceite: !!termosQ.data?.precisa, formado: !!progressoQ.data?.certificados.length });
+  const secoes = secoesDoApp({ faltaAceite: !!termosQ.data?.precisa, formado: !!progressoQ.data?.certificados.length, temPlano: !!acessoQ.data?.tem_plano });
   return {
     parceiroQ, termosQ, clientesQ, temLink, secoes,
-    carregando: parceiroQ.isLoading || termosQ.isLoading || progressoQ.isLoading,
+    carregando: parceiroQ.isLoading || termosQ.isLoading || progressoQ.isLoading || acessoQ.isLoading,
     // Os termos até o aceite; depois, Indicar, mesmo com a Formação antes no menu (27/12/2026)
     inicio: termosQ.data?.precisa ? "/parceiro/contrato" : "/parceiro/indicar",
   };

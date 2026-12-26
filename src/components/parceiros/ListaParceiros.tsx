@@ -22,6 +22,7 @@ const TODOS = "__todos";
 type Filtros = {
   texto: string;
   tipo: string;
+  cliente: string;
   categoria: string;
   nivel: string;
   etapa: string;
@@ -33,7 +34,7 @@ type Filtros = {
 };
 
 const VAZIO: Filtros = {
-  texto: "", tipo: TODOS, categoria: TODOS, nivel: TODOS, etapa: TODOS, status: TODOS,
+  texto: "", tipo: TODOS, cliente: TODOS, categoria: TODOS, nivel: TODOS, etapa: TODOS, status: TODOS,
   responsavel: TODOS, cidade: TODOS, campo: TODOS, valorCampo: "",
 };
 
@@ -90,10 +91,11 @@ export function ListaParceiros({
         if (!alvo.includes(termo) && !porCnpj) return false;
       }
       if (f.tipo !== TODOS && p.tipo_parceria !== f.tipo) return false;
+      if (f.cliente !== TODOS && (f.cliente === "sim") !== !!p.cliente_grupo) return false;
       if (f.categoria !== TODOS && !vinculos.some((v) => v.parceiro_id === p.id && v.categoria_id === f.categoria)) return false;
       if (f.nivel !== TODOS) {
-        // Comercial sem o Select: Aspirante (já aceitou os termos) ou sem nível (ainda em conversa)
-        const nivel = p.tipo_parceria === "comercial" && !p.select_desde ? (p.data_assinatura ? "formacao" : "sem") : p.nivel ?? "sem";
+        // Comercial sem o Select: Aspirante (já aceitou os termos ou é cliente da Wise) ou sem nível (ainda em conversa)
+        const nivel = p.tipo_parceria === "comercial" && !p.select_desde ? (p.data_assinatura || p.cliente_grupo ? "formacao" : "sem") : p.nivel ?? "sem";
         if (nivel !== f.nivel) return false;
       }
       if (f.etapa !== TODOS && p.etapa !== f.etapa) return false;
@@ -117,7 +119,7 @@ export function ListaParceiros({
   const seletor = (k: keyof Filtros, rot: string, opcoes: [string, string][], extra?: [string, string]) => (
     <Campo rotulo={rot}>
       <Select value={f[k]} onValueChange={(v) => set(k, v)}>
-        <SelectTrigger className="h-9"><SelectValue /></SelectTrigger>
+        <SelectTrigger className="h-9" aria-label={rot}><SelectValue /></SelectTrigger>
         <SelectContent>
           <SelectItem value={TODOS}>Todos</SelectItem>
           {extra && <SelectItem value={extra[0]}>{extra[1]}</SelectItem>}
@@ -137,9 +139,10 @@ export function ListaParceiros({
         </div>
         <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {seletor("tipo", "Tipo de parceria", Object.entries(TIPOS_PARCERIA))}
+          {seletor("cliente", "Contratou a Wise", [["sim", "Sim, é cliente da Wise"], ["nao", "Ainda não"]])}
           <Campo rotulo="Categoria (principal ou secundária)">
             <Select value={f.categoria} onValueChange={(v) => setF((x) => ({ ...x, categoria: v, campo: TODOS, valorCampo: "" }))}>
-              <SelectTrigger className="h-9"><SelectValue /></SelectTrigger>
+              <SelectTrigger className="h-9" aria-label="Categoria"><SelectValue /></SelectTrigger>
               <SelectContent>
                 <SelectItem value={TODOS}>Todas</SelectItem>
                 <SelectGroup>
@@ -164,7 +167,7 @@ export function ListaParceiros({
         <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
           <Campo rotulo="Campo da categoria" dica={f.categoria === TODOS ? "Escolha uma categoria para filtrar pelos campos dela." : undefined}>
             <Select value={f.campo} onValueChange={(v) => setF((x) => ({ ...x, campo: v, valorCampo: "" }))} disabled={f.categoria === TODOS || !camposCategoria.length}>
-              <SelectTrigger className="h-9"><SelectValue /></SelectTrigger>
+              <SelectTrigger className="h-9" aria-label="Campo da categoria"><SelectValue /></SelectTrigger>
               <SelectContent>
                 <SelectItem value={TODOS}>Nenhum</SelectItem>
                 {camposCategoria.map((c) => <SelectItem key={c.id} value={c.id}>{c.rotulo}</SelectItem>)}
@@ -175,7 +178,7 @@ export function ListaParceiros({
             <Campo rotulo="Valor">
               {["lista", "faixa", "multipla", "sim_nao"].includes(campoSel.tipo) ? (
                 <Select value={f.valorCampo || TODOS} onValueChange={(v) => set("valorCampo", v === TODOS ? "" : v)}>
-                  <SelectTrigger className="h-9"><SelectValue /></SelectTrigger>
+                  <SelectTrigger className="h-9" aria-label="Valor"><SelectValue /></SelectTrigger>
                   <SelectContent>
                     <SelectItem value={TODOS}>Qualquer valor preenchido</SelectItem>
                     {(campoSel.tipo === "sim_nao" ? ["Sim", "Não"] : campoSel.opcoes).map((o) => <SelectItem key={o} value={o}>{o}</SelectItem>)}
@@ -228,7 +231,7 @@ export function ListaParceiros({
                     <TableCell className="max-w-[180px] truncate text-sm">{principalDe(p.id)}</TableCell>
                     <TableCell>
                       <div className="flex flex-wrap gap-1">
-                        <SeloNivelParceiro p={p} />
+                        <SeloNivelParceiro p={p} />{p.cliente_grupo && <Pilula tom="info">Cliente da Wise</Pilula>}
                       </div>
                     </TableCell>
                     <TableCell className="text-sm">{rotulo(ETAPAS, p.etapa)}</TableCell>
@@ -251,7 +254,7 @@ export function ListaParceiros({
                   {[principalDe(p.id), [p.cidade, p.uf].filter(Boolean).join("/")].filter(Boolean).join(" · ")}
                 </p>
                 <div className="mt-2 flex flex-wrap gap-1.5">
-                  <SeloNivelParceiro p={p} />
+                  <SeloNivelParceiro p={p} />{p.cliente_grupo && <Pilula tom="info">Cliente da Wise</Pilula>}
                   <Pilula>{rotulo(ETAPAS, p.etapa)}</Pilula>
                   <SeloStatus status={p.status_atividade} />
                 </div>

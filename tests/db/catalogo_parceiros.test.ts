@@ -47,7 +47,7 @@ describe("Empresa cliente do grupo", () => {
       await q.como(U.consultor);
       const grupo = (await q.um("select id from public.empresas_grupo where codigo = 'triade'")).id;
       const id = (await q.um(`select public.cadastrar_cliente_grupo('{"nome": "Metalúrgica Teste", "cnpj": "11.222.333/0001-81", "empresa_grupo_id": "${grupo}"}'::jsonb) id`)).id;
-      expect(await q.um(`select tipo_parceria, cliente_grupo from public.parceiros where id = '${id}'`)).toMatchObject({ tipo_parceria: "cliente", cliente_grupo: true });
+      expect(await q.um(`select tipo_parceria, cliente_grupo from public.parceiros where id = '${id}'`)).toMatchObject({ tipo_parceria: "comercial", cliente_grupo: true });
       expect(await q.um(`select public.pode_ver_catalogo('${id}') v, public.pode_ofertar('${id}') o`)).toMatchObject({ v: true, o: true });
       await q.como(U.parceiroA);
       await q.falha(`select public.cadastrar_cliente_grupo('{"nome": "X", "cnpj": "45723174000110", "empresa_grupo_id": "${grupo}"}'::jsonb)`);

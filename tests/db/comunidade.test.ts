@@ -64,7 +64,9 @@ describe("Cadastro pela página da comunidade", () => {
       expect((await q.um("select public.acesso_comunidade() a")).a).toMatchObject({ ver_condicoes: true, ofertar: true, indicar: true, cliente_grupo: true });
       expect((await q.um("select condicao, liberada from public.catalogo_hub() limit 1"))).toMatchObject({ condicao: "20% de desconto", liberada: true });
       expect((await q.um(`select public.pedir_condicao('${oferta}') p`)).p).toMatch(/^WP-/);
-      expect((await q.um(`select public.garantir_link_cliente('${r.parceiro_id}') c`)).c).toMatch(/^[a-z0-9]{10}$/);
+      // Cliente do grupo entra no programa como Aspirante: o link só depois dos termos e da prova (migração 101)
+      expect((await q.um("select public.acesso_comunidade() a")).a).toMatchObject({ parceiro_programa: true, nivel: null });
+      expect(await q.falha(`select public.garantir_link_cliente('${r.parceiro_id}')`)).toMatch(/aceitaram os termos/);
       await q.sistema();
       expect(await q.sql(`select 1 from public.excecoes_abertas() where ref_id = '${r.membro_id}'`)).toEqual([]);
     }));
