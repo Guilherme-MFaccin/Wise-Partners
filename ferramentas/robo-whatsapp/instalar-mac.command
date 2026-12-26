@@ -12,13 +12,14 @@ NODE="$(command -v node)"
 [ -z "$NODE" ] && [ -x /usr/local/bin/node ] && NODE=/usr/local/bin/node
 [ -z "$NODE" ] && [ -x /opt/homebrew/bin/node ] && NODE=/opt/homebrew/bin/node
 if [ -z "$NODE" ]; then echo "Não achei o Node.js. Instale pelo nodejs.org (macOS Installer, .pkg) e abra este arquivo de novo."; fim 1; fi
-if [ ! -f "$ORIGEM/config.json" ]; then echo "Falta o arquivo config.json nesta pasta."; fim 1; fi
+# Na atualização o config.json já está na pasta instalada
+if [ ! -f "$ORIGEM/config.json" ] && [ ! -f "$DESTINO/config.json" ]; then echo "Falta o arquivo config.json nesta pasta."; fim 1; fi
 export PATH="$(dirname "$NODE"):$PATH"
 
 # Se já estava instalado, para antes de atualizar (a sessão do WhatsApp é mantida)
 launchctl bootout "gui/$(id -u)/$ROTULO" 2>/dev/null
 mkdir -p "$DESTINO"
-for f in index.mjs acoes.mjs package.json config.json LEIAME.md remover-mac.command; do cp "$ORIGEM/$f" "$DESTINO/"; done
+for f in index.mjs acoes.mjs package.json config.json LEIAME.md remover-mac.command; do [ -f "$ORIGEM/$f" ] && cp "$ORIGEM/$f" "$DESTINO/"; done
 chmod +x "$DESTINO/remover-mac.command"
 cd "$DESTINO"
 echo "Instalando o que o robô precisa. Leva um ou dois minutos..."

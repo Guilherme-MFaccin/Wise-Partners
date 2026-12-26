@@ -68,6 +68,7 @@ descompactada.
 
 Descompacte o zip novo e rode o instalador de novo, como na primeira vez. Ele para o robô, troca os arquivos e liga de novo.
 A conexão com o WhatsApp é mantida: não precisa ler o código QR outra vez.
+O zip de atualização vem sem o `config.json`: o instalador usa o que já está neste computador.
 
 **Da 1.3 para a 1.4:** depois de atualizar, use uma vez **Mensagens, Conexão, Reconectar e trazer o histórico**. As versões
 anteriores descartavam as conversas particulares; ao reconectar, o celular manda de novo as conversas recentes e entram as dos

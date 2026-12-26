@@ -10,7 +10,11 @@ if errorlevel 1 (
   pause
   exit /b 1
 )
-if not exist "%~dp0config.json" (
+rem Na atualizacao o config.json ja esta na pasta instalada
+set "TEMCONFIG="
+if exist "%~dp0config.json" set "TEMCONFIG=1"
+if exist "%DESTINO%\config.json" set "TEMCONFIG=1"
+if not defined TEMCONFIG (
   echo Falta o arquivo config.json nesta pasta.
   pause
   exit /b 1
@@ -18,7 +22,7 @@ if not exist "%~dp0config.json" (
 rem Se ja estava instalado, para antes de atualizar (a sessao do WhatsApp e mantida)
 call "%~dp0remover-windows.bat" silencioso
 if not exist "%DESTINO%" mkdir "%DESTINO%"
-for %%f in (index.mjs acoes.mjs package.json config.json LEIAME.md rodar-windows.bat remover-windows.bat) do copy /y "%~dp0%%f" "%DESTINO%\" >nul
+for %%f in (index.mjs acoes.mjs package.json config.json LEIAME.md rodar-windows.bat remover-windows.bat) do if exist "%~dp0%%f" copy /y "%~dp0%%f" "%DESTINO%\" >nul
 cd /d "%DESTINO%"
 echo Instalando o que o robo precisa. Leva um ou dois minutos...
 call npm install --omit=dev --no-audit --no-fund
