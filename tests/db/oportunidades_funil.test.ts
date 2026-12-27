@@ -66,9 +66,11 @@ describe("Leads Wise", () => {
       // Fechada: registrar a venda, marcar o início e contar ao parceiro
       await q.sql("update public.indicacoes set etapa = 'fechada', valor_base = 5500 where id = $1", [id]);
       t = await abertas(q, id);
-      expect(t.map((x: any) => x.titulo)).toEqual([
+      // As três nascem no mesmo instante: a ordem entre elas não é garantida
+      expect(t).toHaveLength(3);
+      expect(t.map((x: any) => x.titulo)).toEqual(expect.arrayContaining([
         "Registrar a venda de Clínica Sorriso", "Marcar o início da consultoria com Clínica Sorriso", expect.stringMatching(/^Contar a .+ que Clínica Sorriso fechou$/),
-      ]);
+      ]));
     }));
 
   it("perdida: só a tarefa de contar ao parceiro, com o motivo", () =>
