@@ -339,3 +339,9 @@ Variáveis: `SUPABASE_ACCESS_TOKEN`, `NETLIFY_AUTH_TOKEN` e o Reference ID (`REF
 - Site: Oportunidades fica com Leads Wise, RFP e Comissões. "Para os parceiros" e "Diagnósticos" saem (os endereços antigos levam ao RFP e aos Leads Wise). O cartão do lead mostra a data da etapa, o aviso "Cliente esperando resposta" e o botão do grupo do cliente e do parceiro (abre a conversa em outra aba ou o grupo no WhatsApp); sem grupo, "Ligar o grupo do cliente" liga uma conversa existente ou cria o grupo. A página do lead tem as datas que refazem as tarefas e a seção Grupo de WhatsApp. Os cartões do RFP, a página do pedido e o funil de parceiros ganham o botão do grupo de cada empresa.
 - Função `sugerir-tarefas`: o texto que descreve o portal passa a citar Leads Wise e RFP (republicar a função).
 - Nada é enviado sozinho: o convite do grupo abre no WhatsApp da pessoa para ela mandar.
+
+## Publicação de 27/12/2026 (cliente do parceiro também pode ser parceiro)
+
+- Migração 104 (`20270102000104_cliente_do_parceiro_vira_parceiro.sql`): a área da consultoria e a marca seguem `parceiro_origem_id`; o aceite dos termos converte o cliente em parceria comercial; o fim da parceria não fecha as contas da consultoria; o termo e o certificado saem no nome da pessoa; ninguém indica a própria empresa.
+- Funções `convidar-usuario` e `redefinir-senha` republicadas com a mesma regra.
+- Site: aba Tornar-se parceiro (termos, formação e prova) e, depois da prova, as abas de parceiro junto das de consultoria.
