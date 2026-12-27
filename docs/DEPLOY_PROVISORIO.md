@@ -351,4 +351,5 @@ Variáveis: `SUPABASE_ACCESS_TOKEN`, `NETLIFY_AUTH_TOKEN` e o Reference ID (`REF
 - Migrações 105 a 109 aplicadas em produção (`20270103000105` a `20270107000109`). Conferência: funções iguais às do ambiente de teste, regras de acesso ligadas nas tabelas novas, objetivos criados a partir dos planos publicados.
 - Site: NÃO publicado. A Netlify recusou o envio (403, limite de créditos da conta). A versão anterior do site foi testada com o banco novo e as telas abrem sem erro. Publicar a partir do commit do portal do gestor assim que a conta voltar a aceitar publicações.
 - Enquanto o site novo não entra, não mudar ciclos pela tela antiga do Base Ativa: ela grava direto na tabela, sem passar pelas funções `base_ativa_*`.
-- Função `readai-webhook`: a versão sem IA ainda não foi publicada (falta autorização).
+- Função `readai-webhook` (versão 4) sem IA paga e função `whatsapp-robo` (versão 7), que recebe a foto do perfil enviada pelo robô 1.6: publicadas em 27/12/2026. Nomes e cargos de contas corrigidos na mesma data.
+- Publicação do site agendada para 06/01/2027, quando os créditos da Netlify renovam.
