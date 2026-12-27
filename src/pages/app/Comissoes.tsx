@@ -121,9 +121,9 @@ function TelaComissoes({ modo }: { modo: "parcerias" | "financeiro" }) {
 
       <Tabs value={aba} onValueChange={mudarAba} className="mb-4">
         <TabsList className="h-auto flex-wrap">
-          <TabsTrigger value="pagar">A pagar</TabsTrigger>
-          {modo === "parcerias" && <TabsTrigger value="receber">A receber</TabsTrigger>}
-          <TabsTrigger value="todas">Todas</TabsTrigger>
+          <TabsTrigger aria-controls={undefined} value="pagar">A pagar</TabsTrigger>
+          {modo === "parcerias" && <TabsTrigger aria-controls={undefined} value="receber">A receber</TabsTrigger>}
+          <TabsTrigger aria-controls={undefined} value="todas">Todas</TabsTrigger>
         </TabsList>
       </Tabs>
 

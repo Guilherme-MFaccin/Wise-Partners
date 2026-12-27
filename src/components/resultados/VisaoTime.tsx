@@ -26,7 +26,7 @@ export function VisaoTime({ d, dias: periodo }: { d: DadosTime; dias: string }) 
         { rotulo: "Empresas sem responsável", valor: String(d.sem_dono), detalhe: "ninguém do time cuida delas", lista: "empresas_dono", item: "ninguem", alerta: d.sem_dono > 0 },
       ]} />
 
-      <Secao className="lg:col-span-12" titulo={d.pessoas[0]?.vencidas ? `${d.pessoas[0].nome} tem mais tarefas vencidas: ${d.pessoas[0].vencidas}` : "Ninguém tem tarefa vencida"} texto={`Tarefas concluídas em ${periodo} e as que passaram do prazo hoje. Os outros números são de hoje.`}
+      <Secao className="lg:col-span-12" titulo={!d.pessoas[0]?.vencidas ? "Ninguém tem tarefa vencida" : d.pessoas[0].vencidas === d.pessoas[1]?.vencidas ? "Mais de uma pessoa tem tarefa vencida" : `${d.pessoas[0].nome} tem mais tarefas vencidas: ${d.pessoas[0].vencidas}`} texto={`Tarefas concluídas em ${periodo} e as que passaram do prazo hoje. Os outros números são de hoje.`}
         tabela={{ cabecalho: ["Pessoa", "Empresas", "Clientes", "No prazo", "Com atraso", "Vencidas", "Conversas"], linhas: d.pessoas.map((p) => [p.nome, p.empresas, p.clientes, p.no_prazo, p.com_atraso, p.vencidas, p.esperando]) }}>
         {!d.pessoas.length ? <Poucos>Ninguém do time tem empresa, cliente ou tarefa.</Poucos> : (
           <>
@@ -54,13 +54,16 @@ function LinhaPessoa({ p, max }: { p: Pessoa; max: number }) {
         <p className="mt-0.5 text-[0.8125rem] text-muted-foreground">{p.id === null ? "Empresas e clientes que ainda não têm alguém do time" : <>{p.papel === "consultor" ? "Consultoria" : "Gestão"}{dias(p.contato) ? `, primeiro contato em ${dias(p.contato)}` : ""}</>}</p>
         {soma > 0 ? (
           <div className="mt-3 flex items-center gap-3">
-            <span className="flex h-3 min-w-0 flex-1 rounded-[4px] bg-muted">
+            <span className="flex h-3 min-w-0 flex-1 rounded-[4px] bg-muted" aria-hidden>
               <span className="flex h-full gap-0.5" style={{ width: `${(100 * soma) / max}%` }}>
-                {PARTES.map((x) => p[x.k] > 0 && <button key={x.k} type="button" onClick={() => abrir(x.lista, item)} aria-label={`${x.nome}: ${p[x.k]}. Ver a lista`} title={`${x.nome}: ${p[x.k]}`}
-                  className="relative h-full min-w-1.5 rounded-[4px] after:absolute after:inset-x-0 after:-inset-y-3 after:content-[''] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" style={{ flex: p[x.k], background: `hsl(var(${x.cor}))` }} />)}
+                {PARTES.map((x) => p[x.k] > 0 && <span key={x.k} className="h-full min-w-1.5 rounded-[4px]" style={{ flex: p[x.k], background: `hsl(var(${x.cor}))` }} />)}
               </span>
             </span>
-            <span className="shrink-0 text-[0.8125rem] tabular-nums text-muted-foreground">{p.no_prazo + p.com_atraso ? `${p.no_prazo} de ${p.no_prazo + p.com_atraso} no prazo` : "nenhuma concluída"}</span>
+            <span className="flex shrink-0 flex-wrap justify-end text-[0.8125rem] tabular-nums text-muted-foreground">
+              {p.no_prazo > 0 && <Fatia aoAbrir={() => abrir("tarefas_no_prazo", item)}>{p.no_prazo} no prazo</Fatia>}
+              {p.com_atraso > 0 && <Fatia aoAbrir={() => abrir("tarefas_com_atraso", item)}>{p.com_atraso} com atraso</Fatia>}
+              {!p.no_prazo && !p.com_atraso && "nenhuma concluída"}
+            </span>
           </div>
         ) : <p className="mt-2 text-[0.8125rem] text-muted-foreground">Nenhuma tarefa concluída nem vencida.</p>}
       </div>
@@ -77,3 +80,7 @@ function LinhaPessoa({ p, max }: { p: Pessoa; max: number }) {
     </li>
   );
 }
+
+const Fatia = ({ aoAbrir, children }: { aoAbrir: () => void; children: React.ReactNode }) => (
+  <button type="button" onClick={aoAbrir} className="min-h-8 rounded-[8px] px-1.5 underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [@media(hover:hover)]:hover:underline">{children}</button>
+);

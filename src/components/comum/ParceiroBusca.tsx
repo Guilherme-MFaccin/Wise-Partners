@@ -33,7 +33,7 @@ export function ParceiroBusca({
   return (
     <Popover open={aberto} onOpenChange={setAberto}>
       <PopoverTrigger asChild>
-        <Button variant="outline" role="combobox" className={cn("w-full justify-between rounded-[8px] font-normal", className)}>
+        <Button variant="outline" role="combobox" aria-expanded={aberto} aria-label={atual ? `Empresa: ${atual.nome_fantasia}. Trocar` : placeholder} className={cn("w-full justify-between rounded-[8px] font-normal", className)}>
           <span className="truncate">{atual ? atual.nome_fantasia : placeholder}</span>
           <ChevronsUpDown className="opacity-50" />
         </Button>

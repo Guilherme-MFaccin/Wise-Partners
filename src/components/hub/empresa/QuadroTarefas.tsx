@@ -53,7 +53,7 @@ const PONTO: Record<StatusTarefa, string> = { a_fazer: "bg-white/30", fazendo: "
 
 function Arrastavel({ t, children }: { t: Tarefa; children: React.ReactNode }) {
   const { setNodeRef, listeners, attributes, isDragging } = useDraggable({ id: t.id });
-  return <div ref={setNodeRef} {...listeners} {...attributes} aria-roledescription="tarefa arrastável" className={cn("touch-manipulation rounded-[10px] outline-none focus-visible:ring-2 focus-visible:ring-ring", isDragging && "opacity-40")}>{children}</div>;
+  return <div ref={setNodeRef} {...listeners} {...attributes} role="group" aria-label={t.titulo} aria-roledescription="tarefa arrastável" className={cn("touch-manipulation rounded-[10px] outline-none focus-visible:ring-2 focus-visible:ring-ring", isDragging && "opacity-40")}>{children}</div>;
 }
 
 function Coluna({ status, n, children }: { status: StatusTarefa; n: number; children: React.ReactNode }) {

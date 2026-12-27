@@ -156,10 +156,10 @@
     "semantic_hash": ""
   },
   "src/components/comum/ParceiroBusca.tsx": {
-    "mtime": 1797964903.0309973,
-    "seen": 1798035978.6057951,
-    "ast_hash": "1d112de0ffdc0cabcec32d18835dbfd1",
-    "semantic_hash": "1d112de0ffdc0cabcec32d18835dbfd1"
+    "mtime": 1798385254.4780288,
+    "seen": 1798385390.8671143,
+    "ast_hash": "138840c0fee3a44ee52b8fd31b5722c5",
+    "semantic_hash": ""
   },
   "src/components/comum/Selos.tsx": {
     "mtime": 1798321694.6559377,
@@ -864,9 +864,9 @@
     "semantic_hash": ""
   },
   "src/pages/app/Comissoes.tsx": {
-    "mtime": 1797966108.7018874,
-    "seen": 1798035978.6064837,
-    "ast_hash": "fdd393fb0e3b711383174ca6dca38c71",
+    "mtime": 1798385254.4784615,
+    "seen": 1798385390.867436,
+    "ast_hash": "565581bb814133931890883b4f2c9e41",
     "semantic_hash": ""
   },
   "src/pages/app/Comunicados.tsx": {
@@ -2676,9 +2676,9 @@
     "semantic_hash": ""
   },
   "src/components/hub/empresa/QuadroTarefas.tsx": {
-    "mtime": 1797966108.685926,
-    "seen": 1798035978.6059897,
-    "ast_hash": "2db5b912f1ca55b02cdcdfc43f7527c8",
+    "mtime": 1798385254.478206,
+    "seen": 1798385390.8671827,
+    "ast_hash": "afbbd3b7d48b91175b64886fd27d4993",
     "semantic_hash": ""
   },
   "src/components/hub/empresa/dados.ts": {
@@ -4182,9 +4182,9 @@
     "semantic_hash": ""
   },
   "src/components/resultados/VisaoTime.tsx": {
-    "mtime": 1798384214.1462882,
-    "seen": 1798385159.9209464,
-    "ast_hash": "168ab1883004f0b31c341f5881555bbe",
+    "mtime": 1798385366.2800965,
+    "seen": 1798385390.8673406,
+    "ast_hash": "11b1be47679bd3349577aff60b09ad96",
     "semantic_hash": ""
   },
   "src/components/resultados/dados.ts": {
