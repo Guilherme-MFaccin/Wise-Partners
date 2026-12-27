@@ -50,6 +50,12 @@ function Pendencias({ momento }: { momento: ReturnType<typeof useMomento> }) {
   );
 }
 
+// O mesmo recado na área da empresa em consultoria que também é parceira
+export function PendenciasDoParceiro() {
+  const momento = useMomento();
+  return momento.carregando ? null : <Pendencias momento={momento} />;
+}
+
 export function AppParceiro() {
   const { perfil, sair } = useAuth();
   const navigate = useNavigate();

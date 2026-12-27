@@ -78,4 +78,25 @@ describe("navegação da área logada", () => {
     const indicar = SECOES_PARCEIRO.flatMap((s) => s.abas).filter((a) => a.indicar).map((a) => a.to);
     expect(indicar).toEqual(["/parceiro/indicar", "/parceiro/clientes"]);
   });
+
+  // 27/12/2026: o cliente do parceiro também pode ser parceiro. A consultoria nunca sai do menu, e nenhuma seção ou aba se repete
+  it("cliente do parceiro: Tornar-se parceiro até a prova, e as abas de parceiro depois dela", async () => {
+    const { SECOES_PARCEIRO, SECOES_EMPRESA_HUB, comParceria, localizar } = await import("@/lib/navegacao");
+    const { noMenu } = await import("@/lib/telas");
+    const consultoria = SECOES_PARCEIRO.filter((s) => SECOES_EMPRESA_HUB.includes(s.id)).sort((a, b) => SECOES_EMPRESA_HUB.indexOf(a.id) - SECOES_EMPRESA_HUB.indexOf(b.id));
+    const ids = (o: { pode: boolean; aberto: boolean }) => comParceria(consultoria, o).map((s) => s.id);
+    const base = ["inicio", "tarefas", "plano", "diagnostico", "equipe", "empresa"];
+    expect(ids({ pode: true, aberto: false })).toEqual([...base, "ser-parceiro", "contratacoes", "rfp", "formacao"]);
+    expect(ids({ pode: false, aberto: true })).toEqual([...base, "indicar", "clientes", "comunidade", "contratacoes", "rfp", "minha-parceria", "formacao"]);
+    expect(ids({ pode: false, aberto: false })).toEqual([...base, "contratacoes", "rfp", "formacao"]);
+    for (const o of [{ pode: true, aberto: false }, { pode: false, aberto: true }]) {
+      const secoes = comParceria(consultoria, o);
+      const abas = secoes.flatMap((s) => s.abas.map((a) => a.to));
+      expect(new Set(abas).size).toBe(abas.length);
+      expect(new Set(secoes.map((s) => s.rotulo)).size).toBe(secoes.length);
+      for (const s of secoes) expect(noMenu("empresa", s.id, s.abas), s.id).toBeTruthy();
+      const onde = localizar(secoes, "/parceiro/curso");
+      expect(secoes[onde!.secao].id).toBe(o.aberto ? "minha-parceria" : "ser-parceiro");
+    }
+  });
 });

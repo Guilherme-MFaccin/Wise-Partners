@@ -24,8 +24,8 @@ Deno.serve(async (req) => {
     // Cliente do parceiro (13/12/2026): o time também redefine a senha da empresa indicada por um parceiro
     let clienteDoParceiro = false;
     if ((quem.papel === "consultor" || quem.papel === "comercial") && alvo.papel === "parceiro" && alvo.parceiro_id) {
-      const { data: emp } = await sb.from("parceiros").select("tipo_parceria, parceiro_origem_id").eq("id", alvo.parceiro_id).maybeSingle();
-      clienteDoParceiro = emp?.tipo_parceria === "cliente" && !!emp?.parceiro_origem_id;
+      const { data: emp } = await sb.from("parceiros").select("parceiro_origem_id").eq("id", alvo.parceiro_id).maybeSingle();
+      clienteDoParceiro = !!emp?.parceiro_origem_id;
     }
     const pode = quem.papel === "admin"
       || (quem.papel === "parcerias" && alvo.papel === "parceiro")

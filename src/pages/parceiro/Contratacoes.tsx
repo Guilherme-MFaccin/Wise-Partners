@@ -26,8 +26,8 @@ export default function Contratacoes() {
   const contratados = pedidos.filter((p) => p.etapa === "contratado");
   const cancelados = pedidos.filter((p) => p.etapa === "cancelado");
   const feitos = feitosQ.data ?? [];
-  // A empresa que veio pelo link de um parceiro não tem a Comunidade no menu
-  const comunidade = !acesso.data?.cliente_hub;
+  // A empresa que veio pelo link de um parceiro só tem a Comunidade no menu depois de virar parceira
+  const comunidade = !acesso.data?.cliente_hub || !!acesso.data.parceiro_aberto;
 
   return (
     <div>

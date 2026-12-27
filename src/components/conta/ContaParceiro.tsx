@@ -63,7 +63,7 @@ export function ContaParceiro() {
           <Linha icone={Phone} titulo="Telefone" detalhe={perfil.telefone ? telefoneLegivel(perfil.telefone) : "Sem telefone"} direita={<Validado sim={!!perfil.telefone && !!perfil.telefone_validado_em} />} onClick={abrir("telefone")} />
           <Linha icone={KeyRound} titulo="Senha" detalhe="Trocar a senha de acesso" onClick={abrir("senha")} />
         </GrupoLinhas>
-        {perfil.is_responsavel_parceiro && empresa?.tipo_parceria !== "cliente" && (
+        {perfil.is_responsavel_parceiro && empresa?.tipo_parceria !== "cliente" && (!empresa?.parceiro_origem_id || !!empresa.select_desde) && (
           <GrupoLinhas titulo="A sua empresa">
             <Linha icone={UsersRound} titulo="Contas da minha empresa" detalhe="Você administra. Veja quantas indicações vieram de cada pessoa" to="/parceiro/contas" />
           </GrupoLinhas>

@@ -1342,3 +1342,18 @@ end $$;
 -- O quadro do parceiro com os dois selos de venda (29/12/2026): a Rio Ivaí, que já usa o plano, fechou com a Wise; a Schmidt segue com proposta
 update public.indicacoes i set etapa = 'fechada', data_fechamento = current_date - 6, meses_pontuais = 2, valor_pontual = 9994, valor_base = 3997, prazo_meses = 4
   from public.clientes c where c.id = i.cliente_id and c.razao_social = 'Distribuidora Rio Ivaí' and i.etapa = 'plano';
+
+-- Cliente do parceiro que também é parceiro (27/12/2026, migração 104): a Rio Ivaí aceitou os termos e o João passou na prova, e continua
+-- com a consultoria. A Padaria Estrela fica antes disso, com a aba Tornar-se parceiro.
+do $$
+declare v_joao uuid := 'd0000000-0000-4000-a000-000000000041'; v_trilha uuid; v_certas jsonb;
+begin
+  select id into v_trilha from public.trilhas where chave = 'como_vender';
+  select jsonb_object_agg(p.id, g.correta) into v_certas from public.trilha_perguntas p join public.trilha_gabarito g on g.pergunta_id = p.id where p.trilha_id = v_trilha;
+  perform set_config('request.jwt.claims', json_build_object('sub', v_joao, 'role', 'authenticated')::text, true);
+  perform public.termos_aceitar((public.termos_vigentes()->>'versao')::int, 'Aceito os termos de serviço', jsonb_build_object(
+    'pais', 'BR', 'razao_social', 'Distribuidora Rio Ivaí Ltda', 'documento', '11.222.333/0001-81', 'endereco', 'Avenida Paraná, 1200, Centro', 'cidade', 'Ivaiporã', 'uf', 'PR',
+    'nome', 'João Ribas', 'cargo', 'Sócio', 'poderes', true, 'ganho', jsonb_build_array(jsonb_build_object('tipo', 'projeto', 'pct', 5))));
+  if v_certas is not null then perform public.corrigir_teste(v_trilha, v_certas); end if;
+  perform set_config('request.jwt.claims', '', true);
+end $$;

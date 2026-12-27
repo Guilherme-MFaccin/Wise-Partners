@@ -118,6 +118,8 @@ export type AbaParceiro = Aba & {
   jornada?: boolean;
   // 21/12/2026: só a liderança da empresa do link (o acesso responsável)
   lideranca?: boolean;
+  // 27/12/2026: tela de dentro da seção. Não entra na barra de abas e tem o botão Voltar
+  dentro?: boolean;
 };
 export type SecaoParceiro = Omit<SecaoNav, "abas"> & { abas: AbaParceiro[]; rotuloMembro?: string };
 
@@ -201,6 +203,7 @@ export const ORDEM_MEMBRO = ["tarefas", "plano", "contratacoes", "rfp", "catalog
 // aulas já estão dentro delas; sem Comunidade nem Indicar. Equipe (21/12/2026) só para a liderança
 export const SECOES_EMPRESA_HUB = ["inicio", "tarefas", "plano", "diagnostico", "equipe", "empresa", "contratacoes", "rfp", "formacao"];
 
+
 // A aba ativa é a de caminho mais específico que casa com a URL
 export function casaAba(aba: Aba, caminho: string) {
   if (caminho === aba.to) return aba.to.length;
@@ -273,4 +276,36 @@ export function secoesDoApp({ faltaAceite, formado, temPlano }: MomentoParceiro)
     ...(formado ? ["curso" as const] : []), ...(faltaAceite ? [] : ["termos" as const]),
   ];
   return chaves.map((c) => ({ ...APP[c], abas: [...APP[c].abas, ...(c === (faltaAceite ? "termos" : "indicar") ? DO_SINO : [])], passageira: c === comece }));
+}
+
+// O cliente do parceiro também pode ser parceiro (27/12/2026, migração 104). A consultoria fica como está. Até passar na prova, uma aba só,
+// "Tornar-se parceiro", com os termos e a formação; depois, ela dá lugar às abas de parceiro. As aulas de gestão ficam como "Aulas", para
+// não se confundir com a Formação que dá o certificado.
+const SER_PARCEIRO: SecaoParceiro = {
+  id: "ser-parceiro", rotulo: "Tornar-se parceiro", curto: "Parceria", icone: Award, descricao: "Aceite os termos, passe na prova e comece a indicar",
+  abas: [
+    { to: "/parceiro/tornar-se-parceiro", rotulo: "Como funciona" },
+    { to: "/parceiro/contrato", rotulo: "Termos" },
+    { to: "/parceiro/curso", rotulo: "Formação e prova", prefixos: ["/parceiro/curso/"] },
+    { to: "/parceiro/regras", rotulo: "Níveis e regras", dentro: true },
+  ],
+};
+const MINHA_PARCERIA: SecaoParceiro = {
+  id: "minha-parceria", rotulo: "Minha parceria", curto: "Parceria", icone: Award, descricao: "Nível, página, identidade, certificado e termos",
+  abas: [
+    { to: "/parceiro/parceria", rotulo: "Resumo" },
+    { to: "/parceiro/ficha", rotulo: "Página na Comunidade" },
+    { to: "/parceiro/curso", rotulo: "Formação", prefixos: ["/parceiro/curso/"] },
+    { to: "/parceiro/contrato", rotulo: "Termos" },
+    ...["marca:Identidade visual", "contas:Contas da empresa", "pedidos:Pedidos recebidos", "regras:Nível e regras"]
+      .map((x) => ({ to: `/parceiro/${x.split(":")[0]}`, rotulo: x.split(":")[1], dentro: true })),
+  ],
+};
+const DEPOIS_DA_EMPRESA = (secoes: SecaoParceiro[]) => secoes.findIndex((s) => s.id === "empresa") + 1;
+export function comParceria(secoes: SecaoParceiro[], { pode, aberto }: { pode: boolean; aberto: boolean }): SecaoParceiro[] {
+  const base = secoes.filter((s) => !aberto || (s.id !== "contratacoes" && s.id !== "rfp"))
+    .map((s) => (s.id === "formacao" ? { ...s, rotulo: "Aulas" } : s));
+  const novas = aberto ? [APP.indicar, APP.clientes, APP.comunidade, APP.contratacoes, APP.rfp, MINHA_PARCERIA] : pode ? [SER_PARCEIRO] : [];
+  const i = DEPOIS_DA_EMPRESA(base);
+  return [...base.slice(0, i), ...novas, ...base.slice(i)];
 }

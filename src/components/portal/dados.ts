@@ -12,6 +12,8 @@ export type MeuParceiro = {
   nome_fantasia: string;
   razao_social: string | null;
   tipo_parceria: "comercial" | "institucional" | "cliente";
+  // Quem trouxe a empresa, quando ela veio pela indicação de um parceiro
+  parceiro_origem_id: string | null;
   cliente_grupo?: boolean;
   perfil_institucional: string | null;
   nivel: string | null;
@@ -34,7 +36,7 @@ export function useMeuParceiro() {
     queryKey: ["portal-parceiro", perfil?.parceiro_id],
     queryFn: async () =>
       ok<any>(await supabase.from("parceiros")
-        .select("id, nome_fantasia, razao_social, tipo_parceria, perfil_institucional, nivel, data_assinatura, select_desde, responsavel_id, cliente_grupo, natureza_juridica, logo_caminho, banner_caminho, cor_principal, cor_destaque, cor_fundo")
+        .select("id, nome_fantasia, razao_social, tipo_parceria, perfil_institucional, nivel, data_assinatura, select_desde, responsavel_id, parceiro_origem_id, cliente_grupo, natureza_juridica, logo_caminho, banner_caminho, cor_principal, cor_destaque, cor_fundo")
         .eq("id", perfil!.parceiro_id).single()) as MeuParceiro,
   });
 }

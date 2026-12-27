@@ -40,6 +40,8 @@ export type AcessoComunidade = {
   cliente_hub?: boolean; tem_plano?: boolean;
   // 13/12/2026: cliente do parceiro com diagnóstico em andamento (aba Diagnóstico)
   jornada?: boolean;
+  // 27/12/2026 (migração 104): o cliente do parceiro pode virar parceiro; com os termos e a prova, as outras abas abrem
+  pode_ser_parceiro?: boolean; parceiro_aberto?: boolean;
 };
 export function useAcessoHub() {
   const { perfil } = useAuth();

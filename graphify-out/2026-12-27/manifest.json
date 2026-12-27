@@ -2142,9 +2142,9 @@
     "semantic_hash": ""
   },
   "ferramentas/robo-whatsapp/package.json": {
-    "mtime": 1797966108.1475198,
-    "seen": 1798035978.6056323,
-    "ast_hash": "6ad385d14857ec0120c0cfe7a9b9811b",
+    "mtime": 1798329549.2875721,
+    "seen": 1798330508.8170526,
+    "ast_hash": "4b92b6cd025d851eaaf4f98923413053",
     "semantic_hash": ""
   },
   "src/pages/app/Conversas.tsx": {
@@ -2190,9 +2190,9 @@
     "semantic_hash": ""
   },
   "ferramentas/robo-whatsapp/LEIAME.md": {
-    "mtime": 1798328776.0963287,
-    "seen": 1798329291.275475,
-    "ast_hash": "831547889b78878cdda864071fa8259c",
+    "mtime": 1798329549.2873242,
+    "seen": 1798330508.8179688,
+    "ast_hash": "93e01f9a562c1c433e7ed4f7b6ba795b",
     "semantic_hash": ""
   },
   "supabase/migrations/20261204000049_whatsapp_quase_ao_vivo.sql": {
@@ -2538,9 +2538,9 @@
     "semantic_hash": ""
   },
   "tests/db/oportunidades_funil.test.ts": {
-    "mtime": 1797966108.71907,
-    "seen": 1798035978.6070826,
-    "ast_hash": "fc931b5dce4998620c2c877bd2382bbe",
+    "mtime": 1798330480.677955,
+    "seen": 1798330508.8178725,
+    "ast_hash": "da7ae2a1178b7116295b55c820cacac0",
     "semantic_hash": ""
   },
   "src/components/comum/TextoLegal.tsx": {
@@ -4050,9 +4050,9 @@
     "semantic_hash": ""
   },
   "src/components/catalogo/FalarSobreEmpresa.tsx": {
-    "mtime": 1798329187.8191457,
-    "seen": 1798329291.2747133,
-    "ast_hash": "df21ccb7cf43d6bb5ea4716d45b10247",
+    "mtime": 1798329322.9063199,
+    "seen": 1798330508.817133,
+    "ast_hash": "e537e8626792247cbe53e8eec5dcf665",
     "semantic_hash": ""
   },
   "src/components/kit/EntendaTela.tsx": {

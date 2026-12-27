@@ -11,7 +11,8 @@ export function useMomento() {
   const { perfil } = useAuth();
   const parceiroQ = useMeuParceiro();
   const p = parceiroQ.data;
-  const doPrograma = !!p && p.tipo_parceria !== "cliente";
+  // O cliente de um parceiro entra no programa com o aceite: os termos já valem para ele
+  const doPrograma = !!p && (p.tipo_parceria !== "cliente" || !!p.parceiro_origem_id);
   const termosQ = useTermosParceiro(!!perfil?.parceiro_id && doPrograma);
   const clientesQ = useClientes();
   const progressoQ = useProgresso("eu");

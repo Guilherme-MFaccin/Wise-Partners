@@ -28,6 +28,20 @@ const f = (nome: string) => `/banners/${nome}.webp`;
 // ------------------------------------------------------------------ parceiro (e cliente da Wise, que usa o portal do parceiro)
 const PARCEIRO: Tela[] = [
   {
+    rotas: ["/parceiro/tornar-se-parceiro"], nome: "Tornar-se parceiro",
+    banner: { foto: f("parceria"), titulo: "A sua empresa também pode indicar", texto: "Você já conhece o trabalho da Wise por dentro. Apresente outra empresa que precisa vender mais e ganhe quando ela fechar.", acao: { rotulo: "Ver os passos", to: NA_TELA } },
+    paragrafos: [
+      "Quem é atendido pela Wise Makers também pode ser parceiro. A sua empresa apresenta outra que precisa vender mais, a Wise conduz a venda e o trabalho, e a sua empresa recebe o que está combinado nos termos.",
+      "São dois passos: ler e aceitar os termos, e passar na prova da Formação. Basta uma pessoa da empresa fazer a prova, e as aulas ajudam quem quiser se preparar.",
+      "Nada muda na consultoria. As tarefas, o plano e o levantamento continuam no menu, e as abas de parceiro entram junto.",
+    ],
+    esquema: { titulo: "De cliente a parceiro", tipo: "passos", itens: [
+      { icone: FileCheck2, titulo: "Aceite os termos", texto: "Leia, preencha os dados da empresa e aceite aqui mesmo." },
+      { icone: GraduationCap, titulo: "Passe na prova", texto: "O certificado sai na hora." },
+      { icone: Store, titulo: "Use as abas de parceiro", texto: "Indicar, Clientes indicados, Comunidade e Minha parceria." },
+    ] },
+  },
+  {
     rotas: ["/parceiro/contrato"], nome: "Termos",
     banner: { foto: f("termos"), titulo: "O combinado da nossa parceria", texto: "Tudo o que a sua empresa e a Wise Makers acertaram, em um só lugar, para consultar quando quiser.", acao: { rotulo: "Indicar um cliente", to: "/parceiro/indicar" } },
     paragrafos: [
@@ -359,6 +373,21 @@ const PARCEIRO: Tela[] = [
 
 // ------------------------------------------------------------------ empresa que veio pelo link de um parceiro
 const EMPRESA: Tela[] = [
+  {
+    // O cliente do parceiro lê os termos antes de poder indicar: o botão leva para a formação, que existe antes e depois da prova
+    rotas: ["/parceiro/contrato"], nome: "Termos",
+    banner: { foto: f("termos"), titulo: "O combinado da nossa parceria", texto: "Tudo o que a sua empresa e a Wise Makers acertaram sobre indicações, em um só lugar. A consultoria tem o seu próprio contrato e não muda.", acao: { rotulo: "Ir para a formação", to: "/parceiro/curso" } },
+    paragrafos: [
+      "Estes termos são os do programa de parceria, para quando a sua empresa indica outras para a Wise Makers. Eles não alteram nada da consultoria que você já tem.",
+      "Dizem quanto a indicação rende, por quanto tempo o cliente fica registrado como seu e o que cada lado faz. A leitura é curta e o aceite é feito aqui mesmo.",
+      "Depois do aceite, a prova da Formação dá o certificado e abre as abas de parceiro no menu.",
+    ],
+    esquema: { titulo: "De cliente a parceiro", tipo: "passos", itens: [
+      { icone: FileCheck2, titulo: "Aceite os termos", texto: "É o que oficializa a parceria." },
+      { icone: GraduationCap, titulo: "Passe na prova", texto: "As aulas ajudam e são opcionais. O certificado sai na hora." },
+      { icone: Send, titulo: "Indique", texto: "Com o seu link ou passando o contato. A Wise faz o resto." },
+    ] },
+  },
   {
     rotas: ["/parceiro"], nome: "Início",
     banner: { foto: f("inicio"), titulo: "Reestruture seu time de vendas", texto: "Cada pessoa com a sua função, uma rotina que se repete e metas com número. O caminho já está dividido em tarefas.", acao: { rotulo: "Ver as tarefas", to: "/parceiro/tarefas" } },
@@ -817,6 +846,11 @@ const NO_MENU: Record<Publico, Record<string, string>> = {
     catalogo: "Todas as empresas do Wise Partners que a sua empresa pode contratar, com a ajuda da Wise.",
     oportunidades: "Conhece outra empresa que precisa vender mais? Apresente à Wise por aqui e acompanhe o andamento.",
     parceria: "Os termos e as regras do programa.",
+    "ser-parceiro": "A sua empresa também pode indicar clientes para a Wise e ganhar com isso. São dois passos: os termos e a prova.",
+    indicar: "É por aqui que você apresenta outra empresa à Wise Makers. Mande o link da sua página ou passe o contato, e a Wise faz o resto.",
+    clientes: "As empresas que você indicou para a Wise Makers, e em que pé está cada uma. Não são os clientes da sua empresa.",
+    comunidade: "Todas as empresas do Wise Partners que a sua empresa pode contratar. Encontre quem resolve e a Wise pede a proposta por você.",
+    "minha-parceria": "O seu nível no programa, a sua marca, a página da empresa na Comunidade, o certificado e os termos.",
   },
   wise: {
     conversas: "As conversas da Wise com as empresas no WhatsApp e o que a IA leu delas, para você responder e conferir.",

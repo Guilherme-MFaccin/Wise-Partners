@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { Calculator, ChevronRight, GraduationCap, Sparkles } from "lucide-react";
+import { Award, Calculator, ChevronRight, GraduationCap, Sparkles } from "lucide-react";
 import { toast } from "sonner";
 import { Cabecalho } from "@/components/comum/Cabecalho";
 import { BannerDaTela } from "@/components/layout/TopoDaTela";
@@ -231,7 +231,9 @@ function DadosQueFaltam({ jornada }: { jornada: Jornada }) {
 // ------------------------------------------------------------------ atalhos
 function Atalhos({ aulasFeitas, aulasTotal, className }: { aulasFeitas: number; aulasTotal: number; className?: string }) {
   const rotas = useRotasHub();
+  const podeSerParceiro = !!useAcessoHub().data?.pode_ser_parceiro;
   const itens = [
+    ...(podeSerParceiro ? [{ to: "/parceiro/tornar-se-parceiro", icone: Award, titulo: "Tornar-se parceiro", detalhe: "Indique outras empresas e ganhe com isso" }] : []),
     { to: rotas.aulas, icone: GraduationCap, titulo: "Aulas", detalhe: aulasTotal ? `${aulasFeitas} de ${aulasTotal} concluídas` : "As mesmas das suas tarefas" },
     { to: rotas.ferramentas, icone: Calculator, titulo: "Ferramentas", detalhe: "Calculadoras para o dia a dia" },
   ];

@@ -26,7 +26,7 @@ const cartao = "rounded-[22px] border border-border bg-card p-5 sm:p-6";
 export default function Indicar() {
   const { parceiroQ: q, termosQ, clientesQ } = useMomento();
   const p = q.data;
-  const semLink = p?.tipo_parceria === "comercial" && !p.select_desde;
+  const semLink = !!p && p.tipo_parceria !== "institucional" && !p.select_desde;
   const tabela = p?.tipo_parceria === "comercial" ? clientesQ.data?.tabela : null;
   // Antes do aceite não há parceria: a tela mostra quanto rende e como é a página, e o que falta para começar
   const faltaAceite = !!termosQ.data?.precisa;

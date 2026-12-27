@@ -1,5 +1,5 @@
 import { Link, Outlet, useLocation, useNavigate } from "react-router-dom";
-import { Inbox } from "lucide-react";
+import { ChevronLeft, Inbox } from "lucide-react";
 import { PainelAvisos } from "@/components/comum/PainelAvisos";
 import { TopoDaTela } from "@/components/layout/TopoDaTela";
 import { useAuth } from "@/hooks/useAuth";
@@ -10,14 +10,14 @@ import { cn } from "@/lib/utils";
 import { useRolou } from "@/hooks/useRolou";
 import { useMeuParceiro } from "@/components/portal/dados";
 import { useComunicadosNaoLidos, usePlanoOnboarding } from "@/components/portal/dadosV2";
-import { ORDEM_MEMBRO, SECOES_EMPRESA_HUB, SECOES_PARCEIRO, type AbaParceiro } from "@/lib/navegacao";
+import { ORDEM_MEMBRO, SECOES_EMPRESA_HUB, SECOES_PARCEIRO, comParceria, localizar, type AbaParceiro } from "@/lib/navegacao";
 import { useAcessoHub, usePedidosAbertos } from "@/components/catalogo/dados";
 import { BarraAbas, PularParaConteudo, filtrarSecoes, useTrocaDeTela } from "@/components/layout/Navegacao";
 import { useRfpPortal } from "@/components/rfp/funil";
 import { MenuCelular } from "@/components/layout/MenuCelular";
 import { MenuLateral, useMenuRecolhido } from "@/components/layout/MenuLateral";
 import { GrupoLinhas, Linha } from "@/components/kit/Lista";
-import { AppParceiro } from "@/components/layout/AppParceiro";
+import { AppParceiro, PendenciasDoParceiro } from "@/components/layout/AppParceiro";
 import { Carregando } from "@/components/comum/Estados";
 
 // Seções da área logada (src/lib/navegacao.ts), filtradas pelo acesso que o banco devolve (acesso_comunidade):
@@ -49,7 +49,10 @@ export function useSecoes() {
     if (membro) return !!x.membro;
     return (!x.responsavel || !!perfil?.is_responsavel_parceiro) && (!x.onboarding || temPlano) && (!x.comercial || comercial);
   });
-  if (empresaHub) return secoes.filter((x) => SECOES_EMPRESA_HUB.includes(x.id)).sort((x, y) => SECOES_EMPRESA_HUB.indexOf(x.id) - SECOES_EMPRESA_HUB.indexOf(y.id));
+  if (empresaHub) {
+    const consultoria = secoes.filter((x) => SECOES_EMPRESA_HUB.includes(x.id)).sort((x, y) => SECOES_EMPRESA_HUB.indexOf(x.id) - SECOES_EMPRESA_HUB.indexOf(y.id));
+    return comParceria(consultoria, { pode: !!a?.pode_ser_parceiro, aberto: !!a?.parceiro_aberto });
+  }
   if (!membro) return secoes;
   return [...secoes].sort((x, y) => ORDEM_MEMBRO.indexOf(x.id) - ORDEM_MEMBRO.indexOf(y.id));
 }
@@ -70,11 +73,23 @@ function useContadores() {
 
 function AbasDaSecao() {
   const c = useContadores();
-  return <BarraAbas secoes={useSecoes()} rotuloExtra={(a: AbaParceiro) => (a.contador ? <Contador n={c[a.contador]} /> : null)} />;
+  const { pathname } = useLocation();
+  const secoes = useSecoes();
+  const atual = localizar(secoes, pathname);
+  // Tela de dentro de uma seção: no lugar das abas, o caminho de volta
+  if (atual?.aba.dentro) {
+    const volta = secoes[atual.secao].abas[0];
+    return (
+      <Link to={volta.to} className="pressionavel -ml-2 mb-4 inline-flex min-h-11 items-center gap-1 rounded-full pl-1 pr-3 text-[0.9375rem] font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+        <ChevronLeft className="size-5" aria-hidden /> {secoes[atual.secao].rotulo}
+      </Link>
+    );
+  }
+  return <BarraAbas secoes={secoes.map((s) => ({ ...s, abas: s.abas.filter((x) => !x.dentro) }))} rotuloExtra={(a: AbaParceiro) => (a.contador ? <Contador n={c[a.contador]} /> : null)} />;
 }
 
 // Porta de entrada da área logada: o parceiro do programa vê o aplicativo de cinco lugares; a empresa cliente e a que veio pelo link
-// de um parceiro continuam com o menu de seções
+// de um parceiro continuam com o menu de seções, também depois que ela vira parceira (migração 104)
 export function ParceiroLayout() {
   const hub = useAcessoHub();
   if (hub.isLoading) return <div className="grid min-h-dvh place-items-center"><Carregando /></div>;
@@ -99,6 +114,9 @@ function LayoutEmpresa() {
   const { pathname } = useLocation();
   const { conteudo, anuncio } = useTrocaDeTela(secoes);
   const { recolhido, alternar, colunas } = useMenuRecolhido();
+  const parceira = !!hub.data?.parceiro_aberto;
+  // Os quadros usam a tela inteira, como na área do parceiro
+  const largura = /^\/parceiro\/(clientes|rfp)\/?$/.test(pathname) ? "max-w-[92rem]" : "max-w-6xl";
   const sairDaConta = async () => { await sair(); navigate("/login"); };
   const contador = (s: { id: string }) => (s.id === "catalogo" && pedidos > 0 ? <Contador n={pedidos} /> : null);
   return (
@@ -118,10 +136,11 @@ function LayoutEmpresa() {
           <PainelAvisos comunicados={ehMembroSemParceria ? undefined : "/parceiro/comunicados"} />
         </header>
         <AvisoSenhaProvisoria />
-        <main id="conteudo" ref={conteudo} tabIndex={-1} className="outline-none mx-auto w-full max-w-6xl px-4 pb-[calc(var(--barra-app)+2.5rem)] pt-4 sm:px-6 print:pb-0">
+        <main id="conteudo" ref={conteudo} tabIndex={-1} className={cn("outline-none mx-auto w-full px-4 pb-[calc(var(--barra-app)+2.5rem)] pt-4 sm:px-6 print:pb-0", largura)}>
           {/* A aba Pedidos saiu (26/12/2026): quem recebeu um pedido de contato vê o recado na Comunidade */}
           <TopoDaTela publico="empresa" abas={<>
             <div className="print:hidden"><AbasDaSecao /></div>
+            {pathname === "/parceiro/indicar" && parceira && <PendenciasDoParceiro />}
             {pathname === "/parceiro/catalogo" && pedidos > 0 && <PedidosDeContato n={pedidos} />}
           </>}><Outlet /></TopoDaTela>
         </main>
