@@ -451,17 +451,50 @@ begin
 end $$;
 
 -- -------------------------------------------------------------------------------------
--- Base Ativa: um ciclo concluído e um em andamento
+-- Base Ativa (migração 107): um ciclo em cada momento do programa.
+-- Usa pg_temp.como e pg_temp.uid, que já existem no seed. Tudo fictício.
 -- -------------------------------------------------------------------------------------
-select pg_temp.como(pg_temp.uid(1));
-update public.ciclos_base_ativa set estado = 'em_ciclo', inicio = current_date - 120 where parceiro_id = pg_temp.uid(1001);
-update public.base_ativa_encontros e set realizado = true from public.ciclos_base_ativa c
- where c.id = e.ciclo_id and c.parceiro_id = pg_temp.uid(1001);
-update public.ciclos_base_ativa set evento_data = current_date - 30, evento_descricao = 'Café com a carteira em Curitiba'
- where parceiro_id = pg_temp.uid(1001);
-update public.ciclos_base_ativa set estado = 'em_ciclo', inicio = current_date - 35 where parceiro_id = pg_temp.uid(1003);
-update public.base_ativa_encontros e set realizado = true from public.ciclos_base_ativa c
- where c.id = e.ciclo_id and c.parceiro_id = pg_temp.uid(1003) and e.numero <= 2;
+do $$
+declare v uuid;
+begin
+  perform pg_temp.como(pg_temp.uid(1));
+
+  -- Concluído, com o evento há 30 dias e um encontro do mês marcado
+  v := public.base_ativa_incluir(pg_temp.uid(1002), 'fila');
+  perform public.base_ativa_mover(v, 'e1', current_date - 114, '09:00');
+  perform public.base_ativa_salvar(v, '{"responsavel_nome":"Carla Gonçalves","responsavel_whatsapp":"44999990002","base_total":180,"grupo_a":30,"grupo_b":65,"grupo_c":85,"canal_tipo":"comunidade_whatsapp","canal_nome":"Clube Horizonte","canal_pessoas":74,"evento_formato":"presencial","evento_local":"Auditório da associação comercial"}');
+  perform public.base_ativa_mover(v, 'evento');
+  update public.base_ativa_encontros set data = current_date - 114 + (numero - 1) * 14 where ciclo_id = v;
+  perform public.base_ativa_evento(v, current_date - 30, 23, 'Café com a carteira, com uma fala sobre rotina de vendas');
+  perform public.base_ativa_manutencao(v, current_date - 2, current_date + 26);
+
+  -- No terceiro encontro
+  v := public.base_ativa_incluir(pg_temp.uid(1001), 'fila');
+  perform public.base_ativa_mover(v, 'e1', current_date - 25, '09:00');
+  perform public.base_ativa_salvar(v, '{"responsavel_nome":"Bruno Duarte","responsavel_whatsapp":"44999990001","base_total":126,"grupo_a":22,"grupo_b":41,"grupo_c":63,"observacao":"Prefere falar de manhã. A equipe de suporte ajuda no canal."}');
+  perform public.base_ativa_encontro(v, 1, 'feito', current_date - 25, null, null, 'Fala com os clientes só pelo suporte. Cliente A é quem usa três módulos ou mais.');
+  perform public.base_ativa_encontro(v, 2, 'feito', current_date - 11, null, null, 'Base separada. Vamos começar pelo grupo A.');
+  perform public.base_ativa_encontro(v, 3, 'remarcar', current_date + 3, '09:00');
+  perform public.base_ativa_entrega(v, k, true) from unnest(array['mapa', 'criterios', 'base_abc', 'totais', 'canal']) k;
+
+  -- No passo do evento, com data marcada
+  v := public.base_ativa_incluir(pg_temp.uid(1004), 'fila');
+  perform public.base_ativa_mover(v, 'e1', current_date - 80, '10:00');
+  perform public.base_ativa_salvar(v, jsonb_build_object('responsavel_nome', 'Elisa Cardoso', 'responsavel_whatsapp', '44999990004', 'base_total', 95, 'grupo_a', 15, 'grupo_b', 32, 'grupo_c', 48,
+    'canal_tipo', 'grupo_whatsapp', 'canal_nome', 'Vendas em dia', 'canal_pessoas', 41, 'evento_previsto', current_date + 9, 'evento_formato', 'presencial', 'evento_local', 'Sede da Litoral CRM', 'evento_inscritos', 17));
+  perform public.base_ativa_mover(v, 'evento');
+  update public.base_ativa_encontros set data = current_date - 80 + (numero - 1) * 14 where ciclo_id = v;
+
+  -- Na fila, com proposta feita, e um ciclo pausado
+  v := public.base_ativa_incluir(pg_temp.uid(1006), 'fila');
+  perform public.base_ativa_entrega(v, 'responsavel', true);
+  perform public.base_ativa_incluir(pg_temp.uid(1008), 'proposta', current_date - 6, 'Gostou da ideia do evento. Falta falar com a sócia.');
+  v := public.base_ativa_incluir(pg_temp.uid(1009), 'fila');
+  perform public.base_ativa_mover(v, 'e2', current_date + 2, '14:00');
+  perform public.base_ativa_pausar(v, 'A pessoa responsável saiu da empresa. Volta quando houver outra.');
+
+  perform pg_temp.como(null);
+end $$;
 
 -- -------------------------------------------------------------------------------------
 -- Pedido de RFP publicado (consultora, 3 opções de ERP)
@@ -1390,3 +1423,68 @@ begin
   if v_certas is not null then perform public.corrigir_teste(v_trilha, v_certas); end if;
   perform set_config('request.jwt.claims', '', true);
 end $$;
+
+-- Fornecedores de outros modelos de venda nos pedidos de demonstração, para ver os chips do quadro de RFP
+insert into public.rfp_participantes (pedido_id, parceiro_id, nome, solucao, situacao, proposta_valor, noticia_em, ordem) values
+  ('d0000000-0000-4000-a000-0000000a0011', 'd0000000-0000-4000-a000-000000001024', 'Gestão em Foco', 'Consultoria de processos', 'convidado', null, now() - interval '9 days', 8),
+  ('d0000000-0000-4000-a000-0000000a0001', 'd0000000-0000-4000-a000-000000001022', 'Pixel e Código', 'Site e landing page', 'proposta', 'R$ 9.500', now() - interval '1 day', 8),
+  ('d0000000-0000-4000-a000-0000000a0012', 'd0000000-0000-4000-a000-000000001008', 'Contábil Paraná Consultiva', 'Contabilidade mensal', 'convidado', null, now(), 8)
+on conflict do nothing;
+
+-- Fica por último: desliga os gatilhos só para escrever a história antiga e liga de novo
+-- Demonstração da tela Resultados: 12 meses de história. Só linhas novas; nenhuma empresa existente muda de etapa.
+-- Sem os gatilhos, para não criar tarefas nem notificações de contratos antigos. Pode rodar de novo.
+begin;
+set local session_replication_role = replica;
+do $$
+declare
+  w uuid := (select id from public.empresas_grupo where codigo = 'wise'); g uuid := 'd0000000-0000-4000-a000-000000000001'; m uuid := 'd0000000-0000-4000-a000-000000000003';
+  r record; c uuid; i uuid; ind date; fec date; pago date; paro date; p uuid; n int := 0;
+begin
+  delete from public.rfp_participantes where pedido_id::text like 'e0000000-0000-4000-c000-%';
+  delete from public.pedidos_rfp where id::text like 'e0000000-0000-4000-c000-%';
+  delete from public.comissoes where indicacao_id::text like 'e0000000-0000-4000-b000-%';
+  delete from public.indicacoes where id::text like 'e0000000-0000-4000-b000-%';
+  delete from public.clientes where id::text like 'e0000000-0000-4000-a000-%';
+  -- parceiro (final do id), cliente, dias desde a indicação, etapa, dias até a reunião, dias até fechar, venda pontual, mensalidade, situação da comissão
+  for r in select * from (values
+    ('1001', 'Esquadrias Vale do Sol', 245, 'fechada', 9, 38, 9994, 3997, 'paga'), ('1002', 'Móveis Planalto', 226, 'fechada', 12, 45, 5997, 0, 'paga'),
+    ('1006', 'Tintas Horizonte Azul', 204, 'fechada', 7, 30, 9994, 3997, 'paga'), ('1001', 'Embalagens Rio Claro', 176, 'fechada', 10, 41, 9994, 5997, 'paga'),
+    ('1008', 'Ferragens Bom Pastor', 158, 'fechada', 14, 52, 5997, 3997, 'paga'), ('1009', 'Confecções Lua Nova', 139, 'fechada', 8, 36, 9994, 0, 'paga'),
+    ('1006', 'Autopeças Trevo', 118, 'fechada', 11, 43, 9994, 3997, 'paga'), ('1001', 'Distribuidora Serra Verde', 92, 'fechada', 6, 34, 9994, 5997, 'nf_recebida'),
+    ('1002', 'Laticínios Boa Vista', 74, 'fechada', 9, 47, 5997, 3997, 'a_pagar'), ('1008', 'Colchões Descanso', 60, 'fechada', 7, 40, 9994, 3997, 'a_pagar'),
+    ('1004', 'Pisos Aliança', 66, 'proposta', 10, 24, 0, 0, null), ('1006', 'Papelaria Central', 58, 'proposta', 12, 23, 0, 0, null), ('1009', 'Equipamentos Norte Sul', 49, 'dados', 8, 9, 0, 0, null),
+    ('1008', 'Calçados Passo Firme', 44, 'dados', 10, 12, 0, 0, null), ('1001', 'Vidraçaria Cristalina', 38, 'reuniao', 60, 10, 0, 0, null), ('1002', 'Metalúrgica Jaraguá', 33, 'em_contato', null, 4, 0, 0, null),
+    ('1006', 'Rações Campo Bom', 29, 'em_contato', null, 3, 0, 0, null), ('1009', 'Uniformes Aurora', 131, 'perdida', 9, 30, 0, 0, null), ('1002', 'Plásticos Itaipu', 187, 'perdida', null, 25, 0, 0, null)
+  ) v(par, cli, dias, etapa, ate_reuniao, ate_fim, pontual, mensal, com) loop
+    n := n + 1; p := ('d0000000-0000-4000-a000-00000000' || r.par)::uuid; c := ('e0000000-0000-4000-a000-' || lpad(n::text, 12, '0'))::uuid; i := ('e0000000-0000-4000-b000-' || lpad(n::text, 12, '0'))::uuid;
+    ind := public.hoje() - r.dias; fec := ind + r.ate_fim;
+    insert into public.clientes (id, razao_social, contato_nome, consentimento) values (c, r.cli, 'Contato da empresa', true);
+    insert into public.indicacoes (id, sentido, parceiro_id, empresa_grupo_id, cliente_id, origem, data, responsavel_id, etapa, etapa_desde, data_reuniao, primeiro_contato_em, cliente_respondeu_em,
+        diagnostico_enviado_em, devolutiva_em, valor_pontual, meses_pontuais, valor_base, data_fechamento, motivo_perda, created_at, updated_at, ultima_atualizacao)
+      values (i, 'parceiro_para_grupo', p, w, c, 'reuniao', ind, case when n % 3 = 0 then m else g end, r.etapa, fec, ind + r.ate_reuniao, (ind + 1 + n % 4)::timestamptz, case when r.ate_reuniao is not null then ind + 4 end,
+        case when r.etapa in ('fechada', 'proposta') then ind + r.ate_reuniao + 9 end, case when r.etapa in ('fechada', 'proposta') then ind + r.ate_reuniao + 12 end, nullif(r.pontual, 0), case when r.pontual > 5997 then 2 when r.pontual > 0 then 1 end,
+        nullif(r.mensal, 0), case when r.etapa = 'fechada' then fec end, case when r.etapa = 'perdida' then 'Adiou o investimento' end, ind, fec, fec);
+    if r.com is not null then
+      pago := least(fec + 32, public.hoje());
+      insert into public.comissoes (indicacao_id, parceiro_id, beneficiario, responsavel_perfil_id, percentual, base_descricao, base_valor, valor, estado, a_pagar_em, nf_recebida_em, paga_em, parcela, created_at)
+        select i, p, x.b, case when x.b = 'responsavel' then g end, x.pct, 'Valor da venda', x.base, round(x.base * x.pct / 100, 2), r.com, fec + 15, case when r.com in ('paga', 'nf_recebida') then fec + 20 end, case when r.com = 'paga' then pago end, x.parc, fec
+          from (values ('parceiro', 6.0, r.pontual, 'pontual'), ('responsavel', 1.5, r.pontual, 'pontual'), ('parceiro', 40.0, r.mensal, 'continuo'), ('responsavel', 10.0, r.mensal, 'continuo')) x(b, pct, base, parc) where x.base > 0;
+    end if;
+  end loop;
+  -- Pedidos de compra que já terminaram e dois parados
+  n := 0;
+  for r in select * from (values ('Sistema de gestão para a Química Andrade', 'Química Andrade', 150, 'contratado', 34, 'f127f4c9'), ('Marketing para a Casa Nobre', 'Casa Nobre', 112, 'contratado', 28, null),
+      ('CRM para a Rota Sul', 'Rota Sul', 80, 'contratado', 31, '66bd2fcd'), ('Contabilidade para a Polimax', 'Polimax', 26, 'avaliacao', 12, '995ebd4a')) v(tit, cli, dias, etapa, ate, cat) loop
+    n := n + 1; i := ('e0000000-0000-4000-c000-' || lpad(n::text, 12, '0'))::uuid; ind := public.hoje() - r.dias;
+    insert into public.pedidos_rfp (id, empresa_grupo_id, cliente_nome, titulo, consultor_id, necessidade, estado, etapa, etapa_desde, created_at, categorias_sugeridas) values (i, w, r.cli, r.tit, m, 'Pedido de demonstração', case when r.etapa = 'contratado' then 'encerrado' else 'publicado' end, r.etapa, ind + r.ate, ind,
+      coalesce((select jsonb_agg(jsonb_build_object('nome', k.nome, 'motivo', 'Pedido de demonstração', 'categoria_id', k.id)) from public.categorias k where k.id::text like r.cat || '%'), '[]'));
+    insert into public.rfp_participantes (pedido_id, parceiro_id, nome, situacao, situacao_desde, convite_em, reuniao_em, proposta_em, resultado_em)
+      select i, ('d0000000-0000-4000-a000-00000000' || x.par)::uuid, x.nome, case when r.etapa = 'contratado' then case when x.o = 1 then 'escolhido' else 'nao_escolhido' end when x.o = 1 then 'proposta' else 'convidado' end, ind + r.ate, ind + 2,
+             case when r.etapa = 'contratado' or x.o = 1 then ind + 2 + x.o * 2 + n end, case when r.etapa = 'contratado' or x.o = 1 then ind + 12 + x.o end, case when r.etapa = 'contratado' then ind + r.ate end
+        from (values (1, '1001', 'Proposta A'), (2, '1002', 'Proposta B')) x(o, par, nome);
+  end loop;
+  -- Os pagamentos do seed caíram todos no mesmo dia: espalha pelos últimos meses, sem mudar valor nem estado
+  update public.comissoes k set paga_em = now() - make_interval(days => 12 + 31 * (x.o::int % 5)) from (select id, row_number() over (order by indicacao_id, id) o from public.comissoes where estado = 'paga' and indicacao_id::text not like 'e0000000-%') x where x.id = k.id;
+end $$;
+commit;

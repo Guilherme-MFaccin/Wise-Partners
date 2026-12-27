@@ -76,18 +76,20 @@ function AvisoRobo({ situacao, aoAbrir }: { situacao: SituacaoRobo; aoAbrir: () 
   );
 }
 
-// Filtros da lista. "Programa": grupos e conversas ligadas a empresas (o dia a dia); triagem e possíveis parceiros à parte.
-type Filtro = "programa" | "aguardando" | "grupos" | "pessoas" | "triagem" | "prospeccao";
-const FILTROS: { id: Filtro; rotulo: string }[] = [
-  { id: "programa", rotulo: "Programa" }, { id: "aguardando", rotulo: "Sem resposta" }, { id: "grupos", rotulo: "Grupos" },
-  { id: "pessoas", rotulo: "Pessoas" }, { id: "triagem", rotulo: "Triagem" }, { id: "prospeccao", rotulo: "Possíveis parceiros" },
+// Filtros da lista (01/2027: possíveis clientes entraram na mesma lista). "Todas" é o dia a dia: grupos, empresas e clientes.
+// Triagem, clientes e possíveis parceiros só aparecem quando existe alguém neles.
+type Filtro = "todas" | "aguardando" | "grupos" | "pessoas" | "clientes" | "triagem" | "prospeccao";
+const FILTROS: { id: Filtro; rotulo: string; contar?: boolean; seHouver?: boolean }[] = [
+  { id: "todas", rotulo: "Todas" }, { id: "aguardando", rotulo: "Sem resposta", contar: true }, { id: "grupos", rotulo: "Grupos" }, { id: "pessoas", rotulo: "Pessoas" },
+  { id: "clientes", rotulo: "Clientes", seHouver: true }, { id: "triagem", rotulo: "Triagem", contar: true, seHouver: true }, { id: "prospeccao", rotulo: "Possíveis parceiros", contar: true, seHouver: true },
 ];
-const doPrograma = (c: Conversa) => !c.situacao;
+const doDiaADia = (c: Conversa) => !c.situacao || c.situacao === "cliente";
 const passa: Record<Filtro, (c: Conversa) => boolean> = {
-  programa: doPrograma,
-  aguardando: (c) => doPrograma(c) && c.aguardando,
-  grupos: (c) => c.tipo === "grupo" && c.situacao !== "cliente",
-  pessoas: (c) => c.tipo === "pessoa" && doPrograma(c),
+  todas: doDiaADia,
+  aguardando: (c) => doDiaADia(c) && c.aguardando,
+  grupos: (c) => c.tipo === "grupo" && doDiaADia(c),
+  pessoas: (c) => c.tipo === "pessoa" && doDiaADia(c),
+  clientes: (c) => c.situacao === "cliente",
   triagem: (c) => c.situacao === "triagem",
   prospeccao: (c) => c.situacao === "prospeccao",
 };
@@ -96,29 +98,24 @@ const CHAVE_FILTRO = "mensagens.filtro";
 type Modo = "conversas" | "empresas";
 const CHAVE_MODO = "mensagens.modo";
 const lerModo = (): Modo => { try { return localStorage.getItem(CHAVE_MODO) === "empresas" ? "empresas" : "conversas"; } catch { return "conversas"; } };
-const lerFiltro = (): Filtro => { try { const f = localStorage.getItem(CHAVE_FILTRO) as Filtro; return f && f in passa ? f : "programa"; } catch { return "programa"; } };
+const lerFiltro = (): Filtro => { try { const f = localStorage.getItem(CHAVE_FILTRO) as Filtro; return f && f in passa ? f : "todas"; } catch { return "todas"; } };
 const ROTULO_TIPO: Record<string, string> = { imagem: "Imagem", video: "Vídeo", audio: "Áudio", documento: "Documento", figurinha: "Figurinha" };
 const nomeConversa = (c: Conversa) => (c.tipo === "pessoa" ? c.contato_nome ?? c.nome : semSufixo(c.nome));
 
-function ListaConversas({ conversas, fotos, envios, selecionado, aoEscolher, vistas, clientes = false }: {
+function ListaConversas({ conversas, fotos, envios, selecionado, aoEscolher, vistas }: {
   conversas: Conversa[]; fotos: Map<string, string | null> | undefined; envios: Envio[]; selecionado: string | null;
   aoEscolher: (jid: string) => void; vistas: Record<string, string>;
-  /** 07/12/2026: aba Possíveis clientes, só as conversas ligadas a oportunidades de venda */
-  clientes?: boolean;
 }) {
   const [busca, setBusca] = useState("");
-  const [filtroSalvo, setFiltroEstado] = useState<Filtro>(lerFiltro);
-  const [soSemResposta, setSoSemResposta] = useState(false);
+  const [filtro, setFiltroEstado] = useState<Filtro>(lerFiltro);
   const [modo, setModoEstado] = useState<Modo>(lerModo);
   const setFiltro = (f: Filtro) => { setFiltroEstado(f); try { localStorage.setItem(CHAVE_FILTRO, f); } catch { /* sem armazenamento */ } };
   const setModo = (m: Modo) => { setModoEstado(m); try { localStorage.setItem(CHAVE_MODO, m); } catch { /* sem armazenamento */ } };
   const termo = busca.trim().toLowerCase();
   const contagem = (f: Filtro) => conversas.filter(passa[f]).length;
-  const filtro = filtroSalvo;
-  const passaFiltro = clientes ? (c: Conversa) => c.situacao === "cliente" && (!soSemResposta || c.aguardando) : passa[filtro];
-  const lista = conversas.filter((c) => passaFiltro(c) && (!termo || [c.nome, c.empresa, c.contato_nome, c.numero, c.nota, c.oportunidade_cliente].some((t) => (t ?? "").toLowerCase().includes(termo))));
+  const lista = conversas.filter((c) => passa[filtro](c) && (!termo || [c.nome, c.empresa, c.contato_nome, c.numero, c.nota, c.oportunidade_cliente].some((t) => (t ?? "").toLowerCase().includes(termo))));
   // Grupos pedidos no portal que ainda não existem (na fila, sendo criados ou que deram errado nas últimas 2 horas)
-  const criando = !clientes && (filtro === "programa" || filtro === "grupos")
+  const criando = filtro === "todas" || filtro === "grupos"
     ? envios.filter((e) => e.tipo === "criar_grupo" && (e.estado !== "feito") && (e.estado !== "erro" || Date.now() - new Date(e.created_at).getTime() < 2 * 3_600_000)) : [];
   const alternar = (
     <div className="px-3 pt-3">
@@ -126,7 +123,7 @@ function ListaConversas({ conversas, fotos, envios, selecionado, aoEscolher, vis
         opcoes={[{ id: "conversas", rotulo: "Conversas" }, { id: "empresas", rotulo: "Empresas" }]} />
     </div>
   );
-  if (modo === "empresas" && !clientes) {
+  if (modo === "empresas") {
     return (
       <div className="flex min-h-0 flex-1 flex-col">
         {alternar}
@@ -137,37 +134,25 @@ function ListaConversas({ conversas, fotos, envios, selecionado, aoEscolher, vis
   }
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      {!clientes && alternar}
+      {alternar}
       <div className="space-y-2 border-b p-3">
         <div className="relative">
           <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
-          <Input value={busca} onChange={(e) => setBusca(e.target.value)} placeholder={clientes ? "Buscar cliente ou número" : "Buscar nome, empresa ou número"} aria-label="Buscar conversa" className="pl-9" />
+          <Input value={busca} onChange={(e) => setBusca(e.target.value)} placeholder="Buscar nome, empresa ou número" aria-label="Buscar conversa" className="pl-9" />
         </div>
-        {clientes ? (
-          <div role="tablist" aria-label="Filtrar conversas" className="flex gap-1.5">
-            {[{ id: false, rotulo: "Todas" }, { id: true, rotulo: "Sem resposta" }].map((f) => (
-              <button key={String(f.id)} type="button" role="tab" aria-selected={soSemResposta === f.id} onClick={() => setSoSemResposta(f.id)}
-                className={cn("pressionavel flex min-h-8 shrink-0 items-center gap-1.5 rounded-full border px-3 text-[0.8125rem] font-medium transition-colors",
-                  soSemResposta === f.id ? "border-transparent bg-foreground text-background" : "text-muted-foreground hover:text-foreground")}>
-                {f.rotulo}{f.id && conversas.filter((c) => c.situacao === "cliente" && c.aguardando).length ? <span className="tabular-nums opacity-70">{conversas.filter((c) => c.situacao === "cliente" && c.aguardando).length}</span> : null}
-              </button>
-            ))}
-          </div>
-        ) : (
         <div role="tablist" aria-label="Filtrar conversas" className="-mx-3 flex gap-1.5 overflow-x-auto px-3 pb-0.5 [scrollbar-width:none]">
           {FILTROS.map((f) => {
-            const n = f.id === "triagem" || f.id === "prospeccao" || f.id === "aguardando" ? contagem(f.id) : null;
-            if ((f.id === "triagem" || f.id === "prospeccao") && !n && filtro !== f.id) return null;
+            const n = f.contar || f.seHouver ? contagem(f.id) : 0;
+            if (f.seHouver && !n && filtro !== f.id) return null;
             return (
               <button key={f.id} type="button" role="tab" aria-selected={filtro === f.id} onClick={() => setFiltro(f.id)}
                 className={cn("pressionavel flex min-h-8 shrink-0 items-center gap-1.5 rounded-full border px-3 text-[0.8125rem] font-medium transition-colors",
                   filtro === f.id ? "border-transparent bg-foreground text-background" : "text-muted-foreground hover:text-foreground")}>
-                {f.rotulo}{n ? <span className="tabular-nums opacity-70">{n}</span> : null}
+                {f.rotulo}{f.contar && n ? <span className="tabular-nums opacity-70">{n}</span> : null}
               </button>
             );
           })}
         </div>
-        )}
       </div>
       <ul className="min-h-0 flex-1 overflow-y-auto overscroll-contain" aria-label="Conversas">
         {criando.map((e) => (
@@ -224,7 +209,7 @@ function ListaConversas({ conversas, fotos, envios, selecionado, aoEscolher, vis
         })}
         {!lista.length && !criando.length && (
           <li className="p-6 text-center text-sm text-muted-foreground">
-            {termo ? `Nenhuma conversa com "${busca}".` : clientes ? (soSemResposta ? "Nenhum cliente esperando resposta da Wise." : "Nenhuma conversa com possível cliente. Em Mensagens, abra a conversa e escolha Possível cliente da Wise.")
+            {termo ? `Nenhuma conversa com "${busca}".`
               : filtro === "aguardando" ? "Nenhuma conversa esperando resposta da Wise." : "Nenhuma conversa aqui."}
           </li>
         )}
@@ -410,6 +395,7 @@ function ConversaAberta({ conversa, foto, envios, podeEnviar, podeHistorico, sit
           <DropdownMenuTrigger asChild><Button variant="ghost" size="icon" aria-label="Mais ações"><MoreHorizontal /></Button></DropdownMenuTrigger>
           <DropdownMenuContent align="end">
             <DropdownMenuItem onSelect={() => setDialogo("empresa")}><Building2 /> {conversa.parceiro_id ? "Trocar a empresa" : "Ligar a uma empresa"}</DropdownMenuItem>
+            <DropdownMenuItem asChild><Link to={`/app/preparar?conversa=${encodeURIComponent(conversa.jid)}`}><Sparkles /> Preparar para o Claude</Link></DropdownMenuItem>
             {grupo && <DropdownMenuItem onSelect={() => setDialogo("convite")}><Link2 /> Convite do grupo</DropdownMenuItem>}
             {grupo && <DropdownMenuItem onSelect={() => setDialogo("foto")}><Camera /> Foto do grupo</DropdownMenuItem>}
             {!grupo && !conversa.parceiro_id && conversa.situacao !== "cliente" && <DropdownMenuItem onSelect={() => setDialogo("prospeccao")}><Sprout /> Possível parceiro</DropdownMenuItem>}
@@ -417,7 +403,7 @@ function ConversaAberta({ conversa, foto, envios, podeEnviar, podeHistorico, sit
               ? <>
                   <DropdownMenuItem asChild><Link to={`/app/oportunidades/o/${conversa.indicacao_id}`}><Sparkles /> Abrir a oportunidade</Link></DropdownMenuItem>
                   <DropdownMenuItem onSelect={() => setDialogo("oportunidade")}><Sparkles /> Trocar a oportunidade</DropdownMenuItem>
-                  <DropdownMenuItem onSelect={() => desligar(conversa.jid)}><Undo2 /> Tirar de Possíveis clientes</DropdownMenuItem>
+                  <DropdownMenuItem onSelect={() => desligar(conversa.jid)}><Undo2 /> Não é mais possível cliente</DropdownMenuItem>
                 </>
               : !conversa.parceiro_id && <DropdownMenuItem onSelect={() => setDialogo("oportunidade")}><Sparkles /> Possível cliente da Wise</DropdownMenuItem>}
             {conversa.parceiro_id && <DropdownMenuItem asChild><Link to={`/app/parceiros/${conversa.parceiro_id}`}><Building2 /> Abrir a ficha da empresa</Link></DropdownMenuItem>}
@@ -467,7 +453,7 @@ function ConversaAberta({ conversa, foto, envios, podeEnviar, podeHistorico, sit
   );
 }
 
-export default function Mensagens({ clientes = false }: { clientes?: boolean }) {
+export default function Mensagens() {
   const { isParcerias } = useAuth();
   const [params, setParams] = useSearchParams();
   const selecionado = params.get("g");
@@ -500,16 +486,13 @@ export default function Mensagens({ clientes = false }: { clientes?: boolean }) 
   };
 
   useSemBannerNoCelular(!!conversa);
-  const tituloPagina = clientes ? "Possíveis clientes" : "Mensagens";
-  if (!isParcerias) return <div><Cabecalho titulo={tituloPagina} /><Vazio titulo="Sem permissão">Só a Gestão vê e responde as mensagens.</Vazio></div>;
+  if (!isParcerias) return <div><Cabecalho titulo="Mensagens" /><Vazio titulo="Sem permissão">Só a Gestão vê e responde as mensagens.</Vazio></div>;
   return (
     <div>
       {/* No celular, com uma conversa aberta, ela ocupa a tela (o cabeçalho e o aviso voltam ao sair dela) */}
       <div className={cn(conversa && "hidden md:block")}>
-        <Cabecalho titulo={tituloPagina}
-          descricao={clientes
-            ? "Com que clientes trazidos pelos parceiros a Wise está conversando para vender, e o que falta responder?"
-            : "Quem das empresas falou com a Wise, e o que a Wise precisa responder?"}
+        <Cabecalho titulo="Mensagens"
+          descricao="Quem falou com a Wise, e o que a Wise precisa responder?"
           acoes={<>
             <Button variant="outline" onClick={() => abrirConexao(true)} aria-label="Conexão com o WhatsApp">
               <Wifi /><span className="hidden sm:inline">Conexão</span>{robo.data !== undefined && <span className="hidden sm:inline"><SeloRobo robo={robo.data} /></span>}
@@ -529,7 +512,7 @@ export default function Mensagens({ clientes = false }: { clientes?: boolean }) 
           <div className={cn("grid grid-cols-1 overflow-hidden rounded-[18px] border bg-card shadow-[var(--sombra-cartao)] md:h-[calc(100dvh-15rem)] md:min-h-[28rem] md:grid-cols-[minmax(18rem,24rem)_minmax(0,1fr)]",
             conversa ? "h-[calc(100dvh-9.5rem-var(--barra-app))] min-h-[22rem]" : "h-[calc(100dvh-17rem-var(--barra-app))] min-h-[22rem]")}>
             <div className={cn("min-h-0 min-w-0 flex-col md:flex md:border-r", conversa ? "hidden" : "flex")}>
-              <ListaConversas conversas={conversas.data ?? []} fotos={fotos.data} envios={envios.data ?? []} selecionado={selecionado} aoEscolher={escolher} vistas={vistas} clientes={clientes} />
+              <ListaConversas conversas={conversas.data ?? []} fotos={fotos.data} envios={envios.data ?? []} selecionado={selecionado} aoEscolher={escolher} vistas={vistas} />
             </div>
             <div className={cn("min-h-0 min-w-0 flex-col", conversa ? "flex" : "hidden md:flex")}>
               {conversa ? (

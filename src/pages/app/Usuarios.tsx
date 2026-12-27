@@ -1,202 +1,204 @@
 import { useMemo, useState } from "react";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useSearchParams } from "react-router-dom";
+import { Eye, Loader2, MoreHorizontal, UserPlus } from "lucide-react";
 import { toast } from "sonner";
-import { KeyRound, Loader2, Pencil, Search, UserPlus } from "lucide-react";
+import { z } from "zod";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
-import { ok, toastErro } from "@/lib/erros";
-import { data, dataHora } from "@/lib/formato";
-import { PAPEIS, rotulo } from "@/lib/rotulos";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { AvatarEmpresa } from "@/components/catalogo/Componentes";
 import { Cabecalho } from "@/components/comum/Cabecalho";
 import { Carregando, ErroCarga, Vazio } from "@/components/comum/Estados";
 import { Pilula } from "@/components/comum/Selos";
-import { useParceirosResumo } from "@/components/comum/ParceiroBusca";
+import { useLinkExemplo } from "@/components/paginas/dados";
+import { Button } from "@/components/ui/button";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { Input } from "@/components/ui/input";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ConvidarUsuarioDialog } from "@/components/usuarios/ConvidarUsuarioDialog";
 import { EditarUsuarioDialog, type UsuarioLinha } from "@/components/usuarios/EditarUsuarioDialog";
 import { RedefinirSenhaDialog } from "@/components/usuarios/RedefinirSenhaDialog";
+import { ok, toastErro } from "@/lib/erros";
+import { data, dataHora, haQuanto } from "@/lib/formato";
+import { PAPEIS, rotulo } from "@/lib/rotulos";
+import { useVerComo } from "@/lib/verComo";
+import { cn } from "@/lib/utils";
 
-type Perfil = UsuarioLinha & { created_at: string; empresa: { nome: string } | null; parceiro: { nome_fantasia: string } | null };
-type Convite = {
-  email: string; nome: string | null; papel: string; created_at: string; is_diretor: boolean; is_financeiro?: boolean; is_responsavel_parceiro: boolean;
-  empresa: { nome: string } | null; parceiro: { nome_fantasia: string } | null;
-};
+// Pergunta da tela: quem tem acesso ao portal, e o que cada pessoa vê?
+// Uma lista só (01/2027): o time da Wise e as pessoas das empresas, com o Ver como na própria linha.
+const Conta = z.object({
+  perfil_id: z.string(), nome: z.string().nullable(), pessoa_nome: z.string().nullable(), pessoa_cargo: z.string().nullable(), email: z.string(), papel: z.string(), tipo: z.string(),
+  detalhe: z.string().nullable(), ativo: z.boolean(), responsavel: z.boolean(), diretor: z.boolean(), financeiro: z.boolean(), empresa_grupo_id: z.string().nullable(),
+  parceiro_id: z.string().nullable(), empresa: z.string().nullable(), logo_caminho: z.string().nullable(), acesso_ate: z.string().nullable(), ultimo_acesso: z.string().nullable(),
+  demonstracao: z.boolean(), pode_ver_como: z.boolean(),
+});
+type Conta = z.infer<typeof Conta>;
 type Historico = { id: number; registro_id: string; campo: string; valor_anterior: string | null; valor_novo: string | null; autor_id: string | null; created_at: string };
 
-const CAMPOS_HISTORICO: Record<string, string> = {
+const CAMPOS: Record<string, string> = {
   criado: "Acesso criado", senha: "Senha", email: "E-mail", papel: "Papel", ativo: "Ativo", is_diretor: "Diretor", is_financeiro: "Financeiro",
-  is_responsavel_parceiro: "Responsável do parceiro", parceiro_id: "Parceiro",
+  is_responsavel_parceiro: "Conta principal da empresa", parceiro_id: "Empresa",
 };
+const daWise = (c: Conta) => c.papel !== "parceiro";
+const FILTROS: { id: string; nome: string; vale: (c: Conta) => boolean }[] = [
+  { id: "todas", nome: "Todas", vale: (c) => !c.demonstracao },
+  { id: "wise", nome: "Time da Wise", vale: (c) => !c.demonstracao && daWise(c) },
+  { id: "parceiros", nome: "Parceiros", vale: (c) => !c.demonstracao && c.tipo === "parceiro" },
+  { id: "clientes", nome: "Clientes de parceiros", vale: (c) => !c.demonstracao && c.tipo === "cliente_parceiro" },
+  { id: "comunidade", nome: "Só Comunidade", vale: (c) => !c.demonstracao && c.tipo === "empresa" },
+  { id: "nunca", nome: "Nunca entraram", vale: (c) => !c.demonstracao && c.ativo && !c.ultimo_acesso },
+  { id: "demonstracao", nome: "Demonstração", vale: (c) => c.demonstracao },
+];
+const nomeDe = (c: Conta) => c.pessoa_nome || c.nome || c.email;
+const papelDe = (c: Conta) => (daWise(c) ? [rotulo(PAPEIS, c.papel), c.diretor && "Diretor", c.financeiro && "Financeiro"].filter(Boolean).join(", ")
+  : c.tipo === "cliente_parceiro" ? "Cliente de parceiro" : c.tipo === "empresa" ? "Só Comunidade" : c.detalhe ? `Parceiro, ${c.detalhe.replace(/^Em /, "em ")}` : "Parceiro");
 
-// Usuários e acessos (FR-001, FR-007, FR-072). Admin gere tudo; parcerias cria, desativa e redefine a senha de usuários
-// de parceiros. O acesso é por e-mail e senha; a senha provisória é repassada à pessoa por quem cria o acesso.
 export default function Usuarios() {
   const { isAdmin, isParcerias, perfil } = useAuth();
+  const [params, setParams] = useSearchParams();
   const qc = useQueryClient();
-  const [busca, setBusca] = useState("");
-  const [convidando, setConvidando] = useState(false);
+  const verComo = useVerComo();
+  const exemplo = useLinkExemplo();
   const [editando, setEditando] = useState<UsuarioLinha | null>(null);
-  const [alterando, setAlterando] = useState<string | null>(null);
-  const [senhaDe, setSenhaDe] = useState<Perfil | null>(null);
-  const { data: parceiros = [] } = useParceirosResumo();
+  const [senhaDe, setSenhaDe] = useState<{ id: string; nome: string; email: string } | null>(null);
+  const empresaNova = params.get("empresa");
+  const [criando, setCriando] = useState(!!empresaNova);
+  const mudar = (chave: string, v: string | null) => { const p = new URLSearchParams(params); if (v) p.set(chave, v); else p.delete(chave); setParams(p, { replace: true }); };
 
-  const perfisQ = useQuery({
-    enabled: isParcerias,
-    queryKey: ["usuarios"],
-    queryFn: async () => ok<any>(await supabase.from("perfis")
-      .select("id, nome, email, papel, empresa_grupo_id, parceiro_id, is_diretor, is_financeiro, is_responsavel_parceiro, ativo, created_at, empresa:empresas_grupo(nome), parceiro:parceiros!perfis_parceiro_fk(nome_fantasia)")
-      .order("nome")) as Perfil[],
+  const contas = useQuery({
+    queryKey: ["usuarios", "contas"], enabled: isParcerias,
+    queryFn: async () => {
+      const { data: r, error } = await supabase.rpc("contas_do_portal" as any);
+      if (error) throw error;
+      return z.array(Conta).parse(r);
+    },
   });
-  const convitesQ = useQuery({
-    enabled: isParcerias,
-    queryKey: ["convites"],
-    queryFn: async () => ok<any>(await supabase.from("convites")
-      .select("email, nome, papel, created_at, is_diretor, is_financeiro, is_responsavel_parceiro, empresa:empresas_grupo(nome), parceiro:parceiros!convites_parceiro_fk(nome_fantasia)")
-      .order("created_at", { ascending: false })) as Convite[],
-  });
-  const historicoQ = useQuery({
-    enabled: isParcerias,
-    queryKey: ["historico-acessos"],
+  const aba = params.get("aba") === "historico" ? "historico" : "contas";
+  const historico = useQuery({
+    queryKey: ["usuarios", "historico"], enabled: isParcerias && aba === "historico",
     queryFn: async () => ok<any>(await supabase.from("historico").select("id, registro_id, campo, valor_anterior, valor_novo, autor_id, created_at")
       .eq("tabela", "perfis").order("created_at", { ascending: false }).limit(300)) as Historico[],
   });
-
-  const nomePerfil = useMemo(() => new Map((perfisQ.data ?? []).map((p) => [p.id, p.nome || p.email])), [perfisQ.data]);
-  const nomeParceiro = useMemo(() => new Map(parceiros.map((p) => [p.id, p.nome_fantasia])), [parceiros]);
-
-  if (!isParcerias) return <Vazio titulo="Acesso restrito">Só administradores e o time de parcerias gerenciam usuários.</Vazio>;
-
-  const termo = busca.trim().toLowerCase();
-  const filtrar = (p: Perfil) => !termo || `${p.nome} ${p.email} ${p.parceiro?.nome_fantasia ?? ""}`.toLowerCase().includes(termo);
-  const internos = (perfisQ.data ?? []).filter((p) => p.papel !== "parceiro" && filtrar(p));
-  const deParceiros = (perfisQ.data ?? []).filter((p) => p.papel === "parceiro" && filtrar(p));
-  const recarregar = () => {
-    qc.invalidateQueries({ queryKey: ["usuarios"] });
-    qc.invalidateQueries({ queryKey: ["convites"] });
-    qc.invalidateQueries({ queryKey: ["historico-acessos"] });
-  };
-
-  async function definirAcesso(p: Perfil, ativo: boolean) {
-    setAlterando(p.id);
-    try {
-      const { error } = await supabase.rpc("definir_acesso_usuario_parceiro", { p_perfil: p.id, p_ativo: ativo });
+  const recarregar = () => qc.invalidateQueries({ queryKey: ["usuarios"] });
+  const acesso = useMutation({
+    mutationFn: async (c: Conta) => {
+      const { error } = isAdmin ? await supabase.from("perfis").update({ ativo: !c.ativo }).eq("id", c.perfil_id)
+        : await supabase.rpc("definir_acesso_usuario_parceiro", { p_perfil: c.perfil_id, p_ativo: !c.ativo });
       if (error) throw error;
-      toast.success(ativo ? "Acesso reativado." : "Acesso desativado. O histórico é mantido.");
-      recarregar();
-    } catch (e) {
-      toastErro(e);
-    } finally {
-      setAlterando(null);
-    }
-  }
+      return c;
+    },
+    onSuccess: (c) => { toast.success(c.ativo ? `${nomeDe(c)} não entra mais no portal.` : `${nomeDe(c)} voltou a ter acesso.`); recarregar(); },
+    onError: (e) => toastErro(e),
+  });
 
-  function valorHistorico(campo: string, v: string | null) {
-    if (v === null) return "vazio";
-    if (campo === "papel") return rotulo(PAPEIS, v);
-    if (v === "true") return "Sim";
-    if (v === "false") return "Não";
-    if (campo === "parceiro_id") return nomeParceiro.get(v) ?? v;
-    return v;
-  }
+  const lista = useMemo(() => contas.data ?? [], [contas.data]);
+  const pessoas = useMemo(() => new Map(lista.map((c) => [c.perfil_id, nomeDe(c)])), [lista]);
+  const empresas = useMemo(() => new Map(lista.filter((c) => c.parceiro_id).map((c) => [c.parceiro_id!, c.empresa ?? ""])), [lista]);
+  if (!isParcerias) return <div><Cabecalho titulo="Usuários" /><Vazio titulo="Sem permissão">Só a Gestão cuida dos acessos.</Vazio></div>;
 
-  function Cartao({ p }: { p: Perfil }) {
-    return (
-      <li className="flex flex-col gap-3 rounded-[14px] border border-white/10 bg-card p-4 sm:flex-row sm:items-center sm:justify-between">
-        <div className="min-w-0">
-          <div className="flex flex-wrap items-center gap-2">
-            <p className="font-semibold">{p.nome || p.email}</p>
-            <Pilula tom="info">{rotulo(PAPEIS, p.papel)}</Pilula>
-            {p.is_diretor && <Pilula tom="menta">Diretor</Pilula>}
-            {p.is_financeiro && <Pilula>Financeiro</Pilula>}
-            {p.is_responsavel_parceiro && <Pilula tom="menta">Responsável do parceiro</Pilula>}
-            {!p.ativo && <Pilula tom="perigo">Inativo</Pilula>}
-          </div>
-          <p className="break-all text-sm text-muted-foreground">
-            {p.email} · {p.papel === "parceiro" ? p.parceiro?.nome_fantasia : p.empresa?.nome ?? "Sem empresa"} · desde {data(p.created_at)}
-          </p>
-        </div>
-        <div className="flex shrink-0 flex-wrap gap-2">
-          {isAdmin && <Button size="sm" variant="outline" onClick={() => setEditando(p)}><Pencil /> Editar</Button>}
-          {(isAdmin || p.papel === "parceiro") && p.id !== perfil?.id && p.ativo && (
-            <Button size="sm" variant="outline" onClick={() => setSenhaDe(p)}><KeyRound /> Redefinir senha</Button>
-          )}
-          {!isAdmin && p.papel === "parceiro" && p.id !== perfil?.id && (
-            <Button size="sm" variant="outline" disabled={alterando === p.id} onClick={() => definirAcesso(p, !p.ativo)}>
-              {alterando === p.id && <Loader2 className="animate-spin" />} {p.ativo ? "Desativar" : "Reativar"}
-            </Button>
-          )}
-        </div>
-      </li>
-    );
-  }
+  const filtro = FILTROS.find((f) => f.id === params.get("ver")) ?? FILTROS[0];
+  const busca = params.get("busca") ?? "", termo = busca.trim().toLowerCase();
+  const vistas = lista.filter((c) => filtro.vale(c) && (!termo || [c.nome, c.pessoa_nome, c.email, c.empresa].some((t) => t?.toLowerCase().includes(termo))));
+  const valor = (campo: string, v: string | null) => v === null ? "vazio" : campo === "papel" ? rotulo(PAPEIS, v) : v === "true" ? "sim" : v === "false" ? "não" : campo === "parceiro_id" ? empresas.get(v) ?? "outra empresa" : v;
 
   return (
     <div>
-      <Cabecalho titulo="Usuários" descricao={isAdmin ? "Acessos internos e de parceiros, com e-mail e senha." : "Você pode criar, desativar e redefinir a senha de usuários de parceiros."}
-        acoes={<Button onClick={() => setConvidando(true)}><UserPlus /> Criar acesso</Button>} />
-      <div className="relative mb-4">
-        <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-        <Input className="pl-9" placeholder="Buscar por nome, e-mail ou parceiro" value={busca} onChange={(e) => setBusca(e.target.value)} />
-      </div>
-      {perfisQ.isLoading ? <Carregando /> : perfisQ.error ? <ErroCarga erro={perfisQ.error} /> : (
-        <Tabs defaultValue="internos">
-          <TabsList className="mb-4 h-auto flex-wrap justify-start">
-            <TabsTrigger value="internos">Internos ({internos.length})</TabsTrigger>
-            <TabsTrigger value="parceiros">Parceiros ({deParceiros.length})</TabsTrigger>
-            <TabsTrigger value="convites">Acessos sem conta ({convitesQ.data?.length ?? 0})</TabsTrigger>
-            <TabsTrigger value="historico">Histórico de acesso</TabsTrigger>
-          </TabsList>
-          <TabsContent value="internos">
-            {internos.length ? <ul className="grid gap-3">{internos.map((p) => <Cartao key={p.id} p={p} />)}</ul> : <Vazio titulo="Nenhum usuário interno" />}
-          </TabsContent>
-          <TabsContent value="parceiros">
-            {deParceiros.length ? <ul className="grid gap-3">{deParceiros.map((p) => <Cartao key={p.id} p={p} />)}</ul> : <Vazio titulo="Nenhum usuário de parceiro" />}
-          </TabsContent>
-          <TabsContent value="convites">
-            {!convitesQ.data?.length ? <Vazio titulo="Nenhum acesso sem conta">Acessos criados pela tela já nascem com conta e senha. Aqui só aparecem os preparados direto no banco, que viram conta quando o usuário é criado.</Vazio> : (
-              <ul className="grid gap-2">
-                {convitesQ.data.map((c) => (
-                  <li key={c.email} className="rounded-[14px] border border-white/10 bg-card p-3 text-sm">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="font-semibold">{c.nome ?? c.email}</span>
-                      <Pilula tom="info">{rotulo(PAPEIS, c.papel)}</Pilula>
-                      {c.is_diretor && <Pilula tom="menta">Diretor</Pilula>}
-                      {c.is_financeiro && <Pilula>Financeiro</Pilula>}
-                      {c.is_responsavel_parceiro && <Pilula tom="menta">Responsável do parceiro</Pilula>}
-                    </div>
-                    <p className="break-all text-muted-foreground">
-                      {c.email} · {c.parceiro?.nome_fantasia ?? c.empresa?.nome ?? ""} · preparado em {data(c.created_at)}
-                    </p>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </TabsContent>
-          <TabsContent value="historico">
-            {historicoQ.isLoading ? <Carregando /> : !historicoQ.data?.length ? <Vazio titulo="Sem registros" /> : (
-              <ul className="divide-y divide-white/5 rounded-[14px] border border-white/10 bg-card">
-                {historicoQ.data.map((h) => (
-                  <li key={h.id} className="px-4 py-3 text-sm">
-                    <p>
-                      <span className="font-semibold">{nomePerfil.get(h.registro_id) ?? "Usuário"}</span>
-                      <span className="text-muted-foreground"> · {CAMPOS_HISTORICO[h.campo] ?? h.campo}: </span>
-                      {h.campo === "criado" ? valorHistorico("email", h.valor_novo) : h.campo === "senha" ? h.valor_novo : (
-                        <>{valorHistorico(h.campo, h.valor_anterior)} para {valorHistorico(h.campo, h.valor_novo)}</>
-                      )}
-                    </p>
-                    <p className="text-xs text-muted-foreground">
-                      {dataHora(h.created_at)} · por {h.autor_id ? nomePerfil.get(h.autor_id) ?? "usuário" : "sistema"}
-                    </p>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </TabsContent>
-        </Tabs>
-      )}
-      <ConvidarUsuarioDialog aberto={convidando} onClose={() => setConvidando(false)} onConvidado={recarregar} />
+      <Cabecalho titulo="Usuários" descricao="Quem tem acesso ao portal, e o que cada pessoa vê?"
+        acoes={<Button onClick={() => setCriando(true)}><UserPlus /> Criar acesso</Button>} />
+      <Tabs value={aba} onValueChange={(v) => mudar("aba", v === "historico" ? v : null)}>
+        <TabsList className="mb-5">
+          <TabsTrigger value="contas">Contas</TabsTrigger>
+          <TabsTrigger value="historico">Histórico</TabsTrigger>
+        </TabsList>
+        <TabsContent value="contas" className="mt-0">
+          {contas.error ? <ErroCarga erro={contas.error} aoTentar={() => contas.refetch()} /> : contas.isLoading ? <Carregando texto="Carregando as contas" /> : (
+            <>
+              <Input type="search" value={busca} onChange={(e) => mudar("busca", e.target.value || null)} placeholder="Buscar pessoa, e-mail ou empresa" aria-label="Buscar conta" className="min-h-11 sm:max-w-md" />
+              <div role="group" aria-label="Quais contas" className="relative -mx-4 my-4 flex gap-2 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0">
+                {FILTROS.map((f) => {
+                  const n = lista.filter(f.vale).length;
+                  if (!n && f.id !== "todas") return null;
+                  return (
+                    <button key={f.id} type="button" aria-pressed={f === filtro} onClick={() => mudar("ver", f.id === "todas" ? null : f.id)}
+                      className={cn("pressionavel flex min-h-11 shrink-0 items-center gap-2 rounded-full border px-4 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                        f === filtro ? "border-transparent bg-foreground text-background" : "border-border bg-card hover:bg-muted/60")}>
+                      {f.nome}<span className="tabular-nums opacity-70">{n}</span>
+                    </button>
+                  );
+                })}
+              </div>
+              {!vistas.length ? <Vazio titulo="Nenhuma conta aqui">{termo ? "Mude a busca ou o filtro." : "Quando houver uma conta deste tipo, ela aparece aqui."}</Vazio> : (
+                <ul className="sombra-cartao divide-y divide-border overflow-hidden rounded-[18px] border border-border bg-card">
+                  {vistas.map((c) => {
+                    const eu = c.perfil_id === perfil?.id, mexe = !eu && (isAdmin || !daWise(c));
+                    return (
+                      <li key={c.perfil_id} className="flex items-center gap-3 px-4 py-3 sm:gap-4">
+                        <AvatarEmpresa nome={c.empresa ?? nomeDe(c)} caminho={c.logo_caminho} className={cn("rounded-[12px]", !c.ativo && "opacity-50")} />
+                        <div className="min-w-0 flex-1">
+                          <p className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                            <span className="min-w-0 break-words font-semibold">{nomeDe(c)}</span>
+                            {!c.ativo && <Pilula tom="perigo">Desativada</Pilula>}
+                          </p>
+                          <p className="break-words text-sm text-muted-foreground">{[c.empresa, c.pessoa_cargo ?? (c.responsavel ? "conta principal" : null)].filter(Boolean).join(", ")}</p>
+                          <p className="mt-0.5 truncate text-[0.8125rem] text-muted-foreground">{c.email}</p>
+                          <p className="mt-0.5 text-[0.8125rem] text-muted-foreground sm:hidden">{papelDe(c)}. {c.ultimo_acesso ? `Entrou ${haQuanto(c.ultimo_acesso)}` : "Nunca entrou"}</p>
+                        </div>
+                        <div className="hidden w-52 shrink-0 text-sm sm:block">
+                          <p>{papelDe(c)}</p>
+                          <p className={cn("text-[0.8125rem]", c.ultimo_acesso ? "text-muted-foreground" : "font-medium text-warning")}>{c.ultimo_acesso ? `Entrou ${haQuanto(c.ultimo_acesso)}` : "Nunca entrou"}</p>
+                          {c.acesso_ate && <p className="text-[0.8125rem] text-muted-foreground">Acesso até {data(c.acesso_ate)}</p>}
+                        </div>
+                        <div className="flex shrink-0 items-center justify-end gap-1 md:w-44">
+                          {c.pode_ver_como && (
+                            <Button variant="outline" className="min-h-11 px-3" disabled={!!verComo.abrindo} onClick={() => void verComo.abrir(c.perfil_id)} aria-label={`Ver como ${nomeDe(c)}`}>
+                              {verComo.abrindo === c.perfil_id ? <Loader2 className="animate-spin" aria-hidden /> : <Eye aria-hidden />}<span className="hidden md:inline">Ver como</span>
+                            </Button>
+                          )}
+                          {(mexe || isAdmin) && (
+                            <DropdownMenu>
+                              <DropdownMenuTrigger asChild><Button variant="ghost" size="icon" className="size-11 rounded-full" aria-label={`Ações de ${nomeDe(c)}`}><MoreHorizontal aria-hidden /></Button></DropdownMenuTrigger>
+                              <DropdownMenuContent align="end">
+                                {isAdmin && <DropdownMenuItem onSelect={() => setEditando({
+                                  id: c.perfil_id, nome: c.nome ?? "", email: c.email, papel: c.papel, empresa_grupo_id: c.empresa_grupo_id, parceiro_id: c.parceiro_id,
+                                  is_diretor: c.diretor, is_financeiro: c.financeiro, is_responsavel_parceiro: c.responsavel, ativo: c.ativo,
+                                })}>Editar</DropdownMenuItem>}
+                                {mexe && c.ativo && <DropdownMenuItem onSelect={() => setSenhaDe({ id: c.perfil_id, nome: nomeDe(c), email: c.email })}>Nova senha provisória</DropdownMenuItem>}
+                                {mexe && <><DropdownMenuSeparator /><DropdownMenuItem onSelect={() => acesso.mutate(c)} className={cn(c.ativo && "text-destructive focus:text-destructive")}>{c.ativo ? "Desativar" : "Reativar"}</DropdownMenuItem></>}
+                              </DropdownMenuContent>
+                            </DropdownMenu>
+                          )}
+                        </div>
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
+              <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
+                O que você fizer no Ver como vale como se fosse a pessoa, e cada uso fica no histórico. Páginas que abrem sem conta:{" "}
+                <a className="font-medium text-foreground underline underline-offset-4" href="/parceiros" target="_blank" rel="noreferrer">a do programa</a>
+                {exemplo.data && <> e <a className="font-medium text-foreground underline underline-offset-4" href={`/c/${exemplo.data}`} target="_blank" rel="noreferrer">a do link de um parceiro</a></>}.
+              </p>
+            </>
+          )}
+        </TabsContent>
+        <TabsContent value="historico" className="mt-0">
+          {historico.error ? <ErroCarga erro={historico.error} aoTentar={() => historico.refetch()} /> : historico.isLoading ? <Carregando texto="Carregando o histórico" /> : !historico.data?.length ? <Vazio titulo="Sem registros ainda" /> : (
+            <ul className="sombra-cartao divide-y divide-border overflow-hidden rounded-[18px] border border-border bg-card">
+              {historico.data.map((h) => (
+                <li key={h.id} className="px-4 py-3 text-sm">
+                  <p className="break-words">
+                    <span className="font-semibold">{pessoas.get(h.registro_id) ?? "Conta apagada"}</span>
+                    <span className="text-muted-foreground">. {CAMPOS[h.campo] ?? h.campo}: </span>
+                    {h.campo === "criado" || h.campo === "senha" ? h.valor_novo : <>de {valor(h.campo, h.valor_anterior)} para {valor(h.campo, h.valor_novo)}</>}
+                  </p>
+                  <p className="mt-0.5 text-[0.8125rem] text-muted-foreground">{dataHora(h.created_at)}, por {h.autor_id ? pessoas.get(h.autor_id) ?? "alguém que saiu" : "portal"}</p>
+                </li>
+              ))}
+            </ul>
+          )}
+        </TabsContent>
+      </Tabs>
+      <ConvidarUsuarioDialog aberto={criando} empresa={empresaNova} onClose={() => { setCriando(false); if (empresaNova) mudar("empresa", null); }} onConvidado={recarregar} />
       <EditarUsuarioDialog usuario={editando} onClose={() => setEditando(null)} onSalvo={recarregar} />
       <RedefinirSenhaDialog usuario={senhaDe} onClose={() => { setSenhaDe(null); recarregar(); }} />
     </div>

@@ -15,8 +15,8 @@ export const FUNIL_DO_SENTIDO: Record<Sentido, Funil> = { parceiro_para_grupo: "
 
 export const ETAPAS_TODAS = ["nova", "em_contato", "reuniao", "dados", "plano", "proposta", "negociacao", "nutricao", "fechada", "perdida"] as const;
 export type Etapa = (typeof ETAPAS_TODAS)[number];
-// Colunas do quadro de cada funil. Nos Leads Wise não existe "Nova": o lead já nasce em "Agendar diagnóstico".
-export const ETAPAS_ABERTAS_DO_FUNIL: Record<Funil, readonly Etapa[]> = {
+// Etapas em aberto de cada funil. Nos Leads Wise não existe "Nova": o lead já nasce em "Agendar diagnóstico".
+const ETAPAS_ABERTAS_DO_FUNIL: Record<Funil, readonly Etapa[]> = {
   wise: ["em_contato", "reuniao", "dados", "plano", "proposta", "negociacao"],
   parceiros: ["nova", "em_contato", "reuniao", "proposta", "negociacao"],
 };
@@ -50,7 +50,6 @@ export type Oportunidade = {
   parceiro: { id: string; nome_fantasia: string } | null;
   cliente: { id: string; razao_social: string; contato_nome: string | null; email: string | null; telefone: string | null; cnpj: string | null } | null;
   responsavel: { id: string; nome: string } | null;
-  ficha: { resumo: string | null } | { resumo: string | null }[] | null;
   tarefas: TarefaResumo[];
   grupos: GrupoLigado[] | null;
 };
@@ -60,11 +59,9 @@ const SELECT = `id, sentido, etapa, etapa_desde, nutricao_ate, motivo_perda, dad
   parceiro:parceiros!indicacoes_parceiro_id_fkey(id, nome_fantasia),
   cliente:clientes(id, razao_social, contato_nome, email, telefone, cnpj),
   responsavel:perfis!indicacoes_responsavel_id_fkey(id, nome),
-  ficha:oportunidades_ficha(resumo),
   tarefas(id, titulo, prazo, status, tipo, responsavel_id, link),
   grupos:whatsapp_grupos(jid, nome, convite, tipo, ativo)`;
 
-export const resumoFicha = (o: Oportunidade) => (Array.isArray(o.ficha) ? o.ficha[0]?.resumo : o.ficha?.resumo) ?? null;
 export const tarefasAbertas = (o: Pick<Oportunidade, "tarefas">) =>
   (o.tarefas ?? []).filter((t) => t.status !== "feito" && t.status !== "cancelada")
     .sort((a, b) => (a.prazo ?? "9999").localeCompare(b.prazo ?? "9999"));
@@ -75,38 +72,6 @@ export const gruposDoLead = (o: Pick<Oportunidade, "grupos">) =>
 export const clienteEsperando = (o: Pick<Oportunidade, "tarefas">) => tarefasAbertas(o).some((t) => t.link?.startsWith("/app/mensagens"));
 export const diasNaEtapa = (o: Pick<Oportunidade, "etapa_desde">) =>
   Math.max(0, Math.floor((Date.now() - new Date(o.etapa_desde).getTime()) / 86_400_000));
-
-export function useFunil(funil: Funil) {
-  return useQuery({
-    queryKey: ["oportunidades", funil],
-    queryFn: async () => {
-      const { data, error } = await supabase.from("indicacoes").select(SELECT as "*")
-        .eq("sentido", SENTIDO_DO_FUNIL[funil]).order("etapa_desde", { ascending: false }).limit(1000);
-      if (error) throw error;
-      return (data ?? []) as unknown as Oportunidade[];
-    },
-  });
-}
-
-// Cadastros pelo link do parceiro que ainda não entraram no funil da Wise
-export type CadastroLink = { id: string; parceiro_id: string; parceiro: string; empresa: string; contato: string | null; data: string; etapa: string };
-export function useCadastrosForaDoFunil(ativo: boolean) {
-  return useQuery({
-    queryKey: ["oportunidades", "cadastros-link"],
-    enabled: ativo,
-    queryFn: async () => {
-      const [cad, ligados] = await Promise.all([
-        supabase.from("oportunidades_recebidas" as any).select("id, parceiro_id, parceiro, empresa, contato, data, etapa, aberta")
-          .eq("tipo", "link").eq("aberta", true).order("data", { ascending: false }).limit(200),
-        supabase.from("indicacoes").select("cadastro_id" as "*").not("cadastro_id" as any, "is", null).limit(1000),
-      ]);
-      if (cad.error) throw cad.error;
-      if (ligados.error) throw ligados.error;
-      const ja = new Set(((ligados.data ?? []) as any[]).map((r) => r.cadastro_id));
-      return ((cad.data ?? []) as unknown as CadastroLink[]).filter((c) => !ja.has(c.id));
-    },
-  });
-}
 
 export function useLevarAoFunil() {
   const qc = useQueryClient();

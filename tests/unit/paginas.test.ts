@@ -87,7 +87,7 @@ describe("navegação da área logada", () => {
     const ids = (o: { pode: boolean; aberto: boolean }) => comParceria(consultoria, o).map((s) => s.id);
     const base = ["inicio", "tarefas", "plano", "resultados", "diagnostico", "equipe", "empresa"];
     expect(ids({ pode: true, aberto: false })).toEqual([...base, "ser-parceiro", "contratacoes", "rfp", "formacao"]);
-    expect(ids({ pode: false, aberto: true })).toEqual([...base, "indicar", "clientes", "comunidade", "contratacoes", "rfp", "minha-parceria", "formacao"]);
+    expect(ids({ pode: false, aberto: true })).toEqual([...base, "indicar", "clientes", "comissoes", "comunidade", "contratacoes", "rfp", "minha-parceria", "formacao"]);
     expect(ids({ pode: false, aberto: false })).toEqual([...base, "contratacoes", "rfp", "formacao"]);
     for (const o of [{ pode: true, aberto: false }, { pode: false, aberto: true }]) {
       const secoes = comParceria(consultoria, o);

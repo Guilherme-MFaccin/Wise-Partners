@@ -136,6 +136,15 @@ export function agoraDoFornecedor(p: MarcosFornecedor, etapa: EtapaRfp, cliente:
   return { frase: atual.frase, proximo: atual.falta };
 }
 
+/** A mesma frase, na voz de quem é da Wise: fala da empresa que concorre, não com ela */
+export function fraseParaWise(p: MarcosFornecedor, etapa: EtapaRfp): string {
+  if (p.situacao === "desistiu") return "Saiu do pedido";
+  if (p.situacao === "nao_escolhido") return "O cliente escolheu outra empresa";
+  if (p.situacao === "escolhido" && !p.pago_em) return "O cliente escolheu esta empresa";
+  if (p.situacao === "finalista") return "Entre os finalistas";
+  return agoraDoFornecedor(p, etapa, "").frase;
+}
+
 /** Do convite ao contrato, na ordem em que aconteceu. Etapa pulada (outra mais adiantada já aconteceu) não aparece */
 export function passosDoFornecedor(p: MarcosFornecedor, agora = Date.now()): PassoTempo[] {
   const etapas = processoDe(p.processo).etapas;

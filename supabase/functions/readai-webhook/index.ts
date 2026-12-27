@@ -1,14 +1,12 @@
 // Webhook da Read AI (04/12/2026): ao fim de cada reunião (Meet ou gravação presencial pelo app de celular) a Read AI manda
-// título, participantes, resumo e transcrição. Toda reunião aparece em Tarefas, Conversas:
-//   reconhecida como do programa (empresa_da_conversa): a IA lê na hora e ela vai para "Para conferir";
-//   não reconhecida: entra como solicitação, sem leitura da IA, para a Gestão aceitar ou recusar (recusar apaga a transcrição).
+// título, participantes, resumo e transcrição. Toda reunião aparece em Conversas, Conferir reuniões, já com a empresa quando o
+// portal a reconhece (empresa_da_conversa). Nenhuma IA roda aqui (01/2027): a Gestão copia o texto pronto e leva para o Claude.
 // Acesso: a URL leva a chave READAI_WEBHOOK_CHAVE (?chave=...). Função pública (verify_jwt = false).
 // Assinatura (04/12/2026): a Read AI assina cada envio com a chave READAI_ASSINATURA. O formato exato não está publicado, então a
 // função confere os formatos comuns de HMAC SHA-256 e, por enquanto, só registra no log qual bateu (READAI_ASSINATURA_MODO=exigir
 // passa a recusar o envio sem assinatura válida). O valor da assinatura nunca vai para o log.
 import { cors, erro, json } from "../_shared/cors.ts";
 import { admin } from "../_shared/supabase.ts";
-import { lerConversa } from "../_shared/leitura.ts";
 
 type Reuniao = { id: string; titulo: string; inicio: string | null; emails: string[]; participantes: string[]; texto: string };
 
@@ -70,29 +68,6 @@ async function conferirAssinatura(req: Request, bruto: string) {
   return { valida: false, cabecalhos, formato: null };
 }
 
-async function processar(r: Reuniao, parceiroId: string | null) {
-  const sb = admin();
-  const chave = Deno.env.get("ANTHROPIC_API_KEY");
-  let resultado: Record<string, unknown> | null = null;
-  let parceiro = parceiroId;
-  let uso = { entrada: 0, saida: 0, modelo: "" };
-  if (chave) {
-    try {
-      const l = await lerConversa(sb, chave, [{ type: "text", text: r.texto, cache_control: { type: "ephemeral" } }], parceiroId);
-      uso = l.uso;
-      if (!l.precisaEscolher) { resultado = { leitura: l.leitura, etapa_atual: l.etapaAtual, identificacao: l.identificacao }; parceiro = l.parceiroId; }
-    } catch (e) {
-      // Sem leitura da IA a conversa ainda entra para conferir; a pessoa pode pedir a leitura de novo na tela
-      resultado = { erro: e instanceof Error ? e.message : String(e) };
-    }
-  }
-  await sb.from("leituras_ia").insert({
-    origem: "readai", estado: "pendente", externo_id: r.id, titulo: r.titulo, texto: r.texto, parceiro_id: parceiro,
-    ocorrida_em: r.inicio && !Number.isNaN(Date.parse(r.inicio)) ? new Date(r.inicio).toISOString() : new Date().toISOString(),
-    resultado, modelo: uso.modelo || null, tokens_entrada: uso.entrada, tokens_saida: uso.saida,
-  });
-}
-
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   if (req.method !== "POST") return erro("Use POST.", 405);
@@ -112,20 +87,14 @@ Deno.serve(async (req) => {
     if (error) throw error;
     const { data: ja } = await sb.from("leituras_ia").select("id").eq("origem", "readai").eq("externo_id", r.id).limit(1).maybeSingle();
     if (ja) return json({ ok: true, guardada: true, repetida: true });
-    // Não reconhecida: vira solicitação, sem a IA ler, para a Gestão decidir
-    if (!alvo) {
-      const { error: e2 } = await sb.from("leituras_ia").insert({
-        origem: "readai", estado: "solicitacao", externo_id: r.id, titulo: r.titulo, texto: r.texto,
-        ocorrida_em: r.inicio && !Number.isNaN(Date.parse(r.inicio)) ? new Date(r.inicio).toISOString() : new Date().toISOString(),
-      });
-      if (e2) throw e2;
-      return json({ ok: true, guardada: true, solicitacao: true });
-    }
-    // Responde logo e lê em segundo plano (a leitura leva alguns segundos)
-    const tarefa = processar(r, (alvo as { parceiro_id: string | null }).parceiro_id);
-    const rt = (globalThis as { EdgeRuntime?: { waitUntil(p: Promise<unknown>): void } }).EdgeRuntime;
-    if (rt) rt.waitUntil(tarefa); else await tarefa;
-    return json({ ok: true, guardada: true });
+    // Reconhecida ou não, a reunião só fica guardada para conferir. Nenhuma IA lê aqui (01/2027): a leitura é feita no Claude, pela pessoa.
+    const { error: e2 } = await sb.from("leituras_ia").insert({
+      origem: "readai", estado: alvo ? "pendente" : "solicitacao", externo_id: r.id, titulo: r.titulo, texto: r.texto,
+      parceiro_id: (alvo as { parceiro_id: string | null } | null)?.parceiro_id ?? null,
+      ocorrida_em: r.inicio && !Number.isNaN(Date.parse(r.inicio)) ? new Date(r.inicio).toISOString() : new Date().toISOString(),
+    });
+    if (e2) throw e2;
+    return json({ ok: true, guardada: true, solicitacao: !alvo });
   } catch (e) {
     return erro(e instanceof Error ? e.message : String(e), 500);
   }

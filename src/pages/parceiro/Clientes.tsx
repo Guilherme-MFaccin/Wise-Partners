@@ -1,27 +1,24 @@
 import { useMemo, useState } from "react";
-import { Search } from "lucide-react";
+import { Coins, Search } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Cabecalho } from "@/components/comum/Cabecalho";
 import { ErroCarga } from "@/components/comum/Estados";
 import { AvatarEmpresa } from "@/components/catalogo/Componentes";
-import { BotaoContato } from "@/components/app-parceiro/FalarComWise";
-import { useMeuParceiro } from "@/components/portal/dados";
-import { BotaoEsconderValores, Dinheiro } from "@/components/kit/Dinheiro";
+import { Dinheiro } from "@/components/kit/Dinheiro";
 import { Aviso } from "@/components/kit/Aviso";
 import { Dobra, Dobras } from "@/components/kit/Dobra";
 import { EsqueletoTela } from "@/components/kit/Esqueleto";
 import { CartaoKanban, Kanban } from "@/components/kit/Kanban";
 import { GrupoLinhas, Linha } from "@/components/kit/Lista";
 import { SeloVenda } from "@/components/kit/SeloVenda";
-import { useClientes, useGanhos, type ItemGanho } from "@/components/app-parceiro/dados";
-import { COMISSAO, PASSOS_CLIENTE, fraseDoCliente, lugarDoCliente, passoDoCliente, vendaDoCliente } from "@/components/app-parceiro/jornada";
-import { diaCurto } from "@/lib/formato";
+import { useClientes, useGanhos } from "@/components/app-parceiro/dados";
+import { PASSOS_CLIENTE, fraseDoCliente, lugarDoCliente, passoDoCliente, vendaDoCliente } from "@/components/app-parceiro/jornada";
 
 // Clientes indicados (nome desde 01/2027: "Clientes" parecia ser a lista de clientes da própria empresa)
 // Clientes (27/12/2026): um quadro simples, com o logo de cada cliente na coluna em que ele está. Quem indicou, quem a Wise apresentou e
 // quem chegou pelo link ficam juntos; a origem aparece no detalhe. Quem espera uma resposta fica no topo da coluna, com o aviso.
 // As nove colunas são as etapas do programa da Wise (28/12/2026); a venda que não segue o programa fica na lista de baixo.
-// O selo diz a venda: amarelo com proposta, verde quando fechou (29/12/2026). Quem pediu pausa ou não avançou sai do quadro e fica numa lista embaixo. A comissão mora aqui e só aparece quando existe.
+// O selo diz a venda: amarelo com proposta, verde quando fechou (29/12/2026). Quem pediu pausa ou não avançou sai do quadro e fica numa lista embaixo. A comissão mudou para a aba Comissões (01/2027); aqui fica uma linha com o caminho.
 
 const semAcento = (t: string) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 
@@ -69,7 +66,7 @@ export default function Clientes() {
                     direita={vendaDoCliente(c) && <SeloVenda estado={vendaDoCliente(c)!} />} />
                 ))}</GrupoLinhas>
               )}
-              <Comissoes />
+              <LinhaComissao />
               {parados.length > 0 && (
                 <Dobras><Dobra titulo={parados.length === 1 ? "1 cliente em pausa ou encerrado" : `${parados.length} clientes em pausa ou encerrados`} aberta={!!busca.trim()}>
                   <ul className="-mx-4 -mb-4 divide-y divide-border border-t border-border">{parados.map((c) => (
@@ -84,44 +81,13 @@ export default function Clientes() {
   );
 }
 
-const PARCELA: Record<string, string> = { pontual: "projeto", continuo: "primeira mensalidade" };
-
-// O dinheiro, quando há: quanto falta cair, quanto já caiu e o extrato para quem quiser abrir
-function Comissoes() {
-  const q = useGanhos();
-  const { data: p } = useMeuParceiro();
-  if (q.error) return <ErroCarga erro={q.error} aoTentar={() => q.refetch()} />;
-  const d = q.data;
-  if (!d?.resumo.recebe_comissao || d.itens.length === 0) return null;
+// O dinheiro tem a própria aba; aqui fica só o caminho até ela, quando há valor
+function LinhaComissao() {
+  const r = useGanhos().data?.resumo;
+  if (!r || r.a_receber + r.recebido <= 0) return null;
   return (
-    <section id="comissoes" aria-labelledby="t-comissoes" className="scroll-mt-24 space-y-3">
-      <div className="rounded-[22px] border border-border bg-card p-5">
-        <div className="-mr-2 -mt-2 flex items-center justify-between gap-2">
-          <h2 id="t-comissoes" className="text-[0.9375rem] font-medium text-muted-foreground">Comissão a receber</h2>
-          <BotaoEsconderValores />
-        </div>
-        <p className="font-display text-[clamp(1.75rem,10vw,2.5rem)] font-bold leading-none tracking-[-0.03em]"><Dinheiro valor={d.resumo.a_receber} /></p>
-        {d.resumo.recebido > 0 && <p className="mt-2 text-sm text-muted-foreground"><Dinheiro valor={d.resumo.recebido} /> já caíram</p>}
-        {d.itens.some((i) => i.estado === "a_pagar") && (
-          <BotaoContato size="lg" className="mt-5 w-full" contato={d.contato} rotulo="Mandar a nota fiscal" texto={`Olá! Aqui é da ${p?.nome_fantasia ?? "empresa"}. Segue a nota fiscal da minha comissão.`} />
-        )}
-      </div>
-      <Dobras>
-        <Dobra titulo="Extrato">
-          <ul className="divide-y divide-border">{d.itens.map((i) => <ItemExtrato key={i.id} i={i} />)}</ul>
-          <p className="mt-3 border-t border-border pt-3">A comissão cai depois que o pagamento do cliente compensar e a sua nota fiscal chegar.</p>
-        </Dobra>
-      </Dobras>
-    </section>
-  );
-}
-
-function ItemExtrato({ i }: { i: ItemGanho }) {
-  const parte = i.parcela ? PARCELA[i.parcela] : undefined;
-  return (
-    <li className="flex items-start justify-between gap-4 py-3 text-[0.9375rem]">
-      <span className="min-w-0"><span className="block break-words font-medium text-foreground">{i.cliente}</span><span className="text-[0.8125rem]">{parte ? `${i.destino}, ${parte}` : i.destino}</span></span>
-      <span className="shrink-0 text-right"><Dinheiro valor={i.valor} className="block font-semibold text-foreground" /><span className="text-[0.8125rem]">{i.estado === "paga" ? diaCurto(i.em) : COMISSAO[i.estado].curto}</span></span>
-    </li>
+    <GrupoLinhas>
+      <Linha to="/parceiro/comissoes" icone={Coins} titulo="Comissões" detalhe={r.falta_nota > 0 ? "Tem valor esperando a sua nota fiscal" : r.a_receber > 0 ? "A receber" : "Já recebido"} direita={<Dinheiro valor={r.a_receber > 0 ? r.a_receber : r.recebido} className="font-semibold" />} />
+    </GrupoLinhas>
   );
 }

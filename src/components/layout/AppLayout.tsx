@@ -1,12 +1,11 @@
 import { useState } from "react";
 import { Link, Outlet, useLocation, useNavigate } from "react-router-dom";
-import { Plus, UserPlus, type LucideIcon } from "lucide-react";
+import { Sparkles, UserPlus } from "lucide-react";
 import { CadastrarEmpresa } from "@/components/comum/CadastrarEmpresa";
 import { PainelAvisos } from "@/components/comum/PainelAvisos";
 import { TopoDaTela } from "@/components/layout/TopoDaTela";
 import { useAuth } from "@/hooks/useAuth";
 import { AvisoSenhaProvisoria } from "@/components/conta/AvisoSenhaProvisoria";
-import { RegistroRapidoProvider, useRegistroRapido } from "@/hooks/useRegistroRapido";
 import { Logo } from "@/components/comum/Logo";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -27,22 +26,25 @@ function useSecoes() {
   return filtrarSecoes(SECOES_INTERNAS, (a) => !a.papeis || a.papeis.some((x) => meus.includes(x)));
 }
 
-// Gestão registra contato com parceiro; o Time do grupo cadastra a empresa de um cliente com o formulário da página (28/11/2026)
+// Gestão: o formulário que monta o texto para o Claude (01/2027, no lugar de Registrar contato). Time do grupo: cadastra a empresa de um cliente.
 function BotaoRegistro({ compacto }: { compacto: boolean }) {
-  const { abrir } = useRegistroRapido();
   const { perfil } = useAuth();
   const [cadastro, setCadastro] = useState(false);
   if (!perfil) return null;
-  const botao = (rotulo: string, Icone: LucideIcon, aoTocar: () => void) => (
-    <Button onClick={aoTocar} aria-label={compacto ? rotulo : undefined} title={compacto ? rotulo : undefined} className={compacto ? "size-11 rounded-full p-0" : "min-h-11 w-full"}>
-      <Icone aria-hidden /> {!compacto && rotulo}
-    </Button>
-  );
-  if (["admin", "parcerias"].includes(perfil.papel)) return botao("Registrar contato", Plus, () => abrir());
+  const forma = compacto ? "size-11 rounded-full p-0" : "min-h-11 w-full";
+  if (["admin", "parcerias"].includes(perfil.papel)) {
+    return (
+      <Button asChild className={forma}>
+        <Link to="/app/preparar" aria-label={compacto ? "Preparar para o Claude" : undefined} title={compacto ? "Preparar para o Claude" : undefined}><Sparkles aria-hidden /> {!compacto && "Preparar para o Claude"}</Link>
+      </Button>
+    );
+  }
   if (["consultor", "comercial"].includes(perfil.papel) && !perfil.is_financeiro) {
     return (
       <>
-        {botao("Cadastrar empresa", UserPlus, () => setCadastro(true))}
+        <Button onClick={() => setCadastro(true)} className={forma} aria-label={compacto ? "Cadastrar empresa" : undefined} title={compacto ? "Cadastrar empresa" : undefined}>
+          <UserPlus aria-hidden /> {!compacto && "Cadastrar empresa"}
+        </Button>
         <CadastrarEmpresa aberto={cadastro} fechar={() => setCadastro(false)} />
       </>
     );
@@ -58,18 +60,18 @@ function AbasDaSecao() {
   return <BarraAbas secoes={useSecoes()} />;
 }
 
-function Estrutura() {
+export function AppLayout() {
   const secoes = useSecoes();
   const navigate = useNavigate();
   const rolou = useRolou();
   const { conteudo, anuncio } = useTrocaDeTela(secoes);
-  const { abrir } = useRegistroRapido();
   const { perfil, sair } = useAuth();
   const { recolhido, alternar, colunas } = useMenuRecolhido();
   const sairDaConta = async () => { await sair(); navigate("/login"); };
-  const podeRegistrar = !!perfil && ["admin", "parcerias"].includes(perfil.papel);
-  // Em Mensagens o botão flutuante cobriria o botão de enviar
-  const emMensagens = useLocation().pathname.startsWith("/app/mensagens");
+  const podePreparar = !!perfil && ["admin", "parcerias"].includes(perfil.papel);
+  // Em Mensagens o botão flutuante cobriria o de enviar; em Preparar, já estamos lá
+  const { pathname } = useLocation();
+  const semBotao = pathname.startsWith("/app/mensagens") || pathname === "/app/preparar";
   return (
     <div className={cn("com-barra min-h-dvh lg:grid", colunas)}>
       <PularParaConteudo anuncio={anuncio} />
@@ -95,23 +97,11 @@ function Estrutura() {
       </div>
 
       {secoes.length > 0 && <MenuCelular publico="wise" secoes={secoes} conta="/app/conta" aoSair={sairDaConta} />}
-      {podeRegistrar && !emMensagens && (
-        <Button
-          onClick={() => abrir()}
-          className="fixed bottom-[calc(var(--barra-app)+var(--faixa-ver-como,0px)+1rem)] right-4 z-40 h-14 w-14 rounded-full p-0 shadow-[0_0_24px_rgba(0,225,147,0.35)] lg:hidden"
-          aria-label="Registrar contato"
-        >
-          <Plus className="!h-6 !w-6" />
+      {podePreparar && !semBotao && (
+        <Button asChild className="sombra-flutuante fixed bottom-[calc(var(--barra-app)+var(--faixa-ver-como,0px)+1rem)] right-4 z-40 size-14 rounded-full p-0 lg:hidden">
+          <Link to="/app/preparar" aria-label="Preparar para o Claude"><Sparkles className="!size-6" aria-hidden /></Link>
         </Button>
       )}
     </div>
-  );
-}
-
-export function AppLayout() {
-  return (
-    <RegistroRapidoProvider>
-      <Estrutura />
-    </RegistroRapidoProvider>
   );
 }

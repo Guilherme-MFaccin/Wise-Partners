@@ -171,6 +171,17 @@ const PARCEIRO: Tela[] = [
     ] },
   },
   {
+    rotas: ["/parceiro/comissoes"], nome: "Comissões",
+    banner: { foto: f("comissoes"), titulo: "O que você ganha por cliente que indicou", texto: "Quanto está a caminho, quanto já foi liberado e quanto já caiu na conta.", acao: { rotulo: "Ver os meus valores", to: NA_TELA } },
+    paragrafos: ["Quando um cliente indicado por você fecha com a Wise, a comissão aparece aqui. Ela é liberada depois que o pagamento do cliente compensar.", "Com a comissão liberada, mande a nota fiscal, ou a fatura se a sua empresa for de fora do Brasil. O pagamento cai na conta da sua empresa."],
+    esquema: { titulo: "O caminho do pagamento", tipo: "passos", itens: [
+      { icone: Handshake, titulo: "O cliente fecha", texto: "A comissão é calculada." },
+      { icone: Check, titulo: "O pagamento compensa", texto: "A comissão é liberada." },
+      { icone: Receipt, titulo: "Você manda a nota", texto: "Pelo WhatsApp da Wise." },
+      { icone: Coins, titulo: "O dinheiro cai", texto: "Na conta da empresa." },
+    ] },
+  },
+  {
     rotas: ["/parceiro/catalogo"], nome: "Comunidade",
     banner: { foto: f("comunidade"), titulo: "Um time de especialistas à sua disposição", texto: "Empresas de vendas, tecnologia, marketing e gestão que já fazem parte do Wise Partners. Encontre quem resolve e deixe a apresentação com a Wise.", acao: { rotulo: "Encontrar uma empresa", to: NA_TELA } },
     paragrafos: [
@@ -565,63 +576,54 @@ const WISE: Tela[] = [
   },
   {
     rotas: ["/app/mensagens"], nome: "Mensagens",
-    banner: { foto: f("conversas"), titulo: "Relacionamento é responder na hora certa", texto: "Os grupos e as conversas das empresas no WhatsApp, em um só lugar, com quem espera resposta no alto.", acao: { rotulo: "Abrir as conversas", to: NA_TELA } },
-    paragrafos: ["Aqui estão as conversas da Wise com as empresas parceiras: os grupos e as conversas particulares com os contatos de cada uma.", "As mensagens chegam pelo WhatsApp da Wise, conectado por um programa no computador do escritório. Se ele estiver desligado, um aviso aparece no alto da tela."],
+    banner: { foto: f("conversas"), titulo: "Relacionamento é responder na hora certa", texto: "Todas as conversas da Wise no WhatsApp em um só lugar: parceiros, clientes e grupos.", acao: { rotulo: "Abrir as conversas", to: NA_TELA } },
+    paragrafos: ["Aqui estão os grupos e as conversas particulares com as empresas, sejam parceiras ou clientes que um parceiro indicou. Quem espera resposta fica no alto.", "As mensagens chegam pelo WhatsApp da Wise, conectado por um programa no computador do escritório. Se ele estiver desligado, um aviso aparece no alto da tela."],
     esquema: { titulo: "O caminho de uma mensagem", tipo: "passos", itens: [
       { icone: MessageCircle, titulo: "A empresa escreve", texto: "No grupo ou no particular." },
       { icone: Eye, titulo: "Você lê e responde aqui", texto: "Com a ficha da empresa ao lado." },
-      { icone: Sparkles, titulo: "A IA resume", texto: "O que importa vai para Para conferir." },
+      { icone: Copy, titulo: "Leva ao Claude", texto: "Pelo botão Preparar para o Claude." },
     ] },
   },
   {
-    rotas: ["/app/conversas/clientes"], nome: "Possíveis clientes",
-    banner: { foto: f("clientes"), titulo: "Cada conversa aqui pode virar um cliente", texto: "As empresas que os parceiros trouxeram e a Wise está atendendo. Responda rápido e mantenha o ritmo.", acao: { rotulo: "Abrir as conversas", to: NA_TELA } },
-    paragrafos: ["São as conversas de venda com as empresas indicadas pelos parceiros. Cada uma está ligada à oportunidade dela, em Leads Wise.", "Mantenha o parceiro por dentro: quando a oportunidade muda de etapa, ele vê no portal dele."],
-    esquema: { titulo: "Da indicação à venda", tipo: "passos", itens: [
-      { icone: Send, titulo: "O parceiro indica", texto: "Pelo link ou pelo formulário." },
-      { icone: MessageCircle, titulo: "A Wise conversa", texto: "Nesta aba." },
-      { icone: TrendingUp, titulo: "A oportunidade anda", texto: "Em Leads Wise." },
+    rotas: ["/app/conversas"], nome: "Conferir reuniões",
+    banner: { foto: f("roteiro"), titulo: "Reunião boa termina com o próximo passo", texto: "As reuniões gravadas pelo Read AI chegam aqui. Leve ao Claude, confira e guarde na ficha.", acao: { rotulo: "Conferir agora", to: NA_TELA } },
+    paragrafos: ["O Read AI é o gravador de reuniões da Wise: ele grava, transcreve e manda o texto para cá.", "Abra uma reunião, copie o texto pronto para o Claude e guarde na ficha da empresa. O que não for do programa você descarta, e a transcrição é apagada."],
+    esquema: { titulo: "O que fazer com cada uma", tipo: "passos", itens: [
+      { icone: PlayCircle, titulo: "A reunião chega", texto: "Com o texto do que foi dito." },
+      { icone: Copy, titulo: "Vai para o Claude", texto: "Com o contexto da empresa." },
+      { icone: FileCheck2, titulo: "Fica na ficha", texto: "Com data e próximo passo." },
     ] },
   },
   {
-    rotas: ["/app/conversas"], nome: "Para conferir",
-    banner: { foto: f("roteiro"), titulo: "A IA já leu. Falta o seu olhar", texto: "Reuniões e conversas viram próximos passos na ficha de cada empresa, depois que você confere.", acao: { rotulo: "Conferir agora", to: NA_TELA } },
-    paragrafos: ["A IA lê as reuniões gravadas e as conversas marcadas e propõe o que registrar: resumo, próximos passos e mudança de etapa.", "Nada entra na ficha da empresa sem você confirmar. Corrija o que for preciso e aprove."],
-    esquema: { titulo: "Como a leitura funciona", tipo: "passos", itens: [
-      { icone: Sparkles, titulo: "A IA lê e propõe", texto: "Resumo, tarefas e etapa." },
-      { icone: PenLine, titulo: "Você confere", texto: "Corrige o que for preciso." },
-      { icone: FileCheck2, titulo: "Vai para a ficha", texto: "Com data e origem." },
+    rotas: ["/app/preparar"], nome: "Preparar para o Claude",
+    banner: { foto: f("levantamento"), titulo: "Conte uma vez. O texto sai pronto", texto: "Preencha o que aconteceu e o portal monta o pedido completo, com o contexto da empresa, para colar no Claude.", acao: { rotulo: "Começar", to: NA_TELA } },
+    paragrafos: ["Este formulário não usa inteligência artificial e não gasta nada. Ele junta o que você preencheu com o que o portal já sabe da empresa e escreve o pedido no formato certo.", "Copie o texto inteiro e cole no Claude. Se quiser, guarde o contato na ficha da empresa com um toque."],
+    esquema: { titulo: "Do contato ao Claude", tipo: "passos", itens: [
+      { icone: PenLine, titulo: "Preencha", texto: "O que aconteceu e o que ficou combinado." },
+      { icone: Copy, titulo: "Copie tudo", texto: "O pedido já vem com as instruções." },
+      { icone: Sparkles, titulo: "Cole no Claude", texto: "E confira o que ele propõe." },
     ] },
   },
   {
     rotas: ["/app/candidatos/funil"], nome: "Funil de cadastros",
     banner: { foto: f("cadastros"), titulo: "O próximo grande parceiro pode estar aqui", texto: "Quem acabou de se cadastrar está na primeira coluna. Chame ainda hoje, enquanto o interesse está quente.", acao: { rotulo: "Ver quem chegou", to: NA_TELA } },
-    paragrafos: ["O funil mostra toda empresa que quer entrar no programa, do cadastro na página ao aceite dos termos.", "Arraste o cartão quando a empresa avançar. Quem ficar parado demais vira uma tarefa."],
-    esquema: { titulo: "Do cadastro à parceria", tipo: "passos", itens: [
-      { icone: UserPlus, titulo: "Cadastro", texto: "Pela página ou por uma campanha." },
-      { icone: MessageCircle, titulo: "Conversa", texto: "A Gestão entende o perfil." },
-      { icone: FileCheck2, titulo: "Termos", texto: "O aceite é feito no portal." },
-      { icone: Handshake, titulo: "Parceira", texto: "Com prova, link e indicações." },
+    paragrafos: ["Cada tipo de empresa entra no programa por um caminho, então cada um tem o próprio quadro: parceiro, instituição, cliente da Wise e empresa da Comunidade.", "A coluna diz o que já aconteceu e o i ao lado diz o que falta. Até o acesso, você move o cartão. Depois dele, o cartão anda sozinho, quando a empresa aceita os termos, passa na prova e indica."],
+    esquema: { titulo: "Do cadastro à primeira indicação", tipo: "passos", itens: [
+      { icone: UserPlus, titulo: "Chegou", texto: "Pela página, por uma campanha ou por você." },
+      { icone: MessageCircle, titulo: "Conversou", texto: "A Wise entende o perfil." },
+      { icone: KeyRound, titulo: "Recebeu o acesso", texto: "Daqui em diante, o portal acompanha." },
+      { icone: Handshake, titulo: "Indicou", texto: "O cadastro termina aqui." },
     ] },
   },
   {
-    rotas: ["/app/base-ativa"], nome: "Base Ativa",
-    banner: { foto: f("resultados"), titulo: "Doze semanas para acordar uma carteira", texto: "Acompanhe quem está em ciclo, quem espera começar e quem ainda decide a proposta.", acao: { rotulo: "Ver os ciclos", to: NA_TELA } },
-    paragrafos: ["A Base Ativa é a entrega do nível Elite: a Wise ajuda o parceiro a voltar a vender para a carteira que ele já tem.", "São 12 semanas, com 6 encontros e um evento final. Aqui você vê em que semana está cada empresa e o que vem depois."],
+    rotas: ["/app/base-ativa", "/app/base-ativa/:id"], nome: "Base Ativa",
+    banner: { foto: f("resultados"), titulo: "Doze semanas para acordar uma carteira", texto: "Em que encontro está cada parceiro, o que falta entregar e quem é o próximo da fila.", acao: { rotulo: "Ver o quadro", to: NA_TELA } },
+    paragrafos: ["O Base Ativa é a entrega do nível Elite: a Wise ajuda o parceiro a voltar a vender para os clientes que ele já tem.", "São seis encontros, um a cada duas semanas, e um evento com os clientes dele no fim. Cada coluna é um encontro, com o que precisa sair pronto dele."],
     esquema: { titulo: "O ciclo", tipo: "passos", itens: [
-      { icone: FileText, titulo: "Proposta", texto: "A empresa decide entrar." },
-      { icone: CalendarCheck, titulo: "Seis encontros", texto: "Ao longo de 12 semanas." },
-      { icone: Award, titulo: "Evento final", texto: "Com os clientes do parceiro." },
-    ] },
-  },
-  {
-    rotas: ["/app/contrato", "/app/contrato/minuta"], nome: "Termos de serviço",
-    banner: { foto: f("termos"), titulo: "Parceria boa começa com o combinado claro", texto: "Veja quem já aceitou os termos e ajude quem ainda não aceitou a dar o primeiro passo.", acao: { rotulo: "Ver quem falta", to: NA_TELA } },
-    paragrafos: ["Os termos dizem o que a Wise e o parceiro combinam: comissão, proteção da indicação e deveres de cada lado. O parceiro lê e aceita no portal dele.", "Aqui você vê quem aceitou, quando, e copia o link público para mandar a quem quiser ler antes."],
-    esquema: { titulo: "O que o aceite libera", tipo: "passos", itens: [
-      { icone: FileCheck2, titulo: "Aceite", texto: "Fica registrado com data e pessoa." },
-      { icone: Send, titulo: "Indicação", texto: "O parceiro já passa contatos." },
-      { icone: GraduationCap, titulo: "Prova", texto: "Que dá o certificado e o link." },
+      { icone: FolderOpen, titulo: "Conhecer a base", texto: "Diagnóstico e classificação A, B e C." },
+      { icone: Megaphone, titulo: "Abrir o canal", texto: "Convite, oferta e conteúdo." },
+      { icone: CalendarCheck, titulo: "Fazer o evento", texto: "Com pelo menos 10 clientes." },
+      { icone: TrendingUp, titulo: "Manter", texto: "Um encontro por mês." },
     ] },
   },
   {
@@ -632,16 +634,6 @@ const WISE: Tela[] = [
       { icone: Eye, titulo: "Acessos", texto: "Quem abriu a página." },
       { icone: MousePointerClick, titulo: "Cliques", texto: "Quem tocou no botão." },
       { icone: UserPlus, titulo: "Cadastros", texto: "Quem deixou os dados." },
-    ] },
-  },
-  {
-    rotas: ["/app/candidatos/formulario"], nome: "Formulário",
-    banner: { foto: f("levantamento"), titulo: "Quem parou no meio ainda quer ajuda", texto: "Veja em que pergunta as empresas desistem e chame quem está esperando a Wise.", acao: { rotulo: "Ver quem espera", to: NA_TELA } },
-    paragrafos: ["É o painel do formulário de diagnóstico que as empresas preenchem pelo link do parceiro.", "Ele mostra onde as pessoas param e quem terminou e espera contato. As perguntas também são editadas aqui."],
-    esquema: { titulo: "O caminho da empresa", tipo: "passos", itens: [
-      { icone: Link2, titulo: "Abre o link do parceiro", texto: "E deixa os dados básicos." },
-      { icone: ClipboardList, titulo: "Responde o diagnóstico", texto: "Pode parar e voltar depois." },
-      { icone: MessageCircle, titulo: "A Wise chama", texto: "Quem tem o perfil da consultoria." },
     ] },
   },
   {
@@ -664,9 +656,9 @@ const WISE: Tela[] = [
     ] },
   },
   {
-    rotas: ["/app/parceiros"], nome: "Empresas",
-    banner: { foto: f("empresas"), titulo: "Conheça bem quem cresce com a Wise", texto: "Todas as empresas da base, o tipo de cada uma, a etapa e quem cuida dela.", acao: { rotulo: "Procurar uma empresa", to: NA_TELA } },
-    paragrafos: ["Aqui está a base completa: parceiras, institucionais, clientes da Wise e quem ainda está entrando.", "Abra a ficha para ver contatos, histórico, indicações e contas. Confira se toda empresa tem um responsável: é para o WhatsApp dele que vão os botões do portal."],
+    rotas: ["/app/parceiros"], nome: "Lista de empresas",
+    banner: { foto: f("empresas"), titulo: "Conheça bem quem cresce com a Wise", texto: "As mesmas empresas da vitrine, em lista: tipo, nível, responsável e o que falta em cada uma.", acao: { rotulo: "Procurar uma empresa", to: NA_TELA } },
+    paragrafos: ["A Vitrine mostra a Comunidade como o cliente vê. A Lista mostra as mesmas empresas para você conferir e agir.", "Abra a ficha para ver contatos, histórico, indicações e contas. Confira se toda empresa tem um responsável: é para o WhatsApp dele que vão os botões do portal."],
     esquema: { titulo: "O que a ficha guarda", tipo: "partes", itens: [
       { icone: Users, titulo: "Contatos e contas", texto: "Quem é quem na empresa." },
       { icone: MessageCircle, titulo: "Histórico", texto: "Conversas e reuniões." },
@@ -711,27 +703,11 @@ const WISE: Tela[] = [
     ] },
   },
   {
-    rotas: ["/app/formacao"], nome: "Como vender",
-    banner: { foto: "/landing/aula-bant.webp", titulo: "Apresente a Wise com segurança", texto: "As aulas de como vender a Wise Makers: o que ela faz, para quem é e como conduzir a conversa.", acao: { rotulo: "Ver as aulas", to: NA_TELA } },
-    paragrafos: ["São as mesmas aulas que os parceiros fazem, para o time falar a mesma língua.", "Veja antes de uma reunião com um cliente novo. As aulas são curtas."],
-    esquema: { titulo: "Como aproveitar", tipo: "passos", itens: [
-      { icone: PlayCircle, titulo: "Veja a aula" }, { icone: MessageCircle, titulo: "Use na conversa" }, { icone: UserPlus, titulo: "Cadastre a empresa", texto: "Pelo botão do menu." },
-    ] },
-  },
-  {
     rotas: ["/app/formacao/aulas", "/app/formacao/aulas/trilha/:slug", "/app/formacao/aulas/:slug"], nome: "Aulas",
     banner: { foto: f("aulas"), titulo: "O que as empresas estão aprendendo", texto: "As aulas de vendas e gestão que os clientes e parceiros veem no portal deles.", acao: { rotulo: "Escolher uma aula", to: NA_TELA } },
     paragrafos: ["Conhecer as aulas ajuda você a indicar a certa para cada empresa.", "As aulas entram sozinhas nas tarefas do plano quando combinam com o assunto."],
     esquema: { titulo: "Onde a aula aparece", tipo: "partes", itens: [
       { icone: BookOpen, titulo: "Formação", texto: "Aberta a todas as empresas." }, { icone: ListChecks, titulo: "Tarefas", texto: "Dentro do plano de cada uma." },
-    ] },
-  },
-  {
-    rotas: ["/app/formacao/metodo"], nome: "Método Wise",
-    banner: { foto: f("roteiro"), titulo: "Um método, a mesma qualidade em toda empresa", texto: "As etapas que a Wise segue para organizar uma área comercial.", acao: { rotulo: "Ver o método", to: NA_TELA } },
-    paragrafos: ["O Método Wise é a ordem em que organizamos o comercial de uma empresa.", "Use para explicar a um cliente por que uma etapa vem antes da outra."],
-    esquema: { titulo: "Para que serve", tipo: "partes", itens: [
-      { icone: Target, titulo: "Orientar o plano" }, { icone: MessageCircle, titulo: "Explicar ao cliente" }, { icone: Users, titulo: "Alinhar o time" },
     ] },
   },
   {
@@ -743,11 +719,13 @@ const WISE: Tela[] = [
     ] },
   },
   {
-    rotas: ["/app/hub/empresas"], nome: "Empresas clientes",
+    rotas: ["/app/hub/empresas"], nome: "Consultoria",
     banner: { foto: f("empresas"), titulo: "Plano parado não dá resultado", texto: "Veja quem está avançando, quem parou e ligue para quem precisa de um empurrão.", acao: { rotulo: "Ver quem parou", to: NA_TELA } },
     paragrafos: ["São as empresas que têm um plano de ação no portal: as que fizeram o diagnóstico com a Wise e as que montaram o plano pelo formulário.", "O que importa aqui é o ritmo. Empresa sem movimento por muitos dias pede uma conversa."],
     esquema: { titulo: "O que acompanhar", tipo: "passos", itens: [
-      { icone: Target, titulo: "Plano publicado", texto: "A empresa sabe o que fazer." }, { icone: ListChecks, titulo: "Tarefas andando", texto: "Toda semana." }, { icone: TrendingUp, titulo: "Reavaliação", texto: "Para medir o que mudou." },
+      { icone: Target, titulo: "Plano publicado", texto: "A empresa sabe o que fazer." },
+      { icone: ListChecks, titulo: "Tarefas andando", texto: "Toda semana." },
+      { icone: TrendingUp, titulo: "Resultado medido", texto: "Vendas antes e depois." },
     ] },
   },
   {
@@ -767,11 +745,14 @@ const WISE: Tela[] = [
     ] },
   },
   {
-    rotas: ["/app/oportunidades/wise"], nome: "Leads Wise",
-    banner: { foto: f("contratacoes"), titulo: "Cada cartão é um cliente esperando a Wise", texto: "As empresas que os parceiros trouxeram. Avance uma etapa hoje e avise quem indicou.", acao: { rotulo: "Ver as oportunidades", to: NA_TELA } },
-    paragrafos: ["É o funil de vendas da Wise com as empresas indicadas pelos parceiros, do primeiro contato ao fechamento.", "Mover um cartão atualiza o que o parceiro vê no portal dele. Por isso mantenha a etapa certa: é ela que evita a pergunta \"e aquele cliente que indiquei?\"."],
+    rotas: ["/app/oportunidades/wise"], nome: "Clientes indicados",
+    banner: { foto: f("contratacoes"), titulo: "Cada cartão é um cliente esperando a Wise", texto: "O mesmo quadro que o parceiro vê, com os clientes de todos os parceiros. Avance um hoje e avise quem indicou.", acao: { rotulo: "Ver os clientes", to: NA_TELA } },
+    paragrafos: ["São as empresas que os parceiros trouxeram para a Wise, da indicação até o fim da consultoria. O parceiro vê o mesmo quadro, só com os clientes dele.", "O cartão muda de coluna sozinho, pelo que você registra na página do cliente e pelo que ele faz no portal. Por isso registre cada conversa: é o que evita a pergunta \"e aquele cliente que indiquei?\"."],
     esquema: { titulo: "As etapas principais", tipo: "passos", itens: [
-      { icone: MessageCircle, titulo: "Contato e reunião" }, { icone: FolderOpen, titulo: "Coleta de dados" }, { icone: Target, titulo: "Plano e apresentação" }, { icone: Handshake, titulo: "Proposta e fechamento" },
+      { icone: MessageCircle, titulo: "Contato e reunião" },
+      { icone: FolderOpen, titulo: "Informações" },
+      { icone: Target, titulo: "Diagnóstico e apresentação" },
+      { icone: TrendingUp, titulo: "Uso e conclusão" },
     ] },
   },
   {
@@ -784,10 +765,12 @@ const WISE: Tela[] = [
   },
   {
     rotas: ["/app/rfp"], nome: "RFP",
-    banner: { foto: f("rfp"), titulo: "Ajude o cliente a escolher bem", texto: "Os pedidos de proposta em andamento, com as empresas da Comunidade que concorrem em cada um.", acao: { rotulo: "Ver os pedidos", to: NA_TELA } },
-    paragrafos: ["RFP é a sigla em inglês para pedido de proposta. Quando um cliente precisa de um sistema ou serviço que a Wise não faz, o consultor abre um pedido e convida empresas da Comunidade.", "O cliente acompanha em Contratações. As empresas convidadas acompanham na aba RFP delas."],
+    banner: { foto: f("rfp"), titulo: "Ajude o cliente a escolher bem", texto: "Os pedidos de proposta em andamento e em que etapa está cada empresa que concorre.", acao: { rotulo: "Ver os pedidos", to: NA_TELA } },
+    paragrafos: ["RFP é a sigla em inglês para pedido de proposta. Quando um cliente precisa de um sistema ou serviço que a Wise não faz, a Wise abre um pedido e convida empresas da Comunidade.", "Cada tipo de venda tem as próprias etapas, as mesmas que o fornecedor vê no portal dele. Escolha o tipo no alto do quadro, ou veja por pedido."],
     esquema: { titulo: "Quem vê o quê", tipo: "partes", itens: [
-      { icone: ClipboardList, titulo: "Wise", texto: "O pedido inteiro, aqui." }, { icone: Scale, titulo: "Cliente", texto: "As propostas, em Contratações." }, { icone: Store, titulo: "Fornecedor", texto: "Só a própria conversa, em RFP." },
+      { icone: ClipboardList, titulo: "Wise", texto: "Todos os pedidos, aqui." },
+      { icone: Scale, titulo: "Cliente", texto: "As propostas, em Contratações." },
+      { icone: Store, titulo: "Fornecedor", texto: "Só a própria conversa, em RFP." },
     ] },
   },
   {
@@ -809,34 +792,33 @@ const WISE: Tela[] = [
   },
   {
     rotas: ["/app/resultados"], nome: "Resultados",
-    banner: { foto: f("resultados"), titulo: "O programa está dando resultado?", texto: "Empresas, indicações, clientes e receita no período. Veja o que mudou e decida o próximo movimento.", acao: { rotulo: "Ver os números", to: NA_TELA } },
-    paragrafos: ["Um retrato do programa: quantas empresas entraram, quantas indicações fizeram, quantas viraram clientes e quanto isso rendeu.", "Contas de demonstração ficam fora de todos os números. Troque o período para comparar."],
+    banner: { foto: f("resultados"), titulo: "O programa está dando resultado?", texto: "Quanto entrou, de onde veio e em que ponto do caminho as empresas param.", acao: { rotulo: "Ver os números", to: NA_TELA } },
+    paragrafos: ["O painel segue o caminho do dinheiro: o parceiro entra, indica, a Wise atende, o cliente fecha e a comissão é paga. Cada aba olha esse caminho por um lado.", "Contas de demonstração ficam fora de todos os números. O período vale para a tela inteira e compara com o período anterior do mesmo tamanho."],
     esquema: { titulo: "Como ler", tipo: "passos", itens: [
-      { icone: Handshake, titulo: "Parceiros ativos" }, { icone: Send, titulo: "Indicações" }, { icone: UserPlus, titulo: "Clientes" }, { icone: Coins, titulo: "Receita" },
+      { icone: Handshake, titulo: "Parceiros", texto: "Quem entrou e quem indica." },
+      { icone: Send, titulo: "Clientes", texto: "Do primeiro contato ao contrato." },
+      { icone: Coins, titulo: "Dinheiro", texto: "O que entrou e o que foi pago." },
+      { icone: Users, titulo: "Time", texto: "Quem está cuidando de quê." },
+    ] },
+  },
+  {
+    rotas: ["/app/contrato/minuta"], nome: "Minuta do contrato",
+    banner: { foto: f("termos"), titulo: "Parceria boa começa com o combinado claro", texto: "O texto padrão que a empresa lê antes de aceitar.", acao: { rotulo: "Ler o texto", to: NA_TELA } },
+    paragrafos: ["Este é o texto padrão dos termos, igual para todos. Quem aceita lê e confirma no próprio portal, e o aceite aparece na ficha da empresa.", "O texto só muda por uma versão nova, que vale para os próximos aceites."],
+    esquema: { titulo: "O que o aceite libera", tipo: "passos", itens: [
+      { icone: FileCheck2, titulo: "Aceite", texto: "Fica registrado com data e pessoa." },
+      { icone: GraduationCap, titulo: "Prova", texto: "Que dá o certificado e o link." },
+      { icone: Send, titulo: "Indicação", texto: "O parceiro passa contatos." },
     ] },
   },
   {
     rotas: ["/app/usuarios"], nome: "Usuários",
-    banner: { foto: f("ajustes"), titulo: "Cada conta é de uma pessoa", texto: "Nome, empresa e foto certos em todas as contas. Assim todo mundo sabe com quem está falando.", acao: { rotulo: "Ver as contas", to: NA_TELA } },
-    paragrafos: ["Aqui estão todos os acessos ao portal: o time da Wise e as pessoas das empresas.", "Cada conta deve ter o nome de uma pessoa e estar ligada a uma empresa. Se alguém saiu, desative a conta em vez de passar a senha a outra pessoa."],
+    banner: { foto: f("ajustes"), titulo: "Cada conta é de uma pessoa", texto: "Todos os acessos em uma lista. Abra o portal como qualquer pessoa para conferir o que ela vê.", acao: { rotulo: "Ver as contas", to: NA_TELA } },
+    paragrafos: ["Aqui estão todas as contas do portal: o time da Wise e as pessoas das empresas. O botão Ver como abre o portal como aquela pessoa, em outra aba, e fica registrado no histórico.", "Cada conta deve ter o nome de uma pessoa e estar ligada a uma empresa. Se alguém saiu, desative a conta em vez de passar a senha a outra pessoa."],
     esquema: { titulo: "Uma conta bem feita", tipo: "partes", itens: [
-      { icone: UserCircle, titulo: "Uma pessoa", texto: "Com nome e foto." }, { icone: Building2, titulo: "Uma empresa", texto: "A que ela representa." }, { icone: KeyRound, titulo: "Um papel", texto: "O que ela pode ver." },
-    ] },
-  },
-  {
-    rotas: ["/app/capacitacao"], nome: "Capacitação",
-    banner: { foto: f("formacao"), titulo: "Parceiro bem treinado indica melhor", texto: "As trilhas, as provas e os certificados que os parceiros fazem no portal.", acao: { rotulo: "Ver as trilhas", to: NA_TELA } },
-    paragrafos: ["Aqui a Gestão edita as aulas e as perguntas da prova que o parceiro faz na aba Formação.", "Mudanças valem para quem ainda vai fazer. Quem já tem o certificado continua com ele."],
-    esquema: { titulo: "O que você edita", tipo: "partes", itens: [
-      { icone: PlayCircle, titulo: "Aulas" }, { icone: ClipboardCheck, titulo: "Prova" }, { icone: Award, titulo: "Certificados" },
-    ] },
-  },
-  {
-    rotas: ["/app/programa/ver-como"], nome: "Ver como",
-    banner: { foto: f("cadastros"), titulo: "Veja o portal com os olhos de quem usa", texto: "Entre como cada tipo de pessoa e confira se tudo faz sentido antes de apresentar.", acao: { rotulo: "Escolher um acesso", to: NA_TELA } },
-    paragrafos: ["São contas de demonstração, uma para cada tipo de acesso: parceiro, cliente e time da Wise.", "O que você faz nelas não entra nos números nem gera avisos para o time."],
-    esquema: { titulo: "Como usar", tipo: "passos", itens: [
-      { icone: Users, titulo: "Escolha o acesso" }, { icone: Eye, titulo: "Navegue como a pessoa" }, { icone: Reply, titulo: "Volte para a sua conta" },
+      { icone: UserCircle, titulo: "Uma pessoa", texto: "Com nome e foto." },
+      { icone: Building2, titulo: "Uma empresa", texto: "A que ela representa." },
+      { icone: KeyRound, titulo: "Um papel", texto: "O que ela pode ver." },
     ] },
   },
   {
@@ -882,6 +864,7 @@ const NO_MENU: Record<Publico, Record<string, string>> = {
     curso: "Uma prova rápida e aulas curtas sobre o que a Wise faz e quem indicar. Passando, você ganha o certificado e o link da sua página.",
     indicar: "É por aqui que você leva um cliente até a Wise Makers. Mande o link da sua página ou passe o contato, e a Wise faz o resto.",
     clientes: "As empresas que você indicou para a Wise Makers, e em que pé está cada uma. Não são os clientes da sua empresa: são os que você trouxe para a Wise atender.",
+    comissoes: "Quanto você ganha pelos clientes que indicou: o que está a caminho, o que foi liberado e o que já caiu na conta.",
     comunidade: "Todas as empresas do Wise Partners que a sua empresa pode contratar. Encontre quem resolve e a Wise pede a proposta por você.",
     contratacoes: "Para quando a sua empresa quer contratar uma solução da Comunidade. Aqui você acompanha o pedido, compara as propostas e escolhe.",
     rfp: "Para quando a sua empresa é quem vende. São os clientes que pediram uma proposta sua. RFP é a sigla em inglês para pedido de proposta.",
@@ -907,23 +890,22 @@ const NO_MENU: Record<Publico, Record<string, string>> = {
     "ser-parceiro": "A sua empresa também pode indicar clientes para a Wise e ganhar com isso. São dois passos: os termos e a prova.",
     indicar: "É por aqui que você apresenta outra empresa à Wise Makers. Mande o link da sua página ou passe o contato, e a Wise faz o resto.",
     clientes: "As empresas que você indicou para a Wise Makers, e em que pé está cada uma. Não são os clientes da sua empresa.",
+    comissoes: "Quanto você ganha pelos clientes que indicou: o que está a caminho, o que foi liberado e o que já caiu na conta.",
     comunidade: "Todas as empresas do Wise Partners que a sua empresa pode contratar. Encontre quem resolve e a Wise pede a proposta por você.",
     "minha-parceria": "O seu nível no programa, a sua marca, a página da empresa na Comunidade, o certificado e os termos.",
   },
   wise: {
-    conversas: "As conversas da Wise com as empresas no WhatsApp e o que a IA leu delas, para você responder e conferir.",
+    conversas: "As conversas da Wise no WhatsApp e as reuniões gravadas que esperam você conferir.",
     tarefas: "O que cada pessoa da Wise tem para fazer hoje e o que atrasou. Comece o dia por aqui.",
-    candidatos: "Quem quer entrar no programa: o funil de cadastros, os termos aceitos, a Base Ativa e as campanhas que trazem gente.",
-    catalogo: "A vitrine de todas as empresas do Wise Partners e a ficha de cada uma. Use para achar quem resolve o problema de um cliente.",
-    formacao: "Como apresentar a Wise e o que as empresas estudam no portal delas.",
-    hub: "As empresas com plano de ação no portal: quem está avançando, quem parou e o conteúdo que elas usam.",
-    oportunidades: "Os clientes que os parceiros trouxeram, os pedidos de proposta em andamento e as comissões a pagar.",
-    resultados: "Os números do programa: empresas, indicações, clientes e receita no período.",
-    ajustes: "As contas de acesso, as aulas e a prova dos parceiros, e o Ver como, que mostra o portal de cada tipo de pessoa.",
+    candidatos: "Quem está entrando no programa, quem está no Base Ativa e as campanhas que trazem gente.",
+    catalogo: "Todas as empresas do Wise Partners, na vitrine ou em lista. Use para achar quem resolve o problema de um cliente.",
+    hub: "Os clientes que os parceiros trouxeram, os pedidos de proposta, a consultoria e as comissões a pagar.",
+    resultados: "Os números do programa: de onde vêm os clientes e a receita, e onde o caminho trava.",
+    ajustes: "Todas as contas de acesso em uma lista. Dá para abrir o portal como qualquer pessoa e ver o histórico.",
   },
 };
-/** Quem é só do Financeiro vê em Oportunidades apenas as comissões */
+/** Quem é só do Financeiro vê em Clientes apenas as comissões */
 export const noMenu = (publico: Publico, secao: string, abas: { to: string }[] = []) =>
-  publico === "wise" && secao === "oportunidades" && abas.length === 1 && abas[0].to === "/app/comissoes"
+  publico === "wise" && secao === "hub" && abas.length === 1 && abas[0].to === "/app/comissoes"
     ? "As comissões dos parceiros: o que está liberado, o que espera a nota fiscal e o que já foi pago."
     : NO_MENU[publico][secao];

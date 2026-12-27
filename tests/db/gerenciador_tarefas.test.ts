@@ -24,7 +24,7 @@ describe("Sincronização das regras", () => {
       expect(f).toMatchObject({ status: "feito", resolvida_pela_regra: true, concluida: true });
     }));
 
-  it("fechada à mão com o caso ainda aberto, não volta antes de 7 dias", () =>
+  it("fechada à mão, conclui também o próximo passo que a criou e não volta", () =>
     transacao(async (q) => {
       await q.sistema();
       const passo = (await q.um(PASSO(P.A))).id;
@@ -37,7 +37,8 @@ describe("Sincronização das regras", () => {
       await q.sql(`update public.tarefas set concluida_em = now() - interval '8 days' where chave_regra = 'proximo_passo:${passo}'`);
       await q.como(U.parcerias);
       await q.sql("select public.sincronizar_tarefas(true)");
-      expect((await q.um(`select count(*)::int n from public.tarefas where chave_regra = 'proximo_passo:${passo}' and status = 'a_fazer'`)).n).toBe(1);
+      expect((await q.um(`select count(*)::int n from public.tarefas where chave_regra = 'proximo_passo:${passo}' and status = 'a_fazer'`)).n).toBe(0);
+      expect((await q.um(`select estado from public.proximos_passos where id = '${passo}'`)).estado).toBe("feito");
     }));
 });
 

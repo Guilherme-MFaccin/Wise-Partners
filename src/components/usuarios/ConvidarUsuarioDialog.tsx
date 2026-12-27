@@ -20,14 +20,15 @@ type Papel = DadosConvite["papel"];
 
 // Criação de acesso (e-mail e senha provisória): administrador cria qualquer papel; time de parcerias só usuários de parceiro.
 // Depois de criar, mostra o login e a senha para repassar à pessoa.
-export function ConvidarUsuarioDialog({ aberto, onClose, onConvidado }: { aberto: boolean; onClose: () => void; onConvidado: () => void }) {
+// `empresa`: veio do funil com a empresa já escolhida
+export function ConvidarUsuarioDialog({ aberto, empresa: daEmpresa = null, onClose, onConvidado }: { aberto: boolean; empresa?: string | null; onClose: () => void; onConvidado: () => void }) {
   const { isAdmin, perfil } = useAuth();
   const { data: empresas = [] } = useEmpresasGrupo();
   const [nome, setNome] = useState("");
   const [email, setEmail] = useState("");
-  const [papel, setPapel] = useState<Papel>(isAdmin ? "consultor" : "parceiro");
+  const [papel, setPapel] = useState<Papel>(isAdmin && !daEmpresa ? "consultor" : "parceiro");
   const [empresa, setEmpresa] = useState<string>(perfil?.empresa_grupo_id ?? "");
-  const [parceiroId, setParceiroId] = useState<string | null>(null);
+  const [parceiroId, setParceiroId] = useState<string | null>(daEmpresa);
   const [diretor, setDiretor] = useState(false);
   const [financeiro, setFinanceiro] = useState(false);
   const [responsavel, setResponsavel] = useState(true);
@@ -110,12 +111,12 @@ export function ConvidarUsuarioDialog({ aberto, onClose, onConvidado }: { aberto
           {ehParceiro ? (
             <>
               <div className="space-y-1.5">
-                <Label>Parceiro</Label>
+                <Label>Empresa</Label>
                 <ParceiroBusca valor={parceiroId} onChange={setParceiroId} />
               </div>
               <label className="flex gap-2 text-sm">
                 <Checkbox checked={responsavel} onCheckedChange={(c) => setResponsavel(!!c)} className="mt-0.5" />
-                <span>Responsável do parceiro (convida e desativa usuários da própria empresa)</span>
+                <span>Conta principal da empresa (cria e desativa as outras contas dela)</span>
               </label>
             </>
           ) : (

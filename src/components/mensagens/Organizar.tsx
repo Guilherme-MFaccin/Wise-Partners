@@ -239,7 +239,7 @@ export function ParticipantesDialog({ conversa, aberto, onOpenChange }: { conver
 }
 
 // Conversa com possível cliente da Wise (07/12/2026): liga a conversa (grupo com o cliente ou conversa particular) a uma
-// oportunidade dos Leads Wise. Ela passa a aparecer em Conversas, Possíveis clientes, e na oportunidade.
+// oportunidade de Clientes indicados. Ela segue em Mensagens (filtro Clientes) e aparece na oportunidade.
 type OpcaoOportunidade = { id: string; etapa: string; cliente: { razao_social: string } | null; parceiro: { nome_fantasia: string } | null };
 export function OportunidadeDialog({ conversa, aberto, onOpenChange }: { conversa: Conversa; aberto: boolean; onOpenChange: (v: boolean) => void }) {
   const qc = useQueryClient();
@@ -265,7 +265,7 @@ export function OportunidadeDialog({ conversa, aberto, onOpenChange }: { convers
       <DialogContent className="max-w-lg">
         <DialogHeader>
           <DialogTitle>Possível cliente da Wise</DialogTitle>
-          <DialogDescription>Escolha a oportunidade desta conversa. Ela vai para Possíveis clientes e aparece no cartão do cliente.</DialogDescription>
+          <DialogDescription>Escolha a oportunidade desta conversa. Ela continua em Mensagens e aparece também no cartão do cliente.</DialogDescription>
         </DialogHeader>
         <div className="relative">
           <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
@@ -299,7 +299,7 @@ export function OportunidadeDialog({ conversa, aberto, onOpenChange }: { convers
         <DialogFooter className="gap-2 sm:gap-0">
           <Button variant="outline" onClick={() => onOpenChange(false)}>Cancelar</Button>
           <Button disabled={!escolhida || ligar.isPending} onClick={() => ligar.mutate({ jid: conversa.jid, indicacao: escolhida },
-            { onSuccess: () => { qc.invalidateQueries({ queryKey: ["oportunidade"] }); toast.success("Conversa em Possíveis clientes."); onOpenChange(false); } })}>
+            { onSuccess: () => { qc.invalidateQueries({ queryKey: ["oportunidade"] }); toast.success("Conversa ligada ao cliente."); onOpenChange(false); } })}>
             {ligar.isPending ? <Loader2 className="animate-spin" /> : <Sparkles />} Ligar à oportunidade
           </Button>
         </DialogFooter>
@@ -312,6 +312,6 @@ export function useDesligarOportunidade() {
   const qc = useQueryClient();
   const ligar = useLigarOportunidade();
   return (jid: string, aoFim?: () => void) => ligar.mutate({ jid, indicacao: null }, {
-    onSuccess: () => { qc.invalidateQueries({ queryKey: ["oportunidade"] }); toast.success("A conversa saiu de Possíveis clientes e voltou para a triagem."); aoFim?.(); },
+    onSuccess: () => { qc.invalidateQueries({ queryKey: ["oportunidade"] }); toast.success("A conversa não é mais de um possível cliente e voltou para a triagem."); aoFim?.(); },
   });
 }

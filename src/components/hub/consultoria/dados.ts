@@ -3,6 +3,7 @@ import { z } from "zod";
 import { supabase } from "@/integrations/supabase/client";
 import { ok, toastErro } from "@/lib/erros";
 import type { Acompanhamento, Conferencia, PlanoConteudo, PlanoEmpresa } from "@/lib/hub/plano";
+import type { SituacaoObjetivo } from "@/components/hub/projeto/dados";
 
 // Consultoria (11/12/2026): o roteiro do diagnóstico, o diagnóstico registrado no lead, o plano de 3 meses
 // gerado pela IA e as mensagens de acompanhamento. Tabelas da seção 6 e 7 da migração do Hub.
@@ -327,12 +328,17 @@ export type EmpresaArea = {
   plano_situacao: string | null; plano_origem: "solo" | "consultoria" | null;
   tarefas_feitas: number; tarefas_total: number; usuarios: number;
   ultimo_acesso: string | null; ultima_atividade?: string | null; criada_em: string; indicacao_id: string | null;
+  // 01/2027 (migração 109): a meta principal e o andamento do projeto, quando o plano tem objetivos medidos
+  projeto: {
+    fase: "execucao" | "fechamento"; tempo: number | null; inicio: string | null; fim: string | null;
+    meta: { titulo: string; pct: number | null; prazo: string | null; situacao: SituacaoObjetivo } | null; objetivos: number; atencao: number;
+  } | null;
 };
 
 export function useEmpresasArea(ativo = true) {
   return useQuery({
     queryKey: ["consultoria", "empresas"],
     enabled: ativo,
-    queryFn: async () => (ok(await supabase.rpc("empresas_area_cliente" as any)) ?? []) as unknown as EmpresaArea[],
+    queryFn: async () => (ok(await supabase.rpc("empresas_da_consultoria" as any)) ?? []) as unknown as EmpresaArea[],
   });
 }

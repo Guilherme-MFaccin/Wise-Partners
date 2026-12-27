@@ -31,26 +31,24 @@ const PContratacao = lazy(() => import("@/pages/parceiro/Contratacao"));
 const RedirecionarOportunidade = lazy(() => import("@/pages/app/oportunidades/Redirecionar"));
 const Comissoes = lazy(() => import("@/pages/app/Comissoes"));
 const BaseAtiva = lazy(() => import("@/pages/app/BaseAtiva"));
+const CicloBaseAtiva = lazy(() => import("@/pages/app/CicloBaseAtiva"));
+const Preparar = lazy(() => import("@/pages/app/Preparar"));
+const PComissoes = lazy(() => import("@/pages/parceiro/Comissoes"));
 const Usuarios = lazy(() => import("@/pages/app/Usuarios"));
 const Conta = lazy(() => import("@/pages/Conta"));
 const Notificacoes = lazy(() => import("@/pages/Notificacoes"));
-const Capacitacao = lazy(() => import("@/pages/app/Capacitacao"));
 const Comunicados = lazy(() => import("@/pages/app/Comunicados"));
 const ModeloProcessos = lazy(() => import("@/pages/app/ModeloProcessos"));
 const Tarefas = lazy(() => import("@/pages/app/Tarefas"));
 const Campanhas = lazy(() => import("@/pages/app/candidatos/Campanhas"));
 const FunilEntrada = lazy(() => import("@/pages/app/candidatos/Funil"));
-const FormularioWise = lazy(() => import("@/pages/app/candidatos/Formulario"));
 const Resultados = lazy(() => import("@/pages/app/Resultados"));
 const ContratoPadrao = lazy(() => import("@/pages/app/ContratoPadrao"));
-const TermosServico = lazy(() => import("@/pages/app/TermosServico"));
 const VitrineInterna = lazy(() => import("@/pages/app/comunidade/Vitrine"));
-const Formacao = lazy(() => import("@/pages/app/Formacao"));
 const Conversas = lazy(() => import("@/pages/app/Conversas"));
 const Mensagens = lazy(() => import("@/pages/app/Mensagens"));
 const ClientesGrupo = lazy(() => import("@/pages/app/catalogo/Clientes"));
 const MembrosComunidade = lazy(() => import("@/pages/app/catalogo/Membros"));
-const VerComoAdmin = lazy(() => import("@/pages/app/programa/VerComo"));
 const VerComo = lazy(() => import("@/pages/VerComo"));
 const PConhecer = lazy(() => import("@/pages/parceiro/ConhecerWise"));
 const PCatalogo = lazy(() => import("@/pages/parceiro/catalogo/Catalogo"));
@@ -135,6 +133,15 @@ function Inicio() {
 }
 
 // Endereços do curso até 25/12/2026, ainda em avisos e mensagens já enviados
+// Possíveis clientes virou parte de Mensagens (01/2027): o endereço antigo leva a conversa junto
+function ParaMensagens() {
+  const { search } = useLocation();
+  return <Navigate to={`/app/mensagens${search}`} replace />;
+}
+function IndicacaoAntiga() {
+  const { id } = useParams();
+  return <Navigate to={`/app/oportunidades/o/${id}`} replace />;
+}
 function CursoAntigo() {
   const { trilha } = useParams();
   const { hash } = useLocation();
@@ -175,12 +182,12 @@ export default function App() {
                   <Route path="resultados" element={<Resultados />} />
                   <Route path="comunidade" element={<VitrineInterna />} />
                   <Route path="comunidade/:id" element={<PParceiroComunidade interno />} />
-                  <Route path="links" element={<Navigate to="/app/formacao" replace />} />
-                  <Route path="formacao" element={<Formacao />} />
+                  <Route path="links" element={<Navigate to="/app/comunidade" replace />} />
+                  <Route path="formacao" element={<Navigate to="/app/comunidade" replace />} />
                   <Route path="formacao/aulas" element={<HFormacao />} />
                   <Route path="formacao/aulas/trilha/:slug" element={<HTrilha />} />
                   <Route path="formacao/aulas/:slug" element={<HConteudo />} />
-                  <Route path="formacao/metodo" element={<HMetodo />} />
+                  <Route path="formacao/metodo" element={<Navigate to="/app/hub/roteiro" replace />} />
                   <Route path="formacao/ferramentas" element={<HFerramentas />} />
                   <Route path="formacao/ferramentas/:slug" element={<HFerramenta />} />
                   <Route path="hub" element={<Navigate to="/app/hub/empresas" replace />} />
@@ -189,11 +196,12 @@ export default function App() {
                   <Route path="hub/roteiro" element={<HRoteiro />} />
                   <Route path="conversas" element={<Conversas />} />
                   <Route path="mensagens" element={<Mensagens />} />
-                  <Route path="conversas/clientes" element={<Mensagens clientes />} />
+                  <Route path="conversas/clientes" element={<ParaMensagens />} />
+                  <Route path="preparar" element={<Preparar />} />
                   <Route path="candidatos" element={<Navigate to="/app/candidatos/funil" replace />} />
                   <Route path="candidatos/campanhas" element={<Campanhas />} />
                   <Route path="candidatos/funil" element={<FunilEntrada />} />
-                  <Route path="candidatos/formulario" element={<FormularioWise />} />
+                  <Route path="candidatos/formulario" element={<Navigate to="/app/oportunidades/wise" replace />} />
                   <Route path="candidatos/origens" element={<Navigate to="/app/candidatos/campanhas" replace />} />
                   <Route path="diagnosticos" element={<Navigate to="/app/oportunidades/wise" replace />} />
                   <Route path="programa/paginas" element={<Navigate to="/app/candidatos/campanhas" replace />} />
@@ -201,20 +209,23 @@ export default function App() {
                   <Route path="catalogo/pedidos" element={<Navigate to="/app/comunidade" replace />} />
                   <Route path="catalogo/clientes" element={<ClientesGrupo />} />
                   <Route path="catalogo/membros" element={<MembrosComunidade />} />
-                  <Route path="programa/ver-como" element={<VerComoAdmin />} />
+                  <Route path="programa/ver-como" element={<Navigate to="/app/usuarios" replace />} />
                   <Route path="parceiros" element={<Parceiros />} />
                   <Route path="parceiros/:id" element={<FichaParceiro />} />
                   <Route path="oportunidades" element={<Navigate to="/app/oportunidades/wise" replace />} />
-                  <Route path="oportunidades/wise" element={<FunilOportunidades key="wise" funil="wise" />} />
+                  <Route path="oportunidades/wise" element={<FunilOportunidades />} />
                   <Route path="oportunidades/parceiros" element={<Navigate to="/app/rfp" replace />} />
                   <Route path="oportunidades/o/:id" element={<Oportunidade />} />
                   <Route path="recebidas" element={<RedirecionarOportunidade funil="wise" />} />
                   <Route path="indicacoes" element={<RedirecionarOportunidade funil="parceiros" />} />
+                  {/* Avisos antigos da rotina diária ainda apontam para cá */}
+                  <Route path="indicacoes/:id" element={<IndicacaoAntiga />} />
                   <Route path="rfp" element={<QuadroRfp />} />
                   <Route path="rfp/:id" element={<PedidoRfp />} />
                   <Route path="comissoes" element={<Comissoes />} />
                   <Route path="base-ativa" element={<BaseAtiva />} />
-                  <Route path="contrato" element={<TermosServico />} />
+                  <Route path="base-ativa/:id" element={<CicloBaseAtiva />} />
+                  <Route path="contrato" element={<Navigate to="/app/candidatos/funil" replace />} />
                   <Route path="contrato/minuta" element={<ContratoPadrao />} />
                   <Route path="pendencias" element={<Navigate to="/app" replace />} />
                   {/* Telas que saíram na simplificação de 28/11/2026: os endereços antigos levam à tela que ficou com a função */}
@@ -224,7 +235,7 @@ export default function App() {
                   <Route path="usuarios" element={<Usuarios />} />
                   <Route path="conta" element={<Conta />} />
                   <Route path="notificacoes" element={<Notificacoes />} />
-                  <Route path="capacitacao" element={<Capacitacao />} />
+                  <Route path="capacitacao" element={<Navigate to="/app/usuarios" replace />} />
                   <Route path="comunicados" element={<Comunicados />} />
                   <Route path="vitrine" element={<Vitrine />} />
                   <Route path="modelo-e-processos" element={<ModeloProcessos />} />
@@ -246,6 +257,7 @@ export default function App() {
                   <Route path="comunicados" element={<PComunicados />} />
                   <Route path="clientes" element={<PClientes />} />
                   <Route path="clientes/:id" element={<PCliente />} />
+                  <Route path="comissoes" element={<PComissoes />} />
                   <Route path="parceria" element={<PParceria />} />
                   <Route path="marca" element={<PMarca />} />
                   <Route path="contas" element={<PContas />} />

@@ -7,7 +7,7 @@ import { processoDe, type EtapaVenda } from "@/components/rfp/processos";
 import { agoraDoFornecedor, colunaFornecedor } from "@/components/rfp/trilha";
 import { Dobra, Dobras } from "@/components/kit/Dobra";
 import { EsqueletoTela } from "@/components/kit/Esqueleto";
-import { CartaoKanban, Kanban } from "@/components/kit/Kanban";
+import { AjudaDaColuna, CartaoKanban, Kanban } from "@/components/kit/Kanban";
 import { Linha } from "@/components/kit/Lista";
 
 // RFP na área da empresa: o lado de quem vende. Um quadro com os pedidos em que a empresa foi chamada (27/12/2026), cada um na própria página:
@@ -55,10 +55,5 @@ export default function RfpPortal() {
 
 // O "i" de cada coluna: por que o cliente está ali, quem faz o quê agora e o que leva à coluna seguinte
 function AjudaDaEtapa({ e, seguinte }: { e: EtapaVenda; seguinte?: EtapaVenda }) {
-  const linhas = [["Já aconteceu", e.chegou], [seguinte ? "Falta" : "E agora", e.falta], ...(seguinte ? [[`Vai para ${seguinte.titulo}`, `Quando ${e.passa}.`]] : [])];
-  return (
-    <dl className="space-y-3.5 text-[0.9375rem] leading-snug">
-      {linhas.map(([rotulo, texto]) => <div key={rotulo}><dt className="text-[0.8125rem] text-muted-foreground">{rotulo}</dt><dd className="mt-0.5">{texto}</dd></div>)}
-    </dl>
-  );
+  return <AjudaDaColuna linhas={[["Já aconteceu", e.chegou], [seguinte ? "Falta" : "E agora", e.falta], ...(seguinte ? [[`Vai para ${seguinte.titulo}`, `Quando ${e.passa}.`] as [string, string]] : [])]} />;
 }

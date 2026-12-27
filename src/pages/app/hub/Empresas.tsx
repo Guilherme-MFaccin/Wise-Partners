@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { ChevronRight, Search } from "lucide-react";
+import { BookOpen, ChevronRight, ListChecks, Search } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { Cabecalho } from "@/components/comum/Cabecalho";
 import { Chips } from "@/components/comum/Chips";
@@ -8,13 +8,16 @@ import { Carregando, ErroCarga, Vazio } from "@/components/comum/Estados";
 import { Pilula } from "@/components/comum/Selos";
 import { normalizarBusca } from "@/components/comum/NavegacaoSecoes";
 import { CLASSE_CARD } from "@/components/painel/Blocos";
+import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useEmpresasArea, type EmpresaArea } from "@/components/hub/consultoria/dados";
-import { data as dataCurta, haQuanto } from "@/lib/formato";
+import { SITUACAO } from "@/components/hub/projeto/dados";
+import { data as dataCurta, diaCurto, haQuanto } from "@/lib/formato";
 import { cn } from "@/lib/utils";
 
-// Empresas clientes (11/12/2026): as empresas com área no portal, da consultoria e do formulário guiado.
+// Consultoria, antes Empresas clientes (11/12/2026): as empresas com área no portal, da consultoria e do formulário guiado.
 // Pergunta: "Quais empresas estão usando o plano e quais pararam?". Usando = alguma atividade nos últimos 14 dias.
+// 01/2027: a meta principal de cada plano e o tempo do projeto; Conteúdos e Roteiro saíram das abas e abrem daqui, só para a Gestão.
 
 const DIAS_PARADA = 14;
 type Origem = "todas" | "consultoria" | "solo";
@@ -40,8 +43,9 @@ const USO: Record<Uso, { rotulo: string; tom: "menta" | "alerta" | "neutro" | "i
 const ORIGEM_ROTULO = { consultoria: "Consultoria", solo: "Formulário guiado" } as const;
 
 export default function Empresas() {
-  const { isInterno } = useAuth();
-  const consulta = useEmpresasArea(isInterno);
+  const { perfil, isInterno, isParcerias } = useAuth();
+  const pode = isInterno && perfil?.papel !== "financeiro";
+  const consulta = useEmpresasArea(pode);
   const [busca, setBusca] = useState("");
   const [origem, setOrigem] = useState<Origem>("todas");
   const [uso, setUso] = useState<Uso | "todas" | "outras">("todas");
@@ -55,8 +59,13 @@ export default function Empresas() {
   const contar = (u: Uso) => todas.filter((x) => (origem === "todas" || x.origem === origem) && x.uso === u).length;
   const comPlano = todas.filter((x) => (origem === "todas" || x.origem === origem) && (x.uso === "usando" || x.uso === "parou")).length;
 
-  const cabecalho = <Cabecalho titulo="Empresas" descricao="Quais empresas estão usando o plano e quais pararam?" />;
-  if (!isInterno) return <div>{cabecalho}<Vazio titulo="Sem permissão">Só a equipe da Wise vê as empresas clientes.</Vazio></div>;
+  const cabecalho = <Cabecalho titulo="Consultoria" descricao="Quais empresas estão chegando à meta do plano, e quais pararam?" acoes={isParcerias && (
+    <div className="flex flex-wrap gap-2">
+      <Button asChild variant="outline" className="h-11 rounded-full px-5"><Link to="/app/hub/conteudos"><BookOpen aria-hidden /> Conteúdos</Link></Button>
+      <Button asChild variant="outline" className="h-11 rounded-full px-5"><Link to="/app/hub/roteiro"><ListChecks aria-hidden /> Roteiro</Link></Button>
+    </div>
+  )} />;
+  if (!pode) return <div>{cabecalho}<Vazio titulo="Sem permissão">Só a equipe da Wise vê as empresas clientes.</Vazio></div>;
   if (consulta.isLoading) return <div>{cabecalho}<Carregando texto="Carregando as empresas" /></div>;
   if (consulta.error) return <div>{cabecalho}<ErroCarga erro={consulta.error} aoTentar={() => consulta.refetch()} /></div>;
   if (!todas.length) {
@@ -103,10 +112,10 @@ export default function Empresas() {
         <Vazio titulo="Nenhuma empresa com esse filtro">Limpe a busca ou escolha outra origem.</Vazio>
       ) : (
         <div className={cn(CLASSE_CARD, "overflow-hidden")}>
-          <div className="hidden grid-cols-[minmax(0,2fr)_minmax(0,1.2fr)_minmax(0,1fr)_minmax(0,1.3fr)_minmax(0,1fr)_1rem] gap-4 border-b border-white/10 px-4 py-2.5 text-xs font-medium text-muted-foreground lg:grid">
-            <span>Empresa</span><span>Origem</span><span>Plano</span><span>Tarefas feitas</span><span>Última atividade</span><span />
+          <div className="hidden grid-cols-[minmax(0,1.7fr)_minmax(0,1.9fr)_minmax(0,1.3fr)_minmax(0,0.8fr)_minmax(0,0.9fr)_1rem] gap-4 border-b border-border px-4 py-2.5 text-xs font-medium text-muted-foreground lg:grid">
+            <span>Empresa</span><span>Meta do plano</span><span>Andamento</span><span>Uso</span><span>Última atividade</span><span />
           </div>
-          <ul className="divide-y divide-white/10">
+          <ul className="divide-y divide-border">
             {filtradas.map(({ e, origem: o, uso: u }) => <Linha key={e.parceiro_id} e={e} origem={o} uso={u} />)}
           </ul>
         </div>
@@ -122,34 +131,39 @@ function Linha({ e, origem, uso }: { e: EmpresaArea; origem: "consultoria" | "so
   const link = origem === "consultoria" && e.indicacao_id ? `/app/oportunidades/o/${e.indicacao_id}?aba=plano` : `/app/parceiros/${e.parceiro_id}`;
   const ult = atividadeDe(e);
   const pct = e.tarefas_total ? Math.round((e.tarefas_feitas / e.tarefas_total) * 100) : 0;
+  const p = e.projeto;
   return (
     <li>
-      <Link to={link} className="pressionavel grid grid-cols-[minmax(0,1fr)_auto] gap-x-3 gap-y-2 px-4 py-3 hover:bg-white/5 lg:grid-cols-[minmax(0,2fr)_minmax(0,1.2fr)_minmax(0,1fr)_minmax(0,1.3fr)_minmax(0,1fr)_1rem] lg:items-center lg:gap-4">
+      <Link to={link} className="pressionavel grid grid-cols-[minmax(0,1fr)_auto] gap-x-3 gap-y-3 px-4 py-4 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring lg:grid-cols-[minmax(0,1.7fr)_minmax(0,1.9fr)_minmax(0,1.3fr)_minmax(0,0.8fr)_minmax(0,0.9fr)_1rem] lg:items-center lg:gap-4 [@media(hover:hover)]:hover:bg-muted/60">
         <span className="min-w-0">
-          <span className="block truncate font-medium">{e.empresa}</span>
-          <span className="block truncate text-xs text-muted-foreground">
-            {e.origem_parceiro ? `Trazida por ${e.origem_parceiro}` : "Sem parceiro de origem"} · desde {dataCurta(e.criada_em)}
+          <span className="block break-words font-medium leading-snug">{e.empresa}</span>
+          <span className="mt-0.5 block text-[0.8125rem] leading-snug text-muted-foreground">
+            {e.origem_parceiro ? `Trazida por ${e.origem_parceiro}` : "Sem parceiro de origem"}, {ORIGEM_ROTULO[origem].toLowerCase()}
           </span>
         </span>
-        <span className="row-span-2 self-center lg:hidden"><ChevronRight className="size-4 text-muted-foreground" aria-hidden /></span>
-        <span className="flex flex-wrap items-center gap-1.5 text-sm lg:block">
-          <span className="text-muted-foreground lg:text-foreground">{ORIGEM_ROTULO[origem]}</span>
-          <span className="lg:hidden"><Pilula tom={USO[uso].tom}>{USO[uso].rotulo}</Pilula></span>
-        </span>
-        <span className="hidden lg:block"><Pilula tom={USO[uso].tom}>{USO[uso].rotulo}</Pilula></span>
-        <span className="col-span-2 flex items-center gap-2 text-sm lg:col-span-1">
-          {e.tarefas_total ? (
+        <span className="lg:hidden"><Pilula tom={USO[uso].tom}>{USO[uso].rotulo}</Pilula></span>
+        <span className="col-span-2 min-w-0 text-sm lg:col-span-1">
+          {p?.meta ? (
             <>
-              <span className="w-12 shrink-0 tabular-nums">{e.tarefas_feitas}/{e.tarefas_total}</span>
-              <span className="h-1.5 w-full max-w-[8rem] overflow-hidden rounded-full bg-white/10" aria-hidden>
+              <span className="flex flex-wrap items-center gap-x-2 gap-y-1"><span className="font-semibold tabular-nums">{p.meta.pct == null || p.meta.situacao === "sem_medida" ? "Falta medir" : `${p.meta.pct}%`}</span>{p.meta.situacao !== "sem_medida" && <Pilula tom={SITUACAO[p.meta.situacao].tom}>{SITUACAO[p.meta.situacao].rotulo}</Pilula>}</span>
+              <span className="mt-1 block text-[0.8125rem] leading-snug text-muted-foreground">{p.meta.titulo}{p.meta.prazo && `, até ${diaCurto(p.meta.prazo)}`}</span>
+            </>
+          ) : <span className="text-muted-foreground">Sem meta definida</span>}
+        </span>
+        <span className="col-span-2 min-w-0 text-sm lg:col-span-1">
+          {e.tarefas_total ? (
+            <span className="flex items-center gap-2">
+              <span className="shrink-0 tabular-nums">{e.tarefas_feitas} de {e.tarefas_total} tarefas</span>
+              <span className="h-1.5 min-w-8 max-w-[8rem] flex-1 overflow-hidden rounded-full bg-muted" aria-hidden>
                 <span className={cn("block h-full rounded-full", uso === "parou" ? "bg-neutro-300" : "bg-menta-500")} style={{ width: `${pct}%` }} />
               </span>
-            </>
+            </span>
           ) : <span className="text-muted-foreground">Sem tarefas</span>}
-          <span className="ml-auto text-xs text-muted-foreground lg:hidden">{ult ? haQuanto(ult) : "Nunca acessou"}</span>
+          {p?.tempo != null && <span className="mt-1 block text-[0.8125rem] leading-snug text-muted-foreground">{p.fase === "fechamento" ? "Projeto no fechamento" : `${p.tempo}% do tempo do projeto`}{p.atencao > 0 && `, ${p.atencao === 1 ? "1 objetivo pede" : `${p.atencao} objetivos pedem`} atenção`}</span>}
         </span>
-        <span className="hidden text-sm lg:block" title={ult ? dataCurta(ult) : undefined}>
-          {ult ? haQuanto(ult) : <span className="text-muted-foreground">Nunca acessou</span>}
+        <span className="hidden lg:block"><Pilula tom={USO[uso].tom}>{USO[uso].rotulo}</Pilula></span>
+        <span className="col-span-2 text-[0.8125rem] text-muted-foreground lg:col-span-1 lg:text-sm" title={ult ? dataCurta(ult) : undefined}>
+          <span className="lg:hidden">Última atividade: </span>{ult ? haQuanto(ult) : "nunca acessou"}
         </span>
         <ChevronRight className="hidden size-4 text-muted-foreground lg:block" aria-hidden />
       </Link>

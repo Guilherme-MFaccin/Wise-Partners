@@ -15,7 +15,7 @@ import { cn } from "@/lib/utils";
 import { recente, situacaoRobo, telefone, useReconectar, versaoAoMenos, VERSAO_HISTORICO } from "./dados";
 
 // Conexão do robô com o WhatsApp (05/12/2026): saiu de Conversas e mora em Mensagens, onde a conversa acontece. Código QR para
-// ler com o celular, número conectado, reconectar para trazer o histórico e ler as conversas novas com a IA agora.
+// ler com o celular, número conectado e reconectar para trazer o histórico.
 
 type Robo = {
   ultimo_sinal: string | null; grupos_vistos: number | null; conexao: "aguardando_qr" | "conectado" | "desconectado" | null;
@@ -101,19 +101,6 @@ function Estado({ robo }: { robo: Robo | null }) {
 export function ConexaoDialog({ aberto, onOpenChange }: { aberto: boolean; onOpenChange: (v: boolean) => void }) {
   const robo = useConexaoRobo(aberto);
   const reconectar = useReconectar();
-  const qc = useQueryClient();
-  const ler = useMutation({
-    mutationFn: async () => {
-      const { data, error } = await supabase.functions.invoke("whatsapp-ler", { body: {} });
-      if (error) throw error;
-      return data as { lidos: { grupo: string; mensagens: number }[] };
-    },
-    onSuccess: (r) => {
-      toast.success(r.lidos.length ? `${r.lidos.length} conversa(s) lidas. Confira em Para conferir.` : "Nenhuma mensagem nova para a IA ler.");
-      qc.invalidateQueries({ queryKey: ["conversas"] });
-    },
-    onError: toastErro,
-  });
   const situacao = situacaoRobo(robo.data ? { ...robo.data } : null);
   const podeReconectar = situacao === "pronto" && versaoAoMenos(robo.data?.versao, VERSAO_HISTORICO);
   return (
@@ -133,9 +120,6 @@ export function ConexaoDialog({ aberto, onOpenChange }: { aberto: boolean; onOpe
         {robo.isLoading ? <p className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 className="size-4 animate-spin" aria-hidden /> Conferindo o robô</p>
           : robo.error ? <p role="alert" className="text-sm text-destructive">Não deu para conferir o robô agora.</p>
           : <Estado robo={robo.data ?? null} />}
-        <p className="text-sm text-muted-foreground">
-          Quando uma conversa ligada a uma empresa para por 15 minutos, a IA lê e ela aparece em Para conferir, para salvar na ficha.
-        </p>
         <DialogFooter className="flex-col gap-2 sm:flex-row sm:gap-0">
           <AlertDialog>
             <AlertDialogTrigger asChild>
@@ -157,9 +141,6 @@ export function ConexaoDialog({ aberto, onOpenChange }: { aberto: boolean; onOpe
               </AlertDialogFooter>
             </AlertDialogContent>
           </AlertDialog>
-          <Button variant="outline" disabled={ler.isPending} onClick={() => ler.mutate()}>
-            {ler.isPending ? <Loader2 className="animate-spin" /> : <Sparkles />} Ler conversas novas com a IA
-          </Button>
           <Button onClick={() => onOpenChange(false)}>Fechar</Button>
         </DialogFooter>
       </DialogContent>

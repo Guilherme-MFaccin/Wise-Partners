@@ -117,10 +117,6 @@ export const BENEFICIARIOS: Record<string, string> = {
   parceiro: "Parceiro", responsavel: "Responsável pela parceria", grupo: "Grupo (a receber)",
 };
 
-export const ESTADOS_BASE_ATIVA: Record<string, string> = {
-  fila: "Na fila", em_ciclo: "Em ciclo", concluido: "Concluído", suspenso: "Suspenso",
-};
-
 export const ESTADOS_PEDIDO_RFP: Record<string, string> = { rascunho: "Rascunho", publicado: "Publicado", encerrado: "Encerrado" };
 
 export const TIPOS_CAMPO: Record<string, string> = {

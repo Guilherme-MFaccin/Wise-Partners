@@ -107,7 +107,7 @@ describe("RFP em funil", () => {
       }
     }));
 
-  it("contratado: quem não foi escolhido sai e nasce a tarefa de registrar a venda do parceiro", () =>
+  it("contratado: quem não foi escolhido sai e nasce a tarefa de acompanhar a implantação", () =>
     transacao(async (q) => {
       const id = await montar(q);
       await q.como(U.consultor);
@@ -117,7 +117,7 @@ describe("RFP em funil", () => {
       const s = await q.sql("select nome, situacao from public.rfp_participantes where pedido_id = $1 order by ordem", [id]);
       expect(s).toEqual([{ nome: "Parceiro Alfa", situacao: "escolhido" }, { nome: "Parceiro Beta", situacao: "nao_escolhido" }, { nome: "Tríade OS", situacao: "nao_escolhido" }]);
       const t = await q.sql("select titulo from public.tarefas where pedido_rfp_id = $1 and status = 'a_fazer'", [id]);
-      expect(t.map((x) => x.titulo)).toEqual(["Registrar a venda de Parceiro Alfa para Papelaria Cliente em Para os parceiros"]);
+      expect(t.map((x) => x.titulo)).toEqual(["Acompanhar a implantação de Parceiro Alfa em Papelaria Cliente"]);
       await q.como(U.parceiroB);
       const b = (await q.um("select public.rfp_do_portal() r")).r;
       expect(b.como_fornecedor[0].minha.situacao).toBe("nao_escolhido");

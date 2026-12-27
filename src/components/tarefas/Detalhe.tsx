@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { ArrowRight, Check, Copy, Loader2, Plus, RefreshCw, Sparkles, Trash2, Workflow, X } from "lucide-react";
+import { ArrowRight, Check, Copy, Loader2, Plus, Sparkles, Trash2, Workflow, X } from "lucide-react";
 import { AvatarEmpresa, CapaEmpresa } from "@/components/catalogo/Componentes";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
@@ -14,10 +14,13 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet";
 import { Textarea } from "@/components/ui/textarea";
+import { copiarTexto } from "@/components/kit/TextoPronto";
 import { toastErro } from "@/lib/erros";
 import { dataHora, semTravessao } from "@/lib/formato";
+import { montarTarefa, type ContextoEmpresa } from "@/lib/preparar";
+import { ETAPAS_INDICACAO, TIPOS_CONTATO } from "@/lib/rotulos";
 import {
-  GRUPOS_REGRA, PRIORIDADES, STATUS, aberta, useApagarTarefa, useAtualizarTarefa, useComentar, useComentarios, useCriarTarefa, useNovaSugestao, useParceirosLista,
+  GRUPOS_REGRA, PRIORIDADES, STATUS, aberta, useApagarTarefa, useAtualizarTarefa, useComentar, useComentarios, useCriarTarefa, useParceirosLista,
   type Pessoa, type Prioridade, type Status, type Tarefa,
 } from "./dados";
 import { Avatar } from "./Visoes";
@@ -78,7 +81,7 @@ export function DetalheTarefa({ tarefa, pessoas, fechar }: { tarefa: Tarefa | nu
               </div>
             )}
 
-            <SugestaoIA t={t} />
+            <ComoFazer t={t} pessoas={pessoas} />
 
             <div className="grid gap-4 sm:grid-cols-2">
               <CampoSelect id="t-status" rotulo="Estado" valor={t.status} opcoes={STATUS.map((s) => ({ v: s.id, r: s.rotulo }))} aoMudar={(v) => salvar({ status: v as Status })} />
@@ -164,52 +167,49 @@ function CabecalhoEmpresa({ parceiroId, parceiro }: { parceiroId: string; parcei
   );
 }
 
-// Como fazer (migração 64): a sugestão que a IA interna escreve quando a tarefa nasce, com a mensagem pronta para copiar
-function SugestaoIA({ t }: { t: Tarefa }) {
-  const nova = useNovaSugestao();
-  const [copiada, setCopiada] = useState(false);
+// Como fazer (01/2027): o portal não chama mais a inteligência artificial. O botão copia a tarefa com o contexto da empresa para colar no
+// Claude; as tarefas antigas continuam mostrando a sugestão que já tinham.
+function ComoFazer({ t, pessoas }: { t: Tarefa; pessoas: Pessoa[] }) {
+  const [copiado, setCopiado] = useState<"claude" | "mensagem" | null>(null);
+  const [montando, setMontando] = useState(false);
   const s = t.sugestao;
   if (!s && !aberta(t)) return null;
-  const recente = Date.now() - Date.parse(t.created_at) < 15 * 60_000;
-  const esperando = !s && (t.sugestao_tentativas ?? 0) < 3 && recente;
-  async function copiar(texto: string) {
+  const marcar = (qual: "claude" | "mensagem") => { setCopiado(qual); setTimeout(() => setCopiado(null), 2000); };
+  async function levar() {
+    setMontando(true);
     try {
-      await navigator.clipboard.writeText(texto);
-      setCopiada(true);
-      setTimeout(() => setCopiada(false), 2000);
-    } catch {
-      toast.error("Não foi possível copiar. Selecione o texto e copie.");
-    }
+      let contexto: ContextoEmpresa | null = null;
+      if (t.parceiro_id) {
+        const { data, error } = await supabase.rpc("contexto_para_claude" as any, { p_parceiro: t.parceiro_id });
+        if (error) throw error;
+        contexto = data as unknown as ContextoEmpresa | null;
+      }
+      const texto = montarTarefa({ ...t, responsavel: pessoas.find((p) => p.id === t.responsavel_id)?.nome }, { contexto, nomes: { tipo: TIPOS_CONTATO, etapa: ETAPAS_INDICACAO } });
+      if (await copiarTexto(texto)) marcar("claude");
+    } catch (e) { toastErro(e); } finally { setMontando(false); }
   }
   return (
-    <section aria-labelledby="sugestao-titulo" aria-busy={nova.isPending || esperando} className="space-y-2.5 rounded-[10px] border border-menta-500/25 bg-menta-500/[0.06] p-3 text-sm">
-      <div className="flex items-center gap-2">
-        <Sparkles className="h-4 w-4 shrink-0 text-menta-400" aria-hidden />
-        <h3 id="sugestao-titulo" className="whitespace-nowrap font-semibold">Como fazer</h3>
-        <span className="sr-only text-xs text-neutro-300 sm:not-sr-only">sugestão da IA</span>
-        <Button size="sm" variant="ghost" className="ml-auto h-8 px-2 text-xs" disabled={nova.isPending} onClick={() => nova.mutate(t.id)}>
-          {nova.isPending ? <Loader2 className="animate-spin" /> : <RefreshCw />}{s ? "Outra sugestão" : "Sugerir agora"}
+    <section aria-labelledby="como-fazer" className="space-y-3 rounded-[14px] border border-border bg-muted/40 p-4 text-sm">
+      <h3 id="como-fazer" className="font-semibold">Como fazer</h3>
+      {s && (
+        <ol className="list-decimal space-y-1.5 pl-5 leading-snug marker:text-muted-foreground">
+          {s.passos.map((p, i) => <li key={i}>{p}</li>)}
+        </ol>
+      )}
+      {s?.mensagem && (
+        <div className="space-y-2 rounded-[10px] border border-border bg-background/60 p-3">
+          <p className="text-xs font-medium text-muted-foreground">Mensagem pronta</p>
+          <p className="whitespace-pre-wrap leading-snug">{s.mensagem}</p>
+          <Button size="sm" variant="outline" onClick={async () => { if (await copiarTexto(s.mensagem!)) marcar("mensagem"); }}>
+            {copiado === "mensagem" ? <Check /> : <Copy />}{copiado === "mensagem" ? "Copiada" : "Copiar mensagem"}
+          </Button>
+        </div>
+      )}
+      {aberta(t) && (
+        <Button variant="outline" className="min-h-11 w-full" disabled={montando} onClick={levar}>
+          {montando ? <Loader2 className="animate-spin" /> : copiado === "claude" ? <Check aria-hidden /> : <Sparkles aria-hidden />}
+          <span aria-live="polite">{copiado === "claude" ? "Copiado. Cole no Claude" : "Copiar para o Claude"}</span>
         </Button>
-      </div>
-      {s ? (
-        <>
-          <ol className="list-decimal space-y-1.5 pl-5 leading-snug marker:text-neutro-300">
-            {s.passos.map((p, i) => <li key={i}>{p}</li>)}
-          </ol>
-          {s.mensagem && (
-            <div className="space-y-2 rounded-[8px] border border-white/10 bg-background/60 p-2.5">
-              <p className="text-xs font-medium text-neutro-300">Mensagem pronta</p>
-              <p className="whitespace-pre-wrap leading-snug">{s.mensagem}</p>
-              <Button size="sm" variant="outline" className="h-8" onClick={() => copiar(s.mensagem!)}>
-                {copiada ? <Check /> : <Copy />}{copiada ? "Copiada" : "Copiar mensagem"}
-              </Button>
-            </div>
-          )}
-        </>
-      ) : nova.isPending || esperando ? (
-        <p className="flex items-center gap-2 text-neutro-300"><Loader2 className="h-4 w-4 animate-spin motion-reduce:animate-none" aria-hidden />A IA está preparando a sugestão. Aparece aqui em instantes.</p>
-      ) : (
-        <p className="text-neutro-300">Ainda sem sugestão para esta tarefa. Toque em Sugerir agora.</p>
       )}
     </section>
   );
@@ -218,13 +218,10 @@ function SugestaoIA({ t }: { t: Tarefa }) {
 // Tarefa que nasceu de uma regra (P-09): o que a regra diz, onde resolver e as ações que dá para fazer aqui
 function BlocoRegra({ t }: { t: Tarefa }) {
   const qc = useQueryClient();
-  const { perfil } = useAuth();
   const [tipo, ref] = t.chave_regra?.split(":") ?? [t.tipo, ""];
   const acao = useMutation({
-    mutationFn: async (qual: "validar" | "aprovar") => {
-      const r = qual === "validar"
-        ? await supabase.from("comprovacoes").update({ estado: "validada" }).eq("id", ref)
-        : await supabase.from("aprovacoes").insert({ parceiro_id: ref, tipo: "assinatura", aprovado_por: perfil!.id, observacao: null });
+    mutationFn: async () => {
+      const r = await supabase.from("comprovacoes").update({ estado: "validada" }).eq("id", ref);
       if (r.error) throw r.error;
       await supabase.rpc("sincronizar_tarefas" as any, { p_forcar: true });
     },
@@ -239,10 +236,7 @@ function BlocoRegra({ t }: { t: Tarefa }) {
       <div className="flex flex-wrap gap-2 pt-1">
         {t.link && <Button asChild size="sm" variant="outline"><Link to={t.link}>Abrir onde se resolve <ArrowRight /></Link></Button>}
         {tipo === "comprovacao" && t.status !== "feito" && (
-          <Button size="sm" disabled={acao.isPending} onClick={() => acao.mutate("validar")}>{acao.isPending ? <Loader2 className="animate-spin" /> : <Check />}Validar a comprovação</Button>
-        )}
-        {tipo === "assinatura" && perfil?.is_diretor && t.status !== "feito" && (
-          <Button size="sm" disabled={acao.isPending} onClick={() => acao.mutate("aprovar")}>{acao.isPending ? <Loader2 className="animate-spin" /> : <Check />}Aprovar a assinatura</Button>
+          <Button size="sm" disabled={acao.isPending} onClick={() => acao.mutate()}>{acao.isPending ? <Loader2 className="animate-spin" /> : <Check />}Validar a comprovação</Button>
         )}
       </div>
     </div>

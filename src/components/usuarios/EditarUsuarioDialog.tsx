@@ -81,11 +81,11 @@ export function EditarUsuarioDialog({ usuario, onClose, onSalvo }: { usuario: Us
             {ehParceiro ? (
               <>
                 <div className="space-y-1.5">
-                  <Label>Parceiro</Label>
+                  <Label>Empresa</Label>
                   <ParceiroBusca valor={u.parceiro_id} onChange={(v) => set("parceiro_id", v)} />
                 </div>
                 <label className="flex items-center justify-between gap-3 text-sm">
-                  Responsável do parceiro
+                  Conta principal da empresa
                   <Switch checked={u.is_responsavel_parceiro} onCheckedChange={(c) => set("is_responsavel_parceiro", c)} />
                 </label>
               </>

@@ -15,7 +15,7 @@ export type Tarefa = {
   indicacao_id?: string | null;
   created_at: string; updated_at: string;
   parceiro: { nome_fantasia: string; logo_caminho: string | null; banner_caminho: string | null } | null;
-  // Sugestão da IA interna (migração 64): de 2 a 4 passos e, quando a tarefa envolve falar com alguém, uma mensagem pronta
+  // Sugestão que a IA escreveu até 12/2026 (migração 64). Tarefa nova não ganha mais: quem quer ajuda copia para o Claude
   sugestao?: SugestaoTarefa | null; sugestao_em?: string | null; sugestao_tentativas?: number;
 };
 export type SugestaoTarefa = { passos: string[]; mensagem: string | null };
@@ -53,9 +53,6 @@ export function useTarefas() {
   useEffect(() => { sync.mutate(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   return useQuery({
     queryKey: ["tarefas-lista"],
-    // Tarefa recém-criada ainda sem a sugestão da IA: confere de novo a cada 8 segundos, por até 15 minutos
-    refetchInterval: (query) => ((query.state.data as Tarefa[] | undefined) ?? []).some((t) => aberta(t) && !t.sugestao
-      && (t.sugestao_tentativas ?? 0) < 3 && Date.now() - Date.parse(t.created_at) < 15 * 60_000) ? 8000 : false,
     queryFn: async () => {
       const { data, error } = await supabase.from("tarefas" as any).select(SELECT)
         .or(`status.not.in.(feito,cancelada),updated_at.gte.${new Date(Date.now() - 30 * 86_400_000).toISOString().slice(0, 10)}`)
@@ -132,29 +129,6 @@ export function useApagarTarefa() {
       if (error) throw error;
     },
     onSuccess: () => qc.invalidateQueries({ queryKey: ["tarefas-lista"] }),
-    onError: toastErro,
-  });
-}
-
-// Pede outra sugestão à IA interna para uma tarefa (a função confere se quem pediu enxerga a tarefa)
-export function useNovaSugestao() {
-  const qc = useQueryClient();
-  return useMutation({
-    mutationFn: async (tarefaId: string) => {
-      const { data, error } = await supabase.functions.invoke("sugerir-tarefas", { body: { tarefa_id: tarefaId } });
-      if (error) {
-        let msg = error.message;
-        try {
-          const corpo = await (error as { context?: { json?: () => Promise<{ erro?: string }> } }).context?.json?.();
-          if (corpo?.erro) msg = corpo.erro;
-        } catch { /* mantém a mensagem original */ }
-        throw new Error(msg || "A IA não conseguiu sugerir agora.");
-      }
-      return (data as { sugestao: SugestaoTarefa | null }).sugestao;
-    },
-    onSuccess: (sugestao, tarefaId) => {
-      qc.setQueryData<Tarefa[]>(["tarefas-lista"], (l) => (l ?? []).map((t) => (t.id === tarefaId ? { ...t, sugestao, sugestao_em: new Date().toISOString() } : t)));
-    },
     onError: toastErro,
   });
 }

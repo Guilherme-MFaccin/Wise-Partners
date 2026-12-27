@@ -1,5 +1,5 @@
 import {
-  Award, BarChart3, Building2, ClipboardCheck, ClipboardList, FileText, GraduationCap, Store, Handshake, Home, ListChecks, MessageCircle, Send, Settings2, Target, UserPlus, Users, type LucideIcon } from "lucide-react";
+  Award, BarChart3, Building2, ClipboardCheck, ClipboardList, Coins, FileText, GraduationCap, Store, Handshake, Home, ListChecks, MessageCircle, Send, Settings2, Target, UserPlus, Users, type LucideIcon } from "lucide-react";
 
 // Arquitetura do portal (v4, 28/11/2026, formulário de simplificação): menos seções, poucas abas, só o que se usa toda semana.
 // O menu lateral mostra as seções; a barra de abas no topo da página mostra as abas da seção atual.
@@ -15,87 +15,55 @@ const TIME = ["consultor", "comercial"];
 const GESTAO_E_TIME = [...GESTAO, ...TIME];
 const FINANCEIRO = ["financeiro"];
 
+// Portal do gestor (01/2027): a inteligência artificial fica no Claude, onde o gestor já trabalha, e não dentro do portal. Aqui ficam o que
+// está acontecendo e o que falta fazer. Saíram do menu: Possíveis clientes (virou parte de Mensagens), Termos de serviço (o Funil e a ficha
+// já dizem quem aceitou), Formulário, Formação, Capacitação e Ver como (virou um botão na lista de Usuários).
 export const SECOES_INTERNAS: SecaoNav[] = [
   {
-    // Conversas (05/12/2026): o portal gira em torno do contato com as empresas. Primeiro a conversa (grupos e conversas
-    // particulares com os contatos, no WhatsApp), depois o que a IA já leu das conversas e das reuniões para ir à ficha.
     id: "conversas", rotulo: "Conversas", icone: MessageCircle, descricao: "Com quem das empresas a Wise está falando",
     abas: [
       { to: "/app/mensagens", rotulo: "Mensagens", papeis: GESTAO },
-      // 07/12/2026: conversas de venda com os clientes que os parceiros trazem, cada uma ligada à oportunidade
-      { to: "/app/conversas/clientes", rotulo: "Possíveis clientes", papeis: GESTAO },
-      { to: "/app/conversas", rotulo: "Para conferir", papeis: GESTAO },
+      { to: "/app/conversas", rotulo: "Conferir reuniões", papeis: GESTAO },
     ],
   },
   {
-    id: "tarefas", rotulo: "Tarefas", icone: ListChecks, descricao: "O que fugiu da regra e precisa de alguém da Wise",
+    id: "tarefas", rotulo: "Tarefas", icone: ListChecks, descricao: "O que precisa de alguém da Wise",
     abas: [{ to: "/app", rotulo: "Tarefas", exato: true, papeis: GESTAO }],
   },
   {
-    // Cadastros (30/11/2026): toda a entrada de empresas num lugar só. O funil (com a fila de quem se cadastrou pela página como
-    // primeira coluna), a Base Ativa e as campanhas.
-    id: "candidatos", rotulo: "Cadastros", icone: UserPlus, descricao: "Quem chegou, em que etapa está a entrada, quem aceitou os termos e de qual campanha veio",
+    // Toda a entrada de empresas: quem chegou (Funil), o programa do nível Elite (Base Ativa) e o que traz gente (Campanhas)
+    id: "candidatos", rotulo: "Cadastros", icone: UserPlus, descricao: "Quem está entrando, quem está no Base Ativa e de qual campanha veio",
     abas: [
       { to: "/app/candidatos/funil", rotulo: "Funil", papeis: GESTAO, prefixos: ["/app/candidatos"] },
-      { to: "/app/base-ativa", rotulo: "Base Ativa", papeis: GESTAO },
-      // 07/12/2026: os termos de serviço no lugar da minuta do contrato; quem aceitou e o link público
-      { to: "/app/contrato", rotulo: "Termos de serviço", papeis: GESTAO },
+      { to: "/app/base-ativa", rotulo: "Base Ativa", papeis: GESTAO, prefixos: ["/app/base-ativa/"] },
       { to: "/app/candidatos/campanhas", rotulo: "Campanhas", papeis: GESTAO },
-      { to: "/app/candidatos/formulario", rotulo: "Formulário", papeis: GESTAO },
     ],
   },
   {
-    // Comunidade (30/11/2026): a vitrine em cartões e todas as empresas em lista (com a ficha de cada uma). Ofertas e pedidos e
-    // Links importantes saíram: a empresa publica a oferta na própria página; os links ficam em Cadastros, Campanhas.
-    id: "catalogo", rotulo: "Comunidade", icone: Store, descricao: "Vitrine e todas as empresas",
+    // As mesmas empresas de dois jeitos: como o cliente vê (Vitrine) e em lista, para conferir e agir (Lista)
+    id: "catalogo", rotulo: "Comunidade", icone: Store, descricao: "Todas as empresas, na vitrine e em lista",
     abas: [
       { to: "/app/comunidade", rotulo: "Vitrine", papeis: GESTAO_E_TIME, prefixos: ["/app/comunidade/"] },
-      { to: "/app/parceiros", rotulo: "Empresas", papeis: GESTAO, prefixos: ["/app/parceiros/", "/app/catalogo/membros", "/app/catalogo/clientes", "/app/comunicados"] },
+      { to: "/app/parceiros", rotulo: "Lista", papeis: GESTAO, prefixos: ["/app/parceiros/", "/app/catalogo/membros", "/app/catalogo/clientes", "/app/comunicados"] },
     ],
   },
   {
-    // Time do grupo (30/11/2026): as aulas Como vender a Wise Makers. A Gestão edita as aulas em Ajustes, Capacitação.
-    id: "formacao", rotulo: "Formação", icone: GraduationCap, descricao: "Como apresentar a Wise Makers e o conteúdo que as empresas estudam",
+    // O que o parceiro faz com os clientes dele, aqui com todos os parceiros juntos
+    id: "hub", rotulo: "Clientes", icone: Building2, descricao: "Os clientes que os parceiros trouxeram, os RFPs, a consultoria e as comissões",
     abas: [
-      { to: "/app/formacao", rotulo: "Como vender", papeis: TIME, exato: true },
-      // 11/12/2026: as aulas, o Método Wise e as ferramentas do antigo Wise Hub, as mesmas que as empresas veem
-      { to: "/app/formacao/aulas", rotulo: "Aulas", papeis: GESTAO_E_TIME, prefixos: ["/app/formacao/aulas/"] },
-      { to: "/app/formacao/metodo", rotulo: "Método Wise", papeis: GESTAO_E_TIME },
-      { to: "/app/formacao/ferramentas", rotulo: "Ferramentas", papeis: GESTAO_E_TIME, prefixos: ["/app/formacao/ferramentas/"] },
-    ],
-  },
-  {
-    // 11/12/2026: as empresas da área do cliente (Wise Hub integrado): quem fez o diagnóstico com a Wise e quem montou o plano
-    // sozinho pelo formulário guiado, o conteúdo que elas estudam e o roteiro e os prompts do diagnóstico.
-    id: "hub", rotulo: "Empresas clientes", curto: "Clientes", icone: Building2, descricao: "Empresas com plano de ação no portal, conteúdo e método do diagnóstico",
-    abas: [
-      { to: "/app/hub/empresas", rotulo: "Empresas", papeis: GESTAO_E_TIME },
-      { to: "/app/hub/conteudos", rotulo: "Conteúdos", papeis: GESTAO, prefixos: ["/app/hub/conteudos/"] },
-      { to: "/app/hub/roteiro", rotulo: "Roteiro e prompts", papeis: GESTAO },
-    ],
-  },
-  {
-    // 09/12/2026: Leads Wise (o que os parceiros trazem para a Wise fechar, pelo caminho do Diagnóstico Comercial 360),
-    // RFP (clientes escolhendo um sistema com os fornecedores da rede; substitui o antigo "Para os parceiros") e Comissões.
-    // Diagnósticos saiu: o diagnóstico é uma etapa dos Leads Wise.
-    id: "oportunidades", rotulo: "Oportunidades", icone: Handshake, descricao: "Leads que a Wise fecha, pedidos de RFP com os fornecedores e o que se paga",
-    abas: [
-      { to: "/app/oportunidades/wise", rotulo: "Leads Wise", papeis: GESTAO_E_TIME, prefixos: ["/app/oportunidades/o/"] },
+      { to: "/app/oportunidades/wise", rotulo: "Clientes indicados", papeis: GESTAO_E_TIME, prefixos: ["/app/oportunidades/o/"] },
       { to: "/app/rfp", rotulo: "RFP", papeis: GESTAO_E_TIME, prefixos: ["/app/rfp/"] },
+      { to: "/app/hub/empresas", rotulo: "Consultoria", papeis: GESTAO_E_TIME, prefixos: ["/app/hub/", "/app/formacao/"] },
       { to: "/app/comissoes", rotulo: "Comissões", papeis: [...GESTAO, ...FINANCEIRO] },
     ],
   },
   {
-    id: "resultados", rotulo: "Resultados", icone: BarChart3, descricao: "O programa está trazendo empresas, indicações e clientes?",
+    id: "resultados", rotulo: "Resultados", icone: BarChart3, descricao: "O programa está trazendo clientes e receita? Onde ele trava?",
     abas: [{ to: "/app/resultados", rotulo: "Resultados", papeis: GESTAO }],
   },
   {
-    id: "ajustes", rotulo: "Ajustes", icone: Settings2, descricao: "Usuários, capacitação e Ver como",
-    abas: [
-      { to: "/app/usuarios", rotulo: "Usuários", papeis: GESTAO },
-      { to: "/app/capacitacao", rotulo: "Capacitação", papeis: GESTAO },
-      { to: "/app/programa/ver-como", rotulo: "Ver como", papeis: GESTAO },
-    ],
+    id: "ajustes", rotulo: "Usuários", icone: Settings2, descricao: "Todas as contas, o Ver como e o histórico de acesso",
+    abas: [{ to: "/app/usuarios", rotulo: "Usuários", papeis: GESTAO }],
   },
 ];
 
@@ -241,7 +209,7 @@ export function localizar<T extends Aba>(secoes: { abas: T[] }[], caminho: strin
 // Aba sem nada ainda explica o que vai aparecer nela. A empresa cliente e a empresa do link seguem com SECOES_PARCEIRO.
 // A primeira aba de cada seção é a tela do menu; as outras são telas de dentro, com o botão Voltar.
 export type SecaoApp = SecaoNav & { passageira?: boolean };
-type ChaveApp = "termos" | "curso" | "indicar" | "clientes" | "tarefas" | "plano" | "resultados" | "comunidade" | "contratacoes" | "rfp" | "empresa";
+type ChaveApp = "termos" | "curso" | "indicar" | "clientes" | "comissoes" | "tarefas" | "plano" | "resultados" | "comunidade" | "contratacoes" | "rfp" | "empresa";
 const AULAS: Aba[] = [
   { to: "/parceiro/curso", rotulo: "Formação", prefixos: ["/parceiro/curso/"] },
   { to: "/parceiro/formacao", rotulo: "Aulas e ferramentas" },
@@ -254,6 +222,8 @@ const APP: Record<ChaveApp, SecaoApp> = {
   },
   indicar: { id: "indicar", rotulo: "Indicar", icone: Send, descricao: "O link, a página da empresa e o formulário", abas: [{ to: "/parceiro/indicar", rotulo: "Indicar" }] },
   clientes: { id: "clientes", rotulo: "Clientes indicados", curto: "Indicados", icone: Users, descricao: "As empresas que você apresentou à Wise Makers e em que pé está cada uma", abas: [{ to: "/parceiro/clientes", rotulo: "Clientes indicados" }] },
+  // 01/2027: todo mundo que indica tem a sua aba de comissões, mesmo antes da primeira
+  comissoes: { id: "comissoes", rotulo: "Comissões", icone: Coins, descricao: "O que você ganha pelos clientes que indicou", abas: [{ to: "/parceiro/comissoes", rotulo: "Comissões" }] },
   comunidade: {
     id: "comunidade", rotulo: "Comunidade", icone: Store, descricao: "As empresas parceiras e as ofertas delas",
     abas: [{ to: "/parceiro/catalogo", rotulo: "Comunidade" }],
@@ -286,7 +256,7 @@ export function secoesDoApp({ faltaAceite, formado, temPlano, lidera }: MomentoP
   const comece: ChaveApp | null = faltaAceite ? "termos" : formado ? null : "curso";
   const chaves: ChaveApp[] = [
     ...(faltaAceite ? ["termos" as const] : []), ...(formado ? [] : ["curso" as const]),
-    "indicar", "clientes", ...(temPlano ? ["tarefas" as const, "plano" as const, ...(lidera ? ["resultados" as const] : [])] : []), "comunidade", "contratacoes", "rfp", "empresa",
+    "indicar", "clientes", "comissoes", ...(temPlano ? ["tarefas" as const, "plano" as const, ...(lidera ? ["resultados" as const] : [])] : []), "comunidade", "contratacoes", "rfp", "empresa",
     ...(formado ? ["curso" as const] : []), ...(faltaAceite ? [] : ["termos" as const]),
   ];
   return chaves.map((c) => ({ ...APP[c], abas: [...APP[c].abas, ...(c === (faltaAceite ? "termos" : "indicar") ? DO_SINO : [])], passageira: c === comece }));
@@ -319,7 +289,7 @@ const DEPOIS_DA_EMPRESA = (secoes: SecaoParceiro[]) => secoes.findIndex((s) => s
 export function comParceria(secoes: SecaoParceiro[], { pode, aberto }: { pode: boolean; aberto: boolean }): SecaoParceiro[] {
   const base = secoes.filter((s) => !aberto || (s.id !== "contratacoes" && s.id !== "rfp"))
     .map((s) => (s.id === "formacao" ? { ...s, rotulo: "Aulas" } : s));
-  const novas = aberto ? [APP.indicar, APP.clientes, APP.comunidade, APP.contratacoes, APP.rfp, MINHA_PARCERIA] : pode ? [SER_PARCEIRO] : [];
+  const novas = aberto ? [APP.indicar, APP.clientes, APP.comissoes, APP.comunidade, APP.contratacoes, APP.rfp, MINHA_PARCERIA] : pode ? [SER_PARCEIRO] : [];
   const i = DEPOIS_DA_EMPRESA(base);
   return [...base.slice(0, i), ...novas, ...base.slice(i)];
 }

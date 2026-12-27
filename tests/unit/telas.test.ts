@@ -24,7 +24,7 @@ describe("Banner e explicação de cada tela", () => {
     for (const [base, publicos] of [["/parceiro", ["parceiro", "empresa"]], ["/app", ["wise"]]] as const) {
       const trecho = bloco(`path="${base}"`, "\n                </Route>");
       for (const m of trecho.matchAll(/<Route path="([^"*]+)" element=\{(.*?)\} \/>/g)) {
-        if (m[1].startsWith("/") || /Navigate|Redirecionar|CursoAntigo/.test(m[2])) continue;
+        if (m[1].startsWith("/") || /Navigate|Redirecionar|CursoAntigo|ParaMensagens|IndicacaoAntiga/.test(m[2])) continue;
         const caminho = `${base}/${m[1].replace(/:[a-zA-Z]+\??/g, "x1")}`;
         for (const p of publicos) if (!telaDe(p, caminho)) sem.push(`${p} ${caminho}`);
       }

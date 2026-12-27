@@ -21,7 +21,10 @@ import { Banner, QuadroMenu } from "@/components/kit/Quadro";
 import { EntendaTela } from "@/components/kit/EntendaTela";
 import { telaDe } from "@/lib/telas";
 import { Partes } from "@/components/kit/Partes";
-import { Kanban, CartaoKanban } from "@/components/kit/Kanban";
+import { Kanban, CartaoKanban, AjudaDaColuna } from "@/components/kit/Kanban";
+import { QuadroMovel, CartaoMovel } from "@/components/kit/QuadroMovel";
+import { TextoPronto } from "@/components/kit/TextoPronto";
+import { TextoParaCopiar } from "@/components/kit/TextoParaCopiar";
 import { Aviso } from "@/components/kit/Aviso";
 import { BotaoI } from "@/components/kit/BotaoI";
 import { SeloVenda } from "@/components/kit/SeloVenda";
@@ -61,6 +64,12 @@ export default function Vitrine() {
       <Exemplo nome="BotaoI"><p className="flex items-center gap-1 font-semibold">Um título <BotaoI sobre="Um título">Uma explicação curta, só para quem quer saber.</BotaoI></p></Exemplo>
       <Exemplo nome="Kanban e CartaoKanban"><Kanban rotulo="Exemplo" colunas={[{ id: "a", titulo: "Primeira", itens: ["Empresa"], ajuda: "O que esta coluna espera." }, { id: "b", titulo: "Segunda", itens: [] }]} chave={(x) => x}
         cartao={(x) => <CartaoKanban to="#" nome={x} logo={null} frase="Uma frase curta" />} /></Exemplo>
+      <Exemplo nome="Kanban com limite, AjudaDaColuna e CartaoKanban com acao"><Kanban rotulo="Exemplo com limite" limite={2} chave={(x) => x}
+        colunas={[{ id: "a", titulo: "Muita gente", itens: ["Empresa Um", "Empresa Dois", "Empresa Três", "Empresa Quatro"], ajuda: <AjudaDaColuna linhas={[["O que é", "Quem acabou de chegar"], ["Para avançar", "Fazer o primeiro contato"]]} /> }, { id: "b", titulo: "Outra", itens: [] }]}
+        cartao={(x) => <CartaoKanban nome={x} logo={null} frase="Uma frase curta" acao={<Button variant="outline" className="min-h-11 w-full">Atender</Button>} />} /></Exemplo>
+      <Exemplo nome="QuadroMovel e CartaoMovel"><QuadroDeExemplo /></Exemplo>
+      <Exemplo nome="TextoPronto"><TextoPronto titulo="Texto pronto" texto={"Um texto longo, pronto para colar em outro lugar.\n\nCom várias linhas."} falta={["o nome da empresa"]} /></Exemplo>
+      <Exemplo nome="TextoParaCopiar"><TextoParaCopiar titulo="Mensagem para o parceiro" detalhe="Confirma o dia e diz o que preparar." texto="Olá, tudo certo para o nosso encontro?" /></Exemplo>
       <Exemplo nome="Midia (e EditarMidia na edição)"><div className="grid grid-cols-2 gap-4"><Midia titulo="Vídeo do YouTube" video="https://youtu.be/8YAQWHJV1cE" className="aspect-[16/10] rounded-[18px]" /><Midia titulo="Reel" video="https://www.instagram.com/reel/ABCDE12345/" className="aspect-[16/10] rounded-[18px]" /></div></Exemplo>
       <Exemplo nome="LinhaDeEtapas"><LinhaDeEtapas rotulo="Exemplo" passos={[{ chave: "1", titulo: "Convite", quando: "2 dez", estado: "feito" }, { chave: "2", titulo: "Conversa", estado: "atual" }, { chave: "3", titulo: "Proposta", estado: "depois" }]} /></Exemplo>
       <Exemplo nome="SuperficieMarca"><SuperficieMarca nome="Empresa" cores={{ cor_principal: "#2563EB" }} className="p-6"><p className="font-display text-3xl font-bold">Com a cor da empresa</p></SuperficieMarca></Exemplo>
@@ -113,7 +122,7 @@ const MARCADAS: Record<string, string> = {
   "uso-baixo": "Passar o contato para a Wise ligar sem avisar o cliente, porque", "conversa-servico": "Apresentar os preços dos projetos da Wise e perguntar", "onde-link": "No site da Wise Makers",
   "antes-do-link": "Preencher o formulário no lugar do cliente, com os dados", "depois-do-formulario": "Mandar a proposta comercial, porque", "caminho-180": "Você responde ao diagnóstico",
   "grupo-whatsapp": "Apresentar os projetos e os preços da Wise, para", protecao: "90 dias desde a primeira reunião", "comissao-pontual": "R$ 5.600", "comissao-continuo": "R$ 240 por mês, durante o primeiro ano",
-  "select-premium": "Quando ele manda o link de indicação", elite: "10 clientes indicados com formulário preenchido e 1 ano de parceria ativa; o benefício é a Base Ativa",
+  "select-premium": "Quando ele manda o link de indicação", elite: "5 contratos de clientes indicados e 50 empresas no perfil; o benefício é o Base Ativa",
 };
 function FigurasDaProva() {
   const [marcada, setMarcada] = useState(false);
@@ -122,5 +131,15 @@ function FigurasDaProva() {
       <Button variant="outline" aria-pressed={marcada} onClick={() => setMarcada(!marcada)}>Mostrar com uma alternativa marcada</Button>
       {Object.keys(FIGURAS).map((k) => <div key={k}><p className="mb-1.5 text-xs text-muted-foreground">{k}</p><FiguraDaPergunta chave={k} escolhida={marcada ? MARCADAS[k] : null} /></div>)}
     </div>
+  );
+}
+
+function QuadroDeExemplo() {
+  const [onde, setOnde] = useState<Record<string, string>>({ "Empresa Um": "a", "Empresa Dois": "a" });
+  const nomes = Object.keys(onde);
+  return (
+    <QuadroMovel rotulo="Quadro que se arrasta" chave={(x) => x} nome={(x) => x} podeMover={() => true} aoMover={(x, coluna) => setOnde((o) => ({ ...o, [x]: coluna }))}
+      colunas={[{ id: "a", titulo: "Antes", itens: nomes.filter((n) => onde[n] === "a") }, { id: "b", titulo: "Depois", itens: nomes.filter((n) => onde[n] === "b") }]}
+      cartao={(x) => <CartaoMovel corpo={<p className="font-semibold">{x}</p>} />} />
   );
 }

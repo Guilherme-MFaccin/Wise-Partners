@@ -10,6 +10,7 @@ import type { Acompanhamento, TarefaDoCliente } from "./dados";
 
 // Acompanhamento do programa do cliente (28/12/2026), como o consultor vê: aulas, tarefas e o quadro. O parceiro vê só o título de cada
 // tarefa; a descrição, o passo a passo e as aulas não saem do banco (parceiro_cliente).
+// daWise: a mesma vista na página do cliente do gerente, com a observação de que o resto está na aba Plano.
 const COLUNAS: { id: string; titulo: string; icone: LucideIcon; tom: string; serve: (t: TarefaDoCliente) => boolean }[] = [
   { id: "atrasada", titulo: "Atrasadas", icone: AlertCircle, tom: "text-warning", serve: (t) => t.atrasada },
   { id: "a_fazer", titulo: "A fazer", icone: Circle, tom: "text-muted-foreground", serve: (t) => t.status === "a_fazer" && !t.atrasada },
@@ -18,7 +19,7 @@ const COLUNAS: { id: string; titulo: string; icone: LucideIcon; tom: string; ser
 ];
 const cartao = "rounded-[22px] border border-border bg-card p-5 sm:p-6";
 
-export function AcompanhamentoCliente({ a, cliente }: { a: Acompanhamento; cliente: string }) {
+export function AcompanhamentoCliente({ a, cliente, daWise }: { a: Acompanhamento; cliente: string; daWise?: boolean }) {
   const { aulas, tarefas } = a;
   return (
     <section aria-labelledby="t-acomp" className="space-y-4">
@@ -52,7 +53,7 @@ export function AcompanhamentoCliente({ a, cliente }: { a: Acompanhamento; clien
       <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-4" role="group" aria-label={`Tarefas de ${cliente}`}>
         {COLUNAS.map(({ serve, ...c }) => <Coluna key={c.id} {...c} itens={a.quadro.filter(serve)} />)}
       </div>
-      <p className="flex items-start gap-2 px-1 text-sm leading-relaxed text-muted-foreground"><Lock className="mt-0.5 size-4 shrink-0" aria-hidden /> Você vê só o título das tarefas. O passo a passo e as aulas ficam entre a Wise e o cliente.</p>
+      <p className="flex items-start gap-2 px-1 text-sm leading-relaxed text-muted-foreground"><Lock className="mt-0.5 size-4 shrink-0" aria-hidden /> {daWise ? "O parceiro vê o mesmo, só com o título das tarefas. O plano completo e as vendas em reais estão na aba Plano." : "Você vê só o título das tarefas. O passo a passo e as aulas ficam entre a Wise e o cliente."}</p>
     </section>
   );
 }

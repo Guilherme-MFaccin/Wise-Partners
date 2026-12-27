@@ -36,7 +36,7 @@ const ALERTAS_IMEDIATOS: Alerta[] = [
   { tipo: "proposta_ficha", rotulo: "Proposta de alteração de ficha" },
   { tipo: "comprovacao_enviada", rotulo: "Comprovação de contrapartida enviada" },
   { tipo: "rfp_clique", rotulo: "Cliente clicou para falar com um parceiro na página de RFP" },
-  { tipo: "base_ativa_suspensa", rotulo: "Ciclo do Base Ativa suspenso" },
+  { tipo: "base_ativa_suspensa", rotulo: "Ciclo do Base Ativa pausado" },
 ];
 // Papéis que recebem o e-mail diário de pendências
 const RECEBEM_DIARIO = ["admin", "parcerias", "consultor", "comercial"];

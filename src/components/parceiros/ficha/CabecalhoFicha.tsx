@@ -1,9 +1,8 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowLeft, CalendarClock, ClipboardCopy, FileDown, FileText, Loader2, MessageSquarePlus } from "lucide-react";
+import { ArrowLeft, CalendarClock, ClipboardCopy, FileDown, FileText, Loader2, Sparkles } from "lucide-react";
 import { toast } from "sonner";
 import { useAuth } from "@/hooks/useAuth";
-import { useRegistroRapido } from "@/hooks/useRegistroRapido";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -22,7 +21,6 @@ import { carregarExportacao, gerarPdfFicha, montarContexto } from "./exportar";
 
 export function CabecalhoFicha({ parceiro: p, estrategico }: { parceiro: Parceiro; estrategico: boolean }) {
   const { perfil, isParcerias } = useAuth();
-  const { abrir } = useRegistroRapido();
   const { data: perfis = [] } = usePerfis();
   const { data: etapas = [] } = useEtapas();
   const { data: campos = [] } = useCampos();
@@ -103,8 +101,8 @@ export function CabecalhoFicha({ parceiro: p, estrategico }: { parceiro: Parceir
         </div>
 
         <div className="flex flex-wrap gap-2 lg:max-w-md lg:justify-end">
-          {podeRegistrarContato(perfil?.papel) && (
-            <Button onClick={() => abrir(p.id)}><MessageSquarePlus /> Registrar contato</Button>
+          {isParcerias && (
+            <Button asChild><Link to={`/app/preparar?empresa=${p.id}`}><Sparkles aria-hidden /> Preparar para o Claude</Link></Button>
           )}
           <Button variant="outline" onClick={gerarContexto} disabled={!!gerando}>
             {gerando === "contexto" ? <Loader2 className="animate-spin" /> : <FileText />} Contexto do parceiro
