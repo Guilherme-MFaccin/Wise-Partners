@@ -1,3 +1,4 @@
+import type { SituacaoObjetivo } from "@/components/hub/projeto/dados";
 import { useQuery, type QueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
@@ -59,6 +60,12 @@ export type Acompanhamento = {
   tarefas: { total: number; feitas: number; fazendo: number; atrasadas: number; pct: number | null; proximo_prazo: string | null };
   ultima_atividade: string | null;
   quadro: TarefaDoCliente[];
+  // 01/2027 (migração 105): o projeto por fora. O crescimento só vem quando a empresa autoriza, e sempre em percentual
+  projeto?: {
+    inicio: string | null; fim: string | null; fase: "execucao" | "fechamento"; tempo: number | null;
+    objetivos: { titulo: string; pct: number | null; situacao: SituacaoObjetivo; prazo: string | null }[];
+    resultado: { variacao: number | null; meses: number | null } | null;
+  } | null;
 };
 
 export type ClienteDetalhe = Cliente & { contato: Contato; tabela: TabelaComissao; valor_base: number | null; necessidade: string | null; acompanhamento?: Acompanhamento | null };

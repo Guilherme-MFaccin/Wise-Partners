@@ -17,6 +17,7 @@ import { BotaoConcluir, EsqueletoCartoes, SeloPrazo, SemAcesso, SemPlano } from 
 import { CartaoParceria, SeloParceria } from "@/components/hub/empresa/Parceria";
 import { useAcessoHub } from "@/components/catalogo/dados";
 import { useMinhaJornada, type Jornada } from "@/components/hub/jornada/dados";
+import { CartoesDoProjeto } from "@/components/hub/projeto/CartoesInicio";
 import { AnelDados, CartaoJornada, progressoDados } from "@/components/hub/jornada/Jornada";
 
 // Início da empresa cliente (antigo Wise Hub, 11/12/2026).
@@ -81,6 +82,7 @@ export default function Inicio() {
     <div className="space-y-5">
       <div>{cabecalho}{banner}</div>
       <Progresso resumo={r} />
+      <CartoesDoProjeto />
       <div className="grid gap-5 lg:grid-cols-12">
         <ProximasTarefas className="lg:col-span-8 lg:self-start" />
         <div className="space-y-5 lg:col-span-4">

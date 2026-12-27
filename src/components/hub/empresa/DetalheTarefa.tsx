@@ -49,12 +49,12 @@ export function DetalheTarefa({ t, aberta, aoFechar, donos, temaMes }: {
   const { contas } = useContas();
   // Só a conta principal escolhe de qual conta é a tarefa, e só quando a empresa tem mais de uma
   const escolheConta = !!perfil?.is_responsavel_parceiro && contas.length > 1;
-  const [form, setForm] = useState({ titulo: "", o_que_produzir: "", responsavel_nome: "", prazo: "", notas: "", conta: SEM_CONTA });
+  const [form, setForm] = useState({ titulo: "", o_que_produzir: "", responsavel_nome: "", inicio: "", prazo: "", notas: "", conta: SEM_CONTA });
 
   // Recarrega o formulário quando abre outra tarefa (não a cada atualização da lista, para não apagar o que está sendo escrito)
   useEffect(() => {
     if (!t) return;
-    setForm({ titulo: t.titulo, o_que_produzir: t.o_que_produzir ?? "", responsavel_nome: t.responsavel_nome ?? "", prazo: t.prazo ?? "", notas: t.notas ?? "",
+    setForm({ titulo: t.titulo, o_que_produzir: t.o_que_produzir ?? "", responsavel_nome: t.responsavel_nome ?? "", inicio: t.inicio ?? "", prazo: t.prazo ?? "", notas: t.notas ?? "",
       conta: t.responsavel_perfil_id ?? SEM_CONTA });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [t?.id]);
@@ -63,17 +63,19 @@ export function DetalheTarefa({ t, aberta, aoFechar, donos, temaMes }: {
   const propria = !t.plano_id;
   const mudanca: MudancaTarefa = {};
   if ((form.responsavel_nome.trim() || null) !== (t.responsavel_nome ?? null)) mudanca.responsavel_nome = form.responsavel_nome.trim() || null;
+  if ((form.inicio || null) !== (t.inicio ?? null)) mudanca.inicio = form.inicio || null;
   if ((form.prazo || null) !== (t.prazo ?? null)) mudanca.prazo = form.prazo || null;
   if (escolheConta && (form.conta === SEM_CONTA ? null : form.conta) !== (t.responsavel_perfil_id ?? null)) mudanca.responsavel_perfil_id = form.conta === SEM_CONTA ? null : form.conta;
   if ((form.notas.trim() || null) !== (t.notas?.trim() || null)) mudanca.notas = form.notas.trim() || null;
   if (propria && form.titulo.trim() !== t.titulo) mudanca.titulo = form.titulo.trim();
   if (propria && (form.o_que_produzir.trim() || null) !== (t.o_que_produzir ?? null)) mudanca.o_que_produzir = form.o_que_produzir.trim() || null;
   const mudou = Object.keys(mudanca).length > 0;
+  const datasValidas = !form.inicio || !form.prazo || form.inicio <= form.prazo;
   const tituloValido = !propria || form.titulo.trim().length >= 2;
   const tema = t.mes ? temaMes?.(t.mes) : undefined;
 
   function salvar() {
-    if (!mudou || !tituloValido) return;
+    if (!mudou || !tituloValido || !datasValidas) return;
     mudar.mutate({ id: t!.id, mudanca }, { onSuccess: aoFechar });
   }
 
@@ -112,12 +114,17 @@ export function DetalheTarefa({ t, aberta, aoFechar, donos, temaMes }: {
           )}
 
           <div className="grid gap-4 sm:grid-cols-2">
-            <div className="space-y-1.5">
+            <div className="space-y-1.5 sm:col-span-2">
               <Label htmlFor="tarefa-dono">Quem faz</Label>
               <Input id="tarefa-dono" list={ID_DONOS} value={form.responsavel_nome} maxLength={120}
                 placeholder="Nome de quem faz"
                 onChange={(e) => setForm((f) => ({ ...f, responsavel_nome: e.target.value }))} />
               {t.responsavel_cargo && <p className="text-xs text-muted-foreground">No plano: {t.responsavel_cargo}</p>}
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="tarefa-inicio">Começa</Label>
+              <Input id="tarefa-inicio" type="date" value={form.inicio} aria-invalid={!datasValidas} onChange={(e) => setForm((f) => ({ ...f, inicio: e.target.value }))} />
+              {!datasValidas && <p role="alert" className="text-xs text-red-300">Precisa ser antes do prazo.</p>}
             </div>
             <div className="space-y-1.5">
               <Label htmlFor="tarefa-prazo">Prazo</Label>

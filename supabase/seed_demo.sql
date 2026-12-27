@@ -1051,6 +1051,14 @@ end $$;
 -- diagnóstico e plano em rascunho (Metal Forte) e um lead com plano publicado, grupo e mensagens de acompanhamento
 -- (Distribuidora Rio Ivaí, joao@distribuidorario.demo). Tudo fictício.
 -- -------------------------------------------------------------------------------------
+-- Volta todas as datas de um plano de exemplo, para mostrar uma empresa que já está mais adiante
+create or replace function pg_temp.voltar_datas(p jsonb, dias int) returns jsonb language plpgsql as $f$
+declare t text := p::text; d text;
+begin
+  for d in select distinct m[1] from regexp_matches(p::text, '(\d{4}-\d{2}-\d{2})', 'g') m order by 1 loop t := replace(t, d, (d::date - dias)::text); end loop;
+  return t::jsonb;
+end $f$;
+
 do $$
 declare
   v_lit uuid := pg_temp.uid(1004);
@@ -1228,7 +1236,7 @@ begin
       '"A venda depende de cada vendedor e de planilhas separadas: ninguém vê o funil inteiro, e a previsão do mês só aparece no fim dele."') ||
       jsonb_build_object('acompanhamento', jsonb_build_array(
         jsonb_build_object('quando', current_date + 7, 'gatilho', 'prazo de M1-A1', 'acoes_ligadas', jsonb_build_array('M1-A1'), 'mensagem', 'Oi, Paulo e Lívia. A planilha única de vendas já está rodando? Se travou em algum ponto, me contem aqui. Mariana'),
-        jsonb_build_object('quando', current_date + 21, 'gatilho', 'início do mês 2', 'acoes_ligadas', jsonb_build_array('M2-A1'), 'mensagem', 'Oi, pessoal. Começou o mês 2: a primeira reunião semanal com a pauta nova já aconteceu? Mariana'))),
+        jsonb_build_object('quando', current_date + 21, 'gatilho', 'início do mês 2', 'acoes_ligadas', jsonb_build_array('M2-A1'), 'mensagem', 'Olá, pessoal. Começou o mês 2: a primeira reunião semanal com a pauta nova já aconteceu? Mariana'))),
     'ia', now() - interval '1 day', v_mariana,
     jsonb_build_object('pode_produzir', true, 'faltando_obrigatorio', jsonb_build_array(), 'dados_ausentes', jsonb_build_array(jsonb_build_object('bloco', '2.2', 'dado', 'Lista de clientes ativos', 'efeito', 'rebaixa a confiança da análise de carteira')), 'perguntas_ao_consultor', jsonb_build_array()));
 
@@ -1240,7 +1248,7 @@ begin
   update public.indicacoes set responsavel_id = v_mariana, etapa = 'plano', data_reuniao = current_date - 40 where id = v_lead2;
   insert into public.whatsapp_grupos (jid, nome, ativo, ativado_em, indicacao_id) values ('120363000000000977@g.us', 'Rio Ivaí e Wise Makers', true, now() - interval '35 days', v_lead2);
   insert into public.planos_empresa (indicacao_id, origem, situacao, conteudo, feito_por, gerado_em, gerado_por, inicio, fim)
-  values (v_lead2, 'consultoria', 'rascunho', jsonb_set(v_conteudo, '{capa,cliente}', '"Distribuidora Rio Ivaí"') ||
+  values (v_lead2, 'consultoria', 'rascunho', jsonb_set(pg_temp.voltar_datas(v_conteudo, 55), '{capa,cliente}', '"Distribuidora Rio Ivaí"') ||
       jsonb_build_object('sumario_executivo', jsonb_build_object(
         'tese', 'Cada vendedor vende do seu jeito e ninguém sabe se o mês vai fechar antes do dia 30.',
         'estagio', 'Reativo',
@@ -1248,16 +1256,41 @@ begin
         'tres_maiores_riscos', jsonb_build_array('Carteira parada sem ninguém perceber', 'Meta sem dono em cada vendedor', 'Saber do resultado só no fim do mês'),
         'o_que_os_3_meses_resolvem', 'Registro único das vendas, meta por vendedor, reunião semanal e uma lista de clientes parados para reativar.')) ||
       jsonb_build_object('acompanhamento', jsonb_build_array(
-        jsonb_build_object('quando', current_date - 6, 'gatilho', 'prazo de M1-A1', 'acoes_ligadas', jsonb_build_array('M1-A1'), 'mensagem', 'Oi, João. A planilha de vendas ficou pronta? Se travou em algum ponto, me conte aqui. Mariana'),
-        jsonb_build_object('quando', current_date + 1, 'gatilho', 'prazo de M1-A3', 'acoes_ligadas', jsonb_build_array('M1-A3'), 'mensagem', 'Oi, João. A meta de cada vendedor já foi combinada? A aula Meta por vendedor ajuda nessa conta. Mariana'),
-        jsonb_build_object('quando', current_date + 30, 'gatilho', 'início do mês 2', 'acoes_ligadas', jsonb_build_array('M2-A1'), 'mensagem', 'Oi, pessoal. Começou o mês 2: como foi a primeira reunião semanal? Mariana'))),
-    'ia', now() - interval '25 days', v_mariana, current_date - 20, current_date + 70) returning id into v_pl3;
+        jsonb_build_object('quando', current_date - 6, 'gatilho', 'prazo de M1-A1', 'acoes_ligadas', jsonb_build_array('M1-A1'), 'mensagem', 'Olá, João. A planilha de vendas ficou pronta? Se travou em algum ponto, me conte aqui. Mariana'),
+        jsonb_build_object('quando', current_date + 1, 'gatilho', 'prazo de M1-A3', 'acoes_ligadas', jsonb_build_array('M1-A3'), 'mensagem', 'Olá, João. A meta de cada vendedor já foi combinada? A aula Meta por vendedor ajuda nessa conta. Mariana'),
+        jsonb_build_object('quando', current_date + 30, 'gatilho', 'início do mês 2', 'acoes_ligadas', jsonb_build_array('M2-A1'), 'mensagem', 'Olá, pessoal. Começou o mês 2: como foi a primeira reunião semanal? Mariana'))),
+    'ia', now() - interval '80 days', v_mariana, current_date - 75, current_date + 15) returning id into v_pl3;
   perform public._publicar_plano(v_pl3, v_mariana);
   v_emp2 := (select parceiro_id from public.planos_empresa where id = v_pl3);
   update public.acompanhamentos set situacao = 'enviada', enviada_em = now() - interval '5 days', enviada_por = v_mariana where plano_id = v_pl3 and quando < current_date;
   update public.tarefas set status = 'feito', concluida_em = now() - interval '5 days'
    where id in (select tarefa_id from public.acompanhamentos where plano_id = v_pl3 and situacao = 'enviada');
-  update public.tarefas_empresa set status = 'feito' where plano_id = v_pl3 and acao_id in ('M1-A1', 'M1-A2');
+  update public.tarefas_empresa set status = 'feito' where plano_id = v_pl3 and acao_id in ('M1-A1', 'M1-A2', 'M1-A3', 'M2-A1');
+  -- Consultoria estruturada (01/2027, migração 105): a Rio Ivaí está no mês 3, com os números medidos e as vendas de antes e depois
+  update public.tarefas_empresa set prazo = prazo + 9, status = 'fazendo' where plano_id = v_pl3 and acao_id = 'M2-A2';
+  update public.resultados_chave set meta = 200000, base = 150000 where fonte = 'faturamento' and objetivo_id in (select id from public.objetivos_empresa where plano_id = v_pl3);
+  insert into public.medicoes_resultado (resultado_id, data, valor, nota)
+  select k.id, current_date - x.d, x.v, x.n from public.resultados_chave k join public.objetivos_empresa o on o.id = k.objetivo_id and o.plano_id = v_pl3,
+    (values (60, 1, null), (40, 2, 'Dois mercados novos'), (12, 4, 'Entrou a rede de padarias')) x(d, v, n) where k.titulo = 'Encomendas de empresas';
+  insert into public.resultados_chave (objetivo_id, titulo, tipo, unidade, direcao, base, meta, frequencia, responsavel, prazo, ordem)
+  select o.id, x.t, x.tipo, x.u, x.d, x.b, x.m, 'semanal', 'João', o.prazo, x.o from public.objetivos_empresa o join (values
+      (1, 'Pedidos com vendedor e canal registrados', 'numero', '%', 'subir', 35, 95, 1), (1, 'Meta de cada vendedor publicada', 'entrega', '', 'subir', 0, 1, 2),
+      (2, 'Reuniões semanais feitas no mês', 'numero', '', 'subir', 0, 4, 1), (2, 'Orçamentos sem retorno', 'numero', '%', 'descer', 42, 15, 2),
+      (3, 'Clientes parados que voltaram a comprar', 'numero', '', 'subir', 0, 12, 1)) x(mes, t, tipo, u, d, b, m, o) on x.mes = o.mes where o.plano_id = v_pl3;
+  insert into public.medicoes_resultado (resultado_id, data, valor)
+  select k.id, current_date - x.d, x.v from public.resultados_chave k join public.objetivos_empresa o on o.id = k.objetivo_id and o.plano_id = v_pl3 join (values
+      ('Pedidos com vendedor e canal registrados', 60, 48), ('Pedidos com vendedor e canal registrados', 45, 71), ('Pedidos com vendedor e canal registrados', 20, 92), ('Meta de cada vendedor publicada', 48, 1),
+      ('Reuniões semanais feitas no mês', 30, 2), ('Reuniões semanais feitas no mês', 5, 4), ('Orçamentos sem retorno', 40, 36), ('Orçamentos sem retorno', 14, 27), ('Clientes parados que voltaram a comprar', 10, 3)) x(t, d, v) on x.t = k.titulo;
+  -- Vendas por mês e vendedor: doze meses antes do plano e os meses depois dele
+  insert into public.vendas_empresa (parceiro_id, mes, vendedor, valor, vendas, propostas, origem)
+  select v_emp2, (date_trunc('month', current_date) - make_interval(months => m))::date, x.nome,
+    round((x.base * (1 + 0.06 * sin(m * 1.3 + x.k)) * case when m <= 2 then 1 + x.ganho * (3 - m) / 2.0 else 1 end * case when m = 0 then 0.55 else 1 end)::numeric, -2),
+    round(x.base / x.ticket * case when m <= 2 then 1.08 else 1 end * case when m = 0 then 0.55 else 1 end)::int, round(x.base / x.ticket * x.prop * case when m = 0 then 0.55 else 1 end)::int, 'planilha'
+    from generate_series(0, 14) m, (values ('Marcos Teles', 62000, 0.22, 3100, 2.6, 0), ('Patrícia Lemos', 48000, 0.34, 2700, 2.9, 1), ('Edson Faria', 29000, 0.12, 2400, 3.8, 2), ('Lívia Ramos', 14000, 0.55, 2000, 4.4, 3)) x(nome, base, ganho, ticket, prop, k)
+    where x.nome <> 'Lívia Ramos' or m <= 6;
+  insert into public.metas_venda_empresa (parceiro_id, mes, valor)
+  select v_emp2, (date_trunc('month', current_date) - make_interval(months => m))::date, 150000 + (3 - m) * 12500 from generate_series(0, 2) m;
+  update public.parceiros set compartilha_resultado = true where id = v_emp2;
   insert into public.convites (email, nome, papel, parceiro_id, is_responsavel_parceiro) values ('joao@distribuidorario.demo', 'João Ribas', 'parceiro', v_emp2, true);
   insert into auth.users (id, email) values (pg_temp.uid(41), 'joao@distribuidorario.demo');
   -- O Levantamento da Rio Ivaí pela metade (26/12/2026): parte enviada, um pedido de ajuste e o resto em falta

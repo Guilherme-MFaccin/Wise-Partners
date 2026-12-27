@@ -25,8 +25,63 @@ export type Tela = {
 const NA_TELA = "#tela";
 const f = (nome: string) => `/banners/${nome}.webp`;
 
+// O projeto de consultoria visto pela empresa (01/2027): iguais para a empresa do parceiro e para o cliente da Wise
+const PROJETO: Tela[] = [
+  {
+    rotas: ["/parceiro/objetivos"], nome: "Objetivos",
+    banner: { foto: f("conquista"), titulo: "Aonde a empresa quer chegar, com número", texto: "Cada objetivo do plano tem resultados para medir. É assim que dá para saber se está funcionando.", acao: { rotulo: "Ver os objetivos", to: NA_TELA } },
+    paragrafos: [
+      "Um objetivo diz aonde a empresa quer chegar. Os resultados embaixo dele são a prova: um número que sobe ou desce, ou uma entrega que fica pronta. Muita gente conhece esse jeito de trabalhar pela sigla OKR.",
+      "Eles já vêm prontos do plano. Quando chegar a hora de medir, o portal avisa: abra, escreva o número de hoje e pronto.",
+    ],
+    esquema: { titulo: "Como um objetivo anda", tipo: "passos", itens: [
+      { icone: Target, titulo: "O objetivo", texto: "Aonde a empresa quer chegar." },
+      { icone: BarChart3, titulo: "Os resultados", texto: "O número de hoje e a meta." },
+      { icone: PenLine, titulo: "A medição", texto: "Toda semana, quinzena ou mês." },
+      { icone: TrendingUp, titulo: "O avanço", texto: "No ritmo, em atenção ou alcançado." },
+    ] },
+  },
+  {
+    rotas: ["/parceiro/cronograma"], nome: "Cronograma",
+    banner: { foto: f("roteiro"), titulo: "O plano inteiro no calendário", texto: "Cada tarefa na semana dela, com o que depende de quê e o que já passou do prazo.", acao: { rotulo: "Ver o cronograma", to: NA_TELA } },
+    paragrafos: [
+      "São as mesmas tarefas da aba Tarefas, agora no tempo. A linha de hoje mostra onde a empresa deveria estar.",
+      "Precisou mudar uma data? No computador, arraste a barra. No celular, toque nela e troque o prazo. O prazo combinado no plano continua marcado.",
+    ],
+    esquema: { titulo: "Como ler", tipo: "partes", itens: [
+      { icone: CalendarCheck, titulo: "A barra", texto: "Do dia em que começa ao prazo." },
+      { icone: Link2, titulo: "A linha entre barras", texto: "Uma tarefa que espera a outra." },
+      { icone: Check, titulo: "As cores", texto: "Feita, fazendo, a fazer ou atrasada." },
+    ] },
+  },
+  {
+    rotas: ["/parceiro/resultados"], nome: "Resultados",
+    banner: { foto: f("resultados"), titulo: "O antes e o depois das vendas", texto: "Quanto a empresa vendia, quanto vende agora e quanto cada vendedor traz.", acao: { rotulo: "Ver os números", to: NA_TELA } },
+    paragrafos: [
+      "Mande a planilha de vendas dos 12 meses antes do plano e, depois, a de cada mês que fechar. O portal faz as contas: faturamento, vendedores, valor médio da venda e propostas que viram pedido.",
+      "Só a conta principal da empresa e a Wise veem os valores. O parceiro que indicou vocês só vê o percentual de crescimento, e só se a empresa deixar.",
+    ],
+    esquema: { titulo: "Do arquivo ao resultado", tipo: "passos", itens: [
+      { icone: FolderOpen, titulo: "Mande as vendas", texto: "Planilha ou mês digitado." },
+      { icone: Eye, titulo: "Confira", texto: "Os totais aparecem antes de salvar." },
+      { icone: TrendingUp, titulo: "Compare", texto: "Antes do plano e com o plano." },
+    ] },
+  },
+  {
+    rotas: ["/parceiro/resultados/relatorio"], nome: "Relatório do projeto",
+    banner: { foto: f("plano"), titulo: "O projeto em uma folha", texto: "As vendas, os objetivos e as tarefas, prontos para a reunião com os sócios.", acao: { rotulo: "Abrir o relatório", to: NA_TELA } },
+    paragrafos: ["O relatório junta o que está em Resultados, Objetivos e Cronograma, sempre com os números de hoje.", "Baixe em PDF para mandar aos sócios ou imprimir."],
+    esquema: { titulo: "O que entra", tipo: "partes", itens: [
+      { icone: BarChart3, titulo: "As vendas", texto: "Antes e agora." },
+      { icone: Target, titulo: "Os objetivos", texto: "O avanço de cada um." },
+      { icone: ListChecks, titulo: "As tarefas", texto: "O que foi feito e o que vem." },
+    ] },
+  },
+];
+
 // ------------------------------------------------------------------ parceiro (e cliente da Wise, que usa o portal do parceiro)
 const PARCEIRO: Tela[] = [
+  ...PROJETO,
   {
     rotas: ["/parceiro/tornar-se-parceiro"], nome: "Tornar-se parceiro",
     banner: { foto: f("parceria"), titulo: "A sua empresa também pode indicar", texto: "Você já conhece o trabalho da Wise por dentro. Apresente outra empresa que precisa vender mais e ganhe quando ela fechar.", acao: { rotulo: "Ver os passos", to: NA_TELA } },
@@ -373,6 +428,7 @@ const PARCEIRO: Tela[] = [
 
 // ------------------------------------------------------------------ empresa que veio pelo link de um parceiro
 const EMPRESA: Tela[] = [
+  ...PROJETO,
   {
     // O cliente do parceiro lê os termos antes de poder indicar: o botão leva para a formação, que existe antes e depois da prova
     rotas: ["/parceiro/contrato"], nome: "Termos",
@@ -831,12 +887,14 @@ const NO_MENU: Record<Publico, Record<string, string>> = {
     rfp: "Para quando a sua empresa é quem vende. São os clientes que pediram uma proposta sua. RFP é a sigla em inglês para pedido de proposta.",
     tarefas: "O que a sua empresa tem para fazer no plano que montamos com você, semana a semana.",
     plano: "O plano de ação da sua empresa: onde está, aonde quer chegar e o que fazer em cada mês.",
+    resultados: "As vendas da empresa antes e depois do plano: faturamento, ticket e quanto cada vendedor traz. Só a conta principal vê.",
     empresa: "O seu nível no programa, a sua marca, a página da empresa na Comunidade e as contas da equipe.",
   },
   empresa: {
     inicio: "O resumo da semana: o que fazer, o que falta mandar e quanto do plano já andou.",
     tarefas: "O que a sua empresa tem para fazer, com responsável, prazo e o jeito de fazer. Comece por aqui no dia a dia.",
     plano: "O plano que a Wise montou para a sua empresa: o que encontramos, o que decidimos e o trabalho de cada mês.",
+    resultados: "As vendas da empresa antes e depois do plano: faturamento, ticket e quanto cada vendedor traz. Só a conta principal vê.",
     diagnostico: "A lista de informações que a Wise pediu para montar o plano com os números reais da sua empresa. Mande o que falta.",
     formacao: "As aulas e as ferramentas, para rever quando precisar. As que importam agora já estão dentro das tarefas.",
     equipe: "Só para a liderança: quem da empresa tem conta, o que cada pessoa fez e o que está atrasado.",

@@ -18,7 +18,7 @@ export function useMomento() {
   const progressoQ = useProgresso("eu");
   const acessoQ = useAcessoHub();
   const temLink = !!p && (p.tipo_parceria === "comercial" ? !!p.select_desde : true);
-  const secoes = secoesDoApp({ faltaAceite: !!termosQ.data?.precisa, formado: !!progressoQ.data?.certificados.length, temPlano: !!acessoQ.data?.tem_plano });
+  const secoes = secoesDoApp({ faltaAceite: !!termosQ.data?.precisa, formado: !!progressoQ.data?.certificados.length, temPlano: !!acessoQ.data?.tem_plano, lidera: !!perfil?.is_responsavel_parceiro });
   return {
     parceiroQ, termosQ, clientesQ, temLink, secoes,
     carregando: parceiroQ.isLoading || termosQ.isLoading || progressoQ.isLoading || acessoQ.isLoading,

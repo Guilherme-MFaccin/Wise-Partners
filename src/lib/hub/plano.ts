@@ -152,6 +152,9 @@ export type TarefaEmpresa = {
   responsavel_cargo: string | null;
   responsavel_nome: string | null;
   responsavel_perfil_id: string | null;
+  // 01/2027 (migração 105): quando começa, no cronograma, e o objetivo que ela move
+  inicio?: string | null;
+  objetivo_id?: string | null;
   prazo: string | null;
   esforco: "baixo" | "medio" | "alto" | null;
   horas: number | null;

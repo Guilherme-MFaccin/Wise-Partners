@@ -26,6 +26,11 @@ describe("menu do parceiro", () => {
   it("quem já é cliente da Wise e tem plano vê Tarefas e Meu plano; os demais não", () => {
     const comPlano = secoesDoApp({ faltaAceite: false, formado: true, temPlano: true }).map((s) => s.id);
     expect(comPlano).toEqual(["indicar", "clientes", "tarefas", "plano", "comunidade", "contratacoes", "rfp", "empresa", "curso", "termos"]);
+    // 01/2027: Resultados só para a conta principal; Objetivos e Cronograma são abas de Meu plano
+    const lider = secoesDoApp({ faltaAceite: false, formado: true, temPlano: true, lidera: true });
+    expect(lider.map((s) => s.id)).toContain("resultados");
+    expect(lider.find((s) => s.id === "plano")!.abas.map((a) => a.rotulo)).toEqual(["O plano", "Objetivos", "Cronograma"]);
+    expect(localizar(lider, "/parceiro/resultados/relatorio")!.aba.rotulo).toBe("Relatório do projeto");
   });
   it("quem compra e quem vende têm telas separadas, e Pedidos saiu da Comunidade", () => {
     const s = secoesDoApp({ faltaAceite: false, formado: true });

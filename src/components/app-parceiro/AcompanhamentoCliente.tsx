@@ -3,6 +3,9 @@ import { AlertCircle, CheckCircle2, Circle, CircleDashed, Lock, type LucideIcon 
 import { Anel } from "@/components/kit/Anel";
 import { diaCurto, haQuanto } from "@/lib/formato";
 import { cn } from "@/lib/utils";
+import { Pilula } from "@/components/comum/Selos";
+import { Barra } from "@/components/hub/projeto/Objetivos";
+import { SITUACAO, variacao } from "@/components/hub/projeto/dados";
 import type { Acompanhamento, TarefaDoCliente } from "./dados";
 
 // Acompanhamento do programa do cliente (28/12/2026), como o consultor vê: aulas, tarefas e o quadro. O parceiro vê só o título de cada
@@ -45,11 +48,48 @@ export function AcompanhamentoCliente({ a, cliente }: { a: Acompanhamento; clien
           {tarefas.proximo_prazo && <p className="mt-3 text-sm text-muted-foreground">Próximo prazo: {diaCurto(tarefas.proximo_prazo)}</p>}
         </div>
       </div>
+      {a.projeto && <Projeto p={a.projeto} cliente={cliente} />}
       <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-4" role="group" aria-label={`Tarefas de ${cliente}`}>
         {COLUNAS.map(({ serve, ...c }) => <Coluna key={c.id} {...c} itens={a.quadro.filter(serve)} />)}
       </div>
       <p className="flex items-start gap-2 px-1 text-sm leading-relaxed text-muted-foreground"><Lock className="mt-0.5 size-4 shrink-0" aria-hidden /> Você vê só o título das tarefas. O passo a passo e as aulas ficam entre a Wise e o cliente.</p>
     </section>
+  );
+}
+
+// Aonde o projeto quer chegar e quanto falta (01/2027). Em reais, nada: o crescimento vem em percentual e só se a empresa deixar
+function Projeto({ p, cliente }: { p: NonNullable<Acompanhamento["projeto"]>; cliente: string }) {
+  const r = p.resultado;
+  return (
+    <div className="grid gap-4 lg:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]">
+      <div className={cartao}>
+        <h3 className="text-lg font-semibold tracking-[-0.012em]">Os objetivos do projeto</h3>
+        {p.objetivos.length ? (
+          <ul className="mt-4 space-y-5">
+            {p.objetivos.map((o) => (
+              <li key={o.titulo}>
+                <div className="flex items-start justify-between gap-4"><p className="min-w-0 text-pretty text-[0.9375rem] font-medium leading-snug">{o.titulo}</p><Pilula tom={SITUACAO[o.situacao].tom}>{SITUACAO[o.situacao].rotulo}</Pilula></div>
+                <div className="mt-2 flex items-center gap-3"><Barra pct={o.pct ?? 0} rotulo={`Avanço: ${o.titulo}`} className="flex-1" /><span className="w-11 shrink-0 text-right text-sm font-semibold tabular-nums">{o.pct ?? 0}%</span></div>
+              </li>
+            ))}
+          </ul>
+        ) : <p className="mt-2 text-[0.9375rem] text-muted-foreground">O cliente ainda não tem objetivos definidos.</p>}
+      </div>
+      <div className={cn(cartao, "flex flex-col gap-6")}>
+        <div>
+          <h3 className="text-lg font-semibold tracking-[-0.012em]">{p.fase === "fechamento" ? "Projeto concluído" : "Tempo do projeto"}</h3>
+          <Barra pct={p.tempo ?? 0} rotulo="Tempo do projeto" className="mt-3" />
+          {p.inicio && p.fim && <p className="mt-2 text-sm text-muted-foreground">De {diaCurto(p.inicio)} a {diaCurto(p.fim)}</p>}
+        </div>
+        <div className="border-t border-border pt-5">
+          <h3 className="text-lg font-semibold tracking-[-0.012em]">Vendas desde o começo</h3>
+          {r?.variacao != null ? (
+            <><p className={cn("mt-2 font-display text-4xl font-bold leading-none tracking-[-0.03em] tabular-nums", r.variacao >= 0 ? "text-menta-400" : "text-warning")}>{variacao(r.variacao)}</p>
+              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">no faturamento médio por mês, {r.meses === 1 ? "no primeiro mês fechado" : `em ${r.meses} meses fechados`}.</p></>
+          ) : <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">{r ? "Ainda não há meses suficientes para comparar." : `${cliente} decide se mostra o crescimento, sempre em percentual. Ainda não liberou.`}</p>}
+        </div>
+      </div>
+    </div>
   );
 }
 

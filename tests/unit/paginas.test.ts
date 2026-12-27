@@ -72,7 +72,7 @@ describe("navegação da área logada", () => {
     expect(ORDEM_MEMBRO.slice(0, 5)).toEqual(["tarefas", "plano", "contratacoes", "rfp", "catalogo"]);
     // 16/12/2026: a empresa que veio pelo link do parceiro vê Início, Tarefas, Formação, Meu plano, Levantamento e Minha empresa;
     // 21/12/2026: Equipe (só a conta principal) entra antes de Minha empresa; 26/12/2026: Formação foi para o fim, porque o conteúdo já está nas tarefas
-    expect(SECOES_EMPRESA_HUB.slice(0, 7)).toEqual(["inicio", "tarefas", "plano", "diagnostico", "equipe", "empresa", "contratacoes"]);
+    expect(SECOES_EMPRESA_HUB.slice(0, 7)).toEqual(["inicio", "tarefas", "plano", "resultados", "diagnostico", "equipe", "empresa"]);
     const rotulos = SECOES_PARCEIRO.map((s) => s.rotulo);
     expect(rotulos).not.toContain("Diagnóstico");
     const indicar = SECOES_PARCEIRO.flatMap((s) => s.abas).filter((a) => a.indicar).map((a) => a.to);
@@ -85,7 +85,7 @@ describe("navegação da área logada", () => {
     const { noMenu } = await import("@/lib/telas");
     const consultoria = SECOES_PARCEIRO.filter((s) => SECOES_EMPRESA_HUB.includes(s.id)).sort((a, b) => SECOES_EMPRESA_HUB.indexOf(a.id) - SECOES_EMPRESA_HUB.indexOf(b.id));
     const ids = (o: { pode: boolean; aberto: boolean }) => comParceria(consultoria, o).map((s) => s.id);
-    const base = ["inicio", "tarefas", "plano", "diagnostico", "equipe", "empresa"];
+    const base = ["inicio", "tarefas", "plano", "resultados", "diagnostico", "equipe", "empresa"];
     expect(ids({ pode: true, aberto: false })).toEqual([...base, "ser-parceiro", "contratacoes", "rfp", "formacao"]);
     expect(ids({ pode: false, aberto: true })).toEqual([...base, "indicar", "clientes", "comunidade", "contratacoes", "rfp", "minha-parceria", "formacao"]);
     expect(ids({ pode: false, aberto: false })).toEqual([...base, "contratacoes", "rfp", "formacao"]);

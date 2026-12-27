@@ -1,4 +1,6 @@
-import { ArrowDown } from "lucide-react";
+import { GrupoLinhas, Linha } from "@/components/kit/Lista";
+import { mesLongo, useProjeto } from "@/components/hub/projeto/dados";
+import { ArrowDown, BarChart3 } from "lucide-react";
 import { BannerDaTela } from "@/components/layout/TopoDaTela";
 import { Cabecalho } from "@/components/comum/Cabecalho";
 import { ErroCarga } from "@/components/comum/Estados";
@@ -16,6 +18,18 @@ import { ListaDadosCliente } from "@/components/hub/jornada/ListaDados";
 // a Wise já recebeu. Os passos do trabalho e quem acompanha ficam ao lado.
 // Estados: carregando (esqueleto), erro (tentar de novo), sem permissão (conta sem diagnóstico), vazio (lista ainda não
 // montada), parcial (parte enviada: a barra diz quanto falta).
+
+// As vendas vão para Resultados, onde viram gráfico; o resto do levantamento continua aqui (01/2027)
+function LinhaVendas() {
+  const { perfil } = useAuth();
+  const p = useProjeto(!!perfil?.is_responsavel_parceiro).data;
+  if (!p?.vendas || (p.vendas.tem_dados && !p.vendas.falta_mes)) return null;
+  return (
+    <GrupoLinhas className="mt-6">
+      <Linha icone={BarChart3} titulo={p.vendas.tem_dados ? `Faltam as vendas de ${mesLongo(p.vendas.falta_mes!)}` : "Mande as vendas dos últimos 12 meses"} detalhe="O portal compara o antes e o depois do plano" to="/parceiro/resultados" />
+    </GrupoLinhas>
+  );
+}
 
 export default function Diagnostico() {
   const { perfil } = useAuth();
@@ -83,6 +97,7 @@ export default function Diagnostico() {
                 </p>
               </section>
             ) : <ListaDadosCliente itens={itensQ.data} />}
+          <LinhaVendas />
         </div>
         <aside aria-labelledby="momento" className="sombra-cartao self-start rounded-[20px] border border-border bg-card p-5 sm:p-6 lg:sticky lg:top-24">
           <h2 id="momento" className="font-semibold">Em que passo estamos</h2>

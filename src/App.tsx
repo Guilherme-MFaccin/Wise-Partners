@@ -75,6 +75,10 @@ const PComunicados = lazy(() => import("@/pages/parceiro/Comunicados"));
 // 11/12/2026: antigo Wise Hub integrado (área da empresa, formação, ferramentas e as telas da Wise)
 const HPlano = lazy(() => import("@/pages/parceiro/hub/Plano"));
 const HDiagnostico = lazy(() => import("@/pages/parceiro/hub/Diagnostico"));
+const HObjetivos = lazy(() => import("@/pages/parceiro/hub/Objetivos"));
+const HCronograma = lazy(() => import("@/pages/parceiro/hub/Cronograma"));
+const HResultados = lazy(() => import("@/pages/parceiro/hub/Resultados"));
+const HRelatorio = lazy(() => import("@/pages/parceiro/hub/Relatorio"));
 const HTarefas = lazy(() => import("@/pages/parceiro/hub/Tarefas"));
 const HMinhaEmpresa = lazy(() => import("@/pages/parceiro/hub/MinhaEmpresa"));
 const HFormacao = lazy(() => import("@/pages/parceiro/hub/Formacao"));
@@ -251,6 +255,10 @@ export default function App() {
                   <Route path="contratacoes/:id" element={<PContratacao />} />
                   <Route path="diagnostico" element={<HDiagnostico />} />
                   <Route path="plano" element={<HPlano />} />
+                  <Route path="objetivos" element={<HObjetivos />} />
+                  <Route path="cronograma" element={<HCronograma />} />
+                  <Route path="resultados" element={<HResultados />} />
+                  <Route path="resultados/relatorio" element={<HRelatorio />} />
                   <Route path="tarefas" element={<HTarefas />} />
                   <Route path="empresa" element={<HMinhaEmpresa />} />
                   <Route path="equipe" element={<HEquipe />} />

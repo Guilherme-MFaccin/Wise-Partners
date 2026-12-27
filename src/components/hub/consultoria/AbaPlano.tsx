@@ -1,3 +1,4 @@
+import { ProjetoDaEmpresa } from "@/components/hub/projeto/ProjetoDaEmpresa";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { AlertTriangle, ArrowRight, Building2, Check, CircleAlert, HelpCircle, Loader2, RefreshCw, Send, Sparkles } from "lucide-react";
@@ -353,6 +354,7 @@ function Publicado({ plano: p, cliente, grupo, aoLigarGrupo }: { plano: PlanoEmp
       <div className="min-w-0 lg:order-1">
         <Acompanhamentos planoId={p.id} grupo={grupo} aoLigarGrupo={aoLigarGrupo} />
       </div>
+      {p.parceiro_id && <div className="min-w-0 lg:order-3 lg:col-span-2"><ProjetoDaEmpresa empresa={p.parceiro_id} nome={cliente} /></div>}
     </div>
   );
 }

@@ -1,3 +1,4 @@
+import { Gantt, LegendaGantt } from "@/components/kit/Gantt";
 import { useState } from "react";
 import { AlertTriangle, BookOpen, FileText, Map, MessageCircle, Send, Stethoscope, UserPlus } from "lucide-react";
 import { Cabecalho } from "@/components/comum/Cabecalho";
@@ -51,6 +52,7 @@ export default function Vitrine() {
       <Exemplo nome="QuadroMenu"><div className="space-y-3"><QuadroMenu to="#" rotulo="Item do menu" icone={Send} imagem="indicar" ativo /><QuadroMenu to="#" rotulo="Item passageiro" icone={FileText} imagem="curso" passageira /></div></Exemplo>
       <Exemplo nome="BarraDeEtapas"><BarraDeEtapas rotulo="Etapas" atual="b" etapas={[{ id: "a", titulo: "Pedido feito", marco: "Pedido", frase: "" }, { id: "b", titulo: "Em separação", marco: "Separação", frase: "O pedido está sendo separado" }, { id: "c", titulo: "Entregue", marco: "Entrega", frase: "" }]} /></Exemplo>
       <Exemplo nome="Anel"><Anel pct={64} rotulo="Exemplo de percentual" /></Exemplo>
+      <Exemplo nome="Gantt"><ExemploGantt /></Exemplo>
       <Exemplo nome="Partes"><ExemploPartes /></Exemplo>
       <Exemplo nome="Banner"><Banner foto="/landing/evento.webp" titulo="Uma mensagem só, em destaque" texto="Uma frase que completa. É a primeira coisa de toda tela: o texto está em src/lib/telas.ts." acao={{ rotulo: "Uma ação", to: "#tela" }} /></Exemplo>
       <Exemplo nome="EntendaTela"><EntendaTela tela={telaDe("parceiro", "/parceiro/clientes")!} /></Exemplo>
@@ -70,6 +72,21 @@ export default function Vitrine() {
         <CartaoMais to="/app/vitrine" titulo="Contratar outro serviço" texto="Escolha uma empresa da Comunidade." />
       </div></Exemplo>
       <Exemplo nome="EsqueletoTela"><EsqueletoTela blocos={["h-16", "h-24"]} /></Exemplo>
+    </div>
+  );
+}
+
+function ExemploGantt() {
+  const [fim, setFim] = useState(["2027-01-04", "2027-01-15"]);
+  return (
+    <div className="space-y-3">
+      <Gantt rotulo="Exemplo de cronograma" hoje="2027-01-12" escala="tudo" aoMudar={(id, a, b) => id === "b" && setFim([a, b])} grupos={[{ id: "1", titulo: "Mês 1", detalhe: "Exemplo", inicio: "2026-12-28", fim: "2027-01-27", itens: [
+        { id: "a", titulo: "Tarefa feita", detalhe: "Quem faz", inicio: "2026-12-28", fim: "2027-01-03", estado: "feito", travada: true },
+        { id: "b", titulo: "Tarefa que dá para mover", detalhe: "Quem faz", inicio: fim[0], fim: fim[1], estado: "fazendo", original: "2027-01-10", depende: ["a"] },
+        { id: "c", titulo: "Tarefa atrasada", inicio: "2027-01-05", fim: "2027-01-10", estado: "atrasada", travada: true },
+        { id: "d", titulo: "Tarefa que espera a outra", inicio: "2027-01-18", fim: "2027-01-25", estado: "a_fazer", depende: ["b"], travada: true },
+      ] }]} />
+      <LegendaGantt />
     </div>
   );
 }

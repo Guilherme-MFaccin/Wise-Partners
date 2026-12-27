@@ -136,7 +136,20 @@ export const SECOES_PARCEIRO: SecaoParceiro[] = [
   {
     // 11/12/2026: o plano de ação de 3 meses (antigo Wise Hub); dentro dele, Plano, Diagnóstico e Riscos
     id: "plano", rotulo: "Meu plano", icone: Target, descricao: "O plano de ação, o porquê de cada decisão e os riscos",
-    abas: [{ to: "/parceiro/plano", rotulo: "Meu plano", membro: true, plano: true }],
+    // 01/2027 (migração 105): os objetivos medidos e o cronograma do mesmo plano
+    abas: [
+      { to: "/parceiro/plano", rotulo: "O plano", membro: true, plano: true },
+      { to: "/parceiro/objetivos", rotulo: "Objetivos", membro: true, plano: true },
+      { to: "/parceiro/cronograma", rotulo: "Cronograma", membro: true, plano: true },
+    ],
+  },
+  {
+    // 01/2027: as vendas antes e depois do plano, por mês e por vendedor. Só a conta principal vê o faturamento
+    id: "resultados", rotulo: "Resultados", icone: BarChart3, descricao: "As vendas da empresa antes e depois do plano",
+    abas: [
+      { to: "/parceiro/resultados", rotulo: "Resultados", lideranca: true, exato: true },
+      { to: "/parceiro/resultados/relatorio", rotulo: "Relatório do projeto", lideranca: true, dentro: true },
+    ],
   },
   {
     // 13/12/2026: cliente do parceiro no diagnóstico gratuito (passos e dados pedidos). 16/12/2026: vira Levantamento,
@@ -201,7 +214,7 @@ export const SECOES_PARCEIRO: SecaoParceiro[] = [
 export const ORDEM_MEMBRO = ["tarefas", "plano", "contratacoes", "rfp", "catalogo", "oportunidades", "formacao", "empresa"];
 // Empresa que veio pelo link de um parceiro (antigo Wise Hub). 26/12/2026: Formação foi para o fim, porque a empresa segue as tarefas e as
 // aulas já estão dentro delas; sem Comunidade nem Indicar. Equipe (21/12/2026) só para a liderança
-export const SECOES_EMPRESA_HUB = ["inicio", "tarefas", "plano", "diagnostico", "equipe", "empresa", "contratacoes", "rfp", "formacao"];
+export const SECOES_EMPRESA_HUB = ["inicio", "tarefas", "plano", "resultados", "diagnostico", "equipe", "empresa", "contratacoes", "rfp", "formacao"];
 
 
 // A aba ativa é a de caminho mais específico que casa com a URL
@@ -228,7 +241,7 @@ export function localizar<T extends Aba>(secoes: { abas: T[] }[], caminho: strin
 // Aba sem nada ainda explica o que vai aparecer nela. A empresa cliente e a empresa do link seguem com SECOES_PARCEIRO.
 // A primeira aba de cada seção é a tela do menu; as outras são telas de dentro, com o botão Voltar.
 export type SecaoApp = SecaoNav & { passageira?: boolean };
-type ChaveApp = "termos" | "curso" | "indicar" | "clientes" | "tarefas" | "plano" | "comunidade" | "contratacoes" | "rfp" | "empresa";
+type ChaveApp = "termos" | "curso" | "indicar" | "clientes" | "tarefas" | "plano" | "resultados" | "comunidade" | "contratacoes" | "rfp" | "empresa";
 const AULAS: Aba[] = [
   { to: "/parceiro/curso", rotulo: "Formação", prefixos: ["/parceiro/curso/"] },
   { to: "/parceiro/formacao", rotulo: "Aulas e ferramentas" },
@@ -247,7 +260,8 @@ const APP: Record<ChaveApp, SecaoApp> = {
   },
   // Quem já é cliente da Wise e tem um plano publicado acompanha o plano aqui
   tarefas: { id: "tarefas", rotulo: "Tarefas", icone: ListChecks, descricao: "O que fazer em cada semana do plano", abas: [{ to: "/parceiro/tarefas", rotulo: "Tarefas" }] },
-  plano: { id: "plano", rotulo: "Meu plano", icone: Target, descricao: "O plano de ação da sua empresa", abas: [{ to: "/parceiro/plano", rotulo: "Meu plano" }] },
+  plano: { id: "plano", rotulo: "Meu plano", icone: Target, descricao: "O plano de ação da sua empresa", abas: [{ to: "/parceiro/plano", rotulo: "O plano" }, { to: "/parceiro/objetivos", rotulo: "Objetivos" }, { to: "/parceiro/cronograma", rotulo: "Cronograma" }] },
+  resultados: { id: "resultados", rotulo: "Resultados", icone: BarChart3, descricao: "As vendas da empresa antes e depois do plano", abas: [{ to: "/parceiro/resultados", rotulo: "Resultados" }, { to: "/parceiro/resultados/relatorio", rotulo: "Relatório do projeto" }] },
   // Quem compra (Contratações) e quem vende (RFP) são telas separadas (26/12/2026)
   contratacoes: { id: "contratacoes", rotulo: "Contratações", icone: Handshake, descricao: "Os serviços que a sua empresa está contratando", abas: [{ to: "/parceiro/contratacoes", rotulo: "Contratações" }] },
   rfp: { id: "rfp", rotulo: "RFP", icone: ClipboardList, descricao: "Pedidos de proposta de clientes da Wise", abas: [{ to: "/parceiro/rfp", rotulo: "RFP" }] },
@@ -267,12 +281,12 @@ const APP: Record<ChaveApp, SecaoApp> = {
 // Abertas pelo sino, de qualquer lugar: voltam para a tela em que o parceiro entra
 const DO_SINO: Aba[] = [{ to: "/parceiro/notificacoes", rotulo: "Avisos" }, { to: "/parceiro/comunicados", rotulo: "Comunicados" }];
 
-export type MomentoParceiro = { faltaAceite: boolean; formado: boolean; temPlano?: boolean };
-export function secoesDoApp({ faltaAceite, formado, temPlano }: MomentoParceiro): SecaoApp[] {
+export type MomentoParceiro = { faltaAceite: boolean; formado: boolean; temPlano?: boolean; lidera?: boolean };
+export function secoesDoApp({ faltaAceite, formado, temPlano, lidera }: MomentoParceiro): SecaoApp[] {
   const comece: ChaveApp | null = faltaAceite ? "termos" : formado ? null : "curso";
   const chaves: ChaveApp[] = [
     ...(faltaAceite ? ["termos" as const] : []), ...(formado ? [] : ["curso" as const]),
-    "indicar", "clientes", ...(temPlano ? ["tarefas" as const, "plano" as const] : []), "comunidade", "contratacoes", "rfp", "empresa",
+    "indicar", "clientes", ...(temPlano ? ["tarefas" as const, "plano" as const, ...(lidera ? ["resultados" as const] : [])] : []), "comunidade", "contratacoes", "rfp", "empresa",
     ...(formado ? ["curso" as const] : []), ...(faltaAceite ? [] : ["termos" as const]),
   ];
   return chaves.map((c) => ({ ...APP[c], abas: [...APP[c].abas, ...(c === (faltaAceite ? "termos" : "indicar") ? DO_SINO : [])], passageira: c === comece }));

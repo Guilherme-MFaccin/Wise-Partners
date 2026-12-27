@@ -68,7 +68,7 @@ export function AppParceiro() {
   const atual = localizar(secoes, pathname);
   const secao = atual ? secoes[atual.secao] : undefined;
   // Tela de dentro (Regras, Termos, Comunidade...): volta para a tela do menu. As que ficam um nível abaixo já têm o próprio Voltar
-  const dentro = !!secao && secao.abas[0].to !== pathname
+  const dentro = !!secao && secao.id !== "plano" && secao.abas[0].to !== pathname
     && (secao.abas.some((a) => a.to === pathname) || /^\/parceiro\/(clientes|rfp|contratacoes)\//.test(pathname));
   // Os quadros usam a tela inteira; o resto fica na largura de leitura
   const largura = /^\/parceiro\/(clientes|rfp)\/?$/.test(pathname) ? "max-w-[92rem]" : "max-w-5xl";
@@ -96,9 +96,9 @@ export function AppParceiro() {
         </header>
         <AvisoSenhaProvisoria />
         <main id="conteudo" ref={conteudo} tabIndex={-1} className={cn("lados-seguros mx-auto w-full pb-[calc(var(--barra-app)+2rem)] pt-3 outline-none lg:pb-12 print:pb-0", largura)}>
-          {/* Aulas e Ferramentas são duas visões do mesmo lugar: as únicas abas que ficaram */}
+          {/* Aulas e Ferramentas, e o plano com os objetivos e o cronograma: as únicas abas que ficaram */}
           <TopoDaTela publico="parceiro" abas={<>
-            <div className="print:hidden"><BarraAbas secoes={FORMACAO} /></div>
+            <div className="print:hidden"><BarraAbas secoes={secao?.id === "plano" ? [secao] : FORMACAO} /></div>
             {pathname === momento.inicio && !search && !momento.carregando && <Pendencias momento={momento} />}
           </>}><Outlet /></TopoDaTela>
         </main>

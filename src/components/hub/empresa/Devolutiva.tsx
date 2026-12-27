@@ -120,7 +120,7 @@ export function resumoWhatsApp(c: PlanoConteudo): string {
 }
 
 /** PDF pela impressão do navegador, sempre no tema claro (fundo branco no papel); o tema volta depois. */
-function imprimir() {
+export function imprimir() {
   const html = document.documentElement;
   const escuro = html.classList.contains("dark");
   if (escuro) html.classList.remove("dark");

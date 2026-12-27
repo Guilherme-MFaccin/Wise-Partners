@@ -109,6 +109,7 @@ function tokens(cor: Rgb, fundo: Rgb) {
     `--primary: ${hsl(botao)};`,
     `--primary-foreground: ${hsl(sobre)};`,
     `--ring: ${hsl(botao)};`,
+    `--chart-1: ${hsl(texto)};`,
     `--m-500: ${canais(cor)};`,
     `--m-600: ${canais(botao)};`,
     `--m-400: ${canais(texto)};`,

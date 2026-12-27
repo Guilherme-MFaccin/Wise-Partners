@@ -173,7 +173,7 @@ export function ordemTarefas(a: Tarefa, b: Tarefa) {
 // Campos que a empresa pode mudar. Nas tarefas do plano o gatilho trg_tarefa_empresa devolve o resto ao valor do plano;
 // a tela nem oferece. Nas tarefas próprias (sem plano) também dá para mudar o título e a descrição.
 // A conta principal também troca a conta dona (responsavel_perfil_id, migração 90); as outras contas não.
-export type MudancaTarefa = Partial<Pick<Tarefa, "status" | "responsavel_nome" | "responsavel_perfil_id" | "prazo" | "notas" | "titulo" | "o_que_produzir">>;
+export type MudancaTarefa = Partial<Pick<Tarefa, "status" | "responsavel_nome" | "responsavel_perfil_id" | "inicio" | "prazo" | "notas" | "titulo" | "o_que_produzir">>;
 
 export function useAtualizarTarefa() {
   const qc = useQueryClient();
@@ -202,6 +202,7 @@ export function useAtualizarTarefa() {
     onSettled: () => {
       qc.invalidateQueries({ queryKey: chave });
       qc.invalidateQueries({ queryKey: [CHAVE, "resumo"] });
+      qc.invalidateQueries({ queryKey: ["projeto"] });
       qc.invalidateQueries({ queryKey: [CHAVE, "equipe"] });
     },
   });
@@ -224,6 +225,7 @@ export function useCriarTarefa() {
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: [CHAVE, "tarefas"] });
       qc.invalidateQueries({ queryKey: [CHAVE, "resumo"] });
+      qc.invalidateQueries({ queryKey: ["projeto"] });
       qc.invalidateQueries({ queryKey: [CHAVE, "equipe"] });
       toast.success("Tarefa criada.");
     },
@@ -240,6 +242,7 @@ export function useApagarTarefa() {
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: [CHAVE, "tarefas"] });
       qc.invalidateQueries({ queryKey: [CHAVE, "resumo"] });
+      qc.invalidateQueries({ queryKey: ["projeto"] });
       toast.success("Tarefa apagada.");
     },
     onError: toastErro,
