@@ -345,3 +345,10 @@ Variáveis: `SUPABASE_ACCESS_TOKEN`, `NETLIFY_AUTH_TOKEN` e o Reference ID (`REF
 - Migração 104 (`20270102000104_cliente_do_parceiro_vira_parceiro.sql`): a área da consultoria e a marca seguem `parceiro_origem_id`; o aceite dos termos converte o cliente em parceria comercial; o fim da parceria não fecha as contas da consultoria; o termo e o certificado saem no nome da pessoa; ninguém indica a própria empresa.
 - Funções `convidar-usuario` e `redefinir-senha` republicadas com a mesma regra.
 - Site: aba Tornar-se parceiro (termos, formação e prova) e, depois da prova, as abas de parceiro junto das de consultoria.
+
+## Aplicação de 27/12/2026 (consultoria estruturada e portal do gestor): banco aplicado, site pendente
+
+- Migrações 105 a 109 aplicadas em produção (`20270103000105` a `20270107000109`). Conferência: funções iguais às do ambiente de teste, regras de acesso ligadas nas tabelas novas, objetivos criados a partir dos planos publicados.
+- Site: NÃO publicado. A Netlify recusou o envio (403, limite de créditos da conta). A versão anterior do site foi testada com o banco novo e as telas abrem sem erro. Publicar a partir do commit do portal do gestor assim que a conta voltar a aceitar publicações.
+- Enquanto o site novo não entra, não mudar ciclos pela tela antiga do Base Ativa: ela grava direto na tabela, sem passar pelas funções `base_ativa_*`.
+- Função `readai-webhook`: a versão sem IA ainda não foi publicada (falta autorização).
