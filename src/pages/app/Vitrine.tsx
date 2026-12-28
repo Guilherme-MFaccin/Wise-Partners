@@ -19,7 +19,7 @@ import { Anel } from "@/components/kit/Anel";
 import { BarraDeEtapas } from "@/components/kit/BarraDeEtapas";
 import { Banner, QuadroMenu } from "@/components/kit/Quadro";
 import { EntendaTela } from "@/components/kit/EntendaTela";
-import { telaDe } from "@/lib/telas";
+import { TODAS_AS_TELAS } from "@/lib/telas";
 import { Partes } from "@/components/kit/Partes";
 import { Kanban, CartaoKanban, AjudaDaColuna } from "@/components/kit/Kanban";
 import { QuadroMovel, CartaoMovel } from "@/components/kit/QuadroMovel";
@@ -58,7 +58,7 @@ export default function Vitrine() {
       <Exemplo nome="Gantt"><ExemploGantt /></Exemplo>
       <Exemplo nome="Partes"><ExemploPartes /></Exemplo>
       <Exemplo nome="Banner"><Banner foto="/landing/evento.webp" titulo="Uma mensagem só, em destaque" texto="Uma frase que completa. É a primeira coisa de toda tela: o texto está em src/lib/telas.ts." acao={{ rotulo: "Uma ação", to: "#tela" }} /></Exemplo>
-      <Exemplo nome="EntendaTela"><EntendaTela tela={telaDe("parceiro", "/parceiro/clientes")!} /></Exemplo>
+      <Exemplo nome="EntendaTela"><TodasAsExplicacoes /></Exemplo>
       <Exemplo nome="SeloVenda"><div className="flex flex-wrap gap-3"><SeloVenda estado="proposta" /><SeloVenda estado="fechou" /></div></Exemplo>
       <Exemplo nome="Aviso"><Aviso titulo="O que falta" botao="Fazer agora" para="#">Por que falta e o que acontece depois.</Aviso></Exemplo>
       <Exemplo nome="BotaoI"><p className="flex items-center gap-1 font-semibold">Um título <BotaoI sobre="Um título">Uma explicação curta, só para quem quer saber.</BotaoI></p></Exemplo>
@@ -141,5 +141,21 @@ function QuadroDeExemplo() {
     <QuadroMovel rotulo="Quadro que se arrasta" chave={(x) => x} nome={(x) => x} podeMover={() => true} aoMover={(x, coluna) => setOnde((o) => ({ ...o, [x]: coluna }))}
       colunas={[{ id: "a", titulo: "Antes", itens: nomes.filter((n) => onde[n] === "a") }, { id: "b", titulo: "Depois", itens: nomes.filter((n) => onde[n] === "b") }]}
       cartao={(x) => <CartaoMovel corpo={<p className="font-semibold">{x}</p>} />} />
+  );
+}
+
+// Uma explicação por tela, todas diferentes: abra em sequência para conferir que nenhuma tem a cara da outra
+function TodasAsExplicacoes() {
+  return (
+    <div className="space-y-5">
+      {([["wise", "Time da Wise"], ["parceiro", "Parceiro"], ["empresa", "Empresa atendida"]] as const).map(([publico, titulo]) => (
+        <div key={publico}>
+          <p className="text-sm font-semibold">{titulo}</p>
+          <ul className="mt-2 flex flex-wrap gap-x-5 gap-y-2">
+            {TODAS_AS_TELAS[publico].map((t) => <li key={t.rotas[0]} data-explica={`${publico}:${t.explica}`} className="flex items-center gap-2 text-sm"><EntendaTela tela={t} publico={publico} className="lg:w-11 lg:px-0 [&>span]:sr-only" />{t.nome}</li>)}
+          </ul>
+        </div>
+      ))}
+    </div>
   );
 }

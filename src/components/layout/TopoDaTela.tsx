@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils";
 
 // O topo de toda tela das áreas logadas (01/2027), na mesma ordem em qualquer perfil: primeiro o banner, depois as abas da seção e os
 // recados, e só então o título. O banner sai de src/lib/telas.ts pelo endereço, então nenhuma tela fica sem ele, nem enquanto carrega.
-// O "i" fica sempre no mesmo canto, no alto à direita, e abre a explicação da tela com um esquema.
+// O "i" fica sempre no mesmo canto, no alto à direita, e abre a explicação daquela tela (src/components/entenda).
 type Topo = { alvo: HTMLElement | null; ocupar: () => () => void; esconderNoCelular: (v: boolean) => void };
 const ContextoTopo = createContext<Topo | null>(null);
 
@@ -27,7 +27,7 @@ export function TopoDaTela({ publico, abas, children }: { publico: Publico; abas
         <div data-banner={temBanner || undefined} className={cn("relative z-[1] print:hidden", temBanner ? "mb-6 sm:mb-8" : "z-[31] h-0", semNoCelular && "max-md:hidden")}>
           <div ref={setAlvo} className="contents" />
           {ocupantes === 0 && tela.banner && <Banner key={tela.nome} baixo={publico === "wise"} {...tela.banner} />}
-          <EntendaTela tela={tela} sobreFoto={temBanner} className={temBanner ? "absolute right-3 top-3 sm:right-4 sm:top-4" : "absolute right-0 top-0"} />
+          <EntendaTela tela={tela} publico={publico} sobreFoto={temBanner} className={temBanner ? "absolute right-3 top-3 sm:right-4 sm:top-4" : "absolute right-0 top-0"} />
         </div>
       )}
       {abas}
