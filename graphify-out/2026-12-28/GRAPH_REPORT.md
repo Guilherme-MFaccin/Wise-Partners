@@ -943,7 +943,7 @@ Nodes (3): empresa(), novoParceiro(), pedidoComOpcoes()
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `cn()` connect `cn` to `CicloBaseAtiva.tsx`, `toastErro`, `EditorPlano.tsx`, `LandingCliente.tsx`, `DetalheTarefa.tsx`, `app/Vitrine.tsx`, `Digitar`, `PaginaEmpresa.tsx`, `resultados/dados.ts`, `FigurasProva.tsx`, `react`, `ComunicadoDialog.tsx`, `ParceiroLayout.tsx`, `package.json`, `Campos.tsx`, `Catalogo.tsx`, `T`, `Campos do editor de páginas`, `GrupoLinhas`, `Fim.tsx`, `Cabecalho`, `rotulos.ts`, `Mensagens.tsx`, `Pecas.tsx`, `parceiros/dados.ts`, `Plano.tsx`, `WhatsAppEmpresa.tsx`, `PainelVendas.tsx`, `projeto/dados.ts`, `AvatarEmpresa`, `gestao/formato.ts`, `DetalheCadastro.tsx`, `Dados.tsx`, `chart.tsx`, `SelectContent`, `Detalhe.tsx`, `Bolha.tsx`, `ClienteParceiro.tsx`, `AutoavaliacaoTela.tsx`, `AceitarTermos.tsx`, `marca.ts`, `jornada/dados.ts`, `hub/Inicio.tsx`, `Oportunidade.tsx`, `diagnostico.ts`, `AvatarEmpresa`, `oportunidades/Funil.tsx`, `Textarea`, `progresso.ts`, `Curso.tsx`, `EsqueletoTela`, `Leitor.tsx`, `equipe.ts`, `AbaDiagnostico.tsx`, `ErroCarga`, `candidatos/Funil.tsx`, `tema.ts`, `FormularioEmpresa.tsx`, `parceiroEmpresa.tsx`, `landing.ts`?**
-  _High betweenness centrality (0.101) - this node is a cross-community bridge._
+  _High betweenness centrality (0.088) - this node is a cross-community bridge._
 - **Are the 92 inferred relationships involving `toastErro()` (e.g. with `useMudarBaseAtiva()` and `useApagarOferta()`) actually correct?**
   _`toastErro()` has 92 INFERRED edges - model-reasoned connections that need verification._
 - **What connects `RFC-6716`, `DATABASE_URL`, `@playwright/mcp` to the rest of the system?**
@@ -951,7 +951,7 @@ _Questions this graph is uniquely positioned to answer:_
 - **Should `certificado.ts` be split into smaller, more focused modules?**
   _Cohesion score 0.11666666666666667 - nodes in this community are weakly interconnected._
 - **Why does `Button` connect `Mensagens.tsx` to `CicloBaseAtiva.tsx`, `toastErro`, `EditorPlano.tsx`, `LandingCliente.tsx`, `DetalheTarefa.tsx`, `app/Vitrine.tsx`, `Digitar`, `PaginaEmpresa.tsx`, `react`, `ComunicadoDialog.tsx`, `ParceiroLayout.tsx`, `Reavaliacao.tsx`, `Campos.tsx`, `Catalogo.tsx`, `Fim.tsx`, `Cabecalho`, `rotulos.ts`, `Pecas.tsx`, `parceiros/dados.ts`, `Plano.tsx`, `WhatsAppEmpresa.tsx`, `PainelVendas.tsx`, `projeto/dados.ts`, `AvatarEmpresa`, `DetalheCadastro.tsx`, `app/Parceiros.tsx`, `SelectContent`, `Detalhe.tsx`, `AutoavaliacaoTela.tsx`, `AceitarTermos.tsx`, `cn`, `jornada/dados.ts`, `catalogo/dados.ts`, `hub/Inicio.tsx`, `Oportunidade.tsx`, `diagnostico.ts`, `oportunidades/Funil.tsx`, `preparar.ts`, `Textarea`, `progresso.ts`, `Editor`, `Curso.tsx`, `EsqueletoTela`, `equipe.ts`, `AbaDiagnostico.tsx`, `ErroCarga`, `candidatos/Funil.tsx`, `FormularioEmpresa.tsx`, `FaixaVerComo`, `landing.ts`, `PaginaRfp.tsx`, `SemAcesso.tsx`?**
-  _High betweenness centrality (0.048) - this node is a cross-community bridge._
+  _High betweenness centrality (0.067) - this node is a cross-community bridge._
 - **Should `CicloBaseAtiva.tsx` be split into smaller, more focused modules?**
   _Cohesion score 0.062038073908174694 - nodes in this community are weakly interconnected._
 

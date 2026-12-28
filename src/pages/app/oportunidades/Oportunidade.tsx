@@ -253,7 +253,7 @@ function TarefasOportunidade({ o, podeEditar }: { o: TipoOportunidade; podeEdita
       )}
       <p className="mt-4 text-xs text-muted-foreground">
         Cada etapa cria as tarefas dela. Concluir a última sem mudar de etapa cria o follow-up, e mensagem nova do cliente no grupo cria a tarefa de responder.
-        <Link to="/app/tarefas" className="ml-1 font-medium text-foreground underline underline-offset-2">Ver todas as tarefas</Link>
+        <Link to="/app" className="ml-1 font-medium text-foreground underline underline-offset-2">Ver todas as tarefas</Link>
       </p>
     </section>
   );
