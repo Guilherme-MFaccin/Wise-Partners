@@ -1,17 +1,17 @@
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import { Loader2, Plus, Search } from "lucide-react";
+import { Loader2, Plus, Search, ShoppingBag, Store } from "lucide-react";
 import { toast } from "sonner";
 import { useAuth } from "@/hooks/useAuth";
 import { Cabecalho } from "@/components/comum/Cabecalho";
 import { Chips } from "@/components/comum/Chips";
 import { ErroCarga, Vazio } from "@/components/comum/Estados";
 import { normalizarBusca } from "@/components/comum/NavegacaoSecoes";
-import { Segmentado } from "@/components/comum/Visoes";
 import { AvatarEmpresa } from "@/components/catalogo/Componentes";
 import { Dobra, Dobras } from "@/components/kit/Dobra";
 import { EsqueletoTela } from "@/components/kit/Esqueleto";
-import { AjudaDaColuna, CartaoKanban, Kanban } from "@/components/kit/Kanban";
+import { AjudaDaEtapa } from "@/components/kit/EtapaDoGuia";
+import { CartaoKanban, Kanban } from "@/components/kit/Kanban";
 import { GrupoLinhas, Linha } from "@/components/kit/Lista";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -24,16 +24,18 @@ import {
   ETAPAS_RFP_ABERTAS, logoParticipante, nomeCliente, tarefasAbertasRfp, useEmpresasGrupo, useEmpresasParaRfp, useNovoPedido, usePodeGerirRfp, useQuadroRfp, useTimeRfp, useVeRfp,
   type ParticipanteRfp, type PedidoRfp,
 } from "@/components/rfp/funil";
-import { LISTA_PROCESSOS, processoDe, type EtapaVenda } from "@/components/rfp/processos";
+import { LISTA_PROCESSOS, processoDe } from "@/components/rfp/processos";
 import { colunaFornecedor, diasSemNoticia, encerrado, fraseParaWise, precisaPerguntar, textoSemNoticia } from "@/components/rfp/trilha";
 import { hojeISO, semTravessao } from "@/lib/formato";
+import { cn } from "@/lib/utils";
 import { toastErro } from "@/lib/erros";
+import { etapaDoGuia, linkDoGuia } from "@/lib/guia";
 
-// RFP (01/2027): o mesmo quadro que o fornecedor vê, com todas as empresas que concorrem. Cada modelo de venda tem as próprias colunas, então o
-// quadro mostra um modelo por vez. Em "Por pedido" fica o quadro das etapas do cliente, com o que cada consultor acompanha (09/12/2026).
+// RFP, os dois lados do mesmo pedido (30/12/2026). Quem pede: um cartão por cliente, nas etapas da escolha dele. Quem resolve: um cartão por
+// empresa que concorre, nas etapas da venda dela, que são as que ela vê no portal e mudam com o modelo de venda (um modelo por vez).
 // Tudo no endereço: ver, modelo, filtro e busca.
 type Filtro = "abertos" | "comigo" | "vencidas" | "perguntar";
-type Visao = "empresa" | "pedido";
+type Visao = "pede" | "resolve";
 const FILTROS: Filtro[] = ["abertos", "comigo", "vencidas", "perguntar"];
 
 export default function QuadroRfpPagina() {
@@ -42,7 +44,8 @@ export default function QuadroRfpPagina() {
   const navigate = useNavigate();
   const consulta = useQuadroRfp();
   const [params, setParams] = useSearchParams();
-  const visao: Visao = params.get("ver") === "pedido" ? "pedido" : "empresa";
+  // Endereço antigo: ?ver=pedido é o lado de quem pede; só ?modelo= é o de quem resolve
+  const visao: Visao = params.get("ver") === "resolve" || (!params.get("ver") && params.get("modelo")) ? "resolve" : "pede";
   const busca = params.get("busca") ?? "";
   const mudar = (novos: Record<string, string>) => setParams((p) => {
     const n = new URLSearchParams(p);
@@ -56,7 +59,7 @@ export default function QuadroRfpPagina() {
 
   return (
     <div>
-      <Cabecalho titulo="RFP" descricao={visao === "empresa" ? "Em que etapa da venda está cada empresa que concorre, e sobre quem falta notícia?" : "Que clientes estão escolhendo com a Wise, e qual é o próximo passo de cada pedido?"}
+      <Cabecalho titulo="RFP" descricao={visao === "pede" ? "Quem está procurando uma solução, e qual é o próximo passo de cada pedido?" : "Quem pode entregar a solução, e em que ponto da venda está cada empresa?"}
         acoes={podeGerir() ? <Button className="h-11 rounded-full px-5" onClick={() => setNovo(true)}><Plus /> Novo RFP</Button> : undefined} />
 
       {consulta.isLoading ? <EsqueletoTela blocos={["h-11", "h-96"]} rotulo="Carregando os pedidos de RFP" />
@@ -67,17 +70,16 @@ export default function QuadroRfpPagina() {
           </Vazio>
         ) : (
           <div className="space-y-6">
+            <Lados visao={visao} pedidos={todos} aoMudar={(v) => mudar({ ver: v === "resolve" ? v : "", modelo: "", filtro: "" })} />
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-              <Segmentado<Visao> rotulo="Como ver" opcoes={[{ id: "empresa", rotulo: "Por empresa" }, { id: "pedido", rotulo: "Por pedido" }]} valor={visao}
-                onChange={(v) => mudar({ ver: v === "pedido" ? v : "" })} className="sm:w-72 [&>button]:min-h-9" />
               <div className="relative sm:w-72">
                 <Search className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
                 <Input type="search" enterKeyHint="search" aria-label="Buscar cliente ou fornecedor" placeholder="Cliente ou fornecedor" value={busca} onChange={(e) => mudar({ busca: e.target.value })} className="h-11 rounded-full bg-card pl-10" />
               </div>
             </div>
-            {visao === "empresa"
-              ? <PorEmpresa pedidos={todos} busca={busca} modelo={params.get("modelo")} aoModelo={(m) => mudar({ modelo: m })} />
-              : <PorPedido pedidos={todos} busca={busca} filtro={FILTROS.find((f) => f === params.get("filtro")) ?? "abertos"} aoFiltro={(f) => mudar({ filtro: f === "abertos" ? "" : f })} podeGerir={podeGerir} />}
+            {visao === "resolve"
+              ? <QuemResolve pedidos={todos} busca={busca} modelo={params.get("modelo")} aoModelo={(m) => mudar({ ver: "resolve", modelo: m })} />
+              : <QuemPede pedidos={todos} busca={busca} filtro={FILTROS.find((f) => f === params.get("filtro")) ?? "abertos"} aoFiltro={(f) => mudar({ filtro: f === "abertos" ? "" : f })} podeGerir={podeGerir} />}
           </div>
         )}
 
@@ -86,13 +88,34 @@ export default function QuadroRfpPagina() {
   );
 }
 
+// Os dois lados, à vista antes do quadro: quem está comprando e quem pode vender
+function Lados({ visao, pedidos, aoMudar }: { visao: Visao; pedidos: PedidoRfp[]; aoMudar: (v: Visao) => void }) {
+  const abertos = pedidos.filter((p) => (ETAPAS_RFP_ABERTAS as string[]).includes(p.etapa));
+  const empresas = new Set(abertos.flatMap((p) => p.participantes.filter((x) => !encerrado(x)).map((x) => x.nome))).size;
+  const lados: { id: Visao; titulo: string; texto: string; conta: string; icone: typeof Store }[] = [
+    { id: "pede", titulo: "Quem pede", texto: "O cliente que procura uma solução, do pedido à escolha", conta: abertos.length === 1 ? "1 pedido aberto" : `${abertos.length} pedidos abertos`, icone: ShoppingBag },
+    { id: "resolve", titulo: "Quem resolve", texto: "As empresas que podem entregar, do convite ao contrato", conta: `${empresas} ${empresas === 1 ? "empresa" : "empresas"} em ${abertos.length} ${abertos.length === 1 ? "pedido" : "pedidos"}`, icone: Store },
+  ];
+  return (
+    <div role="group" aria-label="Que lado do pedido ver" className="grid gap-3 sm:grid-cols-2">
+      {lados.map(({ id, titulo, texto, conta, icone: Icone }) => (
+        <button key={id} type="button" aria-pressed={visao === id} onClick={() => aoMudar(id)}
+          className={cn("pressionavel flex items-start gap-4 rounded-[22px] border p-4 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:p-5", visao === id ? "border-menta-500 bg-menta-500/[0.09]" : "border-border bg-card hover:border-foreground/20")}>
+          <span aria-hidden className={cn("grid size-11 shrink-0 place-items-center rounded-full", visao === id ? "bg-menta-500 text-primary-foreground" : "bg-foreground/[0.08]")}><Icone className="size-5" /></span>
+          <span className="min-w-0"><span className="block text-lg font-semibold leading-tight tracking-[-0.014em]">{titulo}</span><span className="mt-1 block text-[0.9375rem] leading-snug text-muted-foreground">{texto}</span><span className="mt-2 block text-sm font-medium tabular-nums">{conta}</span></span>
+        </button>
+      ))}
+    </div>
+  );
+}
+
 // Um cartão por empresa que concorre em cada pedido
 type Concorrente = { p: PedidoRfp; x: ParticipanteRfp; coluna: ReturnType<typeof colunaFornecedor> };
 
-function PorEmpresa({ pedidos, busca, modelo, aoModelo }: { pedidos: PedidoRfp[]; busca: string; modelo: string | null; aoModelo: (m: string) => void }) {
+function QuemResolve({ pedidos, busca, modelo, aoModelo }: { pedidos: PedidoRfp[]; busca: string; modelo: string | null; aoModelo: (m: string) => void }) {
   const todos = useMemo<Concorrente[]>(() => pedidos.flatMap((p) => p.participantes.map((x) => ({ p, x, coluna: colunaFornecedor(x, p.etapa) }))), [pedidos]);
   const modelos = LISTA_PROCESSOS.map((m) => ({ id: m.id, rotulo: m.nome, n: todos.filter((c) => processoDe(c.x.processo).id === m.id).length })).filter((m) => m.n > 0);
-  if (!modelos.length) return <Vazio titulo="Nenhuma empresa concorrendo">Os pedidos ainda não têm fornecedor. Abra um pedido em Por pedido e inclua quem vai concorrer.</Vazio>;
+  if (!modelos.length) return <Vazio titulo="Nenhuma empresa concorrendo">Os pedidos ainda não têm fornecedor. Abra um pedido em Quem pede e inclua quem vai concorrer.</Vazio>;
   const atual = processoDe(modelos.some((m) => m.id === modelo) ? modelo : modelos[0].id);
   const termo = normalizarBusca(busca);
   const lista = todos.filter((c) => processoDe(c.x.processo).id === atual.id && (!termo || normalizarBusca(`${c.x.nome} ${nomeCliente(c.p)} ${c.p.titulo ?? ""}`).includes(termo)));
@@ -110,11 +133,11 @@ function PorEmpresa({ pedidos, busca, modelo, aoModelo }: { pedidos: PedidoRfp[]
       {!lista.length ? <Vazio titulo={`Nada com "${busca.trim()}"`}>Nenhuma empresa ou cliente com esse nome em {atual.nome}.</Vazio> : (
         <>
           <Kanban rotulo={`${atual.nome}, por etapa`} chave={(c) => c.x.id} vazio="Ninguém aqui" limite={6}
-            colunas={atual.etapas.map((e, i) => ({ id: e.chave, titulo: e.titulo, ajuda: <AjudaDaEtapa e={e} seguinte={atual.etapas[i + 1]} />, itens: lista.filter((c) => c.coluna === e.chave) }))}
+            colunas={atual.etapas.map((e, i) => ({ id: e.chave, titulo: e.titulo, ajuda: <AjudaDaEtapa e={etapaDoGuia("rfp-quem-resolve", e.chave, atual.id)!} seguinte={atual.etapas[i + 1]?.titulo} para={linkDoGuia("rfp-quem-resolve", e.chave, atual.id)} />, itens: lista.filter((c) => c.coluna === e.chave) }))}
             cartao={({ p, x }) => {
               const dias = diasSemNoticia(x.noticia_em);
               const perguntar = precisaPerguntar(x) && p.etapa !== "contratado";
-              return <CartaoKanban to={`/app/rfp/${p.id}`} nome={x.nome} logo={logoParticipante(x)} titulo={`Para ${nomeCliente(p)}`} frase={fraseParaWise(x, p.etapa)}
+              return <CartaoKanban to={`/app/rfp/${p.id}`} nome={x.nome} logo={logoParticipante(x)} titulo={<span className="mt-1 flex items-center gap-1.5"><AvatarEmpresa nome={nomeCliente(p)} caminho={p.cliente?.logo_caminho ?? null} tamanho="xs" /><span className="min-w-0">Pedido de {nomeCliente(p)}</span></span>} frase={fraseParaWise(x, p.etapa)}
                 aviso={perguntar ? "Perguntar" : undefined} feito={x.situacao === "escolhido"}
                 rodape={encerrado(x) ? x.proposta_valor ?? undefined : <>{x.proposta_valor && <span className="block text-foreground">{x.proposta_valor}</span>}<span className={perguntar ? "font-semibold text-warning" : undefined}>{textoSemNoticia(dias)}</span></>} />;
             }} />
@@ -132,17 +155,7 @@ function PorEmpresa({ pedidos, busca, modelo, aoModelo }: { pedidos: PedidoRfp[]
   );
 }
 
-// As etapas são as do portal do fornecedor, escritas para ele. O último item diz à Wise o que registrar
-function AjudaDaEtapa({ e, seguinte }: { e: EtapaVenda; seguinte?: EtapaVenda }) {
-  return (
-    <>
-      <p className="mb-3.5 text-[0.8125rem] leading-snug text-muted-foreground">O fornecedor lê assim, no portal dele:</p>
-      <AjudaDaColuna linhas={[["Já aconteceu", e.chegou], [seguinte ? "Falta" : "E agora", e.falta], ...(seguinte ? [[`Vai para ${seguinte.titulo}`, `Quando ${e.passa} e você registrar no pedido.`] as [string, string]] : [])]} />
-    </>
-  );
-}
-
-function PorPedido({ pedidos: todos, busca, filtro, aoFiltro, podeGerir }: { pedidos: PedidoRfp[]; busca: string; filtro: Filtro; aoFiltro: (f: Filtro) => void; podeGerir: ReturnType<typeof usePodeGerirRfp> }) {
+function QuemPede({ pedidos: todos, busca, filtro, aoFiltro, podeGerir }: { pedidos: PedidoRfp[]; busca: string; filtro: Filtro; aoFiltro: (f: Filtro) => void; podeGerir: ReturnType<typeof usePodeGerirRfp> }) {
   const { perfil } = useAuth();
   const hoje = hojeISO();
   const aberto = (p: PedidoRfp) => (ETAPAS_RFP_ABERTAS as string[]).includes(p.etapa);

@@ -31,6 +31,35 @@ describe("Funil de cadastros", () => {
     }));
 });
 
+// Migração 110: não existe cadastro só para a Comunidade. A página abre com os termos aceitos
+describe("Funil sem o modelo Comunidade", () => {
+  it("quem só quer comprar entra no quadro de Parceiros, e a aprovação cria a parceira que ainda vai aceitar os termos", () =>
+    transacao(async (q) => {
+      const id = await cadastro(q, "Quer Comprar", ["comprar"]);
+      const linhas = await funil(q);
+      expect(linhas.find((l) => l.id === id)).toMatchObject({ modelo: "parceiro", coluna: "chegou" });
+      expect(linhas.filter((l) => l.modelo === "comunidade" || l.coluna === "pagina")).toEqual([]);
+      const a = (await q.um("select public.aprovar_cadastro_landing($1) a", [id])).a as { parceiro_id: string };
+      expect(await q.um("select tipo_parceria, cliente_grupo, data_assinatura from public.parceiros where id = $1", [a.parceiro_id])).toMatchObject({ tipo_parceria: "comercial", cliente_grupo: false, data_assinatura: null });
+    }));
+
+  it("página nova só com os termos aceitos; a que já existe continua editável", () =>
+    transacao(async (q) => {
+      const id = await cadastro(q, "Sem Termos");
+      await q.como(U.parcerias);
+      const parceiro = (await q.um("select public.aprovar_cadastro_landing($1) a", [id])).a.parceiro_id as string;
+      expect(await q.falha("insert into public.paginas_comunidade (parceiro_id) values ($1)", [parceiro])).toMatch(/aceita os termos/);
+      await q.sistema();
+      await q.sql("update public.parceiros set data_assinatura = current_date where id = $1", [parceiro]);
+      await q.como(U.parcerias);
+      await q.sql("insert into public.paginas_comunidade (parceiro_id) values ($1)", [parceiro]);
+      await q.sistema();
+      await q.sql("update public.parceiros set data_assinatura = null where id = $1", [parceiro]);
+      await q.como(U.parcerias);
+      expect(await q.sql("update public.paginas_comunidade set atualizada_em = now() where parceiro_id = $1 returning 1", [parceiro])).toHaveLength(1);
+    }));
+});
+
 describe("Apagar", () => {
   it("apaga o cadastro de teste, guarda no histórico e recusa quem não é da Gestão", () =>
     transacao(async (q) => {

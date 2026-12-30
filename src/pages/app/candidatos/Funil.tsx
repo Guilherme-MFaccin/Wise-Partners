@@ -12,6 +12,7 @@ import { Cabecalho } from "@/components/comum/Cabecalho";
 import { Carregando, ErroCarga, Vazio } from "@/components/comum/Estados";
 import { DetalheCadastro, type CadastroCompleto } from "@/components/config/DetalheCadastro";
 import { Dobra, Dobras } from "@/components/kit/Dobra";
+import { AjudaDaEtapa } from "@/components/kit/EtapaDoGuia";
 import { CartaoMovel, QuadroMovel } from "@/components/kit/QuadroMovel";
 import { BotaoGrupo, useGruposDasEmpresas } from "@/components/mensagens/BotaoGrupo";
 import { NovoParceiroDialog } from "@/components/parceiros/NovoParceiroDialog";
@@ -28,20 +29,20 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { toastErro } from "@/lib/erros";
 import { data, haQuanto, hojeISO } from "@/lib/formato";
-import { MODELOS_FUNIL, ORDEM_MODELOS, colunaNoModelo, mover, type ColunaFunil, type EntradaFunil, type EtapaEntrada, type ModeloFunil } from "@/lib/funil";
+import { etapaDoGuia, linkDoGuia, passouDoTempo } from "@/lib/guia";
+import { MODELOS_FUNIL, ORDEM_MODELOS, colunaNoModelo, mover, type ColunaFunil, type EntradaFunil, type ModeloFunil } from "@/lib/funil";
 import { numeroWhatsApp } from "@/lib/whatsapp";
 import { cn } from "@/lib/utils";
 
 // Pergunta da tela: quem está entrando no programa, em que pé está e o que falta para cada empresa seguir?
 // Um quadro por tipo de empresa (src/lib/funil.ts). Até o acesso, a Wise move o cartão; depois, ele anda com o que a empresa faz no portal.
 const Linha = z.object({
-  tipo: z.enum(["cadastro", "empresa"]), id: z.string(), nome: z.string(), logo_caminho: z.string().nullable(), modelo: z.enum(["parceiro", "instituicao", "cliente", "comunidade"]),
+  tipo: z.enum(["cadastro", "empresa"]), id: z.string(), nome: z.string(), logo_caminho: z.string().nullable(), modelo: z.enum(["parceiro", "instituicao", "cliente"]).catch("parceiro"),
   coluna: z.string(), etapa: z.string(), situacao: z.enum(["andando", "pausa", "saiu"]), desde: z.string().nullable(), contato: z.string().nullable(), email: z.string().nullable(),
   whatsapp: z.string().nullable(), campanha: z.string().nullable(), responsavel: z.string().nullable(), passo: z.string().nullable(), passo_data: z.string().nullable(),
   nutricao_ate: z.string().nullable(), motivo_perda: z.string().nullable(), conta_criada: z.boolean(), pode_apagar: z.boolean(),
 });
 const CHAVE = ["parceiros", "funil-entrada"];
-const haDias = (d: string | null) => (d ? (Date.now() - Date.parse(d)) / 86_400_000 : 0);
 
 function useFunil(ligado: boolean) {
   return useQuery({
@@ -64,17 +65,6 @@ function useCadastro(id: string | null) {
   });
 }
 
-function Ajuda({ e }: { e: EtapaEntrada }) {
-  return (
-    <div className="space-y-3 text-sm leading-relaxed">
-      <p><strong className="block font-semibold">O que já aconteceu</strong>{e.chegou}</p>
-      <p><strong className="block font-semibold">{e.fim ? "E agora" : "O que falta"}</strong>{e.falta}</p>
-      {e.passa && <p className="text-muted-foreground">Passa para a próxima quando {e.passa}.{e.fixa ? " O portal move sozinho." : ""}</p>}
-      {e.fim && <p className="text-muted-foreground">Sai do quadro depois de 45 dias.</p>}
-    </div>
-  );
-}
-
 function mensagemPara(x: EntradaFunil, quem: string) {
   const nome = x.contato?.trim().split(/\s+/)[0];
   const ola = `Olá${nome ? `, ${nome}` : ""}! Aqui é ${quem}, da Wise Makers.`;
@@ -84,7 +74,7 @@ function mensagemPara(x: EntradaFunil, quem: string) {
 }
 
 export default function Funil() {
-  const { isParcerias, perfil } = useAuth();
+  const { isParcerias, cuidaDaRotina, perfil } = useAuth();
   const [params, setParams] = useSearchParams();
   const navegar = useNavigate();
   const qc = useQueryClient();
@@ -104,13 +94,13 @@ export default function Funil() {
 
   const modelo = (ORDEM_MODELOS.find((m) => m === params.get("tipo")) ?? "parceiro") as ModeloFunil;
   const todas = useMemo(() => q.data ?? [], [q.data]);
-  const grupos = useGruposDasEmpresas(useMemo(() => todas.filter((x) => x.tipo === "empresa" && x.situacao === "andando").map((x) => x.id), [todas]), isParcerias);
+  const grupos = useGruposDasEmpresas(useMemo(() => todas.filter((x) => x.tipo === "empresa" && x.situacao === "andando").map((x) => x.id), [todas]), cuidaDaRotina);
   const termo = busca.trim().toLowerCase();
   const doModelo = todas.filter((x) => x.modelo === modelo && (!termo || [x.nome, x.contato, x.email].some((t) => t?.toLowerCase().includes(termo))));
   const etapas = MODELOS_FUNIL[modelo].etapas;
   const andando = doModelo.filter((x) => x.situacao === "andando");
   const pausa = doModelo.filter((x) => x.situacao === "pausa"), saiu = doModelo.filter((x) => x.situacao === "saiu");
-  const quantos = (m: ModeloFunil) => todas.filter((x) => x.modelo === m && x.situacao === "andando" && x.coluna === "chegou").length;
+  const quantos = (m: ModeloFunil) => todas.filter((x) => x.modelo === m && x.situacao === "andando").length;
 
   const mudarParam = (chave: string, v: string | null) => { const p = new URLSearchParams(params); if (v) p.set(chave, v); else p.delete(chave); setParams(p, { replace: true }); };
   const recarregar = () => { for (const k of [CHAVE, ["cadastro"], ["config", "landing"]]) qc.invalidateQueries({ queryKey: k }); };
@@ -170,7 +160,7 @@ export default function Funil() {
               <DropdownMenuItem onSelect={() => void abrirAprovacao(x)}>Criar o acesso</DropdownMenuItem>
             </>
           )}
-          {x.tipo === "empresa" && x.situacao === "andando" && <DropdownMenuItem asChild><Link to={`/app/preparar?empresa=${x.id}`}>Preparar para o Claude</Link></DropdownMenuItem>}
+          {cuidaDaRotina && x.tipo === "empresa" && x.situacao === "andando" && <DropdownMenuItem asChild><Link to={`/app/preparar?empresa=${x.id}`}>Preparar para o Claude</Link></DropdownMenuItem>}
           {x.situacao === "andando" && (
             <>
               <DropdownMenuSeparator />
@@ -188,18 +178,20 @@ export default function Funil() {
     const atrasado = !!x.passo_data && x.passo_data < hojeISO();
     const grupo = grupos.data?.get(x.id) ?? [];
     const link = whats(x);
+    // Passou do tempo esperado da etapa (src/lib/guia): o cartão ganha destaque
+    const passou = passouDoTempo(etapaDoGuia("novos-parceiros", colunaNoModelo(x.modelo, x.coluna), x.modelo), x.desde);
     const miolo = (
       <>
         <AvatarEmpresa nome={x.nome} caminho={x.logo_caminho} className="rounded-[12px]" />
         <span className="mt-2.5 line-clamp-2 break-words pr-1 text-[0.9375rem] font-semibold leading-tight tracking-[-0.012em]">{x.nome}</span>
         {x.contato && <span className="mt-0.5 block truncate text-[0.8125rem] text-muted-foreground">{x.contato}</span>}
-        <span className="mt-1.5 block text-[0.8125rem] leading-snug text-muted-foreground">{x.desde ? `Aqui ${haQuanto(x.desde)}` : "Sem data"}</span>
+        <span className="mt-1.5 block text-[0.8125rem] leading-snug text-muted-foreground">{x.desde ? `Aqui ${haQuanto(x.desde)}` : "Sem data"}{passou && <span className="block font-medium text-warning">Passou do tempo esperado</span>}</span>
         {x.passo && <span className={cn("mt-1.5 line-clamp-2 text-[0.8125rem] leading-snug", atrasado && "font-medium text-warning")}>{x.passo}{x.passo_data ? `, até ${data(x.passo_data)}` : ""}</span>}
       </>
     );
     const classe = "block w-full rounded-[18px] p-3.5 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
     return (
-      <CartaoMovel aviso={x.coluna === "chegou" && haDias(x.desde) > 2} menu={solto ? undefined : <Menu x={x} />}
+      <CartaoMovel aviso={passou} menu={solto ? undefined : <Menu x={x} />}
         corpo={x.tipo === "empresa" ? <Link to={`/app/parceiros/${x.id}`} draggable={false} className={classe}>{miolo}</Link>
           : <button type="button" onClick={() => mudarParam("id", x.id)} className={classe}>{miolo}</button>}
         rodape={solto ? undefined : grupo.length ? <BotaoGrupo grupos={grupo} />
@@ -215,11 +207,11 @@ export default function Funil() {
     </li>
   );
 
-  if (!isParcerias) return <div><Cabecalho titulo="Funil" /><Vazio titulo="Sem permissão">Só a Gestão acompanha a entrada das empresas.</Vazio></div>;
+  if (!isParcerias) return <div><Cabecalho titulo="Novos parceiros" /><Vazio titulo="Sem permissão">Só a Gestão acompanha a entrada das empresas.</Vazio></div>;
   const det = aberto ? cadastro.data ?? null : null;
   return (
     <div>
-      <Cabecalho titulo="Funil" descricao="Quem está entrando no programa, e o que falta para cada empresa seguir?"
+      <Cabecalho titulo="Novos parceiros" descricao="Quem está entrando no programa, e o que falta para cada empresa seguir?"
         acoes={<Button onClick={() => setNovo(true)}><Plus /> Incluir empresa</Button>} />
       <div className="mb-5 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
         <div role="group" aria-label="Tipo de empresa" className="relative -mx-4 flex gap-2 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0">
@@ -229,20 +221,20 @@ export default function Funil() {
               <button key={m} type="button" aria-pressed={ativo} onClick={() => mudarParam("tipo", m === "parceiro" ? null : m)}
                 className={cn("pressionavel flex min-h-11 shrink-0 items-center gap-2 rounded-full border px-4 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                   ativo ? "border-transparent bg-foreground text-background" : "border-border bg-card hover:bg-muted/60")}>
-                {MODELOS_FUNIL[m].nome}{n > 0 && <span className="tabular-nums opacity-70">{n}<span className="sr-only"> para chamar</span></span>}
+                {MODELOS_FUNIL[m].nome}{n > 0 && <span className="tabular-nums opacity-70">{n}<span className="sr-only"> em andamento</span></span>}
               </button>
             );
           })}
         </div>
-        <Input type="search" value={busca} onChange={(e) => setBusca(e.target.value)} placeholder="Buscar empresa ou contato" aria-label="Buscar no funil" className="min-h-11 lg:w-72" />
+        <Input type="search" value={busca} onChange={(e) => setBusca(e.target.value)} placeholder="Buscar empresa ou contato" aria-label="Buscar em Novos parceiros" className="min-h-11 lg:w-72" />
       </div>
-      {q.error ? <ErroCarga erro={q.error} aoTentar={() => q.refetch()} /> : q.isLoading ? <Carregando texto="Carregando o funil" /> : (
+      {q.error ? <ErroCarga erro={q.error} aoTentar={() => q.refetch()} /> : q.isLoading ? <Carregando texto="Carregando o quadro" /> : (
         <>
           <p className="mb-4 text-[0.9375rem] text-muted-foreground">{MODELOS_FUNIL[modelo].explica}.</p>
           {!andando.length && <p role="status" className="mb-4 rounded-[14px] bg-muted px-4 py-3 text-sm">{termo ? `Ninguém com "${busca.trim()}" neste quadro.` : "Ninguém entrando por aqui agora. Quem se cadastrar pela página aparece na primeira coluna."}</p>}
-          <QuadroMovel rotulo={`Funil: ${MODELOS_FUNIL[modelo].nome}`} chave={(x) => x.id} nome={(x) => x.nome}
+          <QuadroMovel rotulo={`Novos parceiros: ${MODELOS_FUNIL[modelo].nome}`} chave={(x) => x.id} nome={(x) => x.nome}
             podeMover={(x) => !etapas.find((e) => e.id === colunaNoModelo(x.modelo, x.coluna))?.fixa} aoMover={levar}
-            colunas={etapas.map((e) => ({ id: e.id, titulo: e.titulo, fixa: e.fixa && e.id !== "acesso", ajuda: <Ajuda e={e} />, itens: andando.filter((x) => (movidos[x.id] ?? colunaNoModelo(x.modelo, x.coluna)) === e.id) }))}
+            colunas={etapas.map((e, i) => ({ id: e.id, titulo: e.titulo, fixa: e.fixa && e.id !== "acesso", ajuda: <AjudaDaEtapa e={etapaDoGuia("novos-parceiros", e.id, modelo)!} seguinte={etapas[i + 1]?.titulo} para={linkDoGuia("novos-parceiros", e.id, modelo)} />, itens: andando.filter((x) => (movidos[x.id] ?? colunaNoModelo(x.modelo, x.coluna)) === e.id) }))}
             cartao={(x, solto) => <Cartao x={x} solto={solto} />} />
           {(pausa.length > 0 || saiu.length > 0) && (
             <Dobras className="mt-6">

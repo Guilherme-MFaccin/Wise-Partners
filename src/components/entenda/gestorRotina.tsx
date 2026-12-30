@@ -143,10 +143,11 @@ function Funil() {
       </div>
       <Texto>
         <S>Nem toda empresa segue este caminho</S>
-        <P className="mt-1.5">Por isso há quatro quadros, no alto da tela. Escolher o quadro certo é escolher o que se espera da empresa.</P>
+        <P className="mt-1.5">Por isso há três quadros, no alto da tela. Escolher o quadro certo é escolher o que se espera da empresa.</P>
         <dl className="mt-4 grid gap-x-8 gap-y-3 sm:grid-cols-2">
           {ORDEM_MODELOS.map((m) => <div key={m}><dt className="font-medium">{MODELOS_FUNIL[m].nome}</dt><dd className="text-sm leading-snug text-muted-foreground">{MODELOS_FUNIL[m].explica}</dd></div>)}
         </dl>
+        <P className="mt-5">Os <F>termos aceitos</F> abrem a página da empresa na Comunidade. A <F>prova</F> libera o link para indicar. Um cartão que passou do tempo da etapa ganha um aviso, e o "i" da coluna diz o que fazer.</P>
       </Texto>
     </>
   );
@@ -168,7 +169,7 @@ function BaseAtiva() {
       </Palco>
       <Texto>
         <T>Seis encontros para o parceiro voltar a vender a quem já comprou dele</T>
-        <P>É a entrega do nível Elite. Cada barra alta é um encontro de uma hora, e cada coluna do quadro é um deles:</P>
+        <P>É um serviço da Wise para o parceiro. Quem chega ao Elite entra sozinho, e você pode incluir quem recebeu a proposta. Cada barra alta é um encontro de uma hora, e cada coluna do quadro é um deles:</P>
         <ol className="mt-6 grid gap-x-8 sm:grid-cols-2">
           {encontros.map((e, i) => (
             <li key={e.id} className="flex gap-4 border-t border-border py-3">
@@ -253,8 +254,37 @@ function Avisos() {
   );
 }
 
+// Guia: do "i" da coluna até a parte dela no livro
+function Guia() {
+  const partes: [string, string][] = [["Quantos seguem", "a meta para a próxima etapa"], ["Quanto tempo", "o normal antes de se preocupar"], ["O que fazer", "na ordem, com quem faz"], ["O que dizer", "a sequência e a mensagem pronta"]];
+  return (
+    <>
+      <Palco tom="papel" rotulo="O i de uma coluna abre um resumo, e o resumo abre a página inteira do Guia" className="px-6 pb-0 pt-14 sm:px-10">
+        <div className="grid grid-cols-[auto_1fr] items-end gap-5 sm:gap-8">
+          <div className="space-y-3 pb-8">
+            <span className="grid size-14 place-items-center rounded-full bg-primary font-display text-3xl font-bold text-primary-foreground sm:size-16">i</span>
+            <span aria-hidden className="mx-auto block h-10 w-0.5 bg-foreground/25" />
+            <Cartao className="w-32 -rotate-3 sm:w-44"><span className="text-sm font-semibold">Resumo</span><Riscos className="mt-2" w={["90%", "70%", "80%"]} /><span className="mt-3 block rounded-[8px] bg-foreground py-1.5 text-center text-xs font-semibold text-background">Saiba mais</span></Cartao>
+          </div>
+          <div style={depois(250)} className={cn(ENTRA, "h-60 rounded-t-[18px] bg-card p-5 shadow-[var(--sombra-flutuante)] ring-1 ring-border sm:h-64 sm:p-6")}>
+            <Riscos w={["35%"]} /><span className="mt-2 block h-4 w-2/3 rounded-full bg-foreground/70" /><Riscos className="mt-4" w={["100%", "92%"]} />
+            <span className="mt-5 grid grid-cols-10 gap-1">{Array.from({ length: 20 }, (_, i) => <span key={i} className={cn("aspect-square rounded-full", i < 12 ? "bg-menta-500" : "bg-foreground/15")} />)}</span>
+            <Riscos className="mt-5" w={["100%", "85%", "94%"]} />
+          </div>
+        </div>
+      </Palco>
+      <Texto>
+        <T>O manual que abre na página certa</T>
+        <P>Toque no "i" de qualquer coluna para o resumo. Em <F>Saiba mais</F>, o Guia abre direto naquela etapa. Daqui, você chega a qualquer processo do programa.</P>
+        <dl className="mt-6 grid grid-cols-2 gap-x-6 gap-y-5 sm:grid-cols-4">{partes.map(([a, b]) => <div key={a} className="border-t-2 border-menta-500 pt-3"><dt className="font-semibold leading-snug">{a}</dt><dd className="mt-0.5 text-sm leading-snug text-muted-foreground">{b}</dd></div>)}</dl>
+        <P className="mt-6">Os números são metas, para você saber o que esperar. O que aconteceu de verdade está em Resultados.</P>
+      </Texto>
+    </>
+  );
+}
+
 export const ROTINA: Record<string, Explicacao> = {
   "wise-tarefas": { largura: "m", Corpo: Tarefas }, "wise-mensagens": { largura: "m", Corpo: Mensagens }, "wise-reunioes": { largura: "m", Corpo: Reunioes },
   "wise-preparar": { largura: "m", Corpo: Preparar }, "wise-funil": { largura: "m", Corpo: Funil }, "wise-base-ativa": { largura: "m", Corpo: BaseAtiva },
-  "wise-campanhas": { largura: "g", Corpo: Campanhas }, "wise-conta": { largura: "p", Corpo: Conta }, "wise-avisos": { largura: "p", Corpo: Avisos },
+  "wise-guia": { largura: "m", Corpo: Guia }, "wise-campanhas": { largura: "g", Corpo: Campanhas }, "wise-conta": { largura: "p", Corpo: Conta }, "wise-avisos": { largura: "p", Corpo: Avisos },
 };

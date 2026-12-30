@@ -17,7 +17,7 @@ describe("Lista da Comunidade", () => {
     expect(tipoNaLista({ ...e, data_assinatura: null })).toBe("conversa");
     expect(tipoNaLista({ ...e, data_assinatura: null, cliente_grupo: true })).toBe("cliente");
     expect(tipoNaLista({ ...e, tipo_parceria: "institucional" })).toBe("instituicao");
-    expect(tipoNaLista({ ...e, tipo_parceria: "cliente" })).toBe("comunidade");
+    expect(tipoNaLista({ ...e, tipo_parceria: "cliente" })).toBe("consultoria");
   });
   it("copia em colunas", () => expect(listaEmTexto([["Empresa", "Cidade"], ["A\nB", ""]])).toBe("Empresa\tCidade\nA B\t"));
 });

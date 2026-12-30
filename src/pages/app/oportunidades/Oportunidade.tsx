@@ -49,7 +49,7 @@ const ABAS_LEAD: { id: AbaLead; rotulo: string }[] = [
 
 export default function Oportunidade() {
   const { id } = useParams();
-  const { perfil, isInterno, isParcerias } = useAuth();
+  const { perfil, isInterno, isParcerias, cuidaDaRotina } = useAuth();
   const consulta = useOportunidade(id);
   const programa = useClienteDaWise(id, isInterno && perfil?.papel !== "financeiro");
   const [dados, setDados] = useState(false);
@@ -159,7 +159,7 @@ export default function Oportunidade() {
             {isParcerias && <DatasDoLead o={o} wise={funil === "wise"} />}
           </section>
 
-          <ConversasOportunidade o={o} podeEditar={isParcerias && funil === "wise"} grupoTime={isParcerias ? null : grupoTimeQ.data ?? null} />
+          {(cuidaDaRotina || !isParcerias) && <ConversasOportunidade o={o} podeEditar={isParcerias && funil === "wise"} grupoTime={isParcerias ? null : grupoTimeQ.data ?? null} />}
           <TarefasOportunidade o={o} podeEditar={isParcerias} />
         </aside>
       </div>
@@ -196,6 +196,7 @@ function Linha({ rotulo: r, children }: { rotulo: string; children: React.ReactN
 }
 
 function TarefasOportunidade({ o, podeEditar }: { o: TipoOportunidade; podeEditar: boolean }) {
+  const { cuidaDaRotina } = useAuth();
   const concluir = useConcluirTarefa();
   const nova = useNovaTarefa(o);
   const [criando, setCriando] = useState(false);
@@ -253,7 +254,7 @@ function TarefasOportunidade({ o, podeEditar }: { o: TipoOportunidade; podeEdita
       )}
       <p className="mt-4 text-xs text-muted-foreground">
         Cada etapa cria as tarefas dela. Concluir a última sem mudar de etapa cria o follow-up, e mensagem nova do cliente no grupo cria a tarefa de responder.
-        <Link to="/app" className="ml-1 font-medium text-foreground underline underline-offset-2">Ver todas as tarefas</Link>
+        {cuidaDaRotina && <Link to="/app" className="ml-1 font-medium text-foreground underline underline-offset-2">Ver todas as tarefas</Link>}
       </p>
     </section>
   );

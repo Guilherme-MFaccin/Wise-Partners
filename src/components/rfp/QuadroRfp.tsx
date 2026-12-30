@@ -10,12 +10,15 @@ import { Pilula } from "@/components/comum/Selos";
 import { BotaoGrupo, useGruposDasEmpresas, type GrupoAtalho } from "@/components/mensagens/BotaoGrupo";
 import { useAuth } from "@/hooks/useAuth";
 import { AvatarEmpresa } from "@/components/catalogo/Componentes";
+import { BotaoI } from "@/components/kit/BotaoI";
+import { AjudaDaEtapa } from "@/components/kit/EtapaDoGuia";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { data as dataCurta, hojeISO } from "@/lib/formato";
+import { etapaDoGuia, linkDoGuia } from "@/lib/guia";
 import { toastErro } from "@/lib/erros";
 import { cn } from "@/lib/utils";
 import {
@@ -100,9 +103,9 @@ export function QuadroRfp({ pedidos, podeGerir }: { pedidos: PedidoRfp[]; podeGe
   // Um clique logo depois de soltar o cartão não abre o pedido
   const soltouEm = useRef(0);
   const [verEncerrados, setVerEncerrados] = useState(false);
-  const { isParcerias } = useAuth();
+  const { cuidaDaRotina } = useAuth();
   const ids = useMemo(() => pedidos.flatMap((p) => [p.cliente_parceiro_id, ...p.participantes.map((x) => x.parceiro_id)]), [pedidos]);
-  const grupos = useGruposDasEmpresas(ids, isParcerias);
+  const grupos = useGruposDasEmpresas(ids, cuidaDaRotina);
   const sensores = useSensors(
     useSensor(MouseSensor, { activationConstraint: { distance: 6 } }),
     useSensor(TouchSensor, { activationConstraint: { delay: 250, tolerance: 8 } }),
@@ -138,14 +141,15 @@ export function QuadroRfp({ pedidos, podeGerir }: { pedidos: PedidoRfp[]; podeGe
       onDragStart={(ev) => setArrastado(lista.find((p) => p.id === ev.active.id) ?? null)} onDragEnd={aoSoltar} onDragCancel={() => { setArrastado(null); soltouEm.current = Date.now(); }}
       accessibility={{ announcements: avisos, screenReaderInstructions: { draggable: "Use o seletor de etapa do cartão para mudar o RFP de etapa pelo teclado." } }}>
       <div className="space-y-6">
-        <div className="-mx-1 flex snap-x snap-mandatory items-start gap-4 overflow-x-auto px-1 pb-3 sm:snap-none md:h-[calc(100dvh-17rem)] md:min-h-[420px]"
+        <div className="-mx-1 flex snap-x snap-mandatory items-stretch gap-3 overflow-x-auto px-1 pb-3 sm:snap-none md:h-[calc(100dvh-17rem)] md:min-h-[420px]"
           tabIndex={0} role="region" aria-label="Quadro dos pedidos de RFP, role para o lado para ver todas as etapas">
-          {ETAPAS_RFP_ABERTAS.map((e) => {
+          {ETAPAS_RFP_ABERTAS.map((e, i) => {
             const daEtapa = lista.filter((p) => p.etapa === e);
             return (
-              <Zona key={e} id={e} ativo className="flex w-[280px] shrink-0 snap-start flex-col rounded-[14px] border bg-muted/40 p-3 md:max-h-full">
+              <Zona key={e} id={e} ativo className="flex w-[280px] shrink-0 snap-start flex-col rounded-[22px] border border-transparent bg-foreground/[0.035] p-3 dark:bg-foreground/[0.05] md:max-h-full">
                 <header className="mb-3 flex items-center justify-between gap-2 px-1">
-                  <h3 className="text-sm font-semibold">{NOME_ETAPA_RFP[e]}</h3>
+                  <div className="flex min-w-0 items-center gap-1"><h3 className="text-sm font-semibold">{NOME_ETAPA_RFP[e]}</h3>
+                    <BotaoI sobre={NOME_ETAPA_RFP[e]}><AjudaDaEtapa e={etapaDoGuia("rfp-quem-pede", e)!} seguinte={NOME_ETAPA_RFP[ETAPAS_RFP_ABERTAS[i + 1] ?? "contratado"]} para={linkDoGuia("rfp-quem-pede", e)} /></BotaoI></div>
                   <Pilula tom={daEtapa.length ? "menta" : "neutro"}>{daEtapa.length}</Pilula>
                 </header>
                 <div className="min-h-[48px] space-y-2 md:-mr-1 md:min-h-0 md:overflow-y-auto md:pr-1">

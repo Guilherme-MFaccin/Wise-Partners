@@ -183,7 +183,7 @@ describe("Grupo de WhatsApp do lead", () => {
       const travessao = String.fromCharCode(8212);
       await q.sql("insert into public.whatsapp_mensagens (id, grupo_jid, autor, texto, enviada_em) values ('m1', $1, 'Silvio', $2, now())", [JID, `Mandei os relatórios ${travessao} falta o funil`]);
       await q.sql("insert into public.whatsapp_mensagens (id, grupo_jid, autor, texto, enviada_em) values ('m2', $1, 'Silvio', 'E o catálogo', now())", [JID]);
-      let g = await doGrupo(q, id);
+      const g = await doGrupo(q, id);
       expect(g).toHaveLength(1);
       expect(g[0]).toMatchObject({ titulo: "Responder Grill Sul no grupo", link: `/app/mensagens?g=${JID}` });
       expect((await q.um("select descricao from public.tarefas where chave_regra like '%:grupo:responder:m1'")).descricao).toBe('Silvio escreveu no grupo: "Mandei os relatórios - falta o funil"');

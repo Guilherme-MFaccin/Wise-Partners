@@ -11,15 +11,17 @@ import { PASSOS_CLIENTE, lugarDoCliente, vendaDoCliente } from "@/components/app
 import { NovaIndicacaoDialog } from "@/components/indicacoes/NovaIndicacaoDialog";
 import { Dobra, Dobras } from "@/components/kit/Dobra";
 import { EsqueletoTela } from "@/components/kit/Esqueleto";
-import { AjudaDaColuna, CartaoKanban, Kanban } from "@/components/kit/Kanban";
+import { AjudaDaEtapa } from "@/components/kit/EtapaDoGuia";
+import { CartaoKanban, Kanban } from "@/components/kit/Kanban";
 import { GrupoLinhas, Linha } from "@/components/kit/Lista";
 import { SeloVenda } from "@/components/kit/SeloVenda";
-import { ajudaDoPasso, fraseDaWise, useClientesDaWise, type ClienteDaWise } from "@/components/oportunidades/clientes";
+import { fraseDaWise, useClientesDaWise, type ClienteDaWise } from "@/components/oportunidades/clientes";
 import { useLevarAoFunil } from "@/components/oportunidades/dados";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { diaCurto } from "@/lib/formato";
+import { etapaDoGuia, linkDoGuia } from "@/lib/guia";
 
 // Clientes indicados (01/2027): o quadro que o parceiro usa, com os clientes de todos os parceiros. A coluna sai dos registros e do uso do
 // portal, então ninguém arrasta: o "i" de cada coluna diz o que registrar e onde. Etapa da venda, datas, tarefas e grupo do WhatsApp ficam na
@@ -94,7 +96,7 @@ export default function ClientesIndicados() {
             )}
             {(noQuadro.length > 0 || !filtrando) && (
               <Kanban rotulo="Clientes por etapa" chave={(c) => c.id} vazio="Ninguém aqui" limite={6}
-                colunas={PASSOS_CLIENTE.map((p) => ({ id: p.id, titulo: p.titulo, ajuda: <AjudaDaColuna linhas={ajudaDoPasso(p.id)} />, itens: noQuadro.filter((c) => c.passo === p.id) }))}
+                colunas={PASSOS_CLIENTE.map((p, i) => ({ id: p.id, titulo: p.titulo, ajuda: <AjudaDaEtapa e={etapaDoGuia("clientes-indicados", p.id)!} seguinte={PASSOS_CLIENTE[i + 1]?.titulo} para={linkDoGuia("clientes-indicados", p.id)} />, itens: noQuadro.filter((c) => c.passo === p.id) }))}
                 cartao={(c) => <Cartao c={c} podeLevar={isParcerias} />} />
             )}
             {todos.length > 0 && !(filtrando && lista.length === 0) && <p className="text-[0.9375rem] text-muted-foreground">O cartão anda pelo que está registrado na página do cliente. O "i" de cada coluna diz o que falta.</p>}
@@ -127,7 +129,7 @@ export default function ClientesIndicados() {
 function Cartao({ c, podeLevar }: { c: ClienteDaWise; podeLevar: boolean }) {
   const venda = vendaDoCliente(c);
   return (
-    <CartaoKanban to={daPagina(c)} nome={c.cliente} logo={c.logo_caminho ?? null} titulo={quemTrouxe(c)} frase={fraseDaWise(c)}
+    <CartaoKanban to={daPagina(c)} nome={c.cliente} logo={c.logo_caminho ?? null} titulo={<span className="mt-1 flex items-center gap-1.5"><AvatarEmpresa nome={c.parceiro.nome} caminho={c.parceiro.logo} tamanho="xs" /><span className="min-w-0">{quemTrouxe(c)}</span></span>} frase={fraseDaWise(c)}
       aviso={c.esperando ? "Responder" : undefined} etiqueta={venda && <SeloVenda estado={venda} />} feito={venda === "fechou"}
       rodape={c.tarefa ? <ProximaTarefa t={c.tarefa} /> : c.tipo === "cadastro" ? `Cadastro de ${diaCurto(c.indicado_em)}` : undefined}
       acao={c.tipo === "cadastro" && podeLevar ? <ComecarAtendimento c={c} /> : undefined} />

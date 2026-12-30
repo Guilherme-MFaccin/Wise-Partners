@@ -1,8 +1,9 @@
-// Funil de cadastros (01/2027, migração 106). A mesma lógica do RFP: cada tipo de empresa entra por um processo próprio, e a coluna diz o que
+// Novos parceiros (01/2027, migração 106; sem o modelo Comunidade desde 30/12/2026, migração 110: quem entra é parceiro ou cliente da Wise,
+// e a página na Comunidade vem com os termos aceitos). A mesma lógica do RFP: cada tipo de empresa entra por um processo próprio, e a coluna diz o que
 // já aconteceu e existe só para esperar a ação que leva à seguinte. chegou: o que trouxe a empresa até aqui; falta: quem faz o quê agora;
-// passa: o que muda de coluna. A coluna de cada empresa vem pronta do banco (funil_entrada).
-export type ModeloFunil = "parceiro" | "instituicao" | "cliente" | "comunidade";
-export type ColunaFunil = "chegou" | "chamado" | "reuniao" | "conversou" | "decisao" | "acesso" | "entrou" | "termos" | "prova" | "indicou" | "ativa" | "pagina";
+// passa: o que muda de coluna. Tempo, conversão e acompanhamento esperados de cada etapa ficam em src/lib/guia.ts. A coluna de cada empresa vem pronta do banco (funil_entrada).
+export type ModeloFunil = "parceiro" | "instituicao" | "cliente";
+export type ColunaFunil = "chegou" | "chamado" | "reuniao" | "conversou" | "decisao" | "acesso" | "entrou" | "termos" | "prova" | "indicou" | "ativa";
 export type EtapaEntrada = {
   id: ColunaFunil; titulo: string; chegou: string; falta: string; passa?: string;
   /** Anda sozinha, por um fato do portal: ninguém arrasta para cá */
@@ -27,7 +28,7 @@ const prova: EtapaEntrada = {
   id: "prova", titulo: "Passou na prova", fixa: true, chegou: "Tem o certificado e o link para indicar.", falta: "Ajudar a escolher o primeiro cliente para indicar.", passa: "ela indicar alguém",
 };
 const indicou: EtapaEntrada = {
-  id: "indicou", titulo: "Já indicou", fixa: true, fim: true, chegou: "Trouxe o primeiro cliente. A entrada termina aqui.", falta: "Daqui em diante, acompanhe em Clientes.",
+  id: "indicou", titulo: "Já indicou", fixa: true, fim: true, chegou: "Trouxe o primeiro cliente. A entrada termina aqui.", falta: "Daqui em diante, acompanhe em Clientes indicados.",
 };
 
 export const MODELOS_FUNIL: Record<ModeloFunil, { nome: string; explica: string; etapas: EtapaEntrada[] }> = {
@@ -40,7 +41,7 @@ export const MODELOS_FUNIL: Record<ModeloFunil, { nome: string; explica: string;
       { id: "conversou", titulo: "Conversa feita", chegou: "A Wise já sabe quem ela atende e o que ela vende.", falta: "Levar a proposta de parceria a quem decide.", passa: "a proposta chegar a quem decide" },
       { id: "decisao", titulo: "Decidindo", chegou: "Quem decide conhece as regras e os ganhos.", falta: "Tirar as dúvidas e combinar uma data para a resposta.", passa: "ela dizer sim e receber o acesso" },
       { id: "acesso", titulo: "Recebeu o acesso", fixa: true, chegou: "O login já existe.", falta: "Ela entrar e aceitar os termos, ali mesmo no portal.", passa: "ela aceitar os termos" },
-      { id: "termos", titulo: "Aceitou os termos", fixa: true, chegou: "É parceira, no nível Aspirante.", falta: "Ela fazer a prova. São seis aulas curtas para quem quiser estudar antes.", passa: "ela passar na prova" },
+      { id: "termos", titulo: "Aceitou os termos", fixa: true, chegou: "É parceira, no nível Aspirante, e já pode ter a página na Comunidade.", falta: "Ela fazer a prova, que libera o link para indicar. A Wise monta a página dela.", passa: "ela passar na prova" },
       prova, indicou,
     ],
   },
@@ -64,23 +65,13 @@ export const MODELOS_FUNIL: Record<ModeloFunil, { nome: string; explica: string;
       { id: "chamado", titulo: "Conferindo", chegou: "A Wise já falou com o cliente.", falta: "Confirmar de qual empresa do grupo ele é cliente e criar o acesso.", passa: "o acesso ser criado" },
       { id: "acesso", titulo: "Recebeu o acesso", fixa: true, chegou: "O login já existe.", falta: "Ele entrar pela primeira vez.", passa: "ele entrar no portal" },
       { id: "entrou", titulo: "Já entrou", fixa: true, chegou: "Conhece a Comunidade e já pode contratar.", falta: "Mostrar quanto ele ganha se indicar um cliente.", passa: "ele aceitar os termos" },
-      { id: "termos", titulo: "Aceitou os termos", fixa: true, chegou: "Agora também é parceiro.", falta: "Ele fazer a prova.", passa: "ele passar na prova" },
+      { id: "termos", titulo: "Aceitou os termos", fixa: true, chegou: "Agora também é parceiro e já pode ter a página na Comunidade.", falta: "Ele fazer a prova, que libera o link para indicar.", passa: "ele passar na prova" },
       prova, indicou,
     ],
   },
-  comunidade: {
-    nome: "Comunidade", explica: "Só quer aparecer na vitrine, sem indicar",
-    etapas: [
-      chegou("Ver o que ela vende e se combina com a Comunidade."),
-      { id: "chamado", titulo: "Conferindo", chegou: "A Wise já falou com a empresa.", falta: "Reunir site, logo e fotos, e criar o acesso.", passa: "o acesso ser criado" },
-      { id: "acesso", titulo: "Recebeu o acesso", fixa: true, chegou: "O login já existe.", falta: "Ela entrar pela primeira vez.", passa: "ela entrar no portal" },
-      { id: "entrou", titulo: "Já entrou", fixa: true, chegou: "Conhece o portal.", falta: "Publicar a página dela.", passa: "a página ir para a vitrine" },
-      { id: "pagina", titulo: "Página no ar", fixa: true, fim: true, chegou: "Quem visita a Comunidade já encontra a empresa. A entrada termina aqui.", falta: "Convidar para indicar clientes também." },
-    ],
-  },
 };
-export const ORDEM_MODELOS: ModeloFunil[] = ["parceiro", "cliente", "comunidade", "instituicao"];
-const ORDEM: ColunaFunil[] = ["chegou", "chamado", "reuniao", "conversou", "decisao", "acesso", "entrou", "termos", "prova", "indicou", "ativa", "pagina"];
+export const ORDEM_MODELOS: ModeloFunil[] = ["parceiro", "cliente", "instituicao"];
+const ORDEM: ColunaFunil[] = ["chegou", "chamado", "reuniao", "conversou", "decisao", "acesso", "entrou", "termos", "prova", "indicou", "ativa"];
 
 /** A coluna do quadro daquele modelo. Um fato que o modelo não usa (reunião com um cliente, por exemplo) fica na coluna anterior mais próxima. */
 export function colunaNoModelo(modelo: ModeloFunil, coluna: ColunaFunil): ColunaFunil {

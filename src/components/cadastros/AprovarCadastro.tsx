@@ -15,9 +15,8 @@ import { toastErro } from "@/lib/erros";
 import { gerarSenha } from "@/lib/senha";
 import { numeroWhatsApp } from "@/lib/whatsapp";
 
-export type Modo = "cliente" | "comunidade" | "parceiro";
-export const modoDe = (c: Pick<CadastroCompleto, "cliente_grupo" | "interesses">): Modo => c.cliente_grupo ? "cliente"
-  : (c.interesses ?? []).includes("ser_parceiro") || !(c.interesses ?? []).length ? "parceiro" : "comunidade";
+export type Modo = "cliente" | "parceiro";
+export const modoDe = (c: Pick<CadastroCompleto, "cliente_grupo">): Modo => (c.cliente_grupo ? "cliente" : "parceiro");
 const primeiroNome = (n: string) => n.trim().split(/\s+/)[0];
 
 export function useEmpresasDoGrupo() {
@@ -33,9 +32,8 @@ export function useEmpresasDoGrupo() {
 
 type Acesso = { nome: string; email: string; whatsapp: string; senha: string; parceiroId: string; modo: Modo; erro?: string; jaTinha?: boolean };
 function mensagem(a: Acesso) {
-  const depois = { parceiro: "Lá você aceita os termos e faz uma prova rápida (há seis aulas curtas para ajudar). Passou, o seu link para indicar sai na hora.",
-    cliente: "A primeira tela é a Comunidade Wise Partners, com as empresas do ecossistema e o espaço da sua empresa.",
-    comunidade: "Lá você conhece as empresas da Comunidade Wise Partners e monta a página da sua." }[a.modo];
+  const depois = { parceiro: "Lá você aceita os termos, que abrem a página da sua empresa na Comunidade, e faz uma prova rápida (há seis aulas curtas para ajudar). Passou, o seu link para indicar sai na hora.",
+    cliente: "A primeira tela é a Comunidade Wise Partners, com as empresas do ecossistema e o espaço da sua empresa." }[a.modo];
   return `Olá, ${primeiroNome(a.nome)}! Seu acesso ao Portal Wise Partners está pronto. Entre em ${window.location.origin}/login com o e-mail ${a.email} e a senha provisória ${a.senha}. No primeiro acesso, o portal pede para você criar a sua senha. ${depois}`;
 }
 
@@ -78,8 +76,7 @@ export function AprovarCadastro({ cadastro: c, fechar, aoAprovar }: { cadastro: 
 
 function Escolher({ c, fechar, aoCriar }: { c: CadastroCompleto; fechar: () => void; aoCriar: (a: Acesso) => void }) {
   const grupo = useEmpresasDoGrupo();
-  const semTermo = !c.termo_versao;
-  const [modo, setModo] = useState<Modo>(() => (modoDe(c) === "parceiro" && semTermo ? "comunidade" : modoDe(c)));
+  const [modo, setModo] = useState<Modo>(() => modoDe(c));
   const [empresaGrupo, setEmpresaGrupo] = useState(c.empresas_grupo?.[0] ?? "");
   const [criando, setCriando] = useState(false);
 
@@ -87,7 +84,7 @@ function Escolher({ c, fechar, aoCriar }: { c: CadastroCompleto; fechar: () => v
     setCriando(true);
     try {
       const { data, error } = modo === "parceiro" ? await supabase.rpc("aprovar_cadastro_landing", { p_id: c.id })
-        : await supabase.rpc("aprovar_cadastro_comunidade" as any, { p_id: c.id, p_cliente_grupo: modo === "cliente", p_empresa_grupo: modo === "cliente" ? empresaGrupo : null });
+        : await supabase.rpc("aprovar_cadastro_comunidade" as any, { p_id: c.id, p_cliente_grupo: true, p_empresa_grupo: empresaGrupo });
       if (error) throw error;
       const r = data as unknown as { parceiro_id: string; ja_tem_acesso?: boolean };
       const base = { nome: c.nome, email: c.email, whatsapp: c.whatsapp, parceiroId: r.parceiro_id, modo };
@@ -108,9 +105,8 @@ function Escolher({ c, fechar, aoCriar }: { c: CadastroCompleto; fechar: () => v
           <DialogDescription>A conta de {c.nome} sai com uma senha provisória, para você mandar pelo WhatsApp.</DialogDescription>
         </DialogHeader>
         <Escolha rotulo="Como a empresa entra" valor={modo} aoMudar={(v) => setModo(v as Modo)} opcoes={[
-          ...(semTermo ? [] : [{ valor: "parceiro", titulo: "Parceiro", detalhe: "Vai indicar clientes. Aceita os termos e faz a prova no portal." }]),
+          { valor: "parceiro", titulo: "Parceiro", detalhe: "Aceita os termos no portal e ganha a página na Comunidade. Com a prova, começa a indicar." },
           { valor: "cliente", titulo: "Cliente da Wise", detalhe: "Entra como Aspirante: contrata na Comunidade desde já e pode indicar depois." },
-          { valor: "comunidade", titulo: "Empresa da Comunidade", detalhe: "Só aparece na vitrine." },
         ]} />
         {modo === "cliente" && (
           <div className="space-y-1.5">

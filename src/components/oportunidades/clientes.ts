@@ -74,8 +74,3 @@ export const COMO_ANDA: Record<PassoCliente, { ja: string; falta: string; passa:
   em_uso: { ja: "O cliente já usa o portal.", falta: "Terminar as aulas e as tarefas do plano.", passa: "Sozinho, quando estiver tudo feito." },
   concluiu: { ja: "O cliente terminou as aulas e as tarefas.", falta: "Converse com ele sobre os resultados e sobre como continuar.", passa: "" },
 };
-export function ajudaDoPasso(id: PassoCliente): [string, string][] {
-  const a = COMO_ANDA[id];
-  const seguinte = PASSOS_CLIENTE[PASSOS_CLIENTE.findIndex((p) => p.id === id) + 1];
-  return [["Já aconteceu", a.ja], [seguinte ? "Falta" : "E agora", a.falta], ...(seguinte ? [[`Vai para ${seguinte.titulo}`, a.passa] as [string, string]] : [])];
-}

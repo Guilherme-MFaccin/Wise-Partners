@@ -20,7 +20,7 @@ import {
 import { carregarExportacao, gerarPdfFicha, montarContexto } from "./exportar";
 
 export function CabecalhoFicha({ parceiro: p, estrategico }: { parceiro: Parceiro; estrategico: boolean }) {
-  const { perfil, isParcerias } = useAuth();
+  const { perfil, isParcerias, cuidaDaRotina } = useAuth();
   const { data: perfis = [] } = usePerfis();
   const { data: etapas = [] } = useEtapas();
   const { data: campos = [] } = useCampos();
@@ -101,7 +101,7 @@ export function CabecalhoFicha({ parceiro: p, estrategico }: { parceiro: Parceir
         </div>
 
         <div className="flex flex-wrap gap-2 lg:max-w-md lg:justify-end">
-          {isParcerias && (
+          {cuidaDaRotina && (
             <Button asChild><Link to={`/app/preparar?empresa=${p.id}`}><Sparkles aria-hidden /> Preparar para o Claude</Link></Button>
           )}
           <Button variant="outline" onClick={gerarContexto} disabled={!!gerando}>

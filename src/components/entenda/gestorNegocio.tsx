@@ -1,4 +1,4 @@
-import { CalendarDays, Check, ClipboardList, Coins, Eye, EyeOff, Handshake, Receipt, Store, UserRound } from "lucide-react";
+import { CalendarDays, Check, Coins, Eye, Handshake, Receipt, ShoppingBag, Store } from "lucide-react";
 import { PASSOS_CLIENTE } from "@/components/app-parceiro/jornada";
 import { VISOES } from "@/components/resultados/dados";
 import { LISTA_PROCESSOS } from "@/components/rfp/processos";
@@ -44,7 +44,7 @@ function Clientes() {
       <Palco tom="claro" className="grid gap-3 px-5 pb-6 pt-14 sm:grid-cols-2 sm:gap-5 sm:px-8">{quadro("Você vê", "Os clientes de todos os parceiros", true)}{quadro("O parceiro vê", "O mesmo quadro, só com os dele")}</Palco>
       <Texto>
         <T>O parceiro está olhando este cartão agora</T>
-        <P>Quando você registra uma conversa na página do cliente, o cartão muda de coluna aqui <F>e no portal de quem indicou</F>, ao mesmo tempo. Você não arrasta nada.</P>
+        <P>Quando você registra uma conversa na página do cliente, o cartão muda de coluna aqui <F>e no portal de quem indicou</F>, ao mesmo tempo. O logo pequeno no cartão diz quem é. Você não arrasta nada.</P>
         <blockquote className="mt-6 border-l-2 border-menta-500 pl-4 text-lg font-medium leading-snug tracking-[-0.014em]">"E aquele cliente que eu indiquei?"</blockquote>
         <P>Essa pergunta só chega quando o quadro ficou parado. Registrar cada contato responde antes de ela ser feita.</P>
       </Texto>
@@ -72,27 +72,33 @@ function Cliente() {
   );
 }
 
-// RFP da Wise: quem enxerga o quê, em tabela
+// RFP da Wise: os dois lados da mesa, com a Wise no meio
 function Rfp() {
-  const linhas: [string, boolean, boolean, boolean][] = [["O que o cliente pediu", true, true, true], ["Todos os que concorrem", true, true, false], ["A proposta de cada um", true, true, false], ["A própria conversa", true, true, true], ["As notas internas", true, false, false]];
-  const V = ({ v, quem }: { v: boolean; quem: string }) => <td className="py-3 text-center"><span className="sr-only">{quem} {v ? "vê" : "não vê"}</span>{v ? <Eye className="mx-auto size-5 text-menta-400" aria-hidden /> : <EyeOff className="mx-auto size-5 text-muted-foreground/60" aria-hidden />}</td>;
+  const lados = [
+    { icone: ShoppingBag, titulo: "Quem pede", texto: "Um cartão por cliente. As etapas são as da escolha dele, e servem para todo pedido.", etapas: ["Levantamento", "Convites", "Demonstrações", "Decisão"] },
+    { icone: Store, titulo: "Quem resolve", texto: "Um cartão por empresa que concorre. As etapas são as da venda dela, e mudam com o que se vende.", etapas: ["Convite", "Conversa", "Proposta", "Contratado"] },
+  ];
+  const ve: [string, string][] = [["A Wise", "tudo, com as notas internas"], ["O cliente", "todas as empresas e as propostas"], ["A empresa", "só o pedido e a própria conversa"]];
   return (
     <>
       <Texto className="pr-16">
-        <T>Um pedido, três plateias</T>
-        <P>RFP é a sigla em inglês para pedido de proposta. Abra um quando o cliente precisa de algo que a Wise não faz, e chame empresas da Comunidade para concorrer.</P>
+        <T>Um pedido, dois lados da mesa</T>
+        <P>RFP é a sigla em inglês para pedido de proposta. Um cliente precisa de algo que a Wise não faz, e empresas da Comunidade concorrem para entregar.</P>
       </Texto>
-      <div className="px-3 sm:px-8">
-        <table className="w-full text-[0.9375rem]">
-          <thead><tr className="align-bottom text-sm font-semibold"><th className="w-[40%] pb-3 text-left font-normal text-muted-foreground max-sm:pl-3">Quem vê</th>
-            <th className="rounded-t-[14px] bg-[rgb(var(--verde-wise))] px-1 pb-2 pt-3 font-semibold text-puro"><ClipboardList className="mx-auto mb-1 size-5" aria-hidden />Wise</th>
-            <th className="px-1 pb-2 pt-3 font-semibold"><UserRound className="mx-auto mb-1 size-5" aria-hidden />Cliente</th><th className="px-1 pb-2 pt-3 font-semibold"><Store className="mx-auto mb-1 size-5" aria-hidden />Fornecedor</th></tr></thead>
-          <tbody>{linhas.map(([x, w, c, fo]) => <tr key={x} className="border-t border-border"><th scope="row" className="py-3 text-left font-medium leading-snug max-sm:pl-3">{x}</th><V v={w} quem="Wise" /><V v={c} quem="Cliente" /><V v={fo} quem="Fornecedor" /></tr>)}</tbody>
-        </table>
+      <div className="grid gap-3 px-5 sm:grid-cols-[1fr_auto_1fr] sm:items-stretch sm:gap-0 sm:px-8">
+        {lados.map(({ icone: Icone, titulo, texto, etapas }, i) => (
+          <section key={titulo} className={cn("rounded-[18px] p-5", i ? "order-3 bg-menta-500/15" : "order-1 bg-muted")}>
+            <h3 className="flex items-center gap-2 text-lg font-semibold tracking-[-0.014em]"><Icone className="size-5 text-menta-400" aria-hidden />{titulo}</h3>
+            <p className="mt-1.5 text-sm leading-snug text-muted-foreground">{texto}</p>
+            <ol className="mt-4 space-y-1.5">{etapas.map((e, n) => <li key={e} style={depois(150 + n * 90)} className={cn(DO_LADO, "rounded-[10px] bg-card px-3 py-2 text-sm font-medium")}>{e}</li>)}</ol>
+          </section>
+        ))}
+        <p className="order-2 grid place-items-center sm:-mx-4 sm:w-24"><span className="z-10 grid size-20 place-items-center rounded-full bg-[rgb(var(--verde-wise))] text-center text-sm font-semibold leading-tight text-puro ring-4 ring-background">A Wise no meio</span></p>
       </div>
       <Texto>
-        <S>As colunas do quadro mudam com o que se vende</S>
-        <P className="mt-1">Comprar um sistema não é como contratar uma pessoa. Escolha o tipo no alto do quadro:</P>
+        <S>O que cada um enxerga</S>
+        <dl className="mt-3 divide-y divide-border border-y border-border text-[0.9375rem]">{ve.map(([q, x]) => <div key={q} className="grid grid-cols-[7rem_minmax(0,1fr)] gap-3 py-3"><dt className="font-medium">{q}</dt><dd className="text-muted-foreground">vê {x}</dd></div>)}</dl>
+        <P className="mt-5">Em Quem resolve, escolha o tipo de solução no alto do quadro:</P>
         <p className="mt-3 flex flex-wrap gap-1.5">{LISTA_PROCESSOS.map((p) => <Pilula key={p.id}>{p.nome}</Pilula>)}</p>
       </Texto>
     </>

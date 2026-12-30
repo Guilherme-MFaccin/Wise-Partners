@@ -217,12 +217,12 @@ const WISE: Tela[] = [
     banner: { foto: f("levantamento"), titulo: "Conte uma vez. O texto sai pronto", texto: "Preencha o que aconteceu e o portal monta o pedido completo, com o contexto da empresa, para colar no Claude.", acao: { rotulo: "Começar", to: NA_TELA } },
   },
   {
-    rotas: ["/app/candidatos/funil"], nome: "Funil de cadastros", explica: "wise-funil",
+    rotas: ["/app/candidatos/funil"], nome: "Novos parceiros", explica: "wise-funil",
     banner: { foto: f("cadastros"), titulo: "O próximo grande parceiro pode estar aqui", texto: "Quem acabou de se cadastrar está na primeira coluna. Chame ainda hoje, enquanto o interesse está quente.", acao: { rotulo: "Ver quem chegou", to: NA_TELA } },
   },
   {
     rotas: ["/app/base-ativa", "/app/base-ativa/:id"], nome: "Base Ativa", explica: "wise-base-ativa",
-    banner: { foto: f("resultados"), titulo: "Doze semanas para acordar uma carteira", texto: "Em que encontro está cada parceiro, o que falta entregar e quem é o próximo da fila.", acao: { rotulo: "Ver o quadro", to: NA_TELA } },
+    banner: { foto: f("roteiro"), titulo: "Doze semanas para acordar uma carteira", texto: "Em que encontro está cada parceiro, o que falta entregar e quem é o próximo da fila.", acao: { rotulo: "Ver o quadro", to: NA_TELA } },
   },
   {
     rotas: ["/app/candidatos/campanhas"], nome: "Campanhas", explica: "wise-campanhas",
@@ -286,7 +286,7 @@ const WISE: Tela[] = [
   },
   {
     rotas: ["/app/rfp"], nome: "RFP", explica: "wise-rfp",
-    banner: { foto: f("rfp"), titulo: "Ajude o cliente a escolher bem", texto: "Os pedidos de proposta em andamento e em que etapa está cada empresa que concorre.", acao: { rotulo: "Ver os pedidos", to: NA_TELA } },
+    banner: { foto: f("rfp"), titulo: "De um lado quem precisa, do outro quem resolve", texto: "Veja os clientes que estão procurando uma solução e as empresas que podem entregar. A Wise junta os dois.", acao: { rotulo: "Ver os pedidos", to: NA_TELA } },
   },
   {
     rotas: ["/app/rfp/:id"], nome: "Um pedido de proposta", explica: "wise-pedido",
@@ -303,6 +303,10 @@ const WISE: Tela[] = [
   {
     rotas: ["/app/contrato/minuta"], nome: "Minuta do contrato", explica: "wise-minuta",
     banner: { foto: f("termos"), titulo: "Parceria boa começa com o combinado claro", texto: "O texto padrão que a empresa lê antes de aceitar.", acao: { rotulo: "Ler o texto", to: NA_TELA } },
+  },
+  {
+    rotas: ["/app/guia", "/app/guia/:processo"], nome: "Guia", explica: "wise-guia",
+    banner: { foto: f("formacao"), titulo: "Na dúvida, o passo a passo está aqui", texto: "Cada processo explicado etapa por etapa: o que fazer, em quanto tempo e o que dizer.", acao: { rotulo: "Escolher um processo", to: NA_TELA } },
   },
   {
     rotas: ["/app/usuarios"], nome: "Usuários", explica: "wise-usuarios",
@@ -374,10 +378,12 @@ const NO_MENU: Record<Publico, Record<string, string>> = {
   wise: {
     conversas: "As conversas da Wise no WhatsApp e as reuniões gravadas que esperam você conferir.",
     tarefas: "O que cada pessoa da Wise tem para fazer hoje e o que atrasou. Comece o dia por aqui.",
-    candidatos: "Quem está entrando no programa, quem está no Base Ativa e as campanhas que trazem gente.",
+    candidatos: "Tudo o que anda por etapas: os novos parceiros, os clientes que eles indicaram, os pedidos de RFP e as campanhas.",
+    "base-ativa": "O programa de 12 semanas que a Wise conduz com o parceiro para ele voltar a falar com os clientes que já tem.",
     catalogo: "Todas as empresas do Wise Partners, na vitrine ou em lista. Use para achar quem resolve o problema de um cliente.",
-    hub: "Os clientes que os parceiros trouxeram, os pedidos de proposta, a consultoria e as comissões a pagar.",
+    hub: "As empresas com um plano da Wise, quem está avançando e quem parou, e as comissões a pagar aos parceiros.",
     resultados: "Os números do programa: de onde vêm os clientes e a receita, e onde o caminho trava.",
+    guia: "O passo a passo de cada processo: o que fazer em cada etapa, em quanto tempo, quantos devem seguir e o que dizer.",
     ajustes: "Todas as contas de acesso em uma lista. Dá para abrir o portal como qualquer pessoa e ver o histórico.",
   },
 };

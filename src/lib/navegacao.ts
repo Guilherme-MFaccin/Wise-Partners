@@ -1,5 +1,5 @@
 import {
-  Award, BarChart3, Building2, ClipboardCheck, ClipboardList, Coins, FileText, GraduationCap, Store, Handshake, Home, ListChecks, MessageCircle, Send, Settings2, Target, UserPlus, Users, type LucideIcon } from "lucide-react";
+  Award, BarChart3, BookOpen, Building2, ClipboardCheck, ClipboardList, Coins, FileText, GraduationCap, Store, Handshake, Home, ListChecks, MessageCircle, Repeat2, Send, Settings2, SquareKanban, Target, Users, type LucideIcon } from "lucide-react";
 
 // Arquitetura do portal (v4, 28/11/2026, formulário de simplificação): menos seções, poucas abas, só o que se usa toda semana.
 // O menu lateral mostra as seções; a barra de abas no topo da página mostra as abas da seção atual.
@@ -8,7 +8,7 @@ import {
 // A marcação Financeiro conta como o papel "financeiro" para o menu.
 
 export type Aba = { to: string; rotulo: string; papeis?: string[]; exato?: boolean; prefixos?: string[] };
-export type SecaoNav = { id: string; rotulo: string; curto?: string; icone: LucideIcon; descricao: string; abas: Aba[] };
+export type SecaoNav = { id: string; rotulo: string; curto?: string; icone: LucideIcon; descricao: string; abas: Aba[]; rotina?: boolean };
 
 const GESTAO = ["admin", "parcerias"];
 const TIME = ["consultor", "comercial"];
@@ -16,28 +16,35 @@ const GESTAO_E_TIME = [...GESTAO, ...TIME];
 const FINANCEIRO = ["financeiro"];
 
 // Portal do gestor (01/2027): a inteligência artificial fica no Claude, onde o gestor já trabalha, e não dentro do portal. Aqui ficam o que
-// está acontecendo e o que falta fazer. Saíram do menu: Possíveis clientes (virou parte de Mensagens), Termos de serviço (o Funil e a ficha
-// já dizem quem aceitou), Formulário, Formação, Capacitação e Ver como (virou um botão na lista de Usuários).
+// está acontecendo e o que falta fazer. Saíram do menu: Possíveis clientes (virou parte de Mensagens), Termos de serviço (o quadro Novos parceiros e
+// a ficha já dizem quem aceitou), Formulário, Formação, Capacitação e Ver como (virou um botão na lista de Usuários).
+// 30/12/2026: tudo o que anda por etapas fica em Funis; Base Ativa é um serviço e tem o próprio lugar; Consultoria e Comissões ficam juntas.
+// `rotina`: as conversas e as tarefas são de quem cuida das parcerias no dia a dia. A Diretoria não vê (veRotina)
 export const SECOES_INTERNAS: SecaoNav[] = [
   {
-    id: "conversas", rotulo: "Conversas", icone: MessageCircle, descricao: "Com quem das empresas a Wise está falando",
+    id: "conversas", rotulo: "Conversas", icone: MessageCircle, descricao: "Com quem das empresas a Wise está falando", rotina: true,
     abas: [
       { to: "/app/mensagens", rotulo: "Mensagens", papeis: GESTAO },
       { to: "/app/conversas", rotulo: "Conferir reuniões", papeis: GESTAO },
     ],
   },
   {
-    id: "tarefas", rotulo: "Tarefas", icone: ListChecks, descricao: "O que precisa de alguém da Wise",
+    id: "tarefas", rotulo: "Tarefas", icone: ListChecks, descricao: "O que precisa de alguém da Wise", rotina: true,
     abas: [{ to: "/app", rotulo: "Tarefas", exato: true, papeis: GESTAO }],
   },
   {
-    // Toda a entrada de empresas: quem chegou (Funil), o programa do nível Elite (Base Ativa) e o que traz gente (Campanhas)
-    id: "candidatos", rotulo: "Cadastros", icone: UserPlus, descricao: "Quem está entrando, quem está no Base Ativa e de qual campanha veio",
+    // Um lugar só para tudo o que anda por etapas: quem entra no programa, quem os parceiros indicaram e quem está comprando pela Comunidade
+    id: "candidatos", rotulo: "Funis", icone: SquareKanban, descricao: "Novos parceiros, clientes indicados e pedidos de RFP, etapa por etapa",
     abas: [
-      { to: "/app/candidatos/funil", rotulo: "Funil", papeis: GESTAO, prefixos: ["/app/candidatos"] },
-      { to: "/app/base-ativa", rotulo: "Base Ativa", papeis: GESTAO, prefixos: ["/app/base-ativa/"] },
+      { to: "/app/candidatos/funil", rotulo: "Novos parceiros", papeis: GESTAO, prefixos: ["/app/candidatos"] },
+      { to: "/app/oportunidades/wise", rotulo: "Clientes indicados", papeis: GESTAO_E_TIME, prefixos: ["/app/oportunidades/o/"] },
+      { to: "/app/rfp", rotulo: "RFP", papeis: GESTAO_E_TIME, prefixos: ["/app/rfp/"] },
       { to: "/app/candidatos/campanhas", rotulo: "Campanhas", papeis: GESTAO },
     ],
+  },
+  {
+    id: "base-ativa", rotulo: "Base Ativa", icone: Repeat2, descricao: "A consultoria de 12 semanas que a Wise oferece ao parceiro",
+    abas: [{ to: "/app/base-ativa", rotulo: "Base Ativa", papeis: GESTAO, prefixos: ["/app/base-ativa/"] }],
   },
   {
     // As mesmas empresas de dois jeitos: como o cliente vê (Vitrine) e em lista, para conferir e agir (Lista)
@@ -48,11 +55,8 @@ export const SECOES_INTERNAS: SecaoNav[] = [
     ],
   },
   {
-    // O que o parceiro faz com os clientes dele, aqui com todos os parceiros juntos
-    id: "hub", rotulo: "Clientes", icone: Building2, descricao: "Os clientes que os parceiros trouxeram, os RFPs, a consultoria e as comissões",
+    id: "hub", rotulo: "Consultoria e comissões", icone: Coins, descricao: "Como andam os planos dos clientes e o que há para pagar aos parceiros",
     abas: [
-      { to: "/app/oportunidades/wise", rotulo: "Clientes indicados", papeis: GESTAO_E_TIME, prefixos: ["/app/oportunidades/o/"] },
-      { to: "/app/rfp", rotulo: "RFP", papeis: GESTAO_E_TIME, prefixos: ["/app/rfp/"] },
       { to: "/app/hub/empresas", rotulo: "Consultoria", papeis: GESTAO_E_TIME, prefixos: ["/app/hub/", "/app/formacao/"] },
       { to: "/app/comissoes", rotulo: "Comissões", papeis: [...GESTAO, ...FINANCEIRO] },
     ],
@@ -62,16 +66,30 @@ export const SECOES_INTERNAS: SecaoNav[] = [
     abas: [{ to: "/app/resultados", rotulo: "Resultados", papeis: GESTAO }],
   },
   {
+    // O passo a passo de tudo. O "Saiba mais" de cada etapa dos funis abre aqui, na parte dela
+    id: "guia", rotulo: "Guia", icone: BookOpen, descricao: "O passo a passo de cada processo, etapa por etapa",
+    abas: [{ to: "/app/guia", rotulo: "Guia", papeis: GESTAO_E_TIME, prefixos: ["/app/guia/"] }],
+  },
+  {
     id: "ajustes", rotulo: "Usuários", icone: Settings2, descricao: "Todas as contas, o Ver como e o histórico de acesso",
     abas: [{ to: "/app/usuarios", rotulo: "Usuários", papeis: GESTAO }],
   },
 ];
 
-// Primeira tela de cada pessoa do time: a primeira aba que ela vê
-export function inicioInterno(papeis: string[]) {
-  for (const s of SECOES_INTERNAS) for (const a of s.abas) if (!a.papeis || a.papeis.some((x) => papeis.includes(x))) return a.to;
-  return "/app/conta";
+/** O que cada pessoa do time vê. Diretoria (30/12/2026): sem as conversas do WhatsApp, que são do gerente de parcerias, e sem as tarefas */
+export type PessoaInterna = { papel: string; is_financeiro?: boolean | null; is_diretor?: boolean | null };
+export const veRotina = (p: PessoaInterna | null | undefined) => !!p && GESTAO.includes(p.papel) && !p.is_diretor;
+export function secoesInternas(p: PessoaInterna | null | undefined): SecaoNav[] {
+  if (!p) return [];
+  // Financeiro (28/11/2026): quem é do Time do grupo com a marcação Financeiro vê só as comissões
+  const soFinanceiro = p.papel === "financeiro" || (!!p.is_financeiro && TIME.includes(p.papel));
+  const meus = soFinanceiro ? ["financeiro"] : [p.papel, ...(p.is_financeiro ? ["financeiro"] : [])];
+  return SECOES_INTERNAS.filter((s) => !s.rotina || veRotina(p))
+    .map((s) => ({ ...s, abas: s.abas.filter((a) => !a.papeis || a.papeis.some((x) => meus.includes(x))) })).filter((s) => s.abas.length > 0);
 }
+
+// Primeira tela de cada pessoa do time: a primeira aba que ela vê
+export const inicioInterno = (p: PessoaInterna) => secoesInternas(p)[0]?.abas[0].to ?? "/app/conta";
 
 // Área logada das empresas (Comunidade Wise Partners). Filtros: `responsavel` (só o responsável nomeado), `onboarding` (só com plano),
 // `comercial` (só parceria comercial), `hub` (abas do Catálogo, pelo acesso do banco), `membro` (aba que a empresa sem parceria

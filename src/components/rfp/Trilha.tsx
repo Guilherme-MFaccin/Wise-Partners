@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { CalendarClock, Check, Copy, Loader2, MessageCircle, Users, X } from "lucide-react";
 import { toast } from "sonner";
+import { useAuth } from "@/hooks/useAuth";
 import { AvatarEmpresa } from "@/components/catalogo/Componentes";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -88,6 +89,7 @@ export const situacaoDoFornecedor = (p: MarcosFornecedor) => rotuloSituacao(p);
 export function PerguntarAoCliente({ p, aberto, onOpenChange, aoRegistrar }: {
   p: PedidoRfp; aberto: boolean; onOpenChange: (v: boolean) => void; aoRegistrar: () => void;
 }) {
+  const { cuidaDaRotina } = useAuth();
   const contato = useContatoCliente(p.cliente_parceiro_id);
   const [texto, setTexto] = useState("");
   const pronto = !p.cliente_parceiro_id || !contato.isLoading;
@@ -123,7 +125,7 @@ export function PerguntarAoCliente({ p, aberto, onOpenChange, aoRegistrar }: {
           <Button variant="ghost" onClick={() => { onOpenChange(false); aoRegistrar(); }}>Registrar a resposta</Button>
           {ativos.length > 0 && pronto && (
             <div className="flex flex-wrap gap-2">
-              {contato.data?.grupoJid && (
+              {cuidaDaRotina && contato.data?.grupoJid && (
                 <Button variant="outline" asChild><Link to={`/app/mensagens?g=${encodeURIComponent(contato.data.grupoJid)}`} target="_blank" rel="noopener"><Users /> Abrir o grupo</Link></Button>
               )}
               {contato.data?.numero && (

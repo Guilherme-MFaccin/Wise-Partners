@@ -7,7 +7,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { AuthProvider, useAuth } from "@/hooks/useAuth";
-import { inicioInterno } from "@/lib/navegacao";
+import { inicioInterno, veRotina } from "@/lib/navegacao";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { ParceiroLayout } from "@/components/layout/ParceiroLayout";
 import { Carregando } from "@/components/comum/Estados";
@@ -23,6 +23,7 @@ const FichaParceiro = lazy(() => import("@/pages/app/FichaParceiro"));
 const FunilOportunidades = lazy(() => import("@/pages/app/oportunidades/Funil"));
 const Oportunidade = lazy(() => import("@/pages/app/oportunidades/Oportunidade"));
 const QuadroRfp = lazy(() => import("@/pages/app/rfp/Quadro"));
+const Guia = lazy(() => import("@/pages/app/Guia"));
 const PedidoRfp = lazy(() => import("@/pages/app/rfp/Pedido"));
 const PRfp = lazy(() => import("@/pages/parceiro/Rfp"));
 const PRfpPedido = lazy(() => import("@/pages/parceiro/RfpPedido"));
@@ -102,12 +103,15 @@ const TextoLegalParceiros = lazy(() => import("@/pages/publico/TextoLegalParceir
 const queryClient = new QueryClient({ defaultOptions: { queries: { staleTime: 30_000, retry: 1, refetchOnWindowFocus: false } } });
 
 // A interface só direciona; a proteção dos dados é a RLS do banco.
-// Primeira tela do time: Tarefas para a Gestão; para os demais, a primeira aba que a pessoa vê (28/11/2026)
+// Primeira tela do time: Tarefas para quem cuida das parcerias; para os demais, a primeira aba que a pessoa vê (28/11/2026)
 function InicioInterno() {
-  const { perfil, isParcerias } = useAuth();
-  if (isParcerias || !perfil) return <Tarefas />;
-  const financeiroSo = !!perfil.is_financeiro && ["consultor", "comercial", "financeiro"].includes(perfil.papel);
-  return <Navigate to={inicioInterno(financeiroSo || perfil.papel === "financeiro" ? ["financeiro"] : [perfil.papel])} replace />;
+  const { perfil } = useAuth();
+  return !perfil || veRotina(perfil) ? <Tarefas /> : <Navigate to={inicioInterno(perfil)} replace />;
+}
+// As conversas do WhatsApp são do gerente de parcerias (30/12/2026): a Diretoria não abre nem pelo endereço direto
+function SoRotina({ children }: { children: ReactNode }) {
+  const { perfil } = useAuth();
+  return perfil?.is_diretor ? <Navigate to={inicioInterno(perfil)} replace /> : <>{children}</>;
 }
 
 function Protegida({ publico, children }: { publico: "interno" | "parceiro"; children: ReactNode }) {
@@ -194,10 +198,10 @@ export default function App() {
                   <Route path="hub/empresas" element={<HEmpresas />} />
                   <Route path="hub/conteudos" element={<HConteudos />} />
                   <Route path="hub/roteiro" element={<HRoteiro />} />
-                  <Route path="conversas" element={<Conversas />} />
-                  <Route path="mensagens" element={<Mensagens />} />
-                  <Route path="conversas/clientes" element={<ParaMensagens />} />
-                  <Route path="preparar" element={<Preparar />} />
+                  <Route path="conversas" element={<SoRotina><Conversas /></SoRotina>} />
+                  <Route path="mensagens" element={<SoRotina><Mensagens /></SoRotina>} />
+                  <Route path="conversas/clientes" element={<SoRotina><ParaMensagens /></SoRotina>} />
+                  <Route path="preparar" element={<SoRotina><Preparar /></SoRotina>} />
                   <Route path="candidatos" element={<Navigate to="/app/candidatos/funil" replace />} />
                   <Route path="candidatos/campanhas" element={<Campanhas />} />
                   <Route path="candidatos/funil" element={<FunilEntrada />} />
@@ -223,6 +227,8 @@ export default function App() {
                   <Route path="rfp" element={<QuadroRfp />} />
                   <Route path="rfp/:id" element={<PedidoRfp />} />
                   <Route path="comissoes" element={<Comissoes />} />
+                  <Route path="guia" element={<Guia />} />
+                  <Route path="guia/:processo" element={<Guia />} />
                   <Route path="base-ativa" element={<BaseAtiva />} />
                   <Route path="base-ativa/:id" element={<CicloBaseAtiva />} />
                   <Route path="contrato" element={<Navigate to="/app/candidatos/funil" replace />} />

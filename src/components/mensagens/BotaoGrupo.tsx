@@ -13,6 +13,7 @@ import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 import { toastErro } from "@/lib/erros";
+import { useAuth } from "@/hooks/useAuth";
 import { cn } from "@/lib/utils";
 import { Convite } from "./CriarGrupoDialog";
 import { linkWhatsApp, situacaoRobo, telefone, useEnviosRecentes, useLigarOportunidade, useRoboMensagens, useTodasConversas } from "./dados";
@@ -29,7 +30,8 @@ export function BotaoGrupo({ grupos, rotulo = "Grupo", className, extras }: {
   /** Ações a mais no menu (ex.: trocar o grupo do lead) */
   extras?: { rotulo: string; aoEscolher: () => void }[];
 }) {
-  if (!grupos.length) return null;
+  const { cuidaDaRotina } = useAuth();
+  if (!grupos.length || !cuidaDaRotina) return null;
   const [primeiro] = grupos;
   const temMenu = grupos.length > 1 || grupos.some((g) => g.convite) || !!extras?.length;
   const nome = (g: GrupoAtalho) => g.rotulo ?? g.nome ?? (g.tipo === "pessoa" ? "Conversa particular" : "Grupo");

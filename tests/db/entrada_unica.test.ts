@@ -31,7 +31,6 @@ describe("Formulário único da página do portal", () => {
       await q.como(U.consultor);
       await q.falha(`select public.aprovar_cadastro_comunidade('${r.cadastro_id}', true, '${grupo}')`);
       await q.como(U.parcerias);
-      await q.falha(`select public.aprovar_cadastro_landing('${r.cadastro_id}')`);
       const a = (await q.um(`select public.aprovar_cadastro_comunidade('${r.cadastro_id}', true, '${grupo}') a`)).a;
       expect(await q.um(`select tipo_parceria, cliente_grupo, uf from public.parceiros where id = '${a.parceiro_id}'`))
         .toMatchObject({ tipo_parceria: "comercial", cliente_grupo: true, uf: "PR" });
@@ -48,7 +47,7 @@ describe("Formulário único da página do portal", () => {
       const r = await entrar(q, { interesses: ["comprar", "conhecer_consultoria"] });
       expect(r.perfil).toBe("comunidade");
       expect((await q.um(`select termo_versao from public.cadastros_landing where id = '${r.cadastro_id}'`)).termo_versao).toBeNull();
-      expect((await q.um(`select titulo from public.excecoes_abertas() where ref_id = '${r.cadastro_id}'`)).titulo).toBe("Avaliar a empresa e dar o acesso à comunidade");
+      expect((await q.um(`select titulo from public.excecoes_abertas() where ref_id = '${r.cadastro_id}'`)).titulo).toBe("Falar com a empresa e criar o acesso");
       await q.como(U.parcerias);
       const a = (await q.um(`select public.aprovar_cadastro_comunidade('${r.cadastro_id}', false) a`)).a;
       expect(await q.um(`select public.pode_ver_catalogo('${a.parceiro_id}') v`)).toMatchObject({ v: false });

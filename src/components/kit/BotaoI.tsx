@@ -11,7 +11,7 @@ export function BotaoI({ sobre, lado, children }: { sobre: string; lado?: "right
         className="relative grid size-6 shrink-0 place-items-center rounded-full text-muted-foreground transition-colors after:absolute after:-inset-2.5 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring data-[state=open]:text-foreground">
         <Info className="size-4" aria-hidden />
       </PopoverTrigger>
-      <PopoverContent aria-label={sobre} align="start" side={lado} sideOffset={8} collisionPadding={16} className="w-[min(20rem,calc(100vw-2rem))] rounded-[18px] p-5">{children}</PopoverContent>
+      <PopoverContent aria-label={sobre} align="start" side={lado} sideOffset={8} collisionPadding={16} className="w-[min(22rem,calc(100vw-2rem))] rounded-[18px] p-5">{children}</PopoverContent>
     </Popover>
   );
 }

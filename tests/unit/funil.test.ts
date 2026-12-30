@@ -20,8 +20,7 @@ describe("Funil de cadastros", () => {
   it("nenhuma empresa some do quadro: a coluna que o modelo não tem cai na anterior", () => {
     expect(colunaNoModelo("cliente", "decisao")).toBe("chamado");
     expect(colunaNoModelo("parceiro", "entrou")).toBe("acesso");
-    expect(colunaNoModelo("comunidade", "indicou")).toBe("entrou");
-    const todas: ColunaFunil[] = ["chegou", "chamado", "reuniao", "conversou", "decisao", "acesso", "entrou", "termos", "prova", "indicou", "ativa", "pagina"];
+    const todas: ColunaFunil[] = ["chegou", "chamado", "reuniao", "conversou", "decisao", "acesso", "entrou", "termos", "prova", "indicou", "ativa"];
     for (const m of ORDEM_MODELOS) for (const c of todas) expect(MODELOS_FUNIL[m].etapas.some((e) => e.id === colunaNoModelo(m, c))).toBe(true);
   });
   it("antes do acesso a Wise move; depois, só o fato move", () => {

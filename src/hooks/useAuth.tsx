@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import type { Session } from "@supabase/supabase-js";
+import { veRotina } from "@/lib/navegacao";
 import { CHAVE_LEMBRAR, MODO_VER_COMO, supabase } from "@/integrations/supabase/client";
 
 export type Perfil = {
@@ -30,6 +31,7 @@ type AuthCtx = {
   // Atalhos de papel (a interface só esconde; a proteção real é a RLS)
   isAdmin: boolean;
   isParcerias: boolean; // admin ou time de parcerias
+  cuidaDaRotina: boolean; // Gestão que atende no dia a dia: conversas do WhatsApp, tarefas e Preparar para o Claude (a Diretoria não vê, 30/12/2026)
   veComissao: boolean;
   isFinanceiro: boolean;
   isInterno: boolean;
@@ -82,6 +84,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     },
     isAdmin: papel === "admin",
     isParcerias: papel === "admin" || papel === "parcerias",
+    cuidaDaRotina: veRotina(perfil),
     veComissao: papel === "admin" || papel === "parcerias" || papel === "financeiro" || !!perfil?.is_financeiro,
     isFinanceiro: papel === "financeiro" || !!perfil?.is_financeiro,
     isInterno: !!papel && papel !== "parceiro",

@@ -146,5 +146,7 @@ export const PROCESSOS: Record<ProcessoVenda, Processo> = {
     ],
   },
 };
+/** Playbook, 8.5: três opções por pedido, para o cliente comparar */
+export const PROPOSTAS_POR_PEDIDO = "três";
 export const LISTA_PROCESSOS = Object.values(PROCESSOS);
 export const processoDe = (id: string | null | undefined): Processo => PROCESSOS[id as ProcessoVenda] ?? PROCESSOS.geral;

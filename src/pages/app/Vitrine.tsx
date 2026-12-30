@@ -22,6 +22,8 @@ import { EntendaTela } from "@/components/kit/EntendaTela";
 import { TODAS_AS_TELAS } from "@/lib/telas";
 import { Partes } from "@/components/kit/Partes";
 import { Kanban, CartaoKanban, AjudaDaColuna } from "@/components/kit/Kanban";
+import { AjudaDaEtapa, Sequencia } from "@/components/kit/EtapaDoGuia";
+import { etapaDoGuia } from "@/lib/guia";
 import { QuadroMovel, CartaoMovel } from "@/components/kit/QuadroMovel";
 import { TextoPronto } from "@/components/kit/TextoPronto";
 import { TextoParaCopiar } from "@/components/kit/TextoParaCopiar";
@@ -62,6 +64,8 @@ export default function Vitrine() {
       <Exemplo nome="SeloVenda"><div className="flex flex-wrap gap-3"><SeloVenda estado="proposta" /><SeloVenda estado="fechou" /></div></Exemplo>
       <Exemplo nome="Aviso"><Aviso titulo="O que falta" botao="Fazer agora" para="#">Por que falta e o que acontece depois.</Aviso></Exemplo>
       <Exemplo nome="BotaoI"><p className="flex items-center gap-1 font-semibold">Um título <BotaoI sobre="Um título">Uma explicação curta, só para quem quer saber.</BotaoI></p></Exemplo>
+      <Exemplo nome="AjudaDaEtapa (no i da coluna) e Sequencia"><p className="flex items-center gap-1 font-semibold">Já chamamos <BotaoI sobre="Já chamamos"><AjudaDaEtapa e={etapaDoGuia("novos-parceiros", "chamado")!} seguinte="Reunião marcada" para="/app/guia/novos-parceiros#chamado" /></BotaoI></p>
+        <Sequencia toques={etapaDoGuia("novos-parceiros", "chamado")!.sequencia} /></Exemplo>
       <Exemplo nome="Kanban e CartaoKanban"><Kanban rotulo="Exemplo" colunas={[{ id: "a", titulo: "Primeira", itens: ["Empresa"], ajuda: "O que esta coluna espera." }, { id: "b", titulo: "Segunda", itens: [] }]} chave={(x) => x}
         cartao={(x) => <CartaoKanban to="#" nome={x} logo={null} frase="Uma frase curta" />} /></Exemplo>
       <Exemplo nome="Kanban com limite, AjudaDaColuna e CartaoKanban com acao"><Kanban rotulo="Exemplo com limite" limite={2} chave={(x) => x}

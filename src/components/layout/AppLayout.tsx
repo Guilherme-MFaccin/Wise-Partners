@@ -11,19 +11,15 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { useRolou } from "@/hooks/useRolou";
 import { PAPEIS } from "@/lib/rotulos";
-import { SECOES_INTERNAS } from "@/lib/navegacao";
+import { secoesInternas, veRotina } from "@/lib/navegacao";
 import { MenuCelular } from "@/components/layout/MenuCelular";
 import { MenuLateral, useMenuRecolhido } from "@/components/layout/MenuLateral";
-import { BarraAbas, filtrarSecoes, PularParaConteudo, useTrocaDeTela } from "@/components/layout/Navegacao";
+import { BarraAbas, PularParaConteudo, useTrocaDeTela } from "@/components/layout/Navegacao";
 
-// Seções pela cadeia de valor do to-be (src/lib/navegacao.ts), filtradas pelo papel de quem entrou
+// As seções que a pessoa vê (src/lib/navegacao.ts): papel, marcação Financeiro e, para a Diretoria, sem as conversas e sem as tarefas
 function useSecoes() {
   const { perfil } = useAuth();
-  // A marcação Financeiro conta como o papel "financeiro" para o menu
-  // Financeiro (28/11/2026): quem é do Time do grupo com a marcação Financeiro vê só as comissões
-  const financeiroSo = !!perfil?.is_financeiro && ["consultor", "comercial", "financeiro"].includes(perfil.papel);
-  const meus = perfil ? (financeiroSo || perfil.papel === "financeiro" ? ["financeiro"] : [perfil.papel, ...(perfil.is_financeiro ? ["financeiro"] : [])]) : [];
-  return filtrarSecoes(SECOES_INTERNAS, (a) => !a.papeis || a.papeis.some((x) => meus.includes(x)));
+  return secoesInternas(perfil);
 }
 
 // Gestão: o formulário que monta o texto para o Claude (01/2027, no lugar de Registrar contato). Time do grupo: cadastra a empresa de um cliente.
@@ -32,7 +28,8 @@ function BotaoRegistro({ compacto }: { compacto: boolean }) {
   const [cadastro, setCadastro] = useState(false);
   if (!perfil) return null;
   const forma = compacto ? "size-11 rounded-full p-0" : "min-h-11 w-full";
-  if (["admin", "parcerias"].includes(perfil.papel)) {
+  if (["admin", "parcerias"].includes(perfil.papel) && !veRotina(perfil)) return null;
+  if (veRotina(perfil)) {
     return (
       <Button asChild className={forma}>
         <Link to="/app/preparar" aria-label={compacto ? "Preparar para o Claude" : undefined} title={compacto ? "Preparar para o Claude" : undefined}><Sparkles aria-hidden /> {!compacto && "Preparar para o Claude"}</Link>
@@ -68,7 +65,7 @@ export function AppLayout() {
   const { perfil, sair } = useAuth();
   const { recolhido, alternar, colunas } = useMenuRecolhido();
   const sairDaConta = async () => { await sair(); navigate("/login"); };
-  const podePreparar = !!perfil && ["admin", "parcerias"].includes(perfil.papel);
+  const podePreparar = veRotina(perfil);
   // Em Mensagens o botão flutuante cobriria o de enviar; em Preparar, já estamos lá
   const { pathname } = useLocation();
   const semBotao = pathname.startsWith("/app/mensagens") || pathname === "/app/preparar";

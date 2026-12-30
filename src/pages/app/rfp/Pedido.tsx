@@ -34,7 +34,7 @@ import { cn } from "@/lib/utils";
 // O que tem o olho aberto o cliente também vê no portal; a nota interna fica só com a Wise. Abre também em outra aba, pelo quadro.
 export default function PedidoRfpPagina() {
   const { id } = useParams();
-  const { isParcerias } = useAuth();
+  const { isParcerias, cuidaDaRotina } = useAuth();
   const ve = useVeRfp();
   const podeGerirRfp = usePodeGerirRfp();
   const consulta = usePedidoRfp(id);
@@ -44,7 +44,7 @@ export default function PedidoRfpPagina() {
   const [andamento, setAndamento] = useState<ParticipanteRfp[] | null>(null);
   const [perguntar, setPerguntar] = useState(false);
   const pedido = consulta.data;
-  const gruposEmpresas = useGruposDasEmpresas(pedido ? [pedido.cliente_parceiro_id, ...pedido.participantes.map((x) => x.parceiro_id)] : [], isParcerias);
+  const gruposEmpresas = useGruposDasEmpresas(pedido ? [pedido.cliente_parceiro_id, ...pedido.participantes.map((x) => x.parceiro_id)] : [], cuidaDaRotina);
 
   if (!ve) return <div><Cabecalho titulo="RFP" /><Vazio titulo="Sem permissão">Só a Gestão e os consultores da Wise veem os pedidos de RFP.</Vazio></div>;
   if (consulta.isLoading) return <Carregando texto="Carregando o RFP" />;
@@ -144,7 +144,7 @@ export default function PedidoRfpPagina() {
               {p.origem_detalhe && <Linha rotulo="Como chegou">{p.origem_detalhe}</Linha>}
             </dl>
           </section>
-          {isParcerias && (
+          {cuidaDaRotina && (
             <section className={cn(CLASSE_CARD, "p-4")} aria-labelledby="rfp-grupos">
               <h2 id="rfp-grupos" className="text-sm font-semibold">Grupos de WhatsApp</h2>
               {gruposEmpresas.isLoading ? <p className="mt-2 text-sm text-muted-foreground">Carregando...</p>

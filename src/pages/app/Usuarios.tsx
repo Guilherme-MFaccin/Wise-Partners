@@ -45,13 +45,12 @@ const FILTROS: { id: string; nome: string; vale: (c: Conta) => boolean }[] = [
   { id: "wise", nome: "Time da Wise", vale: (c) => !c.demonstracao && daWise(c) },
   { id: "parceiros", nome: "Parceiros", vale: (c) => !c.demonstracao && c.tipo === "parceiro" },
   { id: "clientes", nome: "Clientes de parceiros", vale: (c) => !c.demonstracao && c.tipo === "cliente_parceiro" },
-  { id: "comunidade", nome: "Só Comunidade", vale: (c) => !c.demonstracao && c.tipo === "empresa" },
   { id: "nunca", nome: "Nunca entraram", vale: (c) => !c.demonstracao && c.ativo && !c.ultimo_acesso },
   { id: "demonstracao", nome: "Demonstração", vale: (c) => c.demonstracao },
 ];
 const nomeDe = (c: Conta) => c.pessoa_nome || c.nome || c.email;
 const papelDe = (c: Conta) => (daWise(c) ? [rotulo(PAPEIS, c.papel), c.diretor && "Diretor", c.financeiro && "Financeiro"].filter(Boolean).join(", ")
-  : c.tipo === "cliente_parceiro" ? "Cliente de parceiro" : c.tipo === "empresa" ? "Só Comunidade" : c.detalhe ? `Parceiro, ${c.detalhe.replace(/^Em /, "em ")}` : "Parceiro");
+  : c.tipo === "cliente_parceiro" ? "Cliente de parceiro" : c.tipo === "empresa" ? "Empresa na consultoria" : c.detalhe ? `Parceiro, ${c.detalhe.replace(/^Em /, "em ")}` : "Parceiro");
 
 export default function Usuarios() {
   const { isAdmin, isParcerias, perfil } = useAuth();

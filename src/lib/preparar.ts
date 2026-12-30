@@ -93,7 +93,7 @@ export const MODELOS: Modelo[] = [
   {
     id: "portal", nome: "Ajuste no portal", detalhe: "Algo para mudar, corrigir ou criar", empresa: "nao",
     campos: [
-      { id: "tela", rotulo: "Tela", tipo: "linha", obrigatorio: true, exemplo: "Ex.: Cadastros, Funil", meia: true },
+      { id: "tela", rotulo: "Tela", tipo: "linha", obrigatorio: true, exemplo: "Ex.: Funis, Novos parceiros", meia: true },
       { id: "quem", rotulo: "Quem usa", tipo: "opcoes", opcoes: ["Gerente de parcerias", "Parceiro", "Cliente da Wise", "Cliente do parceiro", "Página pública"], meia: true },
       { id: "hoje", rotulo: "Como está hoje", tipo: "texto", obrigatorio: true },
       { id: "quero", rotulo: "Como deve ficar", tipo: "texto", obrigatorio: true },

@@ -57,7 +57,7 @@ export default function Lista() {
     onSuccess: (id) => { toast.success("Responsável definido."); invalidarParceiro(qc, id); },
     onError: (e) => toastErro(e),
   });
-  // Links antigos: ?vista=funil leva ao funil em Cadastros, ?vista=categorias à vitrine
+  // Links antigos: ?vista=funil leva ao quadro Novos parceiros, em Funis, ?vista=categorias à vitrine
   if (params.get("vista") === "funil") return <Navigate to="/app/candidatos/funil" replace />;
   if (params.get("vista") === "categorias") return <Navigate to="/app/comunidade" replace />;
 

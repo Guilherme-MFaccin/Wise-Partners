@@ -13,6 +13,8 @@ import { Aviso } from "@/components/kit/Aviso";
 import { Dobra, Dobras } from "@/components/kit/Dobra";
 import { Bloco, EsqueletoTela } from "@/components/kit/Esqueleto";
 import { GrupoLinhas, Linha } from "@/components/kit/Lista";
+import { AjudaDaEtapa } from "@/components/kit/EtapaDoGuia";
+import { etapaDoGuia, linkDoGuia } from "@/lib/guia";
 import { CartaoMovel, QuadroMovel, type ColunaMovel } from "@/components/kit/QuadroMovel";
 import { COLUNAS_BASE_ATIVA, PASSOS, diaNoCartao, ehEncontro, prontos, type IdPasso } from "@/lib/baseAtiva";
 import { data, diaCurto } from "@/lib/formato";
@@ -57,8 +59,8 @@ export default function BaseAtiva() {
     ir(destino, de);
   }
 
-  const colunas: ColunaMovel<Cartao>[] = COLUNAS_BASE_ATIVA.map((id) => ({
-    id, titulo: PASSOS[id].marco, itens: doQuadro.filter((c) => c.coluna === id), ajuda: <Ajuda id={id} />,
+  const colunas: ColunaMovel<Cartao>[] = COLUNAS_BASE_ATIVA.map((id, i) => ({
+    id, titulo: PASSOS[id].marco, itens: doQuadro.filter((c) => c.coluna === id), ajuda: <AjudaDaEtapa e={etapaDoGuia("base-ativa", id)!} seguinte={COLUNAS_BASE_ATIVA[i + 1] && PASSOS[COLUNAS_BASE_ATIVA[i + 1]].marco} para={linkDoGuia("base-ativa", id)} />,
   }));
 
   return (
@@ -107,19 +109,9 @@ export default function BaseAtiva() {
   );
 }
 
-function Ajuda({ id }: { id: IdPasso }) {
-  const p = PASSOS[id];
-  return (
-    <div className="text-sm leading-relaxed">
-      <p>{p.objetivo}</p>
-      {p.entregas.length > 0 && <><p className="mt-3 font-semibold">O que sai pronto</p><ul className="mt-1 list-disc space-y-1 pl-4 text-muted-foreground">{p.entregas.map((e) => <li key={e.chave}>{e.titulo}</li>)}</ul></>}
-    </div>
-  );
-}
-
 function fraseDoCartao(c: Cartao) {
   switch (c.coluna) {
-    case "proposta": return c.proposta_em ? `Proposta feita em ${diaCurto(c.proposta_em)}` : "Proposta feita";
+    case "proposta": return c.proposta_em ? `Proposta feita ${/^\d/.test(diaCurto(c.proposta_em)) ? "em " : ""}${diaCurto(c.proposta_em)}` : "Proposta feita";
     case "fila": return c.previsao_inicio ? `Previsão: ${diaCurto(c.previsao_inicio)}` : c.posicao === 1 ? "Próxima a começar" : `Na posição ${c.posicao}`;
     case "evento": return c.evento_previsto ? `Evento ${diaNoCartao(c.evento_previsto)}` : "Evento sem data";
     case "concluido": return c.evento_presentes !== null ? `Evento com ${pessoas(c.evento_presentes)}` : `Evento em ${data(c.evento_data)}`;

@@ -63,7 +63,7 @@ function Bloco({ titulo, children }: { titulo: string; children: ReactNode }) {
 export default function FichaParceiro() {
   const { id = "" } = useParams();
   const [params, setParams] = useSearchParams();
-  const { perfil, veComissao, isAdmin, isParcerias } = useAuth();
+  const { perfil, veComissao, isAdmin, isParcerias, cuidaDaRotina } = useAuth();
   const papel = perfil?.papel ?? "";
   const q = useParceiro(id);
   const interno = useInterno(id, leInterno(papel));
@@ -115,7 +115,7 @@ export default function FichaParceiro() {
         )}
         {aba === "conversas" && (
           <div className="space-y-8">
-            {isParcerias && <Bloco titulo="WhatsApp"><WhatsAppEmpresa parceiroId={p.id} /></Bloco>}
+            {cuidaDaRotina && <Bloco titulo="WhatsApp"><WhatsAppEmpresa parceiroId={p.id} /></Bloco>}
             <Bloco titulo="Contatos"><AbaContatos parceiroId={p.id} /></Bloco>
             <Bloco titulo="Linha do tempo"><AbaLinhaTempo parceiro={p} /></Bloco>
           </div>
