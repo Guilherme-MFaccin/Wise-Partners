@@ -111,7 +111,7 @@ function Formulario({ indicacaoId, inicial, roteiro, versao, dataReuniao, grupo 
     return () => { window.removeEventListener("beforeunload", avisar); if (Object.keys(pendentes.current).length) gravar(); };
   }, [gravar]);
 
-  // Cliente do parceiro (13/12/2026): com lista de dados pedidos no lead, a situação de cada dado vem dela (aba Cliente)
+  // Cliente do parceiro (13/12/2026): com lista de dados pedidos no lead, a situação de cada dado vem dela (dados pedidos)
   const pedidosQ = useDadosPedidos(indicacaoId);
   const pedidos = useMemo(() => pedidosQ.data ?? [], [pedidosQ.data]);
   const estadoProg = useMemo(() => !pedidos.length ? estado : {
@@ -319,17 +319,17 @@ function Bloco({ bloco: b, numero, aberto, onAlternar, children }: {
   );
 }
 
-// Com a lista de dados pedidos (aba Cliente), este bloco só resume e leva para lá
+// Com a lista de dados pedidos (dados pedidos), este bloco só resume e leva para lá
 function DadosNoPortal({ pedidos }: { pedidos: DadoPedido[] }) {
   const conferir = pedidos.filter((p) => p.status === "enviado" || p.status === "nao_tem").length;
   const faltam = pedidos.filter((p) => p.status === "pendente" || p.status === "ajustar").length;
   return (
     <div className="flex flex-col gap-3 rounded-[10px] bg-muted/60 p-3 text-sm sm:flex-row sm:items-center sm:justify-between">
       <p className="min-w-0">
-        A lista de dados está na aba Cliente, onde a empresa responde pelo portal.{" "}
+        A lista de dados fica em Acesso ao portal e dados pedidos, e a empresa responde pelo portal.{" "}
         <span className="text-muted-foreground">{faltam} {faltam === 1 ? "falta" : "faltam"}, {conferir} para conferir.</span>
       </p>
-      <Button asChild size="sm" variant="outline" className="shrink-0"><Link to="?aba=cliente">Abrir a aba Cliente</Link></Button>
+      <Button asChild size="sm" variant="outline" className="shrink-0"><Link to="?aba=cliente">Ver os dados pedidos</Link></Button>
     </div>
   );
 }

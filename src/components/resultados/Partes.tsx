@@ -4,7 +4,7 @@ import { Linha } from "@/components/kit/Lista";
 import { cn } from "@/lib/utils";
 import { Comparar, useAbrirLista, type Par } from "./dados";
 
-// Peças das seis visões de Resultados. Um cartão só tem: o título que já é a leitura, o conteúdo e, quando há gráfico, o Ver dados.
+// Peças de Resultados. Um cartão só tem: o título que já é a leitura, o conteúdo e, quando há gráfico, o Ver dados.
 export const cartao = "sombra-cartao min-w-0 rounded-[22px] border border-border bg-card";
 const foco = "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
 const inteiro = (v: number) => v.toLocaleString("pt-BR");
@@ -54,49 +54,6 @@ export function Variacao({ par, formato = inteiro }: { par: Par; formato?: (v: n
       <span className={cn("font-medium tabular-nums", dif > 0 ? "text-menta-300" : "text-foreground")}>{dif === 0 ? "Igual" : `${formato(Math.abs(dif))} a ${dif > 0 ? "mais" : "menos"}`}</span>{" "}
       <span>{dif === 0 ? `a${antes}` : `que n${antes}`}</span>
     </span>
-  );
-}
-
-/** O número principal da visão, um por tela */
-export function Heroi({ rotulo, valor, lista, item, children, className }: { rotulo: string; valor: string; lista: string; item?: string; children?: ReactNode; className?: string }) {
-  const abrir = useAbrirLista();
-  return (
-    <section aria-label={rotulo} className={cn(cartao, "flex flex-col p-5 sm:p-6", className)}>
-      <h2 className="text-[0.9375rem] font-medium text-muted-foreground">{rotulo}</h2>
-      <button type="button" onClick={() => abrir(lista, item)} aria-label={`${rotulo}: ${valor}. Ver a lista`} className={cn("pressionavel group -mx-2 mt-1 flex w-fit max-w-full items-center gap-2 rounded-[14px] px-2 py-1 text-left", foco)}>
-        <span className={cn("whitespace-nowrap font-bold tracking-[-0.035em] sm:text-[4rem]", valor.length > 6 ? "text-[2.75rem]" : "text-[3.25rem]", "leading-none sm:leading-none")}>{valor}</span>
-        <ChevronRight className="size-6 shrink-0 text-muted-foreground transition-transform duration-150 group-hover:translate-x-0.5 motion-reduce:transition-none" aria-hidden />
-      </button>
-      {children && <div className="mt-3 flex flex-1 flex-col gap-1.5">{children}</div>}
-    </section>
-  );
-}
-
-export type Indicador = { rotulo: string; valor: string; detalhe?: ReactNode; lista?: string; item?: string; alerta?: boolean };
-
-/** Os indicadores de apoio, juntos em um cartão com divisórias, para a tela não virar uma parede de caixas iguais */
-export function Indicadores({ itens, className }: { itens: Indicador[]; className?: string }) {
-  const abrir = useAbrirLista();
-  return (
-    <ul className={cn(cartao, "grid grid-cols-2 gap-px overflow-hidden bg-border", className)}>
-      {itens.map((k, i) => {
-        const conteudo = (
-          <>
-            <span className="flex items-start justify-between gap-1 text-[0.8125rem] leading-snug text-muted-foreground">{k.rotulo}{k.lista && <ChevronRight className="mt-px size-4 shrink-0" aria-hidden />}</span>
-            <span className={cn("mt-2 flex items-center gap-2 text-[1.5rem] font-bold leading-tight tracking-[-0.022em] sm:text-[1.75rem]", k.valor.length > 9 && "text-[1.1875rem] sm:text-[1.375rem]")}>
-              {k.alerta && <span aria-hidden className="size-2 shrink-0 rounded-full bg-[hsl(var(--warning))]" />}{k.valor}
-            </span>
-            {k.detalhe && <span className="mt-1 block text-[0.8125rem] leading-snug text-muted-foreground">{k.detalhe}</span>}
-          </>
-        );
-        return (
-          <li key={k.rotulo} className={cn("min-w-0 bg-card", itens.length % 2 === 1 && i === itens.length - 1 && "col-span-2")}>
-            {k.lista ? <button type="button" onClick={() => abrir(k.lista!, k.item)} className={cn("flex h-full w-full flex-col p-4 text-left transition-colors duration-100 active:bg-muted sm:p-5 [@media(hover:hover)]:hover:bg-muted/50", foco, "focus-visible:ring-inset")}>{conteudo}</button>
-              : <div className="flex h-full flex-col p-4 sm:p-5">{conteudo}</div>}
-          </li>
-        );
-      })}
-    </ul>
   );
 }
 

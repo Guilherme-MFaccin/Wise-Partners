@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { Link, useParams, useSearchParams } from "react-router-dom";
-import { CalendarClock, ChevronLeft, CircleAlert, ClipboardList, ExternalLink, Loader2, MessageCircle, MessageCirclePlus, Plus, Users } from "lucide-react";
+import { Link, Navigate, useParams, useSearchParams } from "react-router-dom";
+import { CalendarClock, ChevronLeft, ChevronRight, CircleAlert, ClipboardList, ExternalLink, KeyRound, ListChecks, Loader2, MessageCircle, MessageCirclePlus, Plus, Target, Users, type LucideIcon } from "lucide-react";
 import { toast } from "sonner";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -8,7 +8,6 @@ import { useAuth } from "@/hooks/useAuth";
 import { Cabecalho } from "@/components/comum/Cabecalho";
 import { Carregando, ErroCarga, Vazio } from "@/components/comum/Estados";
 import { Pilula } from "@/components/comum/Selos";
-import { Segmentado } from "@/components/comum/Visoes";
 import { AbaDiagnostico } from "@/components/hub/consultoria/AbaDiagnostico";
 import { AbaPlano } from "@/components/hub/consultoria/AbaPlano";
 import { AbaCliente } from "@/components/hub/jornada/AbaCliente";
@@ -18,9 +17,10 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { CLASSE_CARD } from "@/components/painel/Blocos";
 import { DetalheIndicacao } from "@/components/indicacoes/DetalheIndicacao";
-import { AcompanhamentoCliente } from "@/components/app-parceiro/AcompanhamentoCliente";
 import { PASSOS_CLIENTE, lugarDoCliente, vendaDoCliente } from "@/components/app-parceiro/jornada";
 import { BarraDeEtapas } from "@/components/kit/BarraDeEtapas";
+import { Dobra, Dobras } from "@/components/kit/Dobra";
+import { GrupoLinhas, Linha as LinhaLista } from "@/components/kit/Lista";
 import { SeloVenda } from "@/components/kit/SeloVenda";
 import { COMO_ANDA, useClienteDaWise, type ClienteDaWise } from "@/components/oportunidades/clientes";
 import { FichaCliente } from "@/components/oportunidades/FichaCliente";
@@ -38,14 +38,15 @@ import { cn } from "@/lib/utils";
 // Um lead (07/12/2026, Leads Wise desde 09/12/2026): o cartão do possível cliente, a etapa e as datas que movem as tarefas
 // (diagnóstico, dados combinados, apresentação do plano), os próximos passos, o histórico com os anexos e o grupo de
 // WhatsApp do cliente e do parceiro, para entrar e seguir a conversa.
-// 11/12/2026 (Hub no portal): nos Leads Wise, as abas Diagnóstico (roteiro, Matriz 5x5, dados recebidos e transcrição) e
-// Plano (geração pela IA, revisão, publicação e mensagens de acompanhamento). O endereço guarda a aba (?aba=plano).
-// 01/2027: em cima do resumo, a barra das nove etapas e o acompanhamento que o parceiro vê, com o que falta registrar para o cartão andar.
-// 13/12/2026: aba Cliente com a conta do cliente no portal e os dados pedidos
-type AbaLead = "resumo" | "diagnostico" | "plano" | "cliente";
-const ABAS_LEAD: { id: AbaLead; rotulo: string }[] = [
-  { id: "resumo", rotulo: "Resumo" }, { id: "diagnostico", rotulo: "Diagnóstico" }, { id: "cliente", rotulo: "Cliente" }, { id: "plano", rotulo: "Plano" },
-];
+// 01/2027: em cima, a barra das nove etapas, com o que falta registrar para o cartão andar.
+// 31/12/2026: uma página só, sem abas. O plano publicado mora em Consultoria (/app/hub/empresas/:id). O que serve para preparar o cliente (acesso,
+// respostas do diagnóstico e plano em preparo) abre por um link no fim da página, só para quem cuida da conta. Os endereços ?aba= seguem valendo.
+type Preparo = "diagnostico" | "plano" | "cliente";
+const PREPARO: Record<Preparo, { titulo: string; detalhe: string; icone: LucideIcon }> = {
+  cliente: { titulo: "Acesso ao portal e dados pedidos", detalhe: "Criar a conta do cliente e pedir os dados da empresa", icone: KeyRound },
+  diagnostico: { titulo: "Respostas do diagnóstico", detalhe: "O que o cliente contou na reunião", icone: ListChecks },
+  plano: { titulo: "Plano em preparo", detalhe: "Revisar e publicar o plano para a empresa", icone: Target },
+};
 
 export default function Oportunidade() {
   const { id } = useParams();
@@ -55,7 +56,6 @@ export default function Oportunidade() {
   const [dados, setDados] = useState(false);
   const troca = useTrocaDeEtapa();
   const [params, setParams] = useSearchParams();
-  const [ligandoGrupo, setLigandoGrupo] = useState(false);
   // O time não lê a tabela de grupos (RLS só da Gestão): o banco diz se o lead tem grupo ligado
   const grupoTimeQ = useQuery({
     enabled: !!id && isInterno && !isParcerias,
@@ -79,9 +79,15 @@ export default function Oportunidade() {
   const dias = diasNaEtapa(o);
   const valor = Number(o.valor_total ?? o.valor_base) || 0;
   const wise = funil === "wise";
-  const pedida = params.get("aba") as AbaLead | null;
-  const aba: AbaLead = wise && pedida && ABAS_LEAD.some((a) => a.id === pedida) ? pedida : "resumo";
-  const irPara = (a: AbaLead) => setParams(a === "resumo" ? {} : { aba: a }, { replace: true });
+  // A Diretoria olha sem editar: etapa e fatos, sem tarefas, datas nem conversas
+  const cuida = cuidaDaRotina || !isParcerias;
+  const edita = isParcerias && cuidaDaRotina;
+  const pedida = params.get("aba");
+  const aba: Preparo | "resumo" = wise && cuida && pedida && pedida in PREPARO ? (pedida as Preparo) : "resumo";
+  const consultoria = programa.data?.acompanhamento && programa.data.empresa_id ? { id: programa.data.empresa_id, a: programa.data.acompanhamento } : null;
+  // Os avisos antigos levam a ?aba=plano: com o plano publicado, ele está em Consultoria
+  if (pedida === "plano" && wise && programa.isLoading) return <Carregando texto="Carregando o plano" />;
+  if (pedida === "plano" && consultoria) return <Navigate to={`/app/hub/empresas/${consultoria.id}`} replace />;
   // A Gestão lê os grupos ligados direto; o resto do time pergunta ao banco. Se a consulta falhar, o grupo fica
   // "não sabido" (undefined) e o envio confere no banco.
   const grupoCliente = isParcerias ? gruposDoLead(o).find((g) => g.tipo === "grupo") ?? null
@@ -89,31 +95,19 @@ export default function Oportunidade() {
 
   return (
     <div>
-      <Link to="/app/oportunidades/wise" className="-ml-1 mb-1 inline-flex min-h-11 items-center gap-1 text-[0.9375rem] text-muted-foreground hover:text-foreground">
-        <ChevronLeft className="size-4" aria-hidden /> Clientes indicados
+      <Link to={aba === "resumo" ? "/app/oportunidades/wise" : `/app/oportunidades/o/${o.id}`} className="-ml-1 mb-1 inline-flex min-h-11 items-center gap-1 text-[0.9375rem] text-muted-foreground hover:text-foreground">
+        <ChevronLeft className="size-4" aria-hidden /> {aba === "resumo" ? "Clientes indicados" : cliente}
       </Link>
-      <Cabecalho titulo={cliente}
-        descricao={funil === "wise"
+      <Cabecalho titulo={aba === "resumo" ? cliente : PREPARO[aba].titulo}
+        descricao={aba !== "resumo" ? `${cliente}: ${PREPARO[aba].detalhe.toLowerCase()}.` : funil === "wise"
           ? `Em que pé está ${cliente}, e qual é o próximo passo?`
-          : `Como está a venda de ${o.parceiro?.nome_fantasia ?? "parceiro"} para ${cliente}, e o que a Wise precisa acompanhar?`}
-        acoes={<Button variant="outline" onClick={() => setDados(true)}><ClipboardList /> Dados da indicação</Button>} />
-
-      {wise && (
-        <Segmentado<AbaLead> rotulo="Partes do lead" opcoes={ABAS_LEAD} valor={aba} onChange={irPara}
-          className="-mt-3 mb-5 w-full sm:inline-flex sm:w-auto sm:[&>button]:min-w-[7.5rem]" />
-      )}
+          : `Como está a venda de ${o.parceiro?.nome_fantasia ?? "parceiro"} para ${cliente}, e o que a Wise precisa acompanhar?`} />
 
       {aba === "diagnostico" && <AbaDiagnostico indicacaoId={o.id} dataReuniao={o.data_reuniao} grupo={grupoCliente} />}
       {aba === "cliente" && <AbaCliente indicacaoId={o.id} cliente={cliente} podeEditar={isInterno} />}
       {aba === "plano" && (
-        <AbaPlano indicacaoId={o.id} cliente={cliente} grupo={grupoCliente} irParaDiagnostico={() => irPara("diagnostico")}
-          aoLigarGrupo={isParcerias ? () => setLigandoGrupo(true) : undefined} />
+        <AbaPlano indicacaoId={o.id} cliente={cliente} irParaDiagnostico={() => setParams({ aba: "diagnostico" })} />
       )}
-      {isParcerias && ligandoGrupo && (
-        <GrupoDoLeadDialog aberto onOpenChange={(v) => { if (!v) { setLigandoGrupo(false); consulta.refetch(); } }}
-          lead={{ id: o.id, cliente: o.cliente, grupos: gruposDoLead(o) }} />
-      )}
-
       {aba === "resumo" && (
       <div className="space-y-5">
       {o.atualizacao_pendente && (
@@ -123,19 +117,23 @@ export default function Oportunidade() {
         </section>
       )}
       {programa.error ? <ErroCarga erro={programa.error} aoTentar={() => programa.refetch()} /> : programa.data && <Programa c={programa.data} />}
-      <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_22rem]">
-        <div className="order-2 min-w-0 space-y-5 lg:order-1">
-          <FichaCliente id={o.id} podeEditar={isParcerias} />
-          <HistoricoOportunidade id={o.id} podeEditar={isParcerias} />
-        </div>
-
-        <aside className="order-1 min-w-0 space-y-5 lg:order-2">
+      {consultoria && (
+        <Link to={`/app/hub/empresas/${consultoria.id}`} className="sombra-cartao pressionavel flex items-center gap-4 rounded-[22px] border border-border bg-card p-5 transition-colors hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:px-7">
+          <Target className="size-6 shrink-0 text-menta-400" aria-hidden />
+          <span className="min-w-0 flex-1">
+            <span className="block font-semibold tracking-[-0.01em]">A consultoria está em andamento</span>
+            <span className="mt-0.5 block text-sm text-muted-foreground">{consultoria.a.tarefas.feitas} de {consultoria.a.tarefas.total} tarefas feitas. Veja o plano, os objetivos e o cronograma.</span>
+          </span>
+          <ChevronRight className="size-5 shrink-0 text-muted-foreground" aria-hidden />
+        </Link>
+      )}
+      <div className={cn("grid items-start gap-5", cuida && "lg:grid-cols-2")}>
           <section className={cn(CLASSE_CARD, "space-y-4 p-4")} aria-label="Etapa da venda">
             <div className="flex flex-wrap gap-1.5">
               {clienteEsperando(o) && <Pilula tom="alerta" className="gap-1"><MessageCircle className="size-3" aria-hidden />Cliente esperando resposta</Pilula>}
               <Pilula tom="neutro">{dias === 0 ? "Entrou na etapa hoje" : `${dias} ${dias === 1 ? "dia" : "dias"} na etapa`}</Pilula>
             </div>
-            {isParcerias ? (
+            {edita ? (
               <div className="space-y-1.5">
                 <Label>Etapa</Label>
                 <SeletorEtapaOportunidade o={o} aoEscolher={(e) => troca.escolher(o, e)} className="w-full" rotulo={`Etapa de ${cliente}`} />
@@ -145,25 +143,36 @@ export default function Oportunidade() {
               <Linha rotulo={funil === "wise" ? "Indicação de" : "Parceiro"}>
                 <Link to={`/app/parceiros/${o.parceiro_id}`} className="font-medium hover:underline">{o.parceiro?.nome_fantasia ?? "Parceiro"}</Link>
               </Linha>
-              <Linha rotulo={funil === "wise" ? "Closer" : "Acompanha"}>{o.responsavel?.nome ?? "Sem responsável"}</Linha>
+              <Linha rotulo={funil === "wise" ? "Quem atende" : "Acompanha"}>{o.responsavel?.nome ?? "Sem responsável"}</Linha>
               {o.cliente?.contato_nome && <Linha rotulo="Contato">{o.cliente.contato_nome}</Linha>}
-              {!isParcerias && o.data_reuniao && <Linha rotulo={funil === "wise" ? "Diagnóstico" : "Reunião"}>{dataCurta(o.data_reuniao)}</Linha>}
-              {!isParcerias && o.dados_ate && <Linha rotulo="Dados até">{dataCurta(o.dados_ate)}</Linha>}
-              {!isParcerias && o.devolutiva_em && <Linha rotulo="Apresentação">{dataCurta(o.devolutiva_em)}</Linha>}
-              {!isParcerias && o.etapa === "nutricao" && o.nutricao_ate && <Linha rotulo="Retomar em">{dataCurta(o.nutricao_ate)}</Linha>}
+              {!edita && o.data_reuniao && <Linha rotulo={funil === "wise" ? "Diagnóstico" : "Reunião"}>{dataCurta(o.data_reuniao)}</Linha>}
+              {!edita && o.dados_ate && <Linha rotulo="Dados até">{dataCurta(o.dados_ate)}</Linha>}
+              {!edita && o.devolutiva_em && <Linha rotulo="Apresentação">{dataCurta(o.devolutiva_em)}</Linha>}
+              {!edita && o.etapa === "nutricao" && o.nutricao_ate && <Linha rotulo="Retomar em">{dataCurta(o.nutricao_ate)}</Linha>}
               {valor > 0 && <Linha rotulo="Valor">{moeda(valor)}{o.prazo_meses ? ` em ${o.prazo_meses} meses` : ""}</Linha>}
               <Linha rotulo="Origem">{rotulo(ORIGENS_INDICACAO, o.origem)} · {dataCurta(o.data)}</Linha>
               {o.etapa === "perdida" && o.motivo_perda && <Linha rotulo="Motivo">{o.motivo_perda}</Linha>}
             </dl>
             {o.necessidade && <p className="rounded-[10px] bg-muted/60 p-3 text-sm">{o.necessidade}</p>}
-            {isParcerias && <DatasDoLead o={o} wise={funil === "wise"} />}
+            {edita && !consultoria && <DatasDoLead o={o} wise={funil === "wise"} />}
           </section>
 
-          {(cuidaDaRotina || !isParcerias) && <ConversasOportunidade o={o} podeEditar={isParcerias && funil === "wise"} grupoTime={isParcerias ? null : grupoTimeQ.data ?? null} />}
+          {cuida && <div className="min-w-0 space-y-5">
+          <ConversasOportunidade o={o} podeEditar={isParcerias && funil === "wise"} grupoTime={isParcerias ? null : grupoTimeQ.data ?? null} />
           <TarefasOportunidade o={o} podeEditar={isParcerias} />
-        </aside>
+          </div>}
       </div>
-      {programa.data?.acompanhamento && <AcompanhamentoCliente a={programa.data.acompanhamento} cliente={programa.data.cliente} daWise />}
+      {/* O que é longo fica fechado: abre quem precisa do detalhe */}
+      <Dobras className="[&>details>div]:text-foreground [&_section]:border-0 [&_section]:bg-transparent [&_section]:p-0 [&_section]:shadow-none">
+        <Dobra titulo="Tudo o que sabemos sobre o cliente"><FichaCliente id={o.id} podeEditar={edita} /></Dobra>
+        <Dobra titulo="Histórico de conversas e reuniões"><HistoricoOportunidade id={o.id} podeEditar={edita} /></Dobra>
+      </Dobras>
+      {cuida && (
+        <GrupoLinhas titulo="Para quem cuida desta conta">
+          <LinhaLista onClick={() => setDados(true)} icone={ClipboardList} titulo="Contrato, valor e comissão" detalhe="Registrar o que foi fechado e a parte do parceiro" />
+          {wise && (Object.keys(PREPARO) as Preparo[]).filter((k) => k === "cliente" || !consultoria).map((k) => <LinhaLista key={k} to={`?aba=${k}`} {...PREPARO[k]} />)}
+        </GrupoLinhas>
+      )}
       </div>
       )}
 

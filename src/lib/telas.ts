@@ -269,6 +269,10 @@ const WISE: Tela[] = [
     banner: { foto: f("empresas"), titulo: "Plano parado não dá resultado", texto: "Veja quem está avançando, quem parou e ligue para quem precisa de um empurrão.", acao: { rotulo: "Ver quem parou", to: NA_TELA } },
   },
   {
+    rotas: ["/app/hub/empresas/:id"], nome: "Um cliente da consultoria", explica: "wise-cliente-consultoria",
+    banner: { foto: f("plano"), titulo: "O plano só vale quando vira tarefa feita", texto: "Quanto este cliente já fez, o que vem agora e se ele está chegando aonde combinou.", acao: { rotulo: "Ver o andamento", to: NA_TELA } },
+  },
+  {
     rotas: ["/app/hub/conteudos", "/app/hub/conteudos/:id"], nome: "Conteúdos", explica: "wise-conteudos",
     banner: { foto: f("conteudos"), titulo: "Conteúdo bom responde a uma dúvida real", texto: "O que as empresas encontram para aprender e usar. Revise, publique e tire o que envelheceu.", acao: { rotulo: "Ver os conteúdos", to: NA_TELA } },
   },
@@ -282,7 +286,7 @@ const WISE: Tela[] = [
   },
   {
     rotas: ["/app/oportunidades/o/:id"], nome: "Uma oportunidade", explica: "wise-cliente",
-    banner: { foto: f("contratacoes"), titulo: "Qual é o próximo passo com este cliente?", texto: "O histórico, os dados e as tarefas desta oportunidade, prontos para a próxima conversa.", acao: { rotulo: "Ver a oportunidade", to: NA_TELA } },
+    banner: { foto: f("contratacoes"), titulo: "Qual é o próximo passo com este cliente?", texto: "Em que etapa ele está, o que falta para avançar e o que já foi combinado.", acao: { rotulo: "Ver a oportunidade", to: NA_TELA } },
   },
   {
     rotas: ["/app/rfp"], nome: "RFP", explica: "wise-rfp",
@@ -298,7 +302,7 @@ const WISE: Tela[] = [
   },
   {
     rotas: ["/app/resultados"], nome: "Resultados", explica: "wise-resultados",
-    banner: { foto: f("resultados"), titulo: "O programa está dando resultado?", texto: "Quanto entrou, de onde veio e em que ponto do caminho as empresas param.", acao: { rotulo: "Ver os números", to: NA_TELA } },
+    banner: { foto: f("resultados"), titulo: "Todo número aqui tem um nome por trás", texto: "Toque em qualquer um para ver quais empresas, clientes ou contratos entraram na conta.", acao: { rotulo: "Ver os números", to: NA_TELA } },
   },
   {
     rotas: ["/app/contrato/minuta"], nome: "Minuta do contrato", explica: "wise-minuta",
@@ -381,14 +385,11 @@ const NO_MENU: Record<Publico, Record<string, string>> = {
     candidatos: "Tudo o que anda por etapas: os novos parceiros, os clientes que eles indicaram, os pedidos de RFP e as campanhas.",
     "base-ativa": "O programa de 12 semanas que a Wise conduz com o parceiro para ele voltar a falar com os clientes que já tem.",
     catalogo: "Todas as empresas do Wise Partners, na vitrine ou em lista. Use para achar quem resolve o problema de um cliente.",
-    hub: "As empresas com um plano da Wise, quem está avançando e quem parou, e as comissões a pagar aos parceiros.",
+    hub: "Os clientes que têm um plano da Wise: o que já foi feito, o que vem agora e quem parou.",
+    comissoes: "As comissões dos parceiros: o que está liberado, o que espera a nota fiscal e o que já foi pago.",
     resultados: "Os números do programa: de onde vêm os clientes e a receita, e onde o caminho trava.",
     guia: "O passo a passo de cada processo: o que fazer em cada etapa, em quanto tempo, quantos devem seguir e o que dizer.",
     ajustes: "Todas as contas de acesso em uma lista. Dá para abrir o portal como qualquer pessoa e ver o histórico.",
   },
 };
-/** Quem é só do Financeiro vê em Clientes apenas as comissões */
-export const noMenu = (publico: Publico, secao: string, abas: { to: string }[] = []) =>
-  publico === "wise" && secao === "hub" && abas.length === 1 && abas[0].to === "/app/comissoes"
-    ? "As comissões dos parceiros: o que está liberado, o que espera a nota fiscal e o que já foi pago."
-    : NO_MENU[publico][secao];
+export const noMenu = (publico: Publico, secao: string) => NO_MENU[publico][secao];

@@ -60,6 +60,36 @@ describe("Funil sem o modelo Comunidade", () => {
     }));
 });
 
+// Migração 111: a empresa que um parceiro indicou é uma empresa da Comunidade, e a Consultoria mostra cada uma em uma leitura só
+describe("Cliente do parceiro na Comunidade e na Consultoria", () => {
+  const clienteDoParceiro = async (q: Q) => {
+    await q.sistema();
+    const origem = (await q.um("select id from public.parceiros where data_assinatura is not null limit 1")).id as string;
+    const id = (await q.um("insert into public.parceiros (nome_fantasia, tipo_parceria, parceiro_origem_id) values ('Cliente Indicado', 'cliente', $1) returning id", [origem])).id as string;
+    return { id, origem };
+  };
+
+  it("aparece na Comunidade e ganha a página sem aceitar os termos de parceiro", () =>
+    transacao(async (q) => {
+      const { id } = await clienteDoParceiro(q);
+      expect((await q.um("select public.na_comunidade(p) ok from public.parceiros p where id = $1", [id])).ok).toBe(true);
+      await q.como(U.parcerias);
+      await q.sql("insert into public.paginas_comunidade (parceiro_id) values ($1)", [id]);
+      expect(await q.sql("select 1 from public.paginas_comunidade where parceiro_id = $1", [id])).toHaveLength(1);
+    }));
+
+  it("consultoria_cliente responde mesmo sem plano e só para a equipe da Wise", () =>
+    transacao(async (q) => {
+      const { id } = await clienteDoParceiro(q);
+      await q.como(U.parcerias);
+      const c = (await q.um("select public.consultoria_cliente($1) c", [id])).c;
+      expect(c).toMatchObject({ id, empresa: "Cliente Indicado", plano: null, plano_id: null, preparo: false, na_comunidade: true, pagina: false, agora: [], meses: [], metas: [], mensagens: 0 });
+      expect((await q.um("select public.consultoria_cliente(gen_random_uuid()) c")).c).toBeNull();
+      await q.como(U.parceiroA);
+      expect(await q.falha("select public.consultoria_cliente($1)", [id])).toMatch(/Sem permissão/);
+    }));
+});
+
 describe("Apagar", () => {
   it("apaga o cadastro de teste, guarda no histórico e recusa quem não é da Gestão", () =>
     transacao(async (q) => {

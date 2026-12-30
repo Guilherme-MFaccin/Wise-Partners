@@ -47,7 +47,7 @@ describe("Guia dos processos", () => {
   });
   it("a Diretoria não vê Conversas nem Tarefas e começa nos Funis", () => {
     const igor = secoesInternas({ papel: "admin", is_diretor: true, is_financeiro: true }), gerente = secoesInternas({ papel: "admin" });
-    expect(igor.map((s) => s.id)).toEqual(["candidatos", "base-ativa", "catalogo", "hub", "resultados", "guia", "ajustes"]);
+    expect(igor.map((s) => s.id)).toEqual(["candidatos", "base-ativa", "catalogo", "hub", "comissoes", "resultados", "guia", "ajustes"]);
     expect(gerente.map((s) => s.id)).toEqual(SECOES_INTERNAS.map((s) => s.id));
     expect(igor[0].abas[0].to).toBe("/app/candidatos/funil");
   });

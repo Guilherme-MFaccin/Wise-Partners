@@ -69,7 +69,7 @@ export function MenuCelular<S extends Secao>({ publico, secoes, conta, aoSair, e
           <ul className="grid grid-cols-2 gap-2.5">
             {secoes.map((s) => (
               <li key={s.id}>
-                <QuadroMenu to={s.abas[0].to} rotulo={s.rotulo} icone={s.icone} imagem={s.id} ativo={s === secao} passageira={s.passageira} extra={extra?.(s)} sobre={noMenu(publico, s.id, s.abas)} aoTocar={fechar} className="min-h-[4.75rem] gap-2.5 px-3 max-[389px]:gap-2 max-[389px]:text-sm max-[359px]:gap-1.5 max-[359px]:px-2 max-[359px]:text-[0.8125rem] max-[359px]:tracking-tight" />
+                <QuadroMenu to={s.abas[0].to} rotulo={s.rotulo} icone={s.icone} imagem={s.id} ativo={s === secao} passageira={s.passageira} extra={extra?.(s)} sobre={noMenu(publico, s.id)} aoTocar={fechar} className="min-h-[4.75rem] gap-2.5 px-3 max-[389px]:gap-2 max-[389px]:text-sm max-[359px]:gap-1.5 max-[359px]:px-2 max-[359px]:text-[0.8125rem] max-[359px]:tracking-tight" />
               </li>
             ))}
           </ul>

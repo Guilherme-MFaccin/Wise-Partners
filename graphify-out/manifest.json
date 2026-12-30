@@ -78,9 +78,9 @@
     "semantic_hash": "72b660096249b46464e1079002166845"
   },
   "src/App.tsx": {
-    "mtime": 1798640160.2442129,
-    "seen": 1798640966.0352962,
-    "ast_hash": "07045fc423495da3b0dbf2ecb0d5984b",
+    "mtime": 1798641641.218223,
+    "seen": 1798642173.003662,
+    "ast_hash": "9b420ef648c7a3cc13446ddec884c354",
     "semantic_hash": ""
   },
   "src/components/capacitacao-parceiro/dados.ts": {
@@ -774,9 +774,9 @@
     "semantic_hash": ""
   },
   "src/lib/navegacao.ts": {
-    "mtime": 1798639432.3538435,
-    "seen": 1798640966.0357592,
-    "ast_hash": "bf69b77e132cc1b21e814a5880c57188",
+    "mtime": 1798641526.7053401,
+    "seen": 1798642173.004087,
+    "ast_hash": "eddc0278f933631a68f1dd590aed2a78",
     "semantic_hash": ""
   },
   "src/lib/paginas.ts": {
@@ -888,9 +888,9 @@
     "semantic_hash": "f0216f7f9638cb3d0fe923dcc20baa35"
   },
   "src/pages/app/Parceiros.tsx": {
-    "mtime": 1798640907.0823762,
-    "seen": 1798640966.0357969,
-    "ast_hash": "477eef0118120047c2949f9b246449f6",
+    "mtime": 1798641977.5322597,
+    "seen": 1798642173.0041265,
+    "ast_hash": "271c6bb440f6d9c49ce0abf04d9c16fc",
     "semantic_hash": ""
   },
   "src/pages/app/Tarefas.tsx": {
@@ -1602,9 +1602,9 @@
     "semantic_hash": "f0aa8ec1a96149fb6d6ffa04c417fa26"
   },
   "CLAUDE.md": {
-    "mtime": 1798640242.3625627,
-    "seen": 1798640966.0361466,
-    "ast_hash": "7b0ce51b8751b26e10f7c47da4a7a5aa",
+    "mtime": 1798641977.533303,
+    "seen": 1798642173.004577,
+    "ast_hash": "d7a52b6788ef989d888146c9486a8ba3",
     "semantic_hash": ""
   },
   "DESIGN.md": {
@@ -1938,9 +1938,9 @@
     "semantic_hash": ""
   },
   "src/pages/app/Resultados.tsx": {
-    "mtime": 1798384359.3469374,
-    "seen": 1798385159.921053,
-    "ast_hash": "067291837872adb0ff438c3a95a73af0",
+    "mtime": 1798642083.067999,
+    "seen": 1798642173.00413,
+    "ast_hash": "939125bcbb1ac7f6d506cbe07d498665",
     "semantic_hash": ""
   },
   "src/pages/app/comunidade/Vitrine.tsx": {
@@ -2394,9 +2394,9 @@
     "semantic_hash": ""
   },
   "src/pages/app/oportunidades/Oportunidade.tsx": {
-    "mtime": 1798639555.2759218,
-    "seen": 1798640966.035814,
-    "ast_hash": "69b4d9f25322089fda4f3513a4625094",
+    "mtime": 1798641953.1212628,
+    "seen": 1798642173.0041482,
+    "ast_hash": "7094947a071617dd93e5593481ff920b",
     "semantic_hash": ""
   },
   "src/pages/app/oportunidades/Redirecionar.tsx": {
@@ -2592,15 +2592,15 @@
     "semantic_hash": ""
   },
   "src/components/hub/consultoria/AbaDiagnostico.tsx": {
-    "mtime": 1797966108.6850793,
-    "seen": 1798035978.6059327,
-    "ast_hash": "e176ab864835b655d4899976d582c51e",
+    "mtime": 1798641669.8048356,
+    "seen": 1798642173.003774,
+    "ast_hash": "d43ececc9ae6f079d6775f60fdd7b085",
     "semantic_hash": ""
   },
   "src/components/hub/consultoria/AbaPlano.tsx": {
-    "mtime": 1798382716.0282109,
-    "seen": 1798383015.5421824,
-    "ast_hash": "6252f8efb934f3edd03ddb5f0a5e5aac",
+    "mtime": 1798641686.1519341,
+    "seen": 1798642173.0037756,
+    "ast_hash": "8f9707e67c119e4adf27d274b1a3611d",
     "semantic_hash": ""
   },
   "src/components/hub/consultoria/Acompanhamentos.tsx": {
@@ -2634,9 +2634,9 @@
     "semantic_hash": ""
   },
   "src/components/hub/consultoria/dados.ts": {
-    "mtime": 1798384058.121009,
-    "seen": 1798385159.9207575,
-    "ast_hash": "af4919ec52ad3b153f762160ea2803df",
+    "mtime": 1798641738.2897978,
+    "seen": 1798642173.003784,
+    "ast_hash": "7257c36505f27c9fc07d522d5b9ed470",
     "semantic_hash": ""
   },
   "src/components/hub/consultoria/progresso.ts": {
@@ -2826,9 +2826,9 @@
     "semantic_hash": ""
   },
   "src/pages/app/hub/Empresas.tsx": {
-    "mtime": 1798384096.006892,
-    "seen": 1798385159.921062,
-    "ast_hash": "a493b33182fb71740df3ecce10190192",
+    "mtime": 1798641641.2196422,
+    "seen": 1798642173.0041442,
+    "ast_hash": "42541f60f5bafe4f62ced9c41ddf5fed",
     "semantic_hash": ""
   },
   "src/pages/app/hub/Roteiro.tsx": {
@@ -3624,9 +3624,9 @@
     "semantic_hash": ""
   },
   "src/components/kit/Quadro.tsx": {
-    "mtime": 1798640242.36037,
-    "seen": 1798640966.0355527,
-    "ast_hash": "ab816af69a4b153cd711c4000b26a1d9",
+    "mtime": 1798641526.7049026,
+    "seen": 1798642173.0038815,
+    "ast_hash": "321c3fc60c8a14abfb3159b59e9cfc84",
     "semantic_hash": ""
   },
   "src/lib/enviarImagem.ts": {
@@ -3714,9 +3714,9 @@
     "semantic_hash": ""
   },
   "src/components/app-parceiro/AcompanhamentoCliente.tsx": {
-    "mtime": 1798383793.2886374,
-    "seen": 1798385159.9206595,
-    "ast_hash": "663917b6b1aba1a87dabd7edf825fb08",
+    "mtime": 1798641686.1509583,
+    "seen": 1798642173.0036645,
+    "ast_hash": "24ebdc1e93841c30336c59933a8a22f9",
     "semantic_hash": ""
   },
   "src/components/curso/FigurasProva.tsx": {
@@ -3816,9 +3816,9 @@
     "semantic_hash": ""
   },
   "src/components/layout/MenuCelular.tsx": {
-    "mtime": 1798328296.4711444,
-    "seen": 1798329291.2749236,
-    "ast_hash": "98ee2b0157e39149ba4eed92fb05edda",
+    "mtime": 1798641722.973143,
+    "seen": 1798642173.0039032,
+    "ast_hash": "b34887bf88918be771d43c6b872929dc",
     "semantic_hash": ""
   },
   "src/components/hub/empresa/MesesPlano.tsx": {
@@ -3846,9 +3846,9 @@
     "semantic_hash": ""
   },
   "src/components/layout/MenuLateral.tsx": {
-    "mtime": 1798328296.4707675,
-    "seen": 1798329291.2749248,
-    "ast_hash": "c92e21cc372394bf8a284a56f3fad9a2",
+    "mtime": 1798641722.9723632,
+    "seen": 1798642173.0039046,
+    "ast_hash": "2d933f41af33f32ec907c4108bc8761a",
     "semantic_hash": ""
   },
   "src/components/rfp/contratacao.ts": {
@@ -3924,9 +3924,9 @@
     "semantic_hash": ""
   },
   "src/lib/telas.ts": {
-    "mtime": 1798640242.359826,
-    "seen": 1798640966.035767,
-    "ast_hash": "7ab882a466611f52ed869b0f7182d1e1",
+    "mtime": 1798641953.1209736,
+    "seen": 1798642173.0040958,
+    "ast_hash": "02d54a3cd3052a1193650994475f9e0f",
     "semantic_hash": ""
   },
   "supabase/migrations/20270101000103_contato_pela_wise.sql": {
@@ -3995,16 +3995,10 @@
     "ast_hash": "5e6bbf049edaecd682ef777b777ed1d7",
     "semantic_hash": ""
   },
-  "src/components/hub/projeto/ProjetoDaEmpresa.tsx": {
-    "mtime": 1798382716.0346029,
-    "seen": 1798383015.5422392,
-    "ast_hash": "8e29cd4ae2fccfcca8a4442ee1bff0e9",
-    "semantic_hash": ""
-  },
   "src/components/hub/projeto/Relatorio.tsx": {
-    "mtime": 1798382939.048059,
-    "seen": 1798383015.54224,
-    "ast_hash": "80d1dae41485f4ab25ef8f046ce63710",
+    "mtime": 1798642103.5506837,
+    "seen": 1798642173.0038428,
+    "ast_hash": "625615695966a0f8a4f5196f198db091",
     "semantic_hash": ""
   },
   "src/components/hub/projeto/SemPlanoDoProjeto.tsx": {
@@ -4128,9 +4122,9 @@
     "semantic_hash": ""
   },
   "src/components/oportunidades/clientes.ts": {
-    "mtime": 1798640160.2487373,
-    "seen": 1798640966.0356054,
-    "ast_hash": "7e67eac600cdececa9454ff9a3bcb11f",
+    "mtime": 1798641669.8022459,
+    "seen": 1798642173.003932,
+    "ast_hash": "da15b92026c8e696c778b079288a5480",
     "semantic_hash": ""
   },
   "src/components/resultados/Graficos.tsx": {
@@ -4146,51 +4140,15 @@
     "semantic_hash": ""
   },
   "src/components/resultados/Partes.tsx": {
-    "mtime": 1798384505.3169086,
-    "seen": 1798385159.9209409,
-    "ast_hash": "51181e4aa9e6fd73b9e80ec59ce8c75f",
-    "semantic_hash": ""
-  },
-  "src/components/resultados/VisaoClientes.tsx": {
-    "mtime": 1798384369.266275,
-    "seen": 1798385159.9209418,
-    "ast_hash": "10f8c6b1c6224061dfc454bcec4696fb",
-    "semantic_hash": ""
-  },
-  "src/components/resultados/VisaoDinheiro.tsx": {
-    "mtime": 1798384558.6038055,
-    "seen": 1798385159.9209428,
-    "ast_hash": "1b3928d22dd01eedd91eb85b4923a831",
-    "semantic_hash": ""
-  },
-  "src/components/resultados/VisaoGeral.tsx": {
-    "mtime": 1798384558.6050785,
-    "seen": 1798385159.9209435,
-    "ast_hash": "6a352cefa4ad517be754629e194dd1bb",
-    "semantic_hash": ""
-  },
-  "src/components/resultados/VisaoParceiros.tsx": {
-    "mtime": 1798384628.0860314,
-    "seen": 1798385159.920945,
-    "ast_hash": "8fbbcd63969cb60f8ea75ed451b5a09b",
-    "semantic_hash": ""
-  },
-  "src/components/resultados/VisaoRfp.tsx": {
-    "mtime": 1798384505.3135674,
-    "seen": 1798385159.9209456,
-    "ast_hash": "9975f46d04c7051891c3ee2ce78c4a12",
-    "semantic_hash": ""
-  },
-  "src/components/resultados/VisaoTime.tsx": {
-    "mtime": 1798385366.2800965,
-    "seen": 1798385390.8673406,
-    "ast_hash": "11b1be47679bd3349577aff60b09ad96",
+    "mtime": 1798641915.7273629,
+    "seen": 1798642173.0039742,
+    "ast_hash": "be5c88fa3730d62ec5acf9b601ae7759",
     "semantic_hash": ""
   },
   "src/components/resultados/dados.ts": {
-    "mtime": 1798384628.0862508,
-    "seen": 1798385159.9209473,
-    "ast_hash": "f6c4cbc5746605d184dcb05872b1272d",
+    "mtime": 1798641953.120443,
+    "seen": 1798642173.003976,
+    "ast_hash": "4a43f122999b09513841fdde6e2ce8e2",
     "semantic_hash": ""
   },
   "src/lib/baseAtiva.ts": {
@@ -4212,9 +4170,9 @@
     "semantic_hash": ""
   },
   "src/lib/listaEmpresas.ts": {
-    "mtime": 1798639671.3212957,
-    "seen": 1798640966.0357544,
-    "ast_hash": "efdf5a847d45b116f6992fdbbfd89eac",
+    "mtime": 1798641977.5326426,
+    "seen": 1798642173.004082,
+    "ast_hash": "94b023d842d86552adec9c23dcf4678c",
     "semantic_hash": ""
   },
   "src/lib/preparar.ts": {
@@ -4284,9 +4242,9 @@
     "semantic_hash": ""
   },
   "tests/db/portal_do_gestor.test.ts": {
-    "mtime": 1798640393.704195,
-    "seen": 1798640966.036087,
-    "ast_hash": "c3acad69bacd522e253ba6c1b64488c9",
+    "mtime": 1798642009.4530954,
+    "seen": 1798642173.0044608,
+    "ast_hash": "b49f1ebbfc68bd71796fda971d322f92",
     "semantic_hash": ""
   },
   "tests/db/resultados_bi.test.ts": {
@@ -4308,9 +4266,9 @@
     "semantic_hash": ""
   },
   "tests/unit/listaEmpresas.test.ts": {
-    "mtime": 1798639727.090029,
-    "seen": 1798640966.0361252,
-    "ast_hash": "85704bccce21c084976ff3eac98aa5ff",
+    "mtime": 1798642009.4527612,
+    "seen": 1798642173.0045521,
+    "ast_hash": "4d7aaebaa395fdc4172bf80bc1abb4d3",
     "semantic_hash": ""
   },
   "tests/unit/preparar.test.ts": {
@@ -4326,15 +4284,15 @@
     "semantic_hash": ""
   },
   "src/components/entenda/gestorEmpresas.tsx": {
-    "mtime": 1798423896.841934,
-    "seen": 1798423992.6652014,
-    "ast_hash": "89b7ad80b742e41bfb341ac9a510a42d",
+    "mtime": 1798641977.5328817,
+    "seen": 1798642173.003748,
+    "ast_hash": "a4ba9e9aa91f31cb448d8d9ffeacd142",
     "semantic_hash": ""
   },
   "src/components/entenda/gestorNegocio.tsx": {
-    "mtime": 1798640289.5408788,
-    "seen": 1798640966.0353913,
-    "ast_hash": "25938ee4d2704ef320280635cb7470fe",
+    "mtime": 1798641915.7278624,
+    "seen": 1798642173.0037491,
+    "ast_hash": "ef667d1c74dbb09535168c05a617a37d",
     "semantic_hash": ""
   },
   "src/components/entenda/gestorRotina.tsx": {
@@ -4386,9 +4344,9 @@
     "semantic_hash": ""
   },
   "src/lib/guia/clientes.ts": {
-    "mtime": 1798640160.2436366,
-    "seen": 1798640966.0357358,
-    "ast_hash": "1c246cd89074cb99aab00b5353c99eb7",
+    "mtime": 1798641669.8025794,
+    "seen": 1798642173.0040607,
+    "ast_hash": "07a3612b9935c19181f5e2fb302c61aa",
     "semantic_hash": ""
   },
   "src/lib/guia/index.ts": {
@@ -4434,9 +4392,21 @@
     "semantic_hash": ""
   },
   "tests/unit/guia.test.ts": {
-    "mtime": 1798640752.876803,
-    "seen": 1798640966.0361192,
-    "ast_hash": "1cb1a3ad800e357253eb03dbeb797fff",
+    "mtime": 1798641953.1215343,
+    "seen": 1798642173.0045393,
+    "ast_hash": "9f035c406d6198a6e81e7b0cd7386c25",
+    "semantic_hash": ""
+  },
+  "src/pages/app/hub/Cliente.tsx": {
+    "mtime": 1798642083.0684068,
+    "seen": 1798642173.004141,
+    "ast_hash": "9d9b2481ce71d08f7015911b41215b2c",
+    "semantic_hash": ""
+  },
+  "supabase/migrations/20270108000111_cliente_na_comunidade.sql": {
+    "mtime": 1798641594.9075475,
+    "seen": 1798642173.004406,
+    "ast_hash": "3dd73f61aa401bfad02c8f2722b69fb4",
     "semantic_hash": ""
   },
   "package-lock.json": {

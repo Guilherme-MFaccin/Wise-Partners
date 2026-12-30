@@ -5,7 +5,7 @@ import { BotaoI } from "@/components/kit/BotaoI";
 import { cn } from "@/lib/utils";
 
 // A foto de cada item do menu (public/menu). Quem não está aqui tem uma foto com o próprio nome
-const FOTO: Record<string, string> = { formacao: "curso", catalogo: "comunidade", oportunidades: "indicar", parceria: "termos", "ser-parceiro": "indicar", "minha-parceria": "termos", hub: "comissoes", "base-ativa": "plano", guia: "curso" };
+const FOTO: Record<string, string> = { formacao: "curso", catalogo: "comunidade", oportunidades: "indicar", parceria: "termos", "ser-parceiro": "indicar", "minha-parceria": "termos", hub: "empresa", "base-ativa": "plano", guia: "curso" };
 
 // Fundo dos quadros do menu: vidro claro com um toque da cor da casa (verde da Wise, ou a do parceiro na área do cliente dele) e a foto quase transparente do lado direito
 function FundoVidro({ imagem, ativo }: { imagem: string; ativo?: boolean }) {

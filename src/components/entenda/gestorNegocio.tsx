@@ -1,6 +1,5 @@
 import { CalendarDays, Check, Coins, Eye, Handshake, Receipt, ShoppingBag, Store } from "lucide-react";
 import { PASSOS_CLIENTE } from "@/components/app-parceiro/jornada";
-import { VISOES } from "@/components/resultados/dados";
 import { LISTA_PROCESSOS } from "@/components/rfp/processos";
 import { cn } from "@/lib/utils";
 import { BRILHO, CHEIO, depois, DO_LADO, ENTRA, F, Lado, P, Palco, Pilula, S, T, Texto, type Explicacao } from "./pecas";
@@ -20,9 +19,36 @@ function Consultoria() {
       <Texto>
         <T>Aqui se mede ritmo, não tamanho</T>
         <P>O que conta é se a empresa está usando o plano. Quem ficou <F>mais de 14 dias sem mexer em nada</F> passa para "Parou" e sobe para o alto.</P>
-        <P>Empresa parada raramente avisa. Ligue antes que vire desistência e pergunte por uma tarefa só: a próxima.</P>
+        <P>Empresa parada raramente avisa. Ligue antes que vire desistência e pergunte por uma tarefa só: a próxima. Ela está na página da empresa, em "O que fazer agora".</P>
         <S className="mt-7">Duas origens, para não estranhar</S>
         <P className="mt-1"><F>Consultoria:</F> fez o diagnóstico em reunião e tem consultor. <F>Formulário guiado:</F> respondeu sozinha e recebeu o plano direto no portal.</P>
+      </Texto>
+    </>
+  );
+}
+
+// Um cliente da consultoria: o mural das tarefas, mês a mês. Cada quadrado é uma tarefa
+function ClienteDaConsultoria() {
+  const meses = [[12, 12], [10, 4], [8, 0]];
+  return (
+    <>
+      <Palco tom="menta" className="px-6 pb-7 pt-14 sm:px-10">
+        <div role="img" aria-label="Três meses de plano: o primeiro com todas as tarefas feitas, o segundo pela metade e o terceiro por fazer" className="grid grid-cols-3 gap-5 sm:gap-10">
+          {meses.map(([total, feitas], m) => (
+            <div key={m}>
+              <div className="grid grid-cols-4 gap-1.5 sm:gap-2">
+                {Array.from({ length: total }, (_, i) => <span key={i} style={depois(m * 160 + i * 25)} className={cn(ENTRA, "aspect-square rounded-[5px]", i < feitas ? "bg-[rgb(var(--verde-wise))]" : "bg-card ring-1 ring-foreground/15")} />)}
+              </div>
+              <p className="mt-3 text-sm font-semibold">Mês {m + 1}</p>
+            </div>
+          ))}
+        </div>
+      </Palco>
+      <Texto>
+        <T>Cada quadrado é uma tarefa. O plano é encher o mural</T>
+        <P>O <F>Resumo</F> diz quanto já foi feito, o que a empresa precisa fazer agora e se ela está chegando aos objetivos. Para a maioria das conversas, ele basta.</P>
+        <P>Quer o detalhe? O <F>Cronograma</F> mostra cada tarefa na semana dela, e os <F>Resultados</F> comparam as vendas de antes e de depois. O <F>Relatório</F> junta tudo em uma folha para a reunião com os sócios.</P>
+        <P className="border-t border-border pt-4">São as mesmas telas que o cliente vê. O que você mudar aqui muda no portal dele.</P>
       </Texto>
     </>
   );
@@ -65,9 +91,9 @@ function Cliente() {
       </Palco>
     }>
       <T>Não feche esta página com a data em branco</T>
-      <P>Aqui está tudo sobre a empresa que o parceiro trouxe: o que já foi dito, os dados que ela mandou e o que falta.</P>
+      <P>No alto está a etapa em que a empresa se encontra e o que falta para ela avançar. O que já foi dito e o que sabemos dela ficam fechados embaixo: abra se precisar.</P>
       <P>Leia, converse, registre. E antes de sair, marque <F>o próximo passo e o dia dele</F>. Cliente sem próximo passo esfria sem ninguém perceber.</P>
-      <P>Se tiver poucos minutos, use nesta ordem: histórico, etapa, tarefas.</P>
+      <P>Quando a consultoria começa, um aviso nesta página leva ao plano do cliente.</P>
     </Lado>
   );
 }
@@ -153,7 +179,7 @@ function Comissoes() {
   );
 }
 
-// Resultados: seis perguntas, uma por visão
+// Resultados: a leitura de cima para baixo
 function Resultados() {
   return (
     <>
@@ -164,11 +190,9 @@ function Resultados() {
         <p className="mt-1 flex justify-between text-xs font-semibold sm:text-sm"><span>Parceiro entra</span><span>Indica</span><span>Cliente fecha</span><span>Comissão</span></p>
       </Palco>
       <Texto>
-        <T>Escolha a pergunta antes de olhar o número</T>
-        <P>O painel segue o dinheiro do começo ao fim. Cada visão no alto da tela responde a uma pergunta diferente:</P>
-        <dl className="mt-6">
-          {VISOES.map((v) => <div key={v.id} className="grid gap-0.5 border-t border-border py-3 sm:grid-cols-[11rem_1fr] sm:gap-6"><dt className="font-semibold">{v.rotulo}</dt><dd className="text-[0.9375rem] leading-snug text-muted-foreground">{v.pergunta}</dd></div>)}
-        </dl>
+        <T>Leia de cima para baixo e pare quando tiver a resposta</T>
+        <P>A primeira frase já responde se o programa está dando resultado. Os quatro números embaixo dela mudam com o <F>período</F> que você escolher.</P>
+        <P>Depois vem o caminho desde o primeiro dia: quantas empresas entraram, quantas podem indicar e até onde os clientes delas chegaram. <F>Onde a barra encolhe muito é onde vale agir.</F></P>
         <P className="border-t border-border pt-4"><F>Desconfiou de um número?</F> Toque nele. Abre a lista de quem está dentro da conta. As contas de demonstração nunca entram.</P>
       </Texto>
     </>
@@ -176,6 +200,6 @@ function Resultados() {
 }
 
 export const NEGOCIO: Record<string, Explicacao> = {
-  "wise-consultoria": { largura: "m", Corpo: Consultoria }, "wise-clientes": { largura: "m", Corpo: Clientes }, "wise-cliente": { largura: "g", Corpo: Cliente }, "wise-rfp": { largura: "m", Corpo: Rfp },
+  "wise-consultoria": { largura: "m", Corpo: Consultoria }, "wise-cliente-consultoria": { largura: "m", Corpo: ClienteDaConsultoria }, "wise-clientes": { largura: "m", Corpo: Clientes }, "wise-cliente": { largura: "g", Corpo: Cliente }, "wise-rfp": { largura: "m", Corpo: Rfp },
   "wise-pedido": { largura: "m", Corpo: Pedido }, "wise-comissoes": { largura: "g", Corpo: Comissoes }, "wise-resultados": { largura: "m", Corpo: Resultados },
 };

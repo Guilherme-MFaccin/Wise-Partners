@@ -10,6 +10,7 @@ describe("Lista da Comunidade", () => {
     expect(faltasDe(e, "2026-12-27")).toEqual([]);
     expect(faltasDe({ ...e, responsavel_id: null, logo_caminho: null, pagina: false, ultimo_contato: null }, "2026-12-27")).toEqual(["responsavel", "logo", "pagina", "contato"]);
     expect(faltasDe({ ...e, data_assinatura: null, pagina: false }, "2026-12-27")).toEqual([]);
+    expect(faltasDe({ ...e, data_assinatura: null, parceiro_origem_id: "p", pagina: false }, "2026-12-27")).toEqual(["pagina"]);
     expect(faltasDe({ ...e, etapa: "sem_interesse", responsavel_id: null }, "2026-12-27")).toEqual([]);
   });
   it("cada empresa em um tipo só", () => {

@@ -66,11 +66,11 @@ export const COMO_ANDA: Record<PassoCliente, { ja: string; falta: string; passa:
   dados: { ja: "A reunião de diagnóstico aconteceu.", falta: "O cliente mandar os dados da empresa.",
     passa: "Marque \"Informações chegaram no grupo\" na página dele. Pedindo os dados pelo portal e com a venda em Coleta de dados, muda sozinho quando os essenciais chegarem." },
   diagnostico: { ja: "As informações chegaram.", falta: "Montar o diagnóstico e o plano de ação.",
-    passa: "Publique o plano, na aba Plano da página dele. Ou marque \"Diagnóstico enviado no grupo\"." },
+    passa: "Publique o plano, em Plano em preparo, no fim da página dele. Ou marque \"Diagnóstico enviado no grupo\"." },
   apresentar: { ja: "O diagnóstico está pronto.", falta: "Fazer a reunião de resultados e treinamento.",
     passa: "Sozinho, no dia da apresentação do plano. A data fica na página do cliente." },
   primeiro_uso: { ja: "O cliente viu os resultados.", falta: "Ele abrir a primeira aula ou mexer em uma tarefa no portal.",
-    passa: "Sozinho, assim que ele usar. Para isso ele precisa da conta (aba Cliente) e do plano publicado (aba Plano)." },
+    passa: "Sozinho, assim que ele usar. Para isso ele precisa da conta no portal e do plano publicado." },
   em_uso: { ja: "O cliente já usa o portal.", falta: "Terminar as aulas e as tarefas do plano.", passa: "Sozinho, quando estiver tudo feito." },
   concluiu: { ja: "O cliente terminou as aulas e as tarefas.", falta: "Converse com ele sobre os resultados e sobre como continuar.", passa: "" },
 };

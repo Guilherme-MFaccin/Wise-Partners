@@ -314,20 +314,12 @@ export function useSalvarTextoAcompanhamento(planoId: string) {
   });
 }
 
-export function useTarefasDoPlano(planoId: string | undefined) {
-  return useQuery({
-    queryKey: ["consultoria", "tarefas-plano", planoId],
-    enabled: !!planoId,
-    queryFn: async () => ok(await supabase.from("tarefas_empresa" as any).select("id, status").eq("plano_id", planoId!)) as unknown as { id: string; status: string }[],
-  });
-}
-
 // ---------- Empresas da área do cliente ----------
 export type EmpresaArea = {
   parceiro_id: string; empresa: string; origem_parceiro: string | null; caminho: string | null;
   plano_situacao: string | null; plano_origem: "solo" | "consultoria" | null;
   tarefas_feitas: number; tarefas_total: number; usuarios: number;
-  ultimo_acesso: string | null; ultima_atividade?: string | null; criada_em: string; indicacao_id: string | null;
+  ultimo_acesso: string | null; ultima_atividade?: string | null; criada_em: string; indicacao_id: string | null; logo: string | null; pagina: boolean;
   // 01/2027 (migração 109): a meta principal e o andamento do projeto, quando o plano tem objetivos medidos
   projeto: {
     fase: "execucao" | "fechamento"; tempo: number | null; inicio: string | null; fim: string | null;

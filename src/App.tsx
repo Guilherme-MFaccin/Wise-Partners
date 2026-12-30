@@ -88,6 +88,7 @@ const HFerramentas = lazy(() => import("@/pages/parceiro/hub/Ferramentas"));
 const HFerramenta = lazy(() => import("@/pages/parceiro/hub/Ferramenta"));
 const HEquipe = lazy(() => import("@/pages/parceiro/hub/Equipe"));
 const HEmpresas = lazy(() => import("@/pages/app/hub/Empresas"));
+const HCliente = lazy(() => import("@/pages/app/hub/Cliente"));
 const HConteudos = lazy(() => import("@/pages/app/hub/Conteudos"));
 const HRoteiro = lazy(() => import("@/pages/app/hub/Roteiro"));
 const Certificado = lazy(() => import("@/pages/publico/Certificado"));
@@ -196,6 +197,7 @@ export default function App() {
                   <Route path="formacao/ferramentas/:slug" element={<HFerramenta />} />
                   <Route path="hub" element={<Navigate to="/app/hub/empresas" replace />} />
                   <Route path="hub/empresas" element={<HEmpresas />} />
+                  <Route path="hub/empresas/:id" element={<HCliente />} />
                   <Route path="hub/conteudos" element={<HConteudos />} />
                   <Route path="hub/roteiro" element={<HRoteiro />} />
                   <Route path="conversas" element={<SoRotina><Conversas /></SoRotina>} />

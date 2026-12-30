@@ -9,17 +9,10 @@ import { PASSOS_CLIENTE } from "@/components/app-parceiro/jornada";
 // trás de cada número vem de resultados_bi_lista com a mesma regra. O zod confere a forma; os tipos ficam escritos à mão porque o projeto
 // não usa o modo estrito, e lá o z.infer deixa tudo opcional.
 
-export type Visao = "geral" | "parceiros" | "clientes" | "rfp" | "dinheiro" | "time";
-export const VISOES: { id: Visao; rotulo: string; pergunta: string }[] = [
-  { id: "geral", rotulo: "Geral", pergunta: "Do parceiro que entra à comissão paga: onde o caminho anda e onde trava?" },
-  { id: "parceiros", rotulo: "Parceiros", pergunta: "Quem está pronto para indicar, quem indica e quem parou?" },
-  { id: "clientes", rotulo: "Clientes dos parceiros", pergunta: "Os clientes indicados avançam, usam o portal e vendem mais?" },
-  { id: "rfp", rotulo: "RFP e Comunidade", pergunta: "Os clientes da Wise encontram na Comunidade quem precisam contratar?" },
-  { id: "dinheiro", rotulo: "Dinheiro", pergunta: "Quanto os parceiros trouxeram e quanto o programa paga por isso?" },
-  { id: "time", rotulo: "Time", pergunta: "Quem cuida de quê e o que está passando do prazo?" },
-];
+// A tela é uma página só e lê quatro partes. O banco também sabe responder "rfp" e "time", que hoje nenhuma tela usa
+export type Visao = "geral" | "parceiros" | "clientes" | "dinheiro";
 
-export const PERIODOS = [{ id: "30", rotulo: "30 dias" }, { id: "90", rotulo: "90 dias" }, { id: "180", rotulo: "6 meses" }, { id: "365", rotulo: "12 meses" }] as const;
+export const PERIODOS = [{ id: "30", rotulo: "30 dias" }, { id: "90", rotulo: "3 meses" }, { id: "180", rotulo: "6 meses" }, { id: "365", rotulo: "12 meses" }] as const;
 export type Dias = (typeof PERIODOS)[number]["id"];
 export function intervalo(dias: Dias) {
   const fim = hojeISO();
@@ -82,19 +75,6 @@ export type DadosClientes = {
   lista: EmpresaConsultoria[]; vendas: { empresas: number; antes: number | null; depois: number | null; variacao: number | null; so_antes: number };
 };
 
-const Rfp = z.object({
-  abertos: n, compradores: n, novos: par, contratados: par, resposta: mediana, esperando: n, etapas: z.array(z.object({ chave: s, rotulo: s, n })),
-  pedidos: z.array(z.object({ id: s, titulo: s, comprador: s, etapa: s, dias: n, fornecedores: n })),
-  fornecedores: z.array(z.object({ id: s, nome: s, titulo: s, dias: n })),
-  categorias: z.array(z.object({ nome: s, categoria_id: sn, pedidos: n, empresas: n })), sem_categoria: n, comunidade: z.object({ empresas: n, categorias: n }),
-});
-export type DadosRfp = {
-  abertos: number; compradores: number; novos: Par; contratados: Par; resposta: Mediana; esperando: number; etapas: { chave: string; rotulo: string; n: number }[];
-  pedidos: { id: string; titulo: string; comprador: string; etapa: string; dias: number; fornecedores: number }[];
-  fornecedores: { id: string; nome: string; titulo: string; dias: number }[];
-  categorias: { nome: string; categoria_id: string | null; pedidos: number; empresas: number }[]; sem_categoria: number; comunidade: { empresas: number; categorias: number };
-};
-
 const Dinheiro = z.object({
   contratos: z.object({ n, atual: n, anterior: n, sem_valor: n }), a_pagar: z.object({ valor: n, n }), paga: par, receber: z.object({ valor: n, n }),
   sobre_receita: z.object({ contratos: n, receita: n, comissao: n, taxa: nn }),
@@ -108,17 +88,8 @@ export type DadosDinheiro = {
   ultimos: { id: string; cliente: string; parceiro: string; data: string; valor: number | null }[];
 };
 
-const Time = z.object({
-  feitas: z.object({ no_prazo: n, com_atraso: n, taxa: nn, taxa_anterior: nn }), vencidas: n, abertas: n, esperando: n, contato: mediana, sem_contato: n, sem_dono: n,
-  pessoas: z.array(z.object({ id: sn, nome: s, papel: sn, foto: sn, empresas: n, clientes: n, no_prazo: n, com_atraso: n, vencidas: n, abertas: n, esperando: n, contato: mediana })),
-});
-export type Pessoa = { id: string | null; nome: string; papel: string | null; foto: string | null; empresas: number; clientes: number; no_prazo: number; com_atraso: number; vencidas: number; abertas: number; esperando: number; contato: Mediana };
-export type DadosTime = {
-  feitas: { no_prazo: number; com_atraso: number; taxa: number | null; taxa_anterior: number | null }; vencidas: number; abertas: number; esperando: number; contato: Mediana; sem_contato: number; sem_dono: number; pessoas: Pessoa[];
-};
-
-type PorVisao = { geral: DadosGeral; parceiros: DadosParceiros; clientes: DadosClientes; rfp: DadosRfp; dinheiro: DadosDinheiro; time: DadosTime };
-const FORMAS = { geral: Geral, parceiros: Parceiros, clientes: Clientes, rfp: Rfp, dinheiro: Dinheiro, time: Time };
+type PorVisao = { geral: DadosGeral; parceiros: DadosParceiros; clientes: DadosClientes; dinheiro: DadosDinheiro };
+const FORMAS = { geral: Geral, parceiros: Parceiros, clientes: Clientes, dinheiro: Dinheiro };
 const PeriodoBi = z.object({ inicio: s, fim: s, anterior_inicio: s, anterior_fim: s, programa_desde: sn, comparacao: z.enum(["completa", "parcial", "sem"]) });
 export type PeriodoBi = { inicio: string; fim: string; anterior_inicio: string; anterior_fim: string; programa_desde: string | null; comparacao: "completa" | "parcial" | "sem" };
 export type Resposta = { [V in Visao]: { visao: V; dados: PorVisao[V]; periodo: PeriodoBi; minimo: number } }[Visao];
@@ -201,6 +172,5 @@ const MESES = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "o
 export const mesCurto = (m: string) => MESES[Number(m.slice(5, 7)) - 1];
 export const mesAno = (m: string) => `${mesCurto(m)} de ${m.slice(0, 4)}`;
 export const plural = (q: number, um: string, varios: string) => `${q.toLocaleString("pt-BR")} ${q === 1 ? um : varios}`;
-export const diasTexto = (d: number) => (d === 0 ? "menos de 1 dia" : d === 1 ? "1 dia" : `${d.toLocaleString("pt-BR")} dias`);
 // Abaixo de 10 mil, o valor inteiro sem centavos; daí para cima, "R$ 81,9 mil"
 export const dinheiro = (v: number) => (Math.abs(v) < 10000 ? moedaInteira(Math.round(v)) : moedaCurta(v));

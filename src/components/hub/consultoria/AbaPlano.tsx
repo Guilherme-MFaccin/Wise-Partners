@@ -1,7 +1,6 @@
-import { ProjetoDaEmpresa } from "@/components/hub/projeto/ProjetoDaEmpresa";
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { AlertTriangle, ArrowRight, Building2, Check, CircleAlert, HelpCircle, Loader2, RefreshCw, Send, Sparkles } from "lucide-react";
+import { AlertTriangle, ArrowRight, Check, CircleAlert, HelpCircle, Loader2, RefreshCw, Send, Sparkles } from "lucide-react";
 import { toast } from "sonner";
 import { Carregando, ErroCarga } from "@/components/comum/Estados";
 import { Pilula } from "@/components/comum/Selos";
@@ -14,9 +13,8 @@ import {
 import { data as dataCurta, dataHora } from "@/lib/formato";
 import type { Conferencia, PlanoConteudo, PlanoEmpresa } from "@/lib/hub/plano";
 import { cn } from "@/lib/utils";
-import { Acompanhamentos } from "./Acompanhamentos";
 import {
-  useDiagnosticoLead, useGerarPlano, usePlanoDoLead, usePublicarPlano, useRoteiroDoDiagnostico, useSalvarConteudoPlano, useTarefasDoPlano,
+  useDiagnosticoLead, useGerarPlano, usePlanoDoLead, usePublicarPlano, useRoteiroDoDiagnostico, useSalvarConteudoPlano,
 } from "./dados";
 import { EditorPlano } from "./EditorPlano";
 import { calcularProgresso } from "./progresso";
@@ -24,12 +22,10 @@ import { avisosAcompanhamento } from "./regras";
 
 // Aba Plano do lead Wise (11/12/2026): gerar com a IA, acompanhar a geração, revisar o rascunho, publicar para a empresa
 // e, depois, mandar as mensagens de acompanhamento pelo grupo. Responde "o plano desta empresa está pronto e andando?".
-export function AbaPlano({ indicacaoId, cliente, grupo, irParaDiagnostico, aoLigarGrupo }: {
+export function AbaPlano({ indicacaoId, cliente, irParaDiagnostico }: {
   indicacaoId: string;
   cliente: string;
-  grupo: { nome: string | null } | null | undefined;
   irParaDiagnostico: () => void;
-  aoLigarGrupo?: () => void;
 }) {
   const plano = usePlanoDoLead(indicacaoId);
   const gerar = useGerarPlano(indicacaoId);
@@ -61,7 +57,7 @@ export function AbaPlano({ indicacaoId, cliente, grupo, irParaDiagnostico, aoLig
       </section>
     );
   }
-  if (p.situacao === "publicado") return <Publicado plano={p} cliente={cliente} grupo={grupo} aoLigarGrupo={aoLigarGrupo} />;
+  if (p.situacao === "publicado") return <Publicado plano={p} cliente={cliente} />;
   return <Rascunho key={p.id} plano={p} indicacaoId={indicacaoId} cliente={cliente} aoGerar={pedirGeracao} gerando={gerar.isPending} irParaDiagnostico={irParaDiagnostico} />;
 }
 
@@ -299,62 +295,13 @@ function Rascunho({ plano: p, indicacaoId, cliente, aoGerar, gerando, irParaDiag
   );
 }
 
-function Publicado({ plano: p, cliente, grupo, aoLigarGrupo }: { plano: PlanoEmpresa; cliente: string; grupo: { nome: string | null } | null | undefined; aoLigarGrupo?: () => void }) {
-  const tarefas = useTarefasDoPlano(p.id);
-  const lista = tarefas.data ?? [];
-  const feitas = lista.filter((t) => t.status === "feito").length;
-  const pct = lista.length ? Math.round((feitas / lista.length) * 100) : 0;
-  const c = p.conteudo ?? {};
+// Publicado, o plano mora em Consultoria. Aqui fica só o caminho até lá
+function Publicado({ plano: p, cliente }: { plano: PlanoEmpresa; cliente: string }) {
   return (
-    <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_22rem]">
-      <div className="min-w-0 space-y-4 lg:order-2">
-        <section className={cn(CLASSE_CARD, "space-y-3 p-4")} aria-labelledby="pub-titulo">
-          <header className="flex flex-wrap items-center justify-between gap-2">
-            <h2 id="pub-titulo" className="font-semibold">Plano publicado</h2>
-            <Pilula tom="menta">Na área da empresa</Pilula>
-          </header>
-          <dl className="space-y-1.5 text-sm">
-            <div className="flex justify-between gap-2"><dt className="text-muted-foreground">Publicado em</dt><dd className="tabular-nums">{dataCurta(p.publicado_em)}</dd></div>
-            {p.inicio && p.fim && <div className="flex justify-between gap-2"><dt className="text-muted-foreground">Período</dt><dd className="tabular-nums">{dataCurta(p.inicio)} a {dataCurta(p.fim)}</dd></div>}
-          </dl>
-          <div>
-            <div className="flex items-baseline justify-between text-sm">
-              <span className="text-muted-foreground">Tarefas feitas pela empresa</span>
-              {tarefas.isLoading ? <span className="text-muted-foreground">...</span>
-                : tarefas.error ? <span className="text-destructive">Não carregou</span>
-                : <span className="font-semibold tabular-nums">{feitas} de {lista.length}</span>}
-            </div>
-            <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-white/10" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct} aria-label="Tarefas feitas">
-              <div className="h-full rounded-full bg-menta-500" style={{ width: `${pct}%` }} />
-            </div>
-          </div>
-          {p.parceiro_id && (
-            <Button asChild variant="outline" className="w-full">
-              <Link to={`/app/parceiros/${p.parceiro_id}`}><Building2 /> Abrir {cliente}</Link>
-            </Button>
-          )}
-        </section>
-        {(c.sumario_executivo?.tese || c.roteiro?.length) && (
-          <section className={cn(CLASSE_CARD, "space-y-3 p-4")} aria-labelledby="resumo-plano-titulo">
-            <h2 id="resumo-plano-titulo" className="font-semibold">Resumo</h2>
-            {c.sumario_executivo?.tese && <p className="text-sm">{c.sumario_executivo.tese}</p>}
-            {!!c.roteiro?.length && (
-              <ol className="space-y-1.5 text-sm">
-                {c.roteiro.map((m) => (
-                  <li key={m.mes} className="flex gap-2">
-                    <span className="w-14 shrink-0 text-muted-foreground">Mês {m.mes}</span>
-                    <span className="min-w-0">{m.tema ?? m.objetivo_de_negocio ?? ""}</span>
-                  </li>
-                ))}
-              </ol>
-            )}
-          </section>
-        )}
-      </div>
-      <div className="min-w-0 lg:order-1">
-        <Acompanhamentos planoId={p.id} grupo={grupo} aoLigarGrupo={aoLigarGrupo} />
-      </div>
-      {p.parceiro_id && <div className="min-w-0 lg:order-3 lg:col-span-2"><ProjetoDaEmpresa empresa={p.parceiro_id} nome={cliente} /></div>}
-    </div>
+    <section className={cn(CLASSE_CARD, "p-5")} aria-labelledby="pub-titulo">
+      <h2 id="pub-titulo" className="font-semibold">O plano está publicado</h2>
+      <p className="mt-1 text-sm text-muted-foreground">{cliente} vê o plano no portal desde {dataCurta(p.publicado_em)}.</p>
+      {p.parceiro_id && <Button asChild className="mt-4"><Link to={`/app/hub/empresas/${p.parceiro_id}`}>Acompanhar em Consultoria <ArrowRight /></Link></Button>}
+    </section>
   );
 }

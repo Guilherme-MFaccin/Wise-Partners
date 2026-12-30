@@ -3,7 +3,7 @@ import { ETAPAS_PERDA } from "@/lib/rotulos";
 // Lista da Comunidade (01/2027): a outra forma de ver a Vitrine, para arrumar a casa. Cada empresa mostra o que falta nela.
 export type EmpresaLista = {
   id: string; nome_fantasia: string; cidade: string | null; uf: string | null; tipo_parceria: string | null; cliente_grupo: boolean | null; nivel: string | null;
-  select_desde: string | null; data_assinatura: string | null; etapa: string; responsavel_id: string | null; ultimo_contato: string | null; logo_caminho: string | null; pagina: boolean;
+  select_desde: string | null; data_assinatura: string | null; etapa: string; responsavel_id: string | null; ultimo_contato: string | null; logo_caminho: string | null; parceiro_origem_id: string | null; pagina: boolean;
 };
 export type Falta = "responsavel" | "logo" | "pagina" | "contato";
 export const FALTAS: Record<Falta, { filtro: string; curto: string }> = {
@@ -14,10 +14,10 @@ export const FALTAS: Record<Falta, { filtro: string; curto: string }> = {
 };
 export const DIAS_SEM_CONTATO = 30;
 
-/** Quem saiu do programa não tem pendência, e a página só é cobrada de quem aceitou os termos */
+/** Quem saiu do programa não tem pendência, e a página só é cobrada de quem aceitou os termos ou veio por um parceiro */
 export function faltasDe(e: EmpresaLista, hoje: string): Falta[] {
   if (ETAPAS_PERDA.includes(e.etapa)) return [];
-  const dentro = !!e.data_assinatura;
+  const dentro = !!e.data_assinatura || !!e.parceiro_origem_id;
   const dias = e.ultimo_contato ? (Date.parse(hoje) - Date.parse(e.ultimo_contato.slice(0, 10))) / 86_400_000 : Infinity;
   return ([["responsavel", !e.responsavel_id], ["logo", !e.logo_caminho], ["pagina", dentro && !e.pagina], ["contato", dias > DIAS_SEM_CONTATO]] as [Falta, boolean][])
     .filter(([, falta]) => falta).map(([f]) => f);

@@ -44,7 +44,7 @@ export function MenuLateral<S extends Secao>({ publico, secoes, topo, acao, extr
         <ul className="space-y-2">
           {secoes.map((s, i) => (
             <li key={s.id}>
-              <QuadroMenu to={s.abas[0].to} rotulo={s.rotulo} icone={s.icone} imagem={s.id} ativo={atual?.secao === i} compacto={recolhido} passageira={s.passageira} extra={extra?.(s)} sobre={noMenu(publico, s.id, s.abas)} />
+              <QuadroMenu to={s.abas[0].to} rotulo={s.rotulo} icone={s.icone} imagem={s.id} ativo={atual?.secao === i} compacto={recolhido} passageira={s.passageira} extra={extra?.(s)} sobre={noMenu(publico, s.id)} />
             </li>
           ))}
         </ul>

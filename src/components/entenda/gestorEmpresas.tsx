@@ -61,7 +61,7 @@ function Lista() {
       </Palco>
       <Texto>
         <T>Procure as linhas incompletas</T>
-        <P>São as mesmas empresas da Vitrine, agora para trabalhar: tipo, nível, quem cuida e o que falta em cada uma.</P>
+        <P>São as mesmas empresas da Vitrine, agora para trabalhar: tipo, nível, quem cuida e o que falta em cada uma. O cliente que um parceiro indicou também está aqui, como <F>Na consultoria</F>.</P>
         <P>Comece por quem está <F>sem responsável</F>. É para o WhatsApp dele que vão os botões do portal daquela empresa. Sem ele, ninguém recebe o chamado.</P>
       </Texto>
     </>

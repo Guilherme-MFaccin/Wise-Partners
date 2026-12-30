@@ -12,6 +12,9 @@ import { SITUACAO, medida, mesCurto, useCronograma, useEmpresaDoProjeto, useObje
 // Relatório do projeto (01/2027), em uma folha para a reunião com os sócios: "O que mudou desde o começo?". Sai em PDF pela impressão.
 const reais = (v: number | null) => (v === null ? "Sem dado" : moedaInteira(Math.round(v)));
 
+// O relatório é para uma reunião: mostra só as próximas, o resto está no cronograma
+const PROXIMAS = 12;
+
 export function RelatorioProjeto() {
   const { lider } = useEmpresaDoProjeto();
   const pQ = useProjeto(), oQ = useObjetivos(), cQ = useCronograma(), vQ = useVendas();
@@ -68,7 +71,9 @@ export function RelatorioProjeto() {
 
       <div className="grid gap-8 lg:grid-cols-2">
         <Parte titulo={`O que foi feito (${feitas.length})`}><Lista itens={feitas} vazio="Nenhuma tarefa concluída ainda." /></Parte>
-        <Parte titulo={`O que vem agora (${abertas.length})`}><Lista itens={abertas} vazio="Todas as tarefas do plano estão feitas." prazo /></Parte>
+        <Parte titulo={`O que vem agora (${abertas.length})`}><Lista itens={abertas.slice(0, PROXIMAS)} vazio="Todas as tarefas do plano estão feitas." prazo />
+          {abertas.length > PROXIMAS && <p className="mt-3 text-sm text-muted-foreground">Estas são as {PROXIMAS} primeiras. As outras {abertas.length - PROXIMAS} estão no cronograma.</p>}
+        </Parte>
       </div>
       <p className="border-t border-border pt-5 text-sm leading-relaxed text-muted-foreground">Os números de vendas foram lançados pela empresa. Antes é a média dos meses anteriores ao plano, até 12; agora é a média dos meses já fechados com o plano. Outros fatores, como a época do ano, também mexem nas vendas.</p>
     </article>

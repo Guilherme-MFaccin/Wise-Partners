@@ -18,7 +18,7 @@ const FINANCEIRO = ["financeiro"];
 // Portal do gestor (01/2027): a inteligência artificial fica no Claude, onde o gestor já trabalha, e não dentro do portal. Aqui ficam o que
 // está acontecendo e o que falta fazer. Saíram do menu: Possíveis clientes (virou parte de Mensagens), Termos de serviço (o quadro Novos parceiros e
 // a ficha já dizem quem aceitou), Formulário, Formação, Capacitação e Ver como (virou um botão na lista de Usuários).
-// 30/12/2026: tudo o que anda por etapas fica em Funis; Base Ativa é um serviço e tem o próprio lugar; Consultoria e Comissões ficam juntas.
+// 30/12/2026: tudo o que anda por etapas fica em Funis; Base Ativa, Consultoria e Comissões têm cada uma o próprio lugar.
 // `rotina`: as conversas e as tarefas são de quem cuida das parcerias no dia a dia. A Diretoria não vê (veRotina)
 export const SECOES_INTERNAS: SecaoNav[] = [
   {
@@ -55,11 +55,13 @@ export const SECOES_INTERNAS: SecaoNav[] = [
     ],
   },
   {
-    id: "hub", rotulo: "Consultoria e comissões", icone: Coins, descricao: "Como andam os planos dos clientes e o que há para pagar aos parceiros",
-    abas: [
-      { to: "/app/hub/empresas", rotulo: "Consultoria", papeis: GESTAO_E_TIME, prefixos: ["/app/hub/", "/app/formacao/"] },
-      { to: "/app/comissoes", rotulo: "Comissões", papeis: [...GESTAO, ...FINANCEIRO] },
-    ],
+    // 31/12/2026: cada uma na sua aba do menu, a pedido da Diretoria
+    id: "hub", rotulo: "Consultoria", icone: Target, descricao: "Os clientes com um plano da Wise: o que já foi feito e quem parou",
+    abas: [{ to: "/app/hub/empresas", rotulo: "Consultoria", papeis: GESTAO_E_TIME, prefixos: ["/app/hub/", "/app/formacao/"] }],
+  },
+  {
+    id: "comissoes", rotulo: "Comissões", icone: Coins, descricao: "O que há para pagar aos parceiros e o que há para receber",
+    abas: [{ to: "/app/comissoes", rotulo: "Comissões", papeis: [...GESTAO, ...FINANCEIRO] }],
   },
   {
     id: "resultados", rotulo: "Resultados", icone: BarChart3, descricao: "O programa está trazendo clientes e receita? Onde ele trava?",

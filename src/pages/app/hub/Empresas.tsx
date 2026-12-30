@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { BookOpen, ChevronRight, ListChecks, Search } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
+import { AvatarEmpresa } from "@/components/catalogo/Componentes";
 import { Cabecalho } from "@/components/comum/Cabecalho";
 import { Chips } from "@/components/comum/Chips";
 import { Carregando, ErroCarga, Vazio } from "@/components/comum/Estados";
@@ -128,17 +129,19 @@ export default function Empresas() {
 const ORDEM_USO: Record<Uso, number> = { parou: 0, usando: 1, preparo: 2, sem_plano: 3 };
 
 function Linha({ e, origem, uso }: { e: EmpresaArea; origem: "consultoria" | "solo"; uso: Uso }) {
-  const link = origem === "consultoria" && e.indicacao_id ? `/app/oportunidades/o/${e.indicacao_id}?aba=plano` : `/app/parceiros/${e.parceiro_id}`;
   const ult = atividadeDe(e);
   const pct = e.tarefas_total ? Math.round((e.tarefas_feitas / e.tarefas_total) * 100) : 0;
   const p = e.projeto;
   return (
     <li>
-      <Link to={link} className="pressionavel grid grid-cols-[minmax(0,1fr)_auto] gap-x-3 gap-y-3 px-4 py-4 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring lg:grid-cols-[minmax(0,1.7fr)_minmax(0,1.9fr)_minmax(0,1.3fr)_minmax(0,0.8fr)_minmax(0,0.9fr)_1rem] lg:items-center lg:gap-4 [@media(hover:hover)]:hover:bg-muted/60">
-        <span className="min-w-0">
+      <Link to={`/app/hub/empresas/${e.parceiro_id}`} className="pressionavel grid grid-cols-[minmax(0,1fr)_auto] gap-x-3 gap-y-3 px-4 py-4 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring lg:grid-cols-[minmax(0,1.7fr)_minmax(0,1.9fr)_minmax(0,1.3fr)_minmax(0,0.8fr)_minmax(0,0.9fr)_1rem] lg:items-center lg:gap-4 [@media(hover:hover)]:hover:bg-muted/60">
+        <span className="flex min-w-0 items-center gap-3">
+          <AvatarEmpresa nome={e.empresa} caminho={e.logo} />
+          <span className="min-w-0">
           <span className="block break-words font-medium leading-snug">{e.empresa}</span>
           <span className="mt-0.5 block text-[0.8125rem] leading-snug text-muted-foreground">
             {e.origem_parceiro ? `Trazida por ${e.origem_parceiro}` : "Sem parceiro de origem"}, {ORIGEM_ROTULO[origem].toLowerCase()}
+          </span>
           </span>
         </span>
         <span className="lg:hidden"><Pilula tom={USO[uso].tom}>{USO[uso].rotulo}</Pilula></span>

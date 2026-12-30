@@ -34,9 +34,8 @@ function useEmpresas() {
       if (e.error) throw e.error;
       if (p.error) throw p.error;
       const comPagina = new Set((p.data as unknown as { parceiro_id: string }[]).map((x) => x.parceiro_id));
-      // Quem está em consultoria por indicação de um parceiro fica em Clientes, Consultoria
-      return (e.data as unknown as (EmpresaLista & { parceiro_origem_id: string | null })[])
-        .filter((x) => !(x.tipo_parceria === "cliente" && x.parceiro_origem_id)).map((x) => ({ ...x, pagina: comPagina.has(x.id) }));
+      // Todas as empresas, inclusive as que um parceiro indicou (31/12/2026)
+      return (e.data as unknown as Omit<EmpresaLista, "pagina">[]).map((x) => ({ ...x, pagina: comPagina.has(x.id) }));
     },
   });
 }

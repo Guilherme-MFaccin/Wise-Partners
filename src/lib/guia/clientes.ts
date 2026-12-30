@@ -57,7 +57,7 @@ const D: Record<PassoCliente, Omit<EtapaGuia, "id" | "titulo" | "chegou" | "falt
       { dia: 2, quando: "2 dias úteis", canal: "grupo", faz: "Marque o dia da apresentação com os sócios." },
     ],
     mensagem: "Olá, pessoal! Recebemos tudo. O plano fica pronto até [data]. Vamos marcar a apresentação? Tenho [dia 1] às [hora] e [dia 2] às [hora]. É importante que os sócios participem.",
-    sozinho: "Publicar o plano, na aba Plano, leva o cartão para a etapa seguinte.",
+    sozinho: "Publicar o plano, em Plano em preparo, leva o cartão para a etapa seguinte.",
   },
   apresentar: {
     quem: "Consultor e quem vende pela Wise", segue: { pct: 85, base: "inicial" }, tempo: { texto: "Até 5 dias úteis", base: "inicial" },
