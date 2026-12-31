@@ -1,9 +1,9 @@
-import { useState, type ReactNode } from "react";
+import { useEffect, useId, useState, type ReactNode } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { LogOut, PanelLeftClose, PanelLeftOpen, UserCircle } from "lucide-react";
+import { ChevronDown, LogOut, PanelLeftClose, PanelLeftOpen, UserCircle } from "lucide-react";
 import { AvatarEmpresa } from "@/components/catalogo/Componentes";
 import { QuadroMenu } from "@/components/kit/Quadro";
-import { localizar, type SecaoNav } from "@/lib/navegacao";
+import { emBlocos, localizar, type SecaoNav } from "@/lib/navegacao";
 import { noMenu, type Publico } from "@/lib/telas";
 import { cn } from "@/lib/utils";
 
@@ -42,11 +42,16 @@ export function MenuLateral<S extends Secao>({ publico, secoes, topo, acao, extr
       {acao && <div className={cn("mb-4", recolhido && "flex justify-center")}>{acao}</div>}
       <nav id="menu-lateral" aria-label="Principal" className="-m-1 min-h-0 flex-1 overflow-y-auto p-1">
         <ul className="space-y-2">
-          {secoes.map((s, i) => (
-            <li key={s.id}>
-              <QuadroMenu to={s.abas[0].to} rotulo={s.rotulo} icone={s.icone} imagem={s.id} ativo={atual?.secao === i} compacto={recolhido} passageira={s.passageira} extra={extra?.(s)} sobre={noMenu(publico, s.id)} />
-            </li>
-          ))}
+          {emBlocos(secoes).map((b) => {
+            const itens = b.secoes.map((s) => (
+              <li key={s.id}>
+                <QuadroMenu to={s.abas[0].to} rotulo={s.rotulo} icone={s.icone} imagem={s.id} ativo={secoes[atual?.secao ?? -1] === s} compacto={recolhido} passageira={s.passageira} extra={extra?.(s)} sobre={noMenu(publico, s.id)} />
+              </li>
+            ));
+            if (!b.grupo) return itens;
+            if (recolhido) return <li key={b.grupo} className="borda-material border-y py-2"><ul aria-label={b.grupo} className="space-y-2">{itens}</ul></li>;
+            return <Grupo key={b.grupo} nome={b.grupo} partes={b.secoes.map((s) => s.rotulo)} dentro={!!atual && b.secoes.includes(secoes[atual.secao])} avisa={b.secoes.some((s) => !!extra?.(s))}>{itens}</Grupo>;
+          })}
         </ul>
       </nav>
       <div className="borda-material mt-3 border-t pt-3">
@@ -66,5 +71,32 @@ export function MenuLateral<S extends Secao>({ publico, secoes, topo, acao, extr
         </button>
       </div>
     </aside>
+  );
+}
+
+// Uma parte do portal que abre e fecha (31/12/2026: o Wise Partners, para quem também tem uma consultoria). Fechada, diz o que tem dentro; abre
+// sozinha quando a pessoa está em uma tela dela, e a escolha fica guardada neste navegador
+const CHAVE_GRUPO = "wp-menu-grupo";
+function Grupo({ nome, partes, dentro, avisa, children }: { nome: string; partes: string[]; dentro: boolean; avisa: boolean; children: ReactNode }) {
+  const id = useId();
+  const [aberto, setAberto] = useState(() => { try { return dentro || localStorage.getItem(CHAVE_GRUPO) === "aberto"; } catch { return dentro; } });
+  useEffect(() => { if (dentro) setAberto(true); }, [dentro]);
+  function alternar() {
+    setAberto(!aberto);
+    try { localStorage.setItem(CHAVE_GRUPO, aberto ? "fechado" : "aberto"); } catch { /* sem armazenamento, vale até fechar a página */ }
+  }
+  return (
+    <li className="borda-material border-y py-2">
+      <button type="button" onClick={alternar} aria-expanded={aberto} aria-controls={id}
+        className="pressionavel flex min-h-14 w-full items-center gap-3 rounded-[16px] px-4 py-2 text-left hover:bg-foreground/[0.04] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+        <span className="min-w-0 flex-1">
+          <span className="block text-[0.9375rem] font-semibold">{nome}</span>
+          {!aberto && <span className="line-clamp-2 text-xs leading-snug text-muted-foreground">{partes.slice(0, 3).join(", ")}{partes.length > 3 ? ` e mais ${partes.length - 3}` : ""}</span>}
+        </span>
+        {avisa && !aberto && <span className="size-2.5 shrink-0 rounded-full bg-menta-500"><span className="sr-only">Tem novidade aqui dentro</span></span>}
+        <ChevronDown className={cn("size-5 shrink-0 text-muted-foreground transition-transform duration-200 motion-reduce:transition-none", aberto && "rotate-180")} aria-hidden />
+      </button>
+      <ul id={id} hidden={!aberto} className="mt-2 space-y-2">{children}</ul>
+    </li>
   );
 }

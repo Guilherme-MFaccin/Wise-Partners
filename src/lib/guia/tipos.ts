@@ -31,7 +31,7 @@ export type EtapaGuia = {
 /** Um caminho do processo. Processo com um caminho só tem um modelo, sem escolha na tela */
 export type ModeloGuia = { id: string; nome: string; explica?: string; etapas: EtapaGuia[] };
 export type ProcessoGuia = {
-  id: string; nome: string; grupo: "Funis" | "Entrega e dinheiro" | "Rotina";
+  id: string; nome: string; grupo: "Consultoria" | "Funis" | "Entrega e dinheiro" | "Rotina";
   /** A pergunta que o capítulo responde */
   pergunta: string;
   resumo: string;

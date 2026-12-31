@@ -4,7 +4,7 @@ import { Menu, LogOut, UserCircle, type LucideIcon } from "lucide-react";
 import { Dialog, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { Folha } from "@/components/kit/Folha";
 import { QuadroMenu } from "@/components/kit/Quadro";
-import { localizar, type SecaoNav } from "@/lib/navegacao";
+import { emBlocos, localizar, type SecaoNav } from "@/lib/navegacao";
 import { noMenu, type Publico } from "@/lib/telas";
 import { cn } from "@/lib/utils";
 
@@ -66,13 +66,15 @@ export function MenuCelular<S extends Secao>({ publico, secoes, conta, aoSair, e
         <Folha className="gap-4">
           <DialogTitle>Menu</DialogTitle>
           <DialogDescription className="sr-only">Todas as partes do portal</DialogDescription>
+          {emBlocos(secoes).map((b, i) => <section key={b.grupo ?? i} aria-label={b.grupo ?? "Portal"}>
+          {b.grupo && <h3 className="mb-2.5 px-1 text-[0.9375rem] font-semibold">{b.grupo}</h3>}
           <ul className="grid grid-cols-2 gap-2.5">
-            {secoes.map((s) => (
+            {b.secoes.map((s) => (
               <li key={s.id}>
                 <QuadroMenu to={s.abas[0].to} rotulo={s.rotulo} icone={s.icone} imagem={s.id} ativo={s === secao} passageira={s.passageira} extra={extra?.(s)} sobre={noMenu(publico, s.id)} aoTocar={fechar} className="min-h-[4.75rem] gap-2.5 px-3 max-[389px]:gap-2 max-[389px]:text-sm max-[359px]:gap-1.5 max-[359px]:px-2 max-[359px]:text-[0.8125rem] max-[359px]:tracking-tight" />
               </li>
             ))}
-          </ul>
+          </ul></section>)}
           <div className="grid grid-cols-2 gap-2.5">
             <Link to={conta} onClick={fechar} className={linha}><UserCircle className="size-5 shrink-0 text-muted-foreground" aria-hidden /> Minha conta</Link>
             <button type="button" onClick={aoSair} className={linha}><LogOut className="size-5 shrink-0 text-muted-foreground" aria-hidden /> Sair</button>

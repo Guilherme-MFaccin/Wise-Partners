@@ -31,7 +31,7 @@ function Clientes() {
       <div className="grid gap-px px-6 pt-7 sm:grid-cols-3 sm:px-10">{sinais.map(([cor, nome, texto], i) => (
         <div key={nome} style={depois(i * 100)} className={cn(ENTRA, "py-4 sm:pr-6")}><span aria-hidden className={cn("block h-2.5 rounded-full", cor)} /><S className="mt-3">{nome}</S><p className="mt-1 text-sm leading-relaxed text-muted-foreground">{texto}</p></div>))}</div>
       <Texto className="pt-2 sm:px-10"><div className="grid gap-3 border-t border-border pt-5 sm:grid-cols-2">
-        <p className="text-[0.9375rem] leading-relaxed text-muted-foreground"><F>Consultoria integral e CRM</F>: você conduz, com plano próprio para cada empresa. Abrem aqui.</p>
+        <p className="text-[0.9375rem] leading-relaxed text-muted-foreground"><F>Consultoria e CRM</F>: você conduz, com plano próprio para cada empresa. Abrem aqui.</p>
         <p className="text-[0.9375rem] leading-relaxed text-muted-foreground"><F>Clientes de parceiros</F>: seguem um plano pronto, com aulas gravadas. Abrem na Consultoria de parceiros.</p></div></Texto>
     </>
   );
@@ -65,7 +65,7 @@ function AReuniao() {
         <span aria-hidden className="absolute left-6 top-6 h-[calc(100%-3rem)] w-0.5 bg-primary-foreground/30 sm:left-[16%] sm:h-0.5 sm:w-[68%]" />
         {tempos.map(([I, nome, texto], i) => <li key={nome} style={depois(i * 140)} className={cn(ENTRA, "relative flex gap-4 sm:block sm:text-center")}><span className="grid size-12 shrink-0 place-items-center rounded-full bg-primary-foreground text-primary sm:mx-auto"><I className="size-5" aria-hidden /></span><span className="sm:mt-3 sm:block"><span className="block text-lg font-semibold">{nome}</span><span className="block text-sm leading-relaxed">{texto}</span></span></li>)}
       </ol></Palco>
-      <Texto><T>Reunião boa se ganha antes e se fecha depois</T><P>Para registrar, leve a transcrição ao Claude com o texto pronto e cole a resposta. Você confere, ajusta e grava.</P><P>O que não deu tempo de fazer <F>passa sozinho para a próxima reunião</F>. Mudou o dia? Os prazos mudam junto.</P></Texto>
+      <Texto><T>Reunião boa se ganha antes e se fecha depois</T><P>Para registrar, leve a transcrição ao Claude com o texto pronto e cole a resposta. Você confere, ajusta e grava.</P><P>Em <F>O que o cliente vê</F>, confira o assunto e a aula do Wise Hub que ele recebe antes. O que não deu tempo de fazer <F>passa sozinho para a próxima reunião</F>. Mudou o dia? Os prazos mudam junto.</P></Texto>
     </>
   );
 }
@@ -122,9 +122,9 @@ function DaDiretoria() {
         {[["55%", "30%", "15%"], ["80%", "20%", "0%"], ["40%", "20%", "40%"]].map((v, i) => <Cartao key={i} style={depois(i * 110)} className={cn(ENTRA, "flex items-center gap-3 p-4")}><Pessoa className="size-10" /><span className="flex h-2.5 flex-1 gap-0.5 overflow-hidden rounded-full"><span className="bg-menta-500" style={{ width: v[0] }} /><span className="bg-warning" style={{ width: v[1] }} /><span className="bg-destructive" style={{ width: v[2] }} /></span>{i === 2 && <LifeBuoy className="size-5 text-warning" />}</Cartao>)}
       </Palco>
     }>
-      <T>Veja quem precisa de você, sem pedir relatório</T>
-      <P>Cada consultor aparece com a carteira dividida por sinal, as reuniões feitas e o quanto do método já estudou.</P>
-      <P>Comece por <F>Pediram a sua ajuda</F>. Depois, abra a carteira com mais vermelho. Em qualquer cliente, dá para deixar um recado que só o consultor lê.</P>
+      <T>Todos os clientes da Wise, em uma olhada</T>
+      <P>No alto, quem <F>pediu a sua ajuda</F> e os clientes que pedem atenção em qualquer carteira, sempre com o motivo. Embaixo, cada consultor, com as reuniões feitas e o quanto do método já estudou.</P>
+      <P>Abra um cliente para ver a consultoria inteira dele. Dá para deixar um recado que só o consultor lê.</P>
     </Lado>
   );
 }
@@ -137,9 +137,9 @@ function MinhaConsultoria() {
         <div className="mx-auto grid max-w-lg grid-cols-[auto_1fr_auto] items-center gap-3">
           <Pessoa icone={UsersRound} className="size-14" /><div className="space-y-2">{["70%", "90%"].map((w, i) => <Cartao key={w} style={depois(150 + i * 130)} className={cn(ENTRA, "flex items-center gap-2.5 p-2.5")}><span className={cn("grid size-6 shrink-0 place-items-center rounded-full", i ? "border-2 border-foreground/25" : "bg-primary text-primary-foreground")}>{!i && <Check className="size-3.5" strokeWidth={3} />}</span><Riscos className="flex-1" w={[w]} /></Cartao>)}</div><Pessoa icone={CalendarDays} className="size-14" /></div>
       </Palco>
-      <Texto><T>O resultado acontece entre as reuniões</T>
-        <P>Aqui fica o que a sua empresa combinou de fazer até o próximo encontro. Terminou uma tarefa? Marque como feita, e o consultor já fica sabendo.</P>
-        <ul className="mt-6 grid gap-3 sm:grid-cols-3">{([[MessageCircle, "Travou?", "Deixe um recado na tarefa."], [FileText, "Esqueceu?", "O resumo de cada reunião fica guardado."], [ArrowRight, "E depois?", "O Plano mostra as próximas etapas."]] as const).map(([I, a, b]) => <li key={a} className="rounded-[14px] bg-muted p-4"><I className="size-5" aria-hidden /><S className="mt-2.5">{a}</S><p className="mt-0.5 text-sm text-muted-foreground">{b}</p></li>)}</ul></Texto>
+      <Texto><T>Chegue à reunião já sabendo do que ela trata</T>
+        <P>No alto fica a <F>próxima reunião</F>: o assunto, a pauta e, quando houver, uma aula do Wise Hub para ver antes. Embaixo, o que a sua empresa combinou de fazer. Terminou? Marque como feita, e o consultor já fica sabendo.</P>
+        <ul className="mt-6 grid gap-3 sm:grid-cols-3">{([[MessageCircle, "Travou?", "Deixe um recado na tarefa."], [NotebookPen, "Tem um assunto?", "Escreva, e ele entra na conversa."], [ArrowRight, "E depois?", "Etapas mostra o caminho inteiro."]] as const).map(([I, a, b]) => <li key={a} className="rounded-[14px] bg-muted p-4"><I className="size-5" aria-hidden /><S className="mt-2.5">{a}</S><p className="mt-0.5 text-sm text-muted-foreground">{b}</p></li>)}</ul></Texto>
     </>
   );
 }

@@ -8,7 +8,7 @@ import {
 // A marcação Financeiro conta como o papel "financeiro" para o menu.
 
 export type Aba = { to: string; rotulo: string; papeis?: string[]; exato?: boolean; prefixos?: string[] };
-export type SecaoNav = { id: string; rotulo: string; curto?: string; icone: LucideIcon; descricao: string; abas: Aba[]; rotina?: boolean; carteira?: boolean };
+export type SecaoNav = { id: string; rotulo: string; curto?: string; icone: LucideIcon; descricao: string; abas: Aba[]; rotina?: boolean; carteira?: boolean; grupo?: string };
 
 const GESTAO = ["admin", "parcerias"];
 const TIME = ["consultor", "comercial"];
@@ -19,18 +19,37 @@ const FINANCEIRO = ["financeiro"];
 // está acontecendo e o que falta fazer. Saíram do menu: Possíveis clientes (virou parte de Mensagens), Termos de serviço (o quadro Novos parceiros e
 // a ficha já dizem quem aceitou), Formulário, Formação, Capacitação e Ver como (virou um botão na lista de Usuários).
 // 30/12/2026: tudo o que anda por etapas fica em Funis; Base Ativa, Consultoria e Comissões têm cada uma o próprio lugar.
+// 31/12/2026: a prioridade do portal é a gestão da consultoria. Ela abre o menu de todo mundo, e o programa de parcerias inteiro virou uma parte do
+// portal, o grupo "Wise Partners", que abre e fecha no menu (`grupo`, separado por comGrupos).
 // `rotina`: as conversas e as tarefas são de quem cuida das parcerias no dia a dia. A Diretoria não vê (veRotina)
 export const SECOES_INTERNAS: SecaoNav[] = [
+  {
+    // 31/12/2026 (migração 115): a carteira de cada consultor, com o método por trás. É outra coisa da consultoria do cliente do parceiro, que segue um
+    // plano pronto. `carteira`: só o consultor (atende_consultoria) e a Diretoria, que vê todas
+    id: "consultoria", rotulo: "Consultoria", icone: BriefcaseBusiness, descricao: "Os clientes que o consultor da Wise conduz, reunião a reunião", carteira: true,
+    abas: [
+      // A Diretoria começa pelas carteiras de todos; o consultor, pelo dia dele
+      { to: "/app/consultoria/consultores", rotulo: "Carteiras", papeis: ["diretor"] },
+      { to: "/app/consultoria", rotulo: "Hoje", exato: true },
+      { to: "/app/consultoria/clientes", rotulo: "Clientes", prefixos: ["/app/consultoria/clientes/"] },
+      { to: "/app/consultoria/metodo", rotulo: "Método", prefixos: ["/app/consultoria/metodo/"] },
+    ],
+  },
+  {
+    // 31/12/2026: cada uma na sua aba do menu, a pedido da Diretoria. O nome mudou com a chegada da consultoria integral
+    id: "hub", rotulo: "Consultoria de parceiros", curto: "De parceiros", icone: Target, descricao: "Os clientes que os parceiros indicaram e seguem um plano da Wise",
+    abas: [{ to: "/app/hub/empresas", rotulo: "Consultoria de parceiros", papeis: GESTAO_E_TIME, prefixos: ["/app/hub/", "/app/formacao/"] }],
+  },
+  {
+    id: "tarefas", rotulo: "Tarefas", icone: ListChecks, descricao: "O que precisa de alguém da Wise", rotina: true,
+    abas: [{ to: "/app/tarefas", rotulo: "Tarefas", papeis: GESTAO }],
+  },
   {
     id: "conversas", rotulo: "Conversas", icone: MessageCircle, descricao: "Com quem das empresas a Wise está falando", rotina: true,
     abas: [
       { to: "/app/mensagens", rotulo: "Mensagens", papeis: GESTAO },
       { to: "/app/conversas", rotulo: "Conferir reuniões", papeis: GESTAO },
     ],
-  },
-  {
-    id: "tarefas", rotulo: "Tarefas", icone: ListChecks, descricao: "O que precisa de alguém da Wise", rotina: true,
-    abas: [{ to: "/app", rotulo: "Tarefas", exato: true, papeis: GESTAO }],
   },
   {
     // 01/2027 (migração 113): a carteira do gerente por recência, frequência e valor, com um plano de contato por segmento
@@ -60,22 +79,6 @@ export const SECOES_INTERNAS: SecaoNav[] = [
     ],
   },
   {
-    // 31/12/2026 (migração 115): a carteira de cada consultor, com o método por trás. É outra coisa da consultoria do cliente do parceiro, que segue um
-    // plano pronto. `carteira`: só o consultor (atende_consultoria) e a Diretoria, que vê todas
-    id: "consultoria", rotulo: "Consultoria integral", curto: "Integral", icone: BriefcaseBusiness, descricao: "Os clientes que o consultor da Wise conduz, reunião a reunião", carteira: true,
-    abas: [
-      { to: "/app/consultoria", rotulo: "Hoje", exato: true },
-      { to: "/app/consultoria/clientes", rotulo: "Clientes", prefixos: ["/app/consultoria/clientes/"] },
-      { to: "/app/consultoria/metodo", rotulo: "Método", prefixos: ["/app/consultoria/metodo/"] },
-      { to: "/app/consultoria/consultores", rotulo: "Consultores", papeis: ["diretor"] },
-    ],
-  },
-  {
-    // 31/12/2026: cada uma na sua aba do menu, a pedido da Diretoria. O nome mudou com a chegada da consultoria integral
-    id: "hub", rotulo: "Consultoria de parceiros", curto: "De parceiros", icone: Target, descricao: "Os clientes que os parceiros indicaram e seguem um plano da Wise",
-    abas: [{ to: "/app/hub/empresas", rotulo: "Consultoria de parceiros", papeis: GESTAO_E_TIME, prefixos: ["/app/hub/", "/app/formacao/"] }],
-  },
-  {
     id: "comissoes", rotulo: "Comissões", icone: Coins, descricao: "O que há para pagar aos parceiros e o que há para receber",
     abas: [{ to: "/app/comissoes", rotulo: "Comissões", papeis: [...GESTAO, ...FINANCEIRO] }],
   },
@@ -103,10 +106,29 @@ export function secoesInternas(p: PessoaInterna | null | undefined): SecaoNav[] 
   // Financeiro (28/11/2026): quem é do Time do grupo com a marcação Financeiro vê só as comissões
   const soFinanceiro = p.papel === "financeiro" || (!!p.is_financeiro && TIME.includes(p.papel));
   const meus = [...(soFinanceiro ? ["financeiro"] : [p.papel, ...(p.is_financeiro ? ["financeiro"] : [])]), ...(p.is_diretor ? ["diretor"] : [])];
-  // Para o consultor do Time, a carteira dele é a primeira coisa
-  const todas = p.atende_consultoria && TIME.includes(p.papel) ? [...SECOES_INTERNAS].sort((a, b) => Number(!!b.carteira) - Number(!!a.carteira)) : SECOES_INTERNAS;
-  return todas.filter((s) => (!s.rotina || veRotina(p)) && (!s.carteira || temCarteira(p)))
-    .map((s) => ({ ...s, abas: s.abas.filter((a) => !a.papeis || a.papeis.some((x) => meus.includes(x))) })).filter((s) => s.abas.length > 0);
+  return comGrupos(SECOES_INTERNAS.filter((s) => (!s.rotina || veRotina(p)) && (!s.carteira || temCarteira(p)))
+    .map((s) => ({ ...s, abas: s.abas.filter((a) => !a.papeis || a.papeis.some((x) => meus.includes(x))) })).filter((s) => s.abas.length > 0));
+}
+
+/** O programa de parcerias é uma parte do portal. O grupo só existe para quem também tem uma consultoria no menu: o parceiro que só indica vê tudo solto */
+export const WISE_PARTNERS = "Wise Partners";
+const DA_CONSULTORIA = ["consultoria", "hub", "plano"];
+const DO_PROGRAMA = ["tarefas-programa", "conversas", "base-parceiros", "candidatos", "base-ativa", "catalogo", "comissoes", "resultados-programa", "termos", "curso", "indicar", "clientes", "comunidade", "contratacoes", "rfp", "ser-parceiro", "minha-parceria"];
+export function comGrupos<S extends { id: string; abas: { to: string }[]; grupo?: string }>(secoes: S[]): S[] {
+  if (!secoes.some((s) => DA_CONSULTORIA.includes(s.id))) return secoes;
+  // Tarefas e Resultados existem dos dois lados: na área da Wise são do programa; na da empresa, do plano dela
+  const chave = (s: S) => (s.abas[0].to.startsWith("/app/") && ["tarefas", "resultados"].includes(s.id) ? `${s.id}-programa` : s.id);
+  const g = secoes.map((s) => (DO_PROGRAMA.includes(chave(s)) ? { ...s, grupo: WISE_PARTNERS } : s));
+  // O grupo fica junto, no lugar da primeira seção dele
+  const i = g.findIndex((s) => s.grupo);
+  return i < 0 ? g : [...g.slice(0, i), ...g.slice(i).filter((s) => s.grupo), ...g.slice(i).filter((s) => !s.grupo)];
+}
+
+/** As seções em blocos seguidos: as soltas e as de cada grupo. Grupo de uma seção só não vira grupo */
+export function emBlocos<S extends { grupo?: string }>(secoes: S[]): { grupo?: string; secoes: S[] }[] {
+  const b: { grupo?: string; secoes: S[] }[] = [];
+  for (const s of secoes) { const u = b[b.length - 1]; if (u && u.grupo === s.grupo) u.secoes.push(s); else b.push({ grupo: s.grupo, secoes: [s] }); }
+  return b.map((x) => (x.grupo && x.secoes.length < 2 ? { secoes: x.secoes } : x));
 }
 
 // Primeira tela de cada pessoa do time: a primeira aba que ela vê
@@ -303,6 +325,7 @@ const APP: Record<ChaveApp, SecaoApp> = {
 // Abertas pelo sino, de qualquer lugar: voltam para a tela em que o parceiro entra
 const DO_SINO: Aba[] = [{ to: "/parceiro/notificacoes", rotulo: "Avisos" }, { to: "/parceiro/comunicados", rotulo: "Comunicados" }];
 
+const PLANO: ChaveApp[] = ["tarefas", "plano", "resultados"];
 export type MomentoParceiro = { faltaAceite: boolean; formado: boolean; temPlano?: boolean; lidera?: boolean; integral?: boolean };
 export function secoesDoApp({ faltaAceite, formado, temPlano, lidera, integral }: MomentoParceiro): SecaoApp[] {
   const comece: ChaveApp | null = faltaAceite ? "termos" : formado ? null : "curso";
@@ -312,7 +335,10 @@ export function secoesDoApp({ faltaAceite, formado, temPlano, lidera, integral }
     "indicar", "clientes", "comissoes", ...(temPlano ? ["tarefas" as const, "plano" as const, ...(lidera ? ["resultados" as const] : [])] : []), "comunidade", "contratacoes", "rfp", "empresa",
     ...(formado ? ["curso" as const] : []), ...(faltaAceite ? [] : ["termos" as const]),
   ];
-  return chaves.map((c) => ({ ...APP[c], abas: [...APP[c].abas, ...(c === (faltaAceite ? "termos" : "indicar") ? DO_SINO : [])], passageira: c === comece }));
+  // Quem está em consultoria vê primeiro o trabalho dela; a parceria vem depois, em um grupo só
+  if (temPlano) chaves.sort((a, b) => Number(PLANO.includes(b)) - Number(PLANO.includes(a)));
+  if (integral) chaves.sort((a, b) => Number(b === "consultoria") - Number(a === "consultoria"));
+  return comGrupos(chaves.map((c) => ({ ...APP[c], abas: [...APP[c].abas, ...(c === (faltaAceite ? "termos" : "indicar") ? DO_SINO : [])], passageira: c === comece })));
 }
 
 // O cliente do parceiro também pode ser parceiro (27/12/2026, migração 104). A consultoria fica como está. Até passar na prova, uma aba só,
@@ -343,10 +369,10 @@ export function comParceria(secoes: SecaoParceiro[], { pode, aberto, integral }:
   const base = secoes.filter((s) => !aberto || (s.id !== "contratacoes" && s.id !== "rfp"))
     .map((s) => (s.id === "formacao" ? { ...s, rotulo: "Aulas" } : s));
   const novas = aberto ? [APP.indicar, APP.clientes, APP.comissoes, APP.comunidade, APP.contratacoes, APP.rfp, MINHA_PARCERIA] : pode ? [SER_PARCEIRO] : [];
-  // 31/12/2026: enquanto não é parceira, "Tornar-se parceiro" vem logo abaixo de Início, como prioridade; depois, as abas de parceiro seguem Minha empresa
-  const i = aberto ? DEPOIS_DA_EMPRESA(base) : base.findIndex((s) => s.id === "inicio") + 1;
+  // 31/12/2026: a consultoria vem inteira primeiro, e a parceria logo depois de Minha empresa, no grupo Wise Partners (ou só "Tornar-se parceiro")
+  const i = DEPOIS_DA_EMPRESA(base) || base.length;
   const menu = [...base.slice(0, i), ...novas, ...base.slice(i)];
   // O cliente do parceiro que passou para a consultoria integral: ela vem logo abaixo do Início
   const j = menu.findIndex((s) => s.id === "inicio") + 1;
-  return integral ? [...menu.slice(0, j), APP.consultoria, ...menu.slice(j)] : menu;
+  return comGrupos(integral ? [...menu.slice(0, j), APP.consultoria, ...menu.slice(j)] : menu);
 }

@@ -50,7 +50,7 @@ export default function Clientes() {
               {dir && <select aria-label="Consultor" className={cn(CAMPO, "sm:w-52")} value={quem} onChange={(e) => por("consultor", e.target.value)}><option value="">Todos os consultores</option>{(consultores.data ?? []).map((c) => <option key={c.id} value={c.id}>{c.nome}</option>)}</select>}
             </div>
             <Chips<Filtro> rotulo="Tipo" valor={filtro} onChange={(v) => por("tipo", v === "todos" ? "" : v)} opcoes={[
-              { id: "todos", rotulo: "Todos", n: base.length + parceiros.length }, { id: "consultoria", rotulo: "Consultoria integral", n: base.filter((c) => c.tipo === "consultoria").length },
+              { id: "todos", rotulo: "Todos", n: base.length + parceiros.length }, { id: "consultoria", rotulo: "Consultoria", n: base.filter((c) => c.tipo === "consultoria").length },
               { id: "crm", rotulo: "CRM", n: base.filter((c) => c.tipo === "crm").length }, { id: "parceiro", rotulo: "De parceiros", n: parceiros.length }]} />
           </div>
           {!integral.length && !(mostraParceiro && parceiros.length) && <Vazio titulo="Nenhum cliente com esse filtro">Limpe a busca ou escolha outro tipo.</Vazio>}

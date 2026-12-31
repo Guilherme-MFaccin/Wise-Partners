@@ -7,9 +7,10 @@ import type { EtapaGuia, ProcessoGuia } from "./tipos";
 
 export type * from "./tipos";
 export const PROCESSOS_GUIA: ProcessoGuia[] = [
-  NOVOS_PARCEIROS, CLIENTES_INDICADOS, RFP_QUEM_PEDE, RFP_QUEM_RESOLVE, CAMPANHAS, BASE_ATIVA, CONSULTORIA_INTEGRAL, CONSULTORIA, COMISSOES, PAGINA_COMUNIDADE, NIVEIS, REUNIAO, ROTINA, CONTAS,
+  CONSULTORIA_INTEGRAL, CONSULTORIA, NOVOS_PARCEIROS, CLIENTES_INDICADOS, RFP_QUEM_PEDE, RFP_QUEM_RESOLVE, CAMPANHAS, BASE_ATIVA, COMISSOES, PAGINA_COMUNIDADE, NIVEIS, REUNIAO, ROTINA, CONTAS,
 ];
 export const GRUPOS_GUIA: { id: ProcessoGuia["grupo"]; texto: string }[] = [
+  { id: "Consultoria", texto: "O trabalho com o cliente, do diagnóstico à última reunião." },
   { id: "Funis", texto: "O caminho de cada empresa e de cada cliente, coluna por coluna." },
   { id: "Entrega e dinheiro", texto: "O que acontece depois do sim." },
   { id: "Rotina", texto: "O que se repete toda semana." },

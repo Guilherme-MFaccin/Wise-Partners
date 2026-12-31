@@ -5,7 +5,7 @@ import { toast } from "sonner";
 import { Vazio } from "@/components/comum/Estados";
 import { Pilula } from "@/components/comum/Selos";
 import { Segmentado } from "@/components/comum/Visoes";
-import { chamar, mudar, QUEM, useGravar, useProjeto, type Projeto, type Reuniao as R } from "@/components/carteira/dados";
+import { chamar, mudar, QUEM, useGravar, usePrevia, useProjeto, type Projeto, type Reuniao as R } from "@/components/carteira/dados";
 import { DialogoReuniao } from "@/components/carteira/dialogos";
 import { contatoPrincipal } from "@/components/carteira/PartesDoCliente";
 import { AulasDaTarefa, CAMPO, CampoTexto, CARTAO, DetalheTarefa, ListaTarefas, Secao, TelaDaCarteira } from "@/components/carteira/pecas";
@@ -66,6 +66,38 @@ function Pauta({ p, r }: P) {
     </Secao>
   );
 }
+// O lado do cliente (migração 116): o assunto sai das etapas ligadas a esta reunião, e a prévia é uma aula publicada do Wise Hub
+function OClienteVe({ p, r }: P) {
+  const q = usePrevia(r.id);
+  const trocar = useGravar((v: string) => mudar("carteira_reunioes", r.id, { previa_id: v === "etapa" || v === "nenhuma" ? null : v, sem_previa: v === "nenhuma" }));
+  const d = q.data;
+  if (!p.parceiro_id) return <Secao titulo="O que o cliente vê"><p className={cn(CARTAO, "p-5 text-[0.9375rem] text-muted-foreground")}>Este cliente ainda não tem a área dele no portal. Abra em Cadastro, na página do cliente.</p></Secao>;
+  return (
+    <Secao titulo="O que o cliente vê" detalhe={d?.assuntos.length ? undefined : "Sem etapa ligada a esta reunião, ele vê só a pauta."}>
+      <div className={cn(CARTAO, "grid gap-4 p-5")}>
+        {!!d?.assuntos.length && <div><p className="text-sm text-muted-foreground">Assunto</p><p className="text-[0.9375rem] font-medium leading-snug">{d.assuntos.join(". ")}</p></div>}
+        {d && <div><Label htmlFor="previa" className="text-sm font-normal text-muted-foreground">Aula do Wise Hub para ver antes</Label>
+          <select id="previa" className={cn(CAMPO, "mt-1.5 w-full")} disabled={trocar.isPending} value={d.escolha === "escolhida" ? d.previa?.id ?? "etapa" : d.escolha} onChange={(e) => trocar.mutate(e.target.value)}>
+            <option value="etapa">{d.escolha === "etapa" ? (d.previa ? `Pela etapa: ${d.previa.titulo}` : "Pela etapa: ainda não há aula deste assunto") : "Usar a da etapa"}</option>
+            <option value="nenhuma">Não mandar aula</option>{d.opcoes.map((o) => <option key={o.id} value={o.id}>{o.titulo}</option>)}</select></div>}
+        {q.error && <p className="text-sm text-muted-foreground">Não deu para ler o que o cliente vê. <button type="button" className="min-h-11 font-medium underline underline-offset-4" onClick={() => void q.refetch()}>Tentar de novo</button></p>}
+      </div>
+    </Secao>
+  );
+}
+function Pedidos({ p, r }: P) {
+  const l = p.registros.filter((x) => x.tipo === "pedido" && !x.resolvido_em);
+  const resolver = useGravar(async ({ id, texto, por }: { id: string; texto: string; por: boolean }) => {
+    if (por) await mudar("carteira_reunioes", r.id, { pauta: [...r.pauta, texto] });
+    await mudar("carteira_registros", id, { resolvido_em: p.hoje, reuniao_id: r.id });
+  });
+  if (!l.length) return null;
+  return (
+    <Secao titulo="O cliente pediu para falar sobre"><ul className="overflow-hidden rounded-[18px] border border-border bg-card [&>li+li]:border-t [&>li+li]:border-border">{l.map((x) => (
+      <li key={x.id} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3.5"><span className="min-w-0 flex-1 basis-60"><span className="block break-words text-[0.9375rem] font-medium">{x.texto}</span>{x.autor && <span className="block text-sm text-muted-foreground">{x.autor}</span>}</span>
+        <span className="flex gap-2"><Button variant="outline" className="h-11" disabled={resolver.isPending} onClick={() => resolver.mutate({ id: x.id, texto: x.texto, por: true })}>Pôr na pauta</Button><Button variant="ghost" className="h-11" disabled={resolver.isPending} onClick={() => resolver.mutate({ id: x.id, texto: x.texto, por: false })}>Já respondi</Button></span></li>))}</ul></Secao>
+  );
+}
 function UltimaVez({ p, r }: P) {
   const u = p.reunioes.filter((x) => x.situacao === "realizada" && x.quando < r.quando).slice(-1)[0];
   if (!u) return null;
@@ -87,10 +119,12 @@ function Antes({ p, r, aoCancelar }: P & { aoCancelar: () => void }) {
       <div className="space-y-7">
         <Secao titulo="Seu preparo" detalhe={meu.length ? `${meu.filter((t) => t.status === "feito").length} de ${meu.length} feitas` : undefined}><ListaTarefas tarefas={meu} mostraQuem={false} aoAbrir={(t) => setAberta(t.id)} vazio="Nada para preparar. As tarefas aparecem aqui quando uma etapa do plano começa." /></Secao>
         <Secao titulo="O cliente traz"><ListaTarefas tarefas={deles} mostraQuem={false} aoAbrir={(t) => setAberta(t.id)} vazio="Nada pedido ao cliente para esta reunião." /></Secao>
+        {r.situacao === "marcada" && <Pedidos p={p} r={r} />}
         <Pauta p={p} r={r} />
       </div>
       <div className="space-y-7">
         <Button asChild variant="outline" className="h-12 w-full"><a href={`https://wa.me/${numeroWhatsApp(c?.telefone) ?? ""}?text=${encodeURIComponent(recado)}`} target="_blank" rel="noreferrer"><MessageCircle aria-hidden /> Confirmar no WhatsApp</a></Button>
+        {r.situacao === "marcada" && <OClienteVe p={p} r={r} />}
         {aulas.length > 0 && <Secao titulo="Reveja antes" detalhe="Aulas do método, só para você."><AulasDaTarefa codigos={aulas} /></Secao>}
         <UltimaVez p={p} r={r} />
         {r.situacao === "marcada" && <Button variant="ghost" className="h-11 text-muted-foreground" onClick={aoCancelar}>Cancelar a reunião</Button>}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { localizar, secoesDoApp } from "@/lib/navegacao";
+import { emBlocos, localizar, secoesDoApp } from "@/lib/navegacao";
 
 const ids = (faltaAceite: boolean, formado: boolean) => secoesDoApp({ faltaAceite, formado }).map((s) => s.id);
 const comece = (faltaAceite: boolean, formado: boolean) => secoesDoApp({ faltaAceite, formado }).filter((s) => s.passageira).map((s) => s.rotulo);
@@ -25,7 +25,12 @@ describe("menu do parceiro", () => {
   });
   it("quem já é cliente da Wise e tem plano vê Tarefas e Meu plano; os demais não", () => {
     const comPlano = secoesDoApp({ faltaAceite: false, formado: true, temPlano: true }).map((s) => s.id);
-    expect(comPlano).toEqual(["indicar", "clientes", "comissoes", "tarefas", "plano", "comunidade", "contratacoes", "rfp", "empresa", "curso", "termos"]);
+    expect(comPlano).toEqual(["tarefas", "plano", "indicar", "clientes", "comissoes", "comunidade", "contratacoes", "rfp", "curso", "termos", "empresa"]);
+    // 31/12/2026: em consultoria com a Wise, ela abre o menu e o programa de parcerias vira o grupo Wise Partners. Sem consultoria, nada de grupo
+    const integral = secoesDoApp({ faltaAceite: false, formado: true, integral: true });
+    expect(integral[0]).toMatchObject({ id: "consultoria" }); expect(integral[0].grupo).toBeUndefined();
+    expect(emBlocos(integral).map((b) => b.grupo)).toEqual([undefined, "Wise Partners", undefined]);
+    expect(secoesDoApp({ faltaAceite: false, formado: true }).some((s) => s.grupo)).toBe(false);
     // 01/2027: Resultados só para a conta principal; Objetivos e Cronograma são abas de Meu plano
     const lider = secoesDoApp({ faltaAceite: false, formado: true, temPlano: true, lidera: true });
     expect(lider.map((s) => s.id)).toContain("resultados");

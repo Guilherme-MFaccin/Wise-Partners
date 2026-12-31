@@ -101,7 +101,8 @@ export function AppParceiro() {
           {/* Aulas e Ferramentas, e o plano com os objetivos e o cronograma: as únicas abas que ficaram */}
           <TopoDaTela publico="parceiro" abas={<>
             <div className="print:hidden"><BarraAbas secoes={secao?.id === "plano" ? [secao] : FORMACAO} /></div>
-            {!MODO_VER_COMO && <AvisoComunidade />}
+            {/* Na consultoria, nada passa na frente da próxima reunião */}
+            {!MODO_VER_COMO && !/^\/parceiro\/(consultoria|formacao\/)/.test(pathname) && <AvisoComunidade />}
             {pathname === momento.inicio && !search && !momento.carregando && <Pendencias momento={momento} />}
           </>}><Outlet /></TopoDaTela>
         </main>

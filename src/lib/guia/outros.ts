@@ -68,7 +68,7 @@ export const NIVEIS: ProcessoGuia = {
 };
 
 export const CONSULTORIA: ProcessoGuia = {
-  id: "consultoria", nome: "Consultoria de parceiros", grupo: "Entrega e dinheiro", foto: "empresa",
+  id: "consultoria", nome: "Consultoria de parceiros", grupo: "Consultoria", foto: "empresa",
   pergunta: "Como acompanhar as empresas que estão com um plano da Wise?",
   resumo: "Cada empresa tem um plano com objetivos, cronograma e tarefas. O seu trabalho é ver quem parou e ajudar a voltar antes que o plano esfrie.",
   comeca: "O plano é publicado para o cliente", termina: "Os 6 meses acabam e o cliente decide como continuar",
@@ -86,12 +86,12 @@ export const CONSULTORIA: ProcessoGuia = {
 // A consultoria que o consultor da Wise conduz (31/12/2026, migração 115). Aqui só o jeito de trabalhar no portal: o método e as aulas ficam no banco,
 // só para os consultores
 export const CONSULTORIA_INTEGRAL: ProcessoGuia = {
-  id: "consultoria-integral", nome: "Consultoria integral", grupo: "Entrega e dinheiro", foto: "diagnostico", carteira: true,
+  id: "consultoria-integral", nome: "Consultoria", grupo: "Consultoria", foto: "diagnostico", carteira: true,
   pergunta: "Como cuidar dos clientes que a Wise conduz de perto?",
   resumo: "O consultor monta o plano, conduz as reuniões e cobra as tarefas dos dois lados. O portal diz o que preparar, o que registrar e quem ficou sem data.",
   comeca: "O contrato com a Wise é assinado", termina: "O cliente segue com as próprias rotinas",
-  onde: { rotulo: "Abrir Consultoria integral", to: "/app/consultoria" },
-  regras: ["É diferente da Consultoria de parceiros, em que o cliente segue um plano pronto com as aulas dele.", "Cliente ativo nunca fica sem a próxima reunião marcada.", "O cliente vê as tarefas dele, a próxima reunião e o que o consultor liberar. O método, as aulas e as anotações são só da Wise.", "Cada número diz de onde veio: do sistema do cliente, de uma conta ou do que ele contou.", "Fica Parado quem passou o dobro do intervalo combinado sem reunião e está sem a próxima data."],
+  onde: { rotulo: "Abrir Consultoria", to: "/app/consultoria" },
+  regras: ["É diferente da Consultoria de parceiros, em que o cliente segue um plano pronto com as aulas dele.", "Cliente ativo nunca fica sem a próxima reunião marcada.", "O cliente vê as tarefas dele, o assunto e a pauta da próxima reunião e o que o consultor liberar. O método, as aulas e as anotações são só da Wise.", "Antes da reunião, o cliente recebe uma aula publicada do Wise Hub sobre o assunto, quando existe uma. Dá para trocar ou tirar em Antes, na reunião.", "O assunto que o cliente pedir aparece em Hoje. Ponha na pauta ou responda antes da reunião.", "Cada número diz de onde veio: do sistema do cliente, de uma conta ou do que ele contou.", "Fica Parado quem passou o dobro do intervalo combinado sem reunião e está sem a próxima data."],
   modelos: um("integral", "O trabalho com um cliente", [
     { id: "preparacao", titulo: "Em preparação", chegou: "O contrato foi assinado e o cliente está na carteira.", falta: "Fazer o diagnóstico e montar o plano.", passa: "o diagnóstico estiver no portal e o plano tiver a primeira etapa em andamento", quem: "Consultor", tempo: meta("Até a segunda reunião"), precisa: ["Cadastro com quem decide, o que o cliente quer e o que foi contratado.", "Diagnóstico com o que acontece, por que acontece e o que prova.", "Plano com poucas etapas em andamento ao mesmo tempo."], sequencia: [t(0, "No mesmo dia", "portal", "Cadastre o cliente e marque a primeira reunião."), t(1, "1 dia útil", "whatsapp", "Confirme a data e peça os números que faltam.")] },
     { id: "em_dia", titulo: "Em dia", chegou: "Há plano, próxima reunião marcada e nada vencido.", falta: "Preparar, conduzir e fechar cada reunião.", quem: "Consultor", tempo: meta("No ritmo combinado com o cliente"), precisa: ["Antes: fazer o preparo, rever a aula da etapa e mandar a pauta.", "Durante: seguir a pauta e anotar quem ficou com o quê.", "Depois: gravar o resumo, as decisões e as tarefas, e mandar ao cliente no mesmo dia."], sequencia: [t(1, "1 dia útil antes", "whatsapp", "Confirme a reunião com a pauta.")], sozinho: "O texto para o Claude organizar a transcrição já sai pronto na reunião, em Depois." },
@@ -139,7 +139,7 @@ export const ROTINA: ProcessoGuia = {
   pergunta: "Por onde começar o dia e o que revisar toda semana?",
   resumo: "Quatro paradas por dia e uma revisão na semana. O portal junta o que precisa de você. A conversa é sua.",
   comeca: "Você abre o portal de manhã", termina: "Nenhum cartão passa do tempo sem alguém saber",
-  onde: { rotulo: "Abrir Tarefas", to: "/app" },
+  onde: { rotulo: "Abrir Tarefas", to: "/app/tarefas" },
   regras: ["Primeiro o que venceu, depois o que vence hoje.", "Registre logo depois de cada conversa: é o registro que move os quadros.", "O portal não usa IA paga. O texto pronto é para você colar no Claude."],
   modelos: um("dia", "O dia e a semana", [
     { id: "tarefas", titulo: "Tarefas", chegou: "O dia começou.", falta: "Resolver o que venceu e o que vence hoje.", quem: G, tempo: meta("Primeira meia hora"), precisa: ["Comece pelas atrasadas.", "Conclua ou mude a data: tarefa aberta sem data vira ruído."], sequencia: [], sozinho: "Os funis criam as tarefas sozinhos, com prazo." },

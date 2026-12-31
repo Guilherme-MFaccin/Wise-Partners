@@ -115,10 +115,12 @@ const TextoLegalParceiros = lazy(() => import("@/pages/publico/TextoLegalParceir
 const queryClient = new QueryClient({ defaultOptions: { queries: { staleTime: 30_000, retry: 1, refetchOnWindowFocus: false } } });
 
 // A interface só direciona; a proteção dos dados é a RLS do banco.
-// Primeira tela do time: Tarefas para quem cuida das parcerias; para os demais, a primeira aba que a pessoa vê (28/11/2026)
+// Primeira tela do time: a primeira aba que a pessoa vê, que é a consultoria para quem tem carteira (31/12/2026). As tarefas moravam aqui: o
+// endereço antigo, com a tarefa dentro, ainda está em avisos e leva para a tela nova
 function InicioInterno() {
   const { perfil } = useAuth();
-  return !perfil || veRotina(perfil) ? <Tarefas /> : <Navigate to={inicioInterno(perfil)} replace />;
+  const { search } = useLocation();
+  return !perfil ? <Carregando /> : <Navigate to={search && veRotina(perfil) ? `/app/tarefas${search}` : inicioInterno(perfil)} replace />;
 }
 // Time do grupo e Financeiro abrem só as telas do próprio menu (migração 114). O resto leva à primeira tela da pessoa
 function SoDoMenu({ children }: { children: ReactNode }) {
@@ -201,6 +203,7 @@ export default function App() {
                 <Route path="/parceiros/privacidade" element={<TextoLegalParceiros qual="privacidade" />} />
                 <Route path="/app" element={<Protegida publico="interno"><SoDoMenu><AppLayout /></SoDoMenu></Protegida>}>
                   <Route index element={<InicioInterno />} />
+                  <Route path="tarefas" element={<SoRotina><Tarefas /></SoRotina>} />
                   <Route path="resultados" element={<Resultados />} />
                   <Route path="comunidade" element={<VitrineInterna />} />
                   <Route path="comunidade/:id" element={<PParceiroComunidade interno />} />
@@ -261,7 +264,7 @@ export default function App() {
                   <Route path="base-ativa/:id" element={<CicloBaseAtiva />} />
                   <Route path="contrato" element={<Navigate to="/app/candidatos/funil" replace />} />
                   <Route path="contrato/minuta" element={<ContratoPadrao />} />
-                  <Route path="pendencias" element={<Navigate to="/app" replace />} />
+                  <Route path="pendencias" element={<Navigate to="/app/tarefas" replace />} />
                   {/* Telas que saíram na simplificação de 28/11/2026: os endereços antigos levam à tela que ficou com a função */}
                   {[["meu-painel", "/app/parceiros"], ["atividades", "/app/parceiros"], ["cruzamento", "/app/parceiros"], ["maturidade", "/app/painel"], ["ranking", "/app/painel"], ["programa/wireframe", "/app"],
                     ["importar", "/app/parceiros"], ["painel", "/app/resultados"], ["resultado", "/app/resultados"], ["custos", "/app/resultados"],

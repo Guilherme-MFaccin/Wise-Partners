@@ -291,4 +291,82 @@ describe("Consultoria integral: tipos, adiamento, ajuda e medição", () => {
       await q.como(U.parcerias);
       expect((await q.um("select consultoria c from public.contas_do_portal() where perfil_id = $1", [U.consultor])).c).toBe(true);
     }));
+
+  // Migração 116: o assunto da próxima reunião, a aula do Wise Hub que prepara e o pedido do cliente
+  const HUB = async (q: Q) => {
+    await q.sistema();
+    const aula = async (slug: string, titulo: string, video: string | null, publicado = true) => (await q.um("insert into public.formacao_conteudos (slug, titulo, tipo, minutos, video_url, publicado) values ($1, $2, 'aula', 30, $3, $4) returning id", [slug, titulo, video, publicado])).id as string;
+    const a = { rascunho: await aula("rascunho-t", "Ainda não publicada", "https://youtu.be/aaaaaaaaaaa", false), metodo: await aula("do-metodo-t", "Aula que é do método", "https://vimeo.com/1"), boa: await aula("boa-t", "Aula aberta", "https://vimeo.com/11"), outra: await aula("outra-t", "Outra aberta", "https://youtu.be/bbbbbbbbbbb"), texto: await aula("texto-t", "Sem vídeo", null) };
+    await q.sql("insert into public.metodo_passo_previas (passo, conteudo_id, ordem) values (1, $1, 0), (1, $2, 1), (1, $3, 2), (1, $4, 3)", [a.rascunho, a.metodo, a.texto, a.boa]);
+    return a;
+  };
+  it("a próxima reunião mostra ao cliente o assunto e uma aula publicada do Wise Hub, nunca uma do método", () =>
+    transacao(async (q) => {
+      const id = await comCarteira(q), aulas = await HUB(q);
+      await q.como(U.consultor);
+      await q.sql("select public.carteira_abrir_area($1, $2)", [id, P.A]);
+      const r = (await q.um(`select public.carteira_marcar($1, jsonb_build_object('quando', to_char(now() + interval '7 days', 'YYYY-MM-DD"T"HH24:MI'))) id`, [id])).id;
+      const r2 = (await q.um(`select public.carteira_marcar($1, jsonb_build_object('quando', to_char(now() + interval '21 days', 'YYYY-MM-DD"T"HH24:MI'))) id`, [id])).id;
+      await q.sql(`select public.carteira_passo($1, '{"n": 1, "situacao": "agora"}')`, [id]);
+      let v = (await q.um("select public.carteira_previa($1) j", [r])).j;
+      expect(v).toMatchObject({ escolha: "etapa", assuntos: ["Entender a empresa"], previa: { id: aulas.boa } });
+      const opcoes = v.opcoes.map((o: any) => o.id);
+      expect(opcoes).toEqual(expect.arrayContaining([aulas.boa, aulas.outra]));
+      for (const x of [aulas.rascunho, aulas.metodo, aulas.texto]) expect(opcoes).not.toContain(x);
+      await q.como(U.parceiroA);
+      const j = (await q.um("select public.minha_consultoria_integral() j")).j;
+      expect(j.proxima).toMatchObject({ id: r, assuntos: ["Entender a empresa"], previa: { slug: "boa-t" }, levar: 1 });
+      expect(j.depois.map((x: any) => x.id)).toEqual([r2]);
+      expect(j.depois[0].assuntos).toEqual([]);
+      expect(await q.sql("select * from public.metodo_passo_previas")).toHaveLength(0);
+      await q.falha("select public.carteira_previa($1)", [r]);
+      await q.falha("select public._previa_do_passo(1)");
+      // O consultor troca a aula, ou não manda nenhuma. Uma aula do método, mesmo escolhida, nunca chega ao cliente
+      const aula = async (campos: string, p: unknown[]) => {
+        await q.como(U.consultor);
+        await q.sql(`update public.carteira_reunioes set ${campos} where id = $1`, [r, ...p]);
+        await q.como(U.parceiroA);
+        return (await q.um("select public.minha_consultoria_integral() j")).j.proxima.previa?.slug ?? null;
+      };
+      expect(await aula("previa_id = $2", [aulas.outra])).toBe("outra-t");
+      expect(await aula("previa_id = $2", [aulas.metodo])).toBe("boa-t");
+      expect(await aula("previa_id = null, sem_previa = true", [])).toBeNull();
+      await q.como(U.consultor2);
+      await q.falha("select public.carteira_previa($1)", [r]);
+      // Publicado o plano, cada etapa leva a própria aula
+      await q.como(U.consultor);
+      await q.sql("select public.carteira_publicar($1)", [id]);
+      await q.como(U.parceiroA);
+      expect((await q.um("select public.minha_consultoria_integral() j")).j.plano[0].previa.slug).toBe("boa-t");
+    }));
+
+  it("o cliente pede um assunto, o consultor vê no dia dele, e só quem pediu ou a conta principal apaga", () =>
+    transacao(async (q) => {
+      const id = await comCarteira(q);
+      await q.sql("select public.carteira_abrir_area($1, $2)", [id, P.A]);
+      const r = (await q.um(`select public.carteira_marcar($1, jsonb_build_object('quando', to_char(now() + interval '7 days', 'YYYY-MM-DD"T"HH24:MI'))) id`, [id])).id;
+      await q.como(U.parceiroB);
+      await q.falha("select public.meu_assunto_da_consultoria('Quero falar de preço')");
+      await q.como(U.parceiroA);
+      await q.falha("select public.meu_assunto_da_consultoria('  ')");
+      const g = (await q.um("select public.meu_assunto_da_consultoria('Preço \u2014 e desconto') id")).id;
+      const meus = (await q.um("select public.minha_consultoria_integral() j")).j.pedidos;
+      expect(meus).toHaveLength(1);
+      expect(meus[0]).toMatchObject({ id: g, meu: true });
+      expect(meus[0].texto).not.toMatch(/[\u2013\u2014]/);
+      await q.como(U.consultor);
+      const fila = (await q.um("select public.carteira_hoje() j")).j.fazer.find((x: any) => x.tipo === "pedido");
+      expect(fila).toMatchObject({ projeto: id, alvo: r });
+      expect((await projeto(q, id)).registros.find((x: any) => x.id === g).tipo).toBe("pedido");
+      await q.sql("update public.carteira_registros set resolvido_em = current_date where id = $1", [g]);
+      expect((await q.um("select public.carteira_hoje() j")).j.fazer.some((x: any) => x.tipo === "pedido")).toBe(false);
+      await q.como(U.parceiroA);
+      await q.falha("select public.meu_assunto_apagar($1)", [g]);
+      const outro = (await q.um("select public.meu_assunto_da_consultoria('Treinar o vendedor novo') id")).id;
+      await q.como(U.parceiroB);
+      await q.falha("select public.meu_assunto_apagar($1)", [outro]);
+      await q.como(U.parceiroA);
+      await q.sql("select public.meu_assunto_apagar($1)", [outro]);
+      expect((await q.um("select public.minha_consultoria_integral() j")).j.pedidos).toHaveLength(0);
+    }));
 });

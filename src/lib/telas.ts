@@ -44,7 +44,7 @@ const PARCEIRO: Tela[] = [
   ...PROJETO,
   {
     rotas: ["/parceiro/consultoria"], nome: "Minha consultoria", explica: "minha-consultoria",
-    banner: { foto: f("conversas"), titulo: "O combinado até a próxima reunião", texto: "O que a sua empresa ficou de fazer, a pauta do próximo encontro e o plano que estamos seguindo juntos.", acao: { rotulo: "Ver o que fazer", to: NA_TELA } },
+    banner: { foto: f("conversas"), titulo: "A sua consultoria, passo a passo", texto: "Em que etapa estamos, o assunto da próxima reunião e uma aula para você já chegar sabendo.", acao: { rotulo: "Ver a próxima reunião", to: NA_TELA } },
   },
   {
     rotas: ["/parceiro/tornar-se-parceiro"], nome: "Tornar-se parceiro", explica: "tornar-se-parceiro",
@@ -238,11 +238,11 @@ const WISE: Tela[] = [
     banner: { foto: f("formacao"), titulo: "Veja a aula pensando em um cliente", texto: "O vídeo continua de onde você parou. Anote o que vai usar na próxima reunião.", acao: { rotulo: "Assistir", to: NA_TELA } },
   },
   {
-    rotas: ["/app/consultoria/consultores"], nome: "Consultores", explica: "wise-consultores",
-    banner: { foto: f("equipe"), titulo: "Todas as carteiras na mesma mesa", texto: "Como estão os clientes de cada consultor, quem pediu ajuda e quem está estudando o método.", acao: { rotulo: "Ver os consultores", to: NA_TELA } },
+    rotas: ["/app/consultoria/consultores"], nome: "Carteiras", explica: "wise-consultores",
+    banner: { foto: f("equipe"), titulo: "Todas as carteiras na mesma mesa", texto: "Como estão os clientes de cada consultor, quem pediu ajuda e quem está estudando o método.", acao: { rotulo: "Ver as carteiras", to: NA_TELA } },
   },
   {
-    rotas: ["/app"], nome: "Tarefas", explica: "wise-tarefas",
+    rotas: ["/app/tarefas"], nome: "Tarefas", explica: "wise-tarefas",
     banner: { foto: f("tarefas"), titulo: "Comece o dia pelo que não pode esperar", texto: "O que está atrasado e o que vence hoje vem primeiro. Resolva, marque como feito e siga.", acao: { rotulo: "Ver as tarefas", to: NA_TELA } },
   },
   {
@@ -390,7 +390,7 @@ export const TODAS_AS_TELAS = TELAS;
 // ------------------------------------------------------------------ o "i" do menu: uma ou duas frases por seção
 const NO_MENU: Record<Publico, Record<string, string>> = {
   parceiro: {
-    consultoria: "A consultoria que a Wise Makers faz com a sua empresa: o que fazer, o plano, as reuniões e os números.",
+    consultoria: "A consultoria que a Wise Makers faz com a sua empresa: em que etapa estamos, o assunto da próxima reunião e o que fazer até lá.",
     termos: "O combinado entre a sua empresa e a Wise Makers. Leia e aceite primeiro: é o que libera a sua indicação e protege o que você ganha.",
     curso: "Uma prova rápida e aulas curtas sobre o que a Wise faz e quem indicar. Passando, você ganha o certificado e o link da sua página.",
     indicar: "É por aqui que você leva um cliente até a Wise Makers. Mande o link da sua página ou passe o contato, e a Wise faz o resto.",
@@ -405,7 +405,7 @@ const NO_MENU: Record<Publico, Record<string, string>> = {
     empresa: "O seu nível no programa, a sua marca, a página da empresa na Comunidade e as contas da equipe.",
   },
   empresa: {
-    consultoria: "A consultoria que a Wise Makers faz com a sua empresa: o que fazer, o plano, as reuniões e os números.",
+    consultoria: "A consultoria que a Wise Makers faz com a sua empresa: em que etapa estamos, o assunto da próxima reunião e o que fazer até lá.",
     inicio: "O resumo da semana: o que fazer, o que falta mandar e quanto do plano já andou.",
     tarefas: "O que a sua empresa tem para fazer, com responsável, prazo e o jeito de fazer. Comece por aqui no dia a dia.",
     plano: "O plano que a Wise montou para a sua empresa: o que encontramos, o que decidimos e o trabalho de cada mês.",
@@ -428,7 +428,7 @@ const NO_MENU: Record<Publico, Record<string, string>> = {
   },
   wise: {
     conversas: "As conversas da Wise no WhatsApp e as reuniões gravadas que esperam você conferir.",
-    tarefas: "O que cada pessoa da Wise tem para fazer hoje e o que atrasou. Comece o dia por aqui.",
+    tarefas: "O que cada pessoa da Wise tem para fazer com os parceiros hoje, e o que atrasou.",
     "base-parceiros": "Todos os parceiros separados por quando foi a última conversa, quanto indicam e quanto venderam. Cada grupo tem um plano.",
     candidatos: "Tudo o que anda por etapas: os novos parceiros, os clientes que eles indicaram, os pedidos de RFP e as campanhas.",
     "base-ativa": "O programa de 12 semanas que a Wise conduz com o parceiro para ele voltar a falar com os clientes que já tem.",

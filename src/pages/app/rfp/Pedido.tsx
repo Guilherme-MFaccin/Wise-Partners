@@ -169,7 +169,7 @@ export default function PedidoRfpPagina() {
                   const vencida = !!t.prazo && t.prazo < hoje;
                   return (
                     <li key={t.id} className="text-sm">
-                      <Link to={`/app?tarefa=${t.id}`} className="font-medium hover:underline">{t.titulo}</Link>
+                      <Link to={`/app/tarefas?tarefa=${t.id}`} className="font-medium hover:underline">{t.titulo}</Link>
                       {t.prazo && (
                         <span className={cn("mt-0.5 flex items-center gap-1 text-xs", vencida ? "text-destructive" : "text-muted-foreground")}>
                           <CalendarClock className="size-3.5" aria-hidden />{t.prazo === hoje ? "Hoje" : dataCurta(t.prazo)}{vencida ? " (venceu)" : ""}

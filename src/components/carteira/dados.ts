@@ -50,7 +50,7 @@ const DoDia = z.object({ projeto: z.string(), empresa: z.string(), logo: texto, 
 const Hoje = z.object({
   hoje: z.string(), clientes: num,
   reunioes: z.array(DoDia.extend({ id: z.string(), quando: z.string(), minutos: num, tipo: z.string(), titulo: texto, local: texto, dia: z.string(), preparo: z.object({ total: num, feitas: num }), pauta: z.boolean() })),
-  fazer: z.array(DoDia.extend({ tipo: z.enum(["registrar", "resumo", "tarefa", "cobrar", "marcar", "diagnostico", "plano", "medir"]), alvo: texto, titulo: z.string(), quando: texto, atrasada: z.boolean() })),
+  fazer: z.array(DoDia.extend({ tipo: z.enum(["registrar", "resumo", "tarefa", "cobrar", "pedido", "marcar", "diagnostico", "plano", "medir"]), alvo: texto, titulo: z.string(), quando: texto, atrasada: z.boolean() })),
 });
 export type Hoje = z.infer<typeof Hoje>;
 
@@ -73,7 +73,7 @@ const NotaPilar = z.object({ nota: num.nullish(), sintoma: texto.optional(), cau
 export type NotaPilar = z.infer<typeof NotaPilar>;
 const Diagnostico = z.object({ id: z.string(), data: z.string(), notas: z.record(NotaPilar), resumo: texto, decisoes: lista, alertas: lista, faltam: lista, publicado_em: texto });
 export type Diagnostico = z.infer<typeof Diagnostico>;
-const Registro = z.object({ id: z.string(), reuniao_id: texto, tipo: z.enum(["decisao", "problema", "documento", "nota", "diretoria", "ajuda"]), texto: z.string(), url: texto, data: z.string(), resolvido_em: texto, cliente_ve: z.boolean(), autor: texto, created_at: z.string() });
+const Registro = z.object({ id: z.string(), reuniao_id: texto, tipo: z.enum(["decisao", "problema", "documento", "nota", "diretoria", "ajuda", "pedido"]), texto: z.string(), url: texto, data: z.string(), resolvido_em: texto, cliente_ve: z.boolean(), autor: texto, created_at: z.string() });
 export type Registro = z.infer<typeof Registro>;
 const Contato = z.object({ nome: z.string().default(""), cargo: z.string().nullish(), telefone: z.string().nullish(), email: z.string().nullish() });
 export type Contato = z.infer<typeof Contato>;
@@ -121,6 +121,9 @@ export const usePodeCarteira = () => { const { perfil } = useAuth(); return temC
 export const useCarteira = () => { const pode = usePodeCarteira(); return useQuery({ queryKey: [CHAVE, "lista"], enabled: pode, queryFn: () => ler(Carteira, "carteira_lista") }); };
 export const useHoje = (consultor?: string) => { const pode = usePodeCarteira(); return useQuery({ queryKey: [CHAVE, "hoje", consultor ?? ""], enabled: pode, queryFn: () => ler(Hoje, "carteira_hoje", { p_consultor: consultor ?? null }) }); };
 export const useProjeto = (id: string | undefined) => { const pode = usePodeCarteira(); return useQuery({ queryKey: [CHAVE, "projeto", id], enabled: pode && !!id, queryFn: () => ler(Projeto.nullable(), "carteira_projeto", { p_projeto: id }) }); };
+const PreviaDaReuniao = z.object({ assuntos: lista, previa: z.object({ id: z.string(), titulo: z.string(), minutos: num.nullable() }).nullable(), escolha: z.enum(["etapa", "escolhida", "nenhuma"]), opcoes: z.array(z.object({ id: z.string(), titulo: z.string(), minutos: num.nullable() })) });
+/** O assunto e a aula do Wise Hub que o cliente vê antes de uma reunião (migração 116) */
+export const usePrevia = (reuniao: string) => { const pode = usePodeCarteira(); return useQuery({ queryKey: [CHAVE, "previa", reuniao], enabled: pode, queryFn: () => ler(PreviaDaReuniao, "carteira_previa", { p_reuniao: reuniao }) }); };
 export const useMetodo = (ativo = true) => { const pode = usePodeCarteira(); return useQuery({ queryKey: [CHAVE, "metodo"], enabled: pode && ativo, staleTime: 5 * 60_000, queryFn: () => ler(Indice, "metodo_indice") }); };
 export const usePasso = (n: number | null | undefined) => { const pode = usePodeCarteira(); return useQuery({ queryKey: [CHAVE, "metodo", "passo", n], enabled: pode && !!n, queryFn: () => ler(PassoMetodo.nullable(), "metodo_passo", { p_n: n }) }); };
 export const useAula = (codigo: string | undefined) => { const pode = usePodeCarteira(); return useQuery({ queryKey: [CHAVE, "metodo", "aula", codigo], enabled: pode && !!codigo, queryFn: () => ler(Aula.nullable(), "metodo_aula", { p_codigo: codigo }) }); };

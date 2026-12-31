@@ -4,7 +4,7 @@ import { SECOES_INTERNAS, inicioInterno, podeAbrir, secoesInternas } from "@/lib
 
 const gestao = { papel: "admin" }, diretoria = { papel: "admin", is_diretor: true }, time = { papel: "consultor" }, financeiro = { papel: "consultor", is_financeiro: true };
 const SO_GESTAO = ["/app/parceiros", "/app/parceiros/1?aba=contatos", "/app/usuarios", "/app/resultados", "/app/candidatos/funil", "/app/candidatos/campanhas", "/app/base", "/app/base-ativa",
-  "/app/base-ativa/1", "/app/mensagens?g=1", "/app/conversas", "/app/preparar", "/app/contrato/minuta", "/app/comunicados", "/app/catalogo/membros", "/app/vitrine"];
+  "/app/base-ativa/1", "/app/tarefas", "/app/mensagens?g=1", "/app/conversas", "/app/preparar", "/app/contrato/minuta", "/app/comunicados", "/app/catalogo/membros", "/app/vitrine"];
 const DO_TIME = ["/app/oportunidades/wise", "/app/oportunidades/o/1?aba=cliente", "/app/rfp", "/app/rfp/1", "/app/comunidade", "/app/comunidade/1", "/app/hub/empresas", "/app/hub/empresas/1",
   "/app/hub/roteiro", "/app/formacao/aulas/x", "/app/guia", "/app/guia/rfp"];
 
@@ -31,6 +31,9 @@ describe("podeAbrir: o endereço segue o menu", () => {
     expect(podeAbrir(diretoria, "/app/consultoria/consultores")).toBe(true);
     expect(secoesInternas(consultor)[0].abas.some((a) => a.to.endsWith("/consultores"))).toBe(false);
     expect(inicioInterno(consultor)).toBe("/app/consultoria");
+    // 31/12/2026: a consultoria abre o portal de quem a tem; quem só cuida das parcerias começa pela Consultoria de parceiros
+    expect(inicioInterno(diretoria)).toBe("/app/consultoria/consultores"); expect(inicioInterno({ ...gestao, atende_consultoria: true })).toBe("/app/consultoria");
+    expect(podeAbrir(diretoria, "/app/consultoria")).toBe(true);
   });
   it("toda aba do menu de cada pessoa abre", () => {
     for (const p of [gestao, time, financeiro]) for (const s of secoesInternas(p)) for (const a of s.abas) expect(podeAbrir(p, a.to), a.to).toBe(true);

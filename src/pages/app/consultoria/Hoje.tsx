@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { BellRing, CalendarClock, CalendarPlus, ChevronRight, ClipboardCheck, ClipboardList, Gauge, ListTodo, Map, Send, type LucideIcon } from "lucide-react";
+import { BellRing, CalendarClock, CalendarPlus, ChevronRight, ClipboardCheck, ClipboardList, Gauge, ListTodo, Map, MessageSquarePlus, Send, type LucideIcon } from "lucide-react";
 import { Pilula } from "@/components/comum/Selos";
 import { useConsultores, useHoje, type Hoje as Dia } from "@/components/carteira/dados";
 import { CAMPO, CARTAO, LogoCliente, Secao, TelaDaCarteira } from "@/components/carteira/pecas";
@@ -16,6 +16,7 @@ type Item = Dia["fazer"][number];
 const PARA: Record<Item["tipo"], { icone: LucideIcon; to: (i: Item) => string }> = {
   registrar: { icone: ClipboardCheck, to: (i) => `/app/consultoria/clientes/${i.projeto}/reuniao/${i.alvo}?ver=depois` }, resumo: { icone: Send, to: (i) => `/app/consultoria/clientes/${i.projeto}/reuniao/${i.alvo}?ver=depois` },
   tarefa: { icone: ListTodo, to: (i) => `/app/consultoria/clientes/${i.projeto}?ver=tarefas&tarefa=${i.alvo}` }, cobrar: { icone: BellRing, to: (i) => `/app/consultoria/clientes/${i.projeto}?ver=tarefas&de=cliente` },
+  pedido: { icone: MessageSquarePlus, to: (i) => i.alvo ? `/app/consultoria/clientes/${i.projeto}/reuniao/${i.alvo}?ver=antes` : `/app/consultoria/clientes/${i.projeto}?ver=reunioes&marcar=1` },
   marcar: { icone: CalendarPlus, to: (i) => `/app/consultoria/clientes/${i.projeto}?ver=reunioes&marcar=1` }, diagnostico: { icone: ClipboardList, to: (i) => `/app/consultoria/clientes/${i.projeto}?ver=diagnostico` },
   plano: { icone: Map, to: (i) => `/app/consultoria/clientes/${i.projeto}?ver=plano` }, medir: { icone: Gauge, to: (i) => `/app/consultoria/clientes/${i.projeto}?ver=numeros` },
 };

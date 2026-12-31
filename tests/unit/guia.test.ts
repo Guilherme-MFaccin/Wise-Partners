@@ -38,18 +38,18 @@ describe("Guia dos processos", () => {
     expect(linkDoGuia("novos-parceiros", "chegou", "cliente")).toBe("/app/guia/novos-parceiros?modelo=cliente#chegou");
   });
   it("a conta de cada 100 segue as metas, e o aviso de atraso segue o tempo da etapa", () => {
-    const cem = chegamDeCem(PROCESSOS_GUIA[0].modelos[0].etapas)!;
+    const cem = chegamDeCem(PROCESSOS_GUIA.find((p) => p.id === "novos-parceiros")!.modelos[0].etapas)!;
     expect(cem.slice(0, 4)).toEqual([100, 50, 20, 14]);
     const e = etapaDoGuia("novos-parceiros", "chegou"), agora = Date.parse("2027-01-10T12:00:00Z");
     expect(passouDoTempo(e, "2027-01-05T12:00:00Z", agora)).toBe(true);
     expect(passouDoTempo(e, "2027-01-09T12:00:00Z", agora)).toBe(false);
     expect(passouDoTempo(e, null, agora)).toBe(false);
   });
-  it("a Diretoria não vê Conversas nem Tarefas e começa nos Funis", () => {
+  it("a Diretoria não vê Conversas nem Tarefas e começa pelas carteiras da consultoria", () => {
     const igor = secoesInternas({ papel: "admin", is_diretor: true, is_financeiro: true }), gerente = secoesInternas({ papel: "admin" });
-    expect(igor.map((s) => s.id)).toEqual(["candidatos", "base-ativa", "catalogo", "consultoria", "hub", "comissoes", "resultados", "guia", "ajustes"]);
+    expect(igor.map((s) => s.id)).toEqual(["consultoria", "hub", "candidatos", "base-ativa", "catalogo", "comissoes", "resultados", "guia", "ajustes"]);
     // A consultoria integral só aparece para o consultor com carteira e para a Diretoria (migração 115)
     expect(gerente.map((s) => s.id)).toEqual(SECOES_INTERNAS.filter((s) => !s.carteira).map((s) => s.id));
-    expect(igor[0].abas[0].to).toBe("/app/candidatos/funil");
+    expect(igor[0].abas[0].to).toBe("/app/consultoria/consultores");
   });
 });
