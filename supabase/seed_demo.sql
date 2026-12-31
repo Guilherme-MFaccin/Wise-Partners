@@ -1428,6 +1428,8 @@ insert into public.metodo_passos (n, titulo, pilar, objetivo, para_o_cliente) va
   (1, 'Etapa um', 1, 'Entender a empresa de demonstração', 'Entender onde a empresa está'), (2, 'Etapa dois', 2, 'Combinar a meta de demonstração', 'Definir a meta') on conflict do nothing;
 insert into public.metodo_aulas (codigo, fase, ordem, fase_nome, titulo, vimeo_id, segundos, resumo) values ('D1-01', 1, 1, 'Fase de demonstração', 'Aula de demonstração', '1', 60, 'Resumo de demonstração') on conflict do nothing;
 insert into public.metodo_passo_aulas (passo, aula, ordem) values (1, 'D1-01', 0) on conflict do nothing;
+-- Vídeo de demonstração: filme de licença aberta (Big Buck Bunny), só para a tela ter o que tocar
+update public.formacao_conteudos set video_url = 'https://www.youtube.com/watch?v=aqz-KE-bpKQ' where codigo in ('A01', 'A02') and video_url is null;
 -- A aula aberta que prepara o cliente para cada etapa: as duas primeiras publicadas que têm vídeo
 insert into public.metodo_passo_previas (passo, conteudo_id) select x.n, x.id from (select row_number() over (order by codigo nulls last, titulo)::int n, id from public.formacao_conteudos where publicado and video_url is not null and tipo = 'aula') x where x.n <= 2 on conflict do nothing;
 insert into public.metodo_tarefas (passo, ordem, encontro, titulo, quem, momento, para_o_cliente, aulas) values

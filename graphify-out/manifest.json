@@ -1368,9 +1368,9 @@
     "semantic_hash": "0a37dd7d485b6e895ab951f6577750bf"
   },
   "supabase/seed_demo.sql": {
-    "mtime": 1798748135.2567775,
-    "seen": 1798748268.8821282,
-    "ast_hash": "1bf3e3105e2f296f168abccd03a06019",
+    "mtime": 1798748826.5018947,
+    "seen": 1798748855.7429245,
+    "ast_hash": "de88051e8a24400b4816cd380d7ca276",
     "semantic_hash": ""
   },
   "tailwind.config.ts": {
@@ -4749,6 +4749,12 @@
     "mtime": 1798747763.843018,
     "seen": 1798748268.8821242,
     "ast_hash": "b6c6e92326b5ee22a4f352cb8bb749f9",
+    "semantic_hash": ""
+  },
+  "docs/consultoria-integral/BASE_CONCEITUAL.md": {
+    "mtime": 1798748423.187041,
+    "seen": 1798748855.7430384,
+    "ast_hash": "c882a71386ff4ced60b5f1bd2ba528d1",
     "semantic_hash": ""
   },
   "package-lock.json": {
