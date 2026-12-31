@@ -8,12 +8,14 @@ import { ErroCarga } from "@/components/comum/Estados";
 import { useAuth } from "@/hooks/useAuth";
 import { data } from "@/lib/formato";
 import { mesesDoPlano } from "@/lib/hub/plano";
+import { minhasTarefas } from "@/lib/hub/andamento";
 import { useRotasHub } from "@/lib/hub/rotas";
 import { cn } from "@/lib/utils";
 import {
   donoDe, mesAtual, useAtualizarTarefa, useDadosEmpresa, useMarcaAtual, usePlanosEmpresa, useResumoEmpresa, useTarefasEmpresa, type Tarefa,
 } from "@/components/hub/empresa/dados";
 import { BotaoConcluir, EsqueletoCartoes, SeloPrazo, SemAcesso, SemPlano } from "@/components/hub/empresa/Partes";
+import { TarefaEmAndamento, useTarefaDoInicio } from "@/components/hub/empresa/TarefaEmAndamento";
 import { CartaoParceria, SeloParceria } from "@/components/hub/empresa/Parceria";
 import { useAcessoHub } from "@/components/catalogo/dados";
 import { useMinhaJornada, type Jornada } from "@/components/hub/jornada/dados";
@@ -22,7 +24,8 @@ import { AnelDados, CartaoJornada, progressoDados } from "@/components/hub/jorna
 
 // Início da empresa cliente (antigo Wise Hub, 11/12/2026).
 // Pergunta da tela: "O que fazer esta semana para vender mais?"
-// Ordem: onde o plano está (mês e tarefas feitas), as próximas tarefas com concluir rápido, os dados que ainda faltam
+// Ordem (31/12/2026): a tarefa que está em Fazendo no quadro, com o vídeo no minuto em que a pessoa parou e o passo a passo; onde o plano está
+// (mês e tarefas feitas); objetivos e vendas; as próximas tarefas com concluir rápido; os dados que ainda faltam
 // (16/12/2026: a autoavaliação saiu do Início) e os atalhos para Aulas e Ferramentas. Sem plano publicado: o estado de preparo (atualiza sozinho) ou o próximo passo.
 // Cliente do parceiro no diagnóstico (13/12/2026): sem plano, o cartão da jornada (passos e dados que faltam) toma o lugar.
 
@@ -40,6 +43,7 @@ export default function Inicio() {
   const comJornada = !!useAcessoHub().data?.jornada;
   const jornadaQ = useMinhaJornada(comJornada);
   const jornada = jornadaQ.data;
+  const andamento = useTarefaDoInicio();
   const r = resumoQ.data;
   const rotas = useRotasHub();
   const empresa = r?.empresa ?? dadosQ.data?.nome ?? "a empresa";
@@ -81,10 +85,11 @@ export default function Inicio() {
   return (
     <div className="space-y-5">
       <div>{cabecalho}{banner}</div>
+      <TarefaEmAndamento inicio={andamento} />
       <Progresso resumo={r} />
       <CartoesDoProjeto />
       <div className="grid gap-5 lg:grid-cols-12">
-        <ProximasTarefas className="lg:col-span-8 lg:self-start" />
+        <ProximasTarefas semTarefa={andamento.tarefa?.id} className="lg:col-span-8 lg:self-start" />
         <div className="space-y-5 lg:col-span-4">
           {jornada && <DadosQueFaltam jornada={jornada} />}
           <CartaoParceria marca={marcaQ.data} />
@@ -150,17 +155,20 @@ function Numero({ rotulo, valor, tom, to }: { rotulo: string; valor: number; tom
 }
 
 // ------------------------------------------------------------------ próximas tarefas (o que fazer esta semana)
-function ProximasTarefas({ className }: { className?: string }) {
+// A tarefa que já está no alto da tela não se repete aqui. Quem não é a conta principal vê só as próprias e as da empresa toda, como no quadro
+function ProximasTarefas({ semTarefa, className }: { semTarefa?: string; className?: string }) {
+  const { perfil } = useAuth();
   const tarefasQ = useTarefasEmpresa();
   const mudar = useAtualizarTarefa();
   const rotas = useRotasHub();
   // As concluídas aqui ficam na lista, riscadas, até a pessoa sair da tela (dá para desfazer)
   const [aqui, setAqui] = useState<Set<string>>(new Set());
+  const minhas = useMemo(() => (perfil?.is_responsavel_parceiro ? tarefasQ.data ?? [] : minhasTarefas(tarefasQ.data ?? [], perfil?.id)), [tarefasQ.data, perfil]);
   const lista = useMemo(() => {
-    const abertas = (tarefasQ.data ?? []).filter((t) => t.status !== "feito" || aqui.has(t.id));
+    const abertas = minhas.filter((t) => t.id !== semTarefa && (t.status !== "feito" || aqui.has(t.id)));
     return [...abertas].sort((a, b) => (a.prazo ?? "9999").localeCompare(b.prazo ?? "9999") || a.ordem - b.ordem).slice(0, 5);
-  }, [tarefasQ.data, aqui]);
-  const abertas = (tarefasQ.data ?? []).filter((t) => t.status !== "feito").length;
+  }, [minhas, aqui, semTarefa]);
+  const abertas = minhas.filter((t) => t.status !== "feito").length;
 
   function concluir(t: Tarefa, feito: boolean) {
     setAqui((s) => new Set(s).add(t.id));
@@ -180,8 +188,8 @@ function ProximasTarefas({ className }: { className?: string }) {
         : tarefasQ.error ? <div className="p-5 pt-2"><ErroCarga erro={tarefasQ.error} aoTentar={() => tarefasQ.refetch()} /></div>
         : lista.length === 0 ? (
           <div className="px-5 pb-5 pt-2">
-            <p className="font-semibold">Nada pendente por agora</p>
-            <p className="mt-1 text-sm text-muted-foreground">Todas as tarefas do plano estão feitas. Que tal criar uma tarefa própria ou rever o plano?</p>
+            <p className="font-semibold">{abertas ? "Só falta a tarefa do alto da tela" : "Nada pendente por agora"}</p>
+            <p className="mt-1 text-sm text-muted-foreground">{abertas ? "Depois dela, todas as tarefas do plano estão feitas." : "Todas as tarefas do plano estão feitas. Que tal criar uma tarefa própria ou rever o plano?"}</p>
           </div>
         ) : (
           <ul className="divide-y divide-white/10 px-2 pb-2">

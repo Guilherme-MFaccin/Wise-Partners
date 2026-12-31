@@ -86,7 +86,8 @@ describe("navegação da área logada", () => {
     const consultoria = SECOES_PARCEIRO.filter((s) => SECOES_EMPRESA_HUB.includes(s.id)).sort((a, b) => SECOES_EMPRESA_HUB.indexOf(a.id) - SECOES_EMPRESA_HUB.indexOf(b.id));
     const ids = (o: { pode: boolean; aberto: boolean }) => comParceria(consultoria, o).map((s) => s.id);
     const base = ["inicio", "tarefas", "plano", "resultados", "diagnostico", "equipe", "empresa"];
-    expect(ids({ pode: true, aberto: false })).toEqual([...base, "ser-parceiro", "contratacoes", "rfp", "formacao"]);
+    // 31/12/2026: logo abaixo de Início, como prioridade
+    expect(ids({ pode: true, aberto: false })).toEqual(["inicio", "ser-parceiro", ...base.slice(1), "contratacoes", "rfp", "formacao"]);
     expect(ids({ pode: false, aberto: true })).toEqual([...base, "indicar", "clientes", "comissoes", "comunidade", "contratacoes", "rfp", "minha-parceria", "formacao"]);
     expect(ids({ pode: false, aberto: false })).toEqual([...base, "contratacoes", "rfp", "formacao"]);
     for (const o of [{ pode: true, aberto: false }, { pode: false, aberto: true }]) {

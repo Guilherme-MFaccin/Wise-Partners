@@ -286,7 +286,7 @@ export function secoesDoApp({ faltaAceite, formado, temPlano, lidera }: MomentoP
 // "Tornar-se parceiro", com os termos e a formação; depois, ela dá lugar às abas de parceiro. As aulas de gestão ficam como "Aulas", para
 // não se confundir com a Formação que dá o certificado.
 const SER_PARCEIRO: SecaoParceiro = {
-  id: "ser-parceiro", rotulo: "Tornar-se parceiro", curto: "Parceria", icone: Award, descricao: "Aceite os termos, passe na prova e comece a indicar",
+  id: "ser-parceiro", rotulo: "Tornar-se parceiro", curto: "Ser parceiro", icone: Award, descricao: "Aceite os termos, passe na prova e comece a indicar",
   abas: [
     { to: "/parceiro/tornar-se-parceiro", rotulo: "Como funciona" },
     { to: "/parceiro/contrato", rotulo: "Termos" },
@@ -310,6 +310,7 @@ export function comParceria(secoes: SecaoParceiro[], { pode, aberto }: { pode: b
   const base = secoes.filter((s) => !aberto || (s.id !== "contratacoes" && s.id !== "rfp"))
     .map((s) => (s.id === "formacao" ? { ...s, rotulo: "Aulas" } : s));
   const novas = aberto ? [APP.indicar, APP.clientes, APP.comissoes, APP.comunidade, APP.contratacoes, APP.rfp, MINHA_PARCERIA] : pode ? [SER_PARCEIRO] : [];
-  const i = DEPOIS_DA_EMPRESA(base);
+  // 31/12/2026: enquanto não é parceira, "Tornar-se parceiro" vem logo abaixo de Início, como prioridade; depois, as abas de parceiro seguem Minha empresa
+  const i = aberto ? DEPOIS_DA_EMPRESA(base) : base.findIndex((s) => s.id === "inicio") + 1;
   return [...base.slice(0, i), ...novas, ...base.slice(i)];
 }

@@ -1,4 +1,4 @@
-import { ArrowRight, Check, FolderOpen, GripHorizontal, HeartHandshake, KeyRound, MessageCircle, PackageCheck, Percent, PlayCircle, TrendingUp, UserRound } from "lucide-react";
+import { ArrowRight, Check, FolderOpen, GripHorizontal, HeartHandshake, KeyRound, MessageCircle, PackageCheck, Percent, Play, PlayCircle, TrendingUp, UserRound } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { BRILHO, Cartao, CHEIO, depois, DO_LADO, ENTRA, F, Lado, P, Palco, Pessoa, Riscos, S, T, Texto, type Explicacao } from "./pecas";
 
@@ -102,27 +102,30 @@ function Relatorio() {
   );
 }
 
-// Início da empresa: uma placa que aponta
+// Início da empresa: o vídeo parado no ponto em que ficou, com a fita marcando o lugar (31/12/2026)
 function Inicio() {
-  const placas: [string, string, string][] = [["Tenho dez minutos", "Faça a primeira tarefa da lista", "mr-8"], ["Só quero ver como está", "Olhe quanto do plano já andou", "ml-8"], ["A Wise pediu algo", "Abra o que falta mandar", "mr-14"]];
+  const depoisDele = ["O passo a passo da tarefa", "Quanto do plano já andou", "As próximas tarefas"];
   return (
     <>
-      <Palco tom="brisa" className="px-6 pt-16 sm:px-12">
-        <div className="relative mx-auto max-w-md pb-9">
-          <span aria-hidden className="absolute inset-y-0 left-1/2 -top-4 w-3 -translate-x-1/2 rounded-t-full bg-foreground/25" />
-          <ul className="relative space-y-3">
-            {placas.map(([a, b, m], i) => (
-              <li key={a} style={depois(i * 120)} className={cn(i % 2 ? ENTRA : DO_LADO, "px-5 py-3", m, i === 0 ? cn(FUNDO, "text-puro") : "bg-card ring-1 ring-border", i % 2 ? "rounded-l-full rounded-r-[8px] pl-8" : "rounded-l-[8px] rounded-r-full pr-8")}>
-                <span className="block text-xs">{a}</span><span className="block font-semibold leading-snug">{b}</span>
-              </li>
-            ))}
-          </ul>
+      <Palco tom="brisa" className="px-6 pb-9 pt-10 sm:px-12">
+        <div className="mx-auto max-w-md">
+          <div style={depois(0)} className={cn(ENTRA, "relative aspect-[2/1] rounded-[14px]", FUNDO)}>
+            <span aria-hidden className="absolute left-1/2 top-[42%] flex size-14 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-puro/20 text-puro"><Play className="ml-0.5 size-6 fill-current" /></span>
+            <span aria-hidden className="absolute inset-x-5 bottom-5 h-1.5 rounded-full bg-puro/25"><span className="block h-full w-[62%] rounded-full bg-puro" /></span>
+            <span style={depois(180)} className={cn(DO_LADO, "absolute bottom-[1.125rem] left-[calc(1.25rem+(100%-2.5rem)*0.62)] flex -translate-x-1/2 flex-col items-center")}>
+              <span className="whitespace-nowrap rounded-[8px] bg-puro px-2.5 py-1 text-xs font-semibold text-[rgb(var(--faixa-fundo))]">Você parou aqui</span><span aria-hidden className="h-4 w-0.5 bg-puro" />
+            </span>
+          </div>
+          <ol className="mt-4 divide-y divide-border rounded-[14px] bg-card px-4 ring-1 ring-border">
+            {depoisDele.map((x, i) => <li key={x} style={depois(260 + i * 90)} className={cn(ENTRA, "py-2.5 text-sm font-medium")}>{x}</li>)}
+          </ol>
         </div>
       </Palco>
       <Texto>
-        <T>Sem tempo? Esta tela basta</T>
-        <P>O Início junta o que importa nesta semana e deixa o resto nas outras abas. Cada cartão leva direto ao lugar certo, sem você precisar procurar no menu.</P>
-        <P>Entre uma vez por semana, no mesmo dia. É o que mais ajuda o plano a andar.</P>
+        <T>Volte de onde você parou</T>
+        <P>A primeira coisa da tela é a tarefa que está em Fazendo no quadro. Se ela tem vídeo, ele abre no minuto em que você saiu, em qualquer aparelho.</P>
+        <P>Quando nenhuma está em Fazendo, aparece a próxima do plano, com o botão para começar. Alguns vídeos ficam no Google Drive, que não avisa onde você parou: nesses, anote o minuto no campo logo abaixo do vídeo.</P>
+        <P>Descendo a tela, você vê o passo a passo, quanto do plano já andou e as próximas tarefas.</P>
       </Texto>
     </>
   );

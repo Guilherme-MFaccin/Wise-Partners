@@ -1,3 +1,4 @@
+import { useCallback, useEffect, useRef } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
@@ -76,7 +77,7 @@ export type Etapa = {
   minutos: number | null;
 };
 
-export type Progresso = { conteudo_id: string; concluido_em: string | null; favorito: boolean; ultimo_acesso: string };
+export type Progresso = { conteudo_id: string; concluido_em: string | null; favorito: boolean; ultimo_acesso: string; segundos?: number | null; duracao_seg?: number | null; assistido_em?: string | null };
 export type CertificadoFormacao = { codigo: string; trilha_id: string; nome: string; emitido_em: string };
 
 const CHAVE = "formacao";
@@ -228,7 +229,7 @@ export function useProgresso() {
     enabled: !!uid,
     queryFn: async () =>
       ok(await supabase.from("formacao_progresso" as any)
-        .select("conteudo_id, concluido_em, favorito, ultimo_acesso").eq("perfil_id", uid!)) as unknown as Progresso[],
+        .select("conteudo_id, concluido_em, favorito, ultimo_acesso, segundos, duracao_seg, assistido_em").eq("perfil_id", uid!)) as unknown as Progresso[],
   });
 }
 
@@ -283,6 +284,7 @@ export function useMarcar() {
       qc.setQueryData<Progresso[]>(chave, (l = []) => {
         const atual = l.find((p) => p.conteudo_id === conteudo);
         const novo: Progresso = {
+          ...atual,
           conteudo_id: conteudo,
           concluido_em: concluido === undefined ? atual?.concluido_em ?? null : concluido ? atual?.concluido_em ?? agora : null,
           favorito: favorito ?? atual?.favorito ?? false,
@@ -299,6 +301,56 @@ export function useMarcar() {
     },
     onSettled: () => qc.invalidateQueries({ queryKey: chave }),
   });
+}
+
+// Em que segundo do vídeo a pessoa está (migração 112). Guarda a cada 10 segundos, na pausa, no fim e quando ela sai da tela ou da página.
+// Silencioso: se a rede falhar, a próxima leitura tenta de novo, e o vídeo segue tocando. No fim do vídeo, a aula fica concluída.
+export function useGuardarPosicao(conteudo: string | null | undefined) {
+  const qc = useQueryClient();
+  const uid = useAuth().perfil?.id;
+  const marcar = useMarcar().mutate;
+  const agora = useRef<{ s: number; d: number | null; guardado: number } | null>(null);
+
+  const guardar = useCallback(async (id: string, s: number, d: number | null) => {
+    qc.setQueryData<Progresso[]>([CHAVE, "progresso", uid], (l) => {
+      if (!l) return l;
+      const em = new Date().toISOString();
+      const atual = l.find((p) => p.conteudo_id === id);
+      const novo: Progresso = { concluido_em: null, favorito: false, ...atual, conteudo_id: id, ultimo_acesso: em, assistido_em: em, segundos: s, duracao_seg: d ?? atual?.duracao_seg ?? null };
+      return atual ? l.map((p) => (p.conteudo_id === id ? novo : p)) : [...l, novo];
+    });
+    const { error } = await supabase.rpc("formacao_posicao" as any, { p_conteudo: id, p_segundos: s, p_duracao: d });
+    return !error;
+  }, [qc, uid]);
+
+  const descarregar = useCallback(() => {
+    const a = agora.current;
+    if (!conteudo || !a || a.s === a.guardado) return;
+    a.guardado = a.s;
+    void guardar(conteudo, a.s, a.d);
+  }, [conteudo, guardar]);
+
+  useEffect(() => {
+    agora.current = null;
+    const escondeu = () => { if (document.visibilityState === "hidden") descarregar(); };
+    document.addEventListener("visibilitychange", escondeu);
+    window.addEventListener("pagehide", descarregar);
+    return () => { document.removeEventListener("visibilitychange", escondeu); window.removeEventListener("pagehide", descarregar); descarregar(); };
+  }, [descarregar]);
+
+  return {
+    aoAvancar: useCallback((segundos: number, duracao: number | null, ja?: boolean) => {
+      const s = Math.floor(segundos);
+      const d = duracao ? Math.round(duracao) : agora.current?.d ?? null;
+      if (!agora.current) agora.current = { s, d, guardado: s };
+      agora.current.s = s;
+      agora.current.d = d;
+      if (ja || Math.abs(s - agora.current.guardado) >= 10) descarregar();
+    }, [descarregar]),
+    aoTerminar: useCallback(() => { descarregar(); if (conteudo) marcar({ conteudo, concluido: true }); }, [conteudo, descarregar, marcar]),
+    /** O minuto anotado pela pessoa, para o vídeo que não conta onde parou */
+    anotar: useCallback((segundos: number) => (conteudo ? guardar(conteudo, segundos, null) : Promise.resolve(false)), [conteudo, guardar]),
+  };
 }
 
 export function useMarcarEtapa() {

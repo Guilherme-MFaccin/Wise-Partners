@@ -134,7 +134,8 @@ export default function Conteudo() {
         )}
       </div>
 
-      {c.video_url && <Reprodutor link={c.video_url} titulo={c.titulo} retrato={c.formato_video === "retrato"} />}
+      {c.video_url && (progressoQ.isLoading ? <div className="aspect-video w-full max-w-4xl animate-pulse rounded-[14px] bg-muted motion-reduce:animate-none" />
+        : <Reprodutor link={c.video_url} titulo={c.titulo} retrato={c.formato_video === "retrato"} conteudo={progressoQ.isSuccess ? c.id : undefined} progresso={p} />)}
 
       {(c.corpo?.trim() || arquivo || c.link_url) && (
         <div className={cn("grid gap-6", (arquivo || c.link_url) && c.corpo?.trim() && "lg:grid-cols-[minmax(0,1fr)_18rem]")}>
