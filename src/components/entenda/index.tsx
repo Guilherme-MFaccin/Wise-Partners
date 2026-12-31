@@ -1,4 +1,5 @@
 import type { Publico, Tela } from "@/lib/telas";
+import { CONSULTORIA } from "./consultoria";
 import { EMPRESAS } from "./gestorEmpresas";
 import { NEGOCIO } from "./gestorNegocio";
 import { ROTINA } from "./gestorRotina";
@@ -8,7 +9,7 @@ import { NomeDaTela, type Explicacao } from "./pecas";
 import { PROJETO } from "./projeto";
 
 // Todas as explicações, pelo nome que a tela usa em src/lib/telas.ts (campo explica). Carregadas só quando alguém toca em "Entenda esta tela".
-export const EXPLICACOES: Record<string, Explicacao> = { ...PROJETO, ...INDICAR, ...EMPRESA, ...ROTINA, ...EMPRESAS, ...NEGOCIO };
+export const EXPLICACOES: Record<string, Explicacao> = { ...PROJETO, ...INDICAR, ...EMPRESA, ...ROTINA, ...EMPRESAS, ...NEGOCIO, ...CONSULTORIA };
 
 export default function CorpoDaExplicacao({ tela, publico }: { tela: Tela; publico: Publico }) {
   const { Corpo, largura } = EXPLICACOES[tela.explica];

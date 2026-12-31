@@ -28,7 +28,7 @@ import { cn } from "@/lib/utils";
 // Uma lista só (01/2027): o time da Wise e as pessoas das empresas, com o Ver como na própria linha.
 const Conta = z.object({
   perfil_id: z.string(), nome: z.string().nullable(), pessoa_nome: z.string().nullable(), pessoa_cargo: z.string().nullable(), email: z.string(), papel: z.string(), tipo: z.string(),
-  detalhe: z.string().nullable(), ativo: z.boolean(), responsavel: z.boolean(), diretor: z.boolean(), financeiro: z.boolean(), empresa_grupo_id: z.string().nullable(),
+  detalhe: z.string().nullable(), ativo: z.boolean(), responsavel: z.boolean(), diretor: z.boolean(), financeiro: z.boolean(), consultoria: z.boolean(), empresa_grupo_id: z.string().nullable(),
   parceiro_id: z.string().nullable(), empresa: z.string().nullable(), logo_caminho: z.string().nullable(), acesso_ate: z.string().nullable(), ultimo_acesso: z.string().nullable(),
   demonstracao: z.boolean(), pode_ver_como: z.boolean(),
 });
@@ -36,7 +36,7 @@ type Conta = z.infer<typeof Conta>;
 type Historico = { id: number; registro_id: string; campo: string; valor_anterior: string | null; valor_novo: string | null; autor_id: string | null; created_at: string };
 
 const CAMPOS: Record<string, string> = {
-  criado: "Acesso criado", senha: "Senha", email: "E-mail", papel: "Papel", ativo: "Ativo", is_diretor: "Diretor", is_financeiro: "Financeiro",
+  criado: "Acesso criado", senha: "Senha", email: "E-mail", papel: "Papel", ativo: "Ativo", is_diretor: "Diretor", is_financeiro: "Financeiro", atende_consultoria: "Consultor",
   is_responsavel_parceiro: "Conta principal da empresa", parceiro_id: "Empresa",
 };
 const daWise = (c: Conta) => c.papel !== "parceiro";
@@ -49,7 +49,7 @@ const FILTROS: { id: string; nome: string; vale: (c: Conta) => boolean }[] = [
   { id: "demonstracao", nome: "Demonstração", vale: (c) => c.demonstracao },
 ];
 const nomeDe = (c: Conta) => c.pessoa_nome || c.nome || c.email;
-const papelDe = (c: Conta) => (daWise(c) ? [rotulo(PAPEIS, c.papel), c.diretor && "Diretor", c.financeiro && "Financeiro"].filter(Boolean).join(", ")
+const papelDe = (c: Conta) => (daWise(c) ? [rotulo(PAPEIS, c.papel), c.diretor && "Diretor", c.financeiro && "Financeiro", c.consultoria && "Consultor"].filter(Boolean).join(", ")
   : c.tipo === "cliente_parceiro" ? "Cliente de parceiro" : c.tipo === "empresa" ? "Empresa na consultoria" : c.detalhe ? `Parceiro, ${c.detalhe.replace(/^Em /, "em ")}` : "Parceiro");
 
 export default function Usuarios() {
@@ -159,7 +159,7 @@ export default function Usuarios() {
                               <DropdownMenuContent align="end">
                                 {isAdmin && <DropdownMenuItem onSelect={() => setEditando({
                                   id: c.perfil_id, nome: c.nome ?? "", email: c.email, papel: c.papel, empresa_grupo_id: c.empresa_grupo_id, parceiro_id: c.parceiro_id,
-                                  is_diretor: c.diretor, is_financeiro: c.financeiro, is_responsavel_parceiro: c.responsavel, ativo: c.ativo,
+                                  is_diretor: c.diretor, is_financeiro: c.financeiro, atende_consultoria: c.consultoria, is_responsavel_parceiro: c.responsavel, ativo: c.ativo,
                                 })}>Editar</DropdownMenuItem>}
                                 {mexe && c.ativo && <DropdownMenuItem onSelect={() => setSenhaDe({ id: c.perfil_id, nome: nomeDe(c), email: c.email })}>Nova senha provisória</DropdownMenuItem>}
                                 {mexe && <><DropdownMenuSeparator /><DropdownMenuItem onSelect={() => acesso.mutate(c)} className={cn(c.ativo && "text-destructive focus:text-destructive")}>{c.ativo ? "Desativar" : "Reativar"}</DropdownMenuItem></>}

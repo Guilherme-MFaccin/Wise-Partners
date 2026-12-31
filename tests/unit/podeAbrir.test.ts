@@ -24,6 +24,14 @@ describe("podeAbrir: o endereço segue o menu", () => {
     for (const p of [gestao, diretoria, time, financeiro]) for (const x of ["/app", "/app/", "/app/conta", "/app/notificacoes", inicioInterno(p)]) expect(podeAbrir(p, x), x).toBe(true);
     expect(podeAbrir(null, "/app")).toBe(false);
   });
+  it("a consultoria integral abre para o consultor com carteira e para a Diretoria; Consultores, só para a Diretoria", () => {
+    const x = "/app/consultoria/clientes/1?ver=plano", consultor = { papel: "consultor", atende_consultoria: true };
+    for (const p of [diretoria, consultor, { ...gestao, atende_consultoria: true }]) { expect(podeAbrir(p, x)).toBe(true); expect(podeAbrir(p, "/app/consultoria/metodo/aula/a")).toBe(true); }
+    for (const p of [gestao, time, financeiro]) expect(podeAbrir(p, x)).toBe(false);
+    expect(podeAbrir(diretoria, "/app/consultoria/consultores")).toBe(true);
+    expect(secoesInternas(consultor)[0].abas.some((a) => a.to.endsWith("/consultores"))).toBe(false);
+    expect(inicioInterno(consultor)).toBe("/app/consultoria");
+  });
   it("toda aba do menu de cada pessoa abre", () => {
     for (const p of [gestao, time, financeiro]) for (const s of secoesInternas(p)) for (const a of s.abas) expect(podeAbrir(p, a.to), a.to).toBe(true);
     expect(SECOES_INTERNAS.length).toBeGreaterThan(0);

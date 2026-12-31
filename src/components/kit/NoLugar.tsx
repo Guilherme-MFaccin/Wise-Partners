@@ -8,8 +8,8 @@ import { cn } from "@/lib/utils";
 // pessoa sai dele. Sem `editar`, mostra só o conteúdo.
 const MARCA = "rounded-[10px] outline-dashed outline-1 outline-offset-4 outline-foreground/30 transition-[outline-color,background-color] duration-100 hover:bg-foreground/[0.05] hover:outline-foreground/60 focus-visible:bg-foreground/[0.06] focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring";
 
-export function TextoNoLugar({ valor, editar, aoSalvar, max, rotulo, exemplo, linhas, className }: {
-  valor: string | null | undefined; editar?: boolean; aoSalvar?: (v: string) => void; max: number; rotulo: string; exemplo?: string; linhas?: boolean; className?: string;
+export function TextoNoLugar({ valor, editar, aoSalvar, max, rotulo, exemplo, linhas, className, discreto }: {
+  valor: string | null | undefined; editar?: boolean; aoSalvar?: (v: string) => void; max: number; rotulo: string; exemplo?: string; linhas?: boolean; className?: string; /** Dentro de um campo já desenhado: a linha tracejada só aparece ao passar o mouse */ discreto?: boolean;
 }) {
   const [v, setV] = useState(valor ?? "");
   const [foco, setFoco] = useState(false);
@@ -35,7 +35,7 @@ export function TextoNoLugar({ valor, editar, aoSalvar, max, rotulo, exemplo, li
         onChange={(e) => setV(linhas ? e.target.value : e.target.value.replace(/\n/g, " "))}
         onKeyDown={(e) => { if (e.key === "Enter" && !linhas) { e.preventDefault(); e.currentTarget.blur(); } if (e.key === "Escape") { setV(valor ?? ""); e.stopPropagation(); } }}
         onBlur={() => { setFoco(false); const t = semTravessao(v.trim()); setV(t); if (t !== (valor ?? "")) aoSalvar?.(t); }}
-        className={cn("block w-full resize-none overflow-hidden bg-transparent p-0 text-inherit placeholder:text-current placeholder:opacity-60 [font:inherit] [letter-spacing:inherit] [text-align:inherit]", MARCA)} />
+        className={cn("block w-full resize-none overflow-hidden bg-transparent p-0 text-inherit placeholder:text-current placeholder:opacity-60 [font:inherit] [letter-spacing:inherit] [text-align:inherit]", MARCA, discreto && "outline-transparent")} />
       {foco && <span id={id} className="absolute -bottom-6 right-0 z-10 rounded-full bg-popover px-2 py-0.5 text-xs font-normal tabular-nums tracking-normal text-popover-foreground shadow-sm">{v.length} de {max}</span>}
     </span>
   );

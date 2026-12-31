@@ -89,6 +89,15 @@ const HMetodo = lazy(() => import("@/pages/parceiro/hub/Metodo"));
 const HFerramentas = lazy(() => import("@/pages/parceiro/hub/Ferramentas"));
 const HFerramenta = lazy(() => import("@/pages/parceiro/hub/Ferramenta"));
 const HEquipe = lazy(() => import("@/pages/parceiro/hub/Equipe"));
+const IHoje = lazy(() => import("@/pages/app/consultoria/Hoje"));
+const IClientes = lazy(() => import("@/pages/app/consultoria/Clientes"));
+const ICliente = lazy(() => import("@/pages/app/consultoria/Cliente"));
+const IReuniao = lazy(() => import("@/pages/app/consultoria/Reuniao"));
+const IMetodo = lazy(() => import("@/pages/app/consultoria/Metodo"));
+const IPasso = lazy(() => import("@/pages/app/consultoria/Passo"));
+const IAula = lazy(() => import("@/pages/app/consultoria/Aula"));
+const IConsultores = lazy(() => import("@/pages/app/consultoria/Consultores"));
+const PMinhaConsultoria = lazy(() => import("@/pages/parceiro/MinhaConsultoria"));
 const HEmpresas = lazy(() => import("@/pages/app/hub/Empresas"));
 const HCliente = lazy(() => import("@/pages/app/hub/Cliente"));
 const HConteudos = lazy(() => import("@/pages/app/hub/Conteudos"));
@@ -203,6 +212,14 @@ export default function App() {
                   <Route path="formacao/metodo" element={<Navigate to="/app/hub/roteiro" replace />} />
                   <Route path="formacao/ferramentas" element={<HFerramentas />} />
                   <Route path="formacao/ferramentas/:slug" element={<HFerramenta />} />
+                  <Route path="consultoria" element={<IHoje />} />
+                  <Route path="consultoria/clientes" element={<IClientes />} />
+                  <Route path="consultoria/clientes/:id" element={<ICliente />} />
+                  <Route path="consultoria/clientes/:id/reuniao/:reuniao" element={<IReuniao />} />
+                  <Route path="consultoria/metodo" element={<IMetodo />} />
+                  <Route path="consultoria/metodo/aula/:codigo" element={<IAula />} />
+                  <Route path="consultoria/metodo/:passo" element={<IPasso />} />
+                  <Route path="consultoria/consultores" element={<IConsultores />} />
                   <Route path="hub" element={<Navigate to="/app/hub/empresas" replace />} />
                   <Route path="hub/empresas" element={<HEmpresas />} />
                   <Route path="hub/empresas/:id" element={<HCliente />} />
@@ -261,6 +278,7 @@ export default function App() {
                   <Route index element={<PInicio />} />
                   <Route path="catalogo" element={<PCatalogo />} />
                   <Route path="catalogo/:id" element={<PParceiroComunidade />} />
+                  <Route path="consultoria" element={<PMinhaConsultoria />} />
                   <Route path="wise-makers" element={<PConhecer />} />
                   <Route path="pedidos" element={<PPedidos />} />
                   <Route path="onboarding" element={<Navigate to="/parceiro" replace />} />

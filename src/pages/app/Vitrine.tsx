@@ -17,6 +17,7 @@ import { LembreteWhatsApp } from "@/components/kit/LembreteWhatsApp";
 import { TextoNoLugar, TrocarImagem } from "@/components/kit/NoLugar";
 import { Anel } from "@/components/kit/Anel";
 import { BarraDeEtapas } from "@/components/kit/BarraDeEtapas";
+import { Barra, CampoTexto, Secao, SinalDoCliente } from "@/components/carteira/pecas";
 import { Banner, QuadroMenu } from "@/components/kit/Quadro";
 import { EntendaTela } from "@/components/kit/EntendaTela";
 import { TODAS_AS_TELAS } from "@/lib/telas";
@@ -86,6 +87,12 @@ export default function Vitrine() {
         <CartaoServico to="/app/vitrine" nome="CRM" empresas={["Empresa Um", "Empresa Dois", "Empresa Três"].map((n) => ({ id: n, nome: n, logo: null }))} vazio="Ainda sem empresas." frase="Comparando as propostas" />
         <CartaoMais to="/app/vitrine" titulo="Contratar outro serviço" texto="Escolha uma empresa da Comunidade." />
       </div></Exemplo>
+      <Exemplo nome="SinalDoCliente, Secao, Barra e CampoTexto (consultoria integral)"><Secao titulo="Uma seção" detalhe="Com uma linha que explica" acao={<Button variant="ghost" className="h-11">Ação</Button>}>
+        <div className="space-y-4">
+          <p className="flex flex-wrap gap-2">{(["parado", "atencao", "em_dia", "preparacao", "pausado", "encerrado"] as const).map((s) => <SinalDoCliente key={s} sinal={s} />)}</p>
+          <Barra pct={40} rotulo="Exemplo de avanço" />
+          <CampoTexto rotulo="Um campo" ajuda="Salva quando você sai dele" valor={texto} aoSalvar={setTexto} />
+        </div></Secao></Exemplo>
       <Exemplo nome="EsqueletoTela"><EsqueletoTela blocos={["h-16", "h-24"]} /></Exemplo>
     </div>
   );

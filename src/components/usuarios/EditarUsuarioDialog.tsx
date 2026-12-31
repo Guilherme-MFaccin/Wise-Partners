@@ -15,7 +15,7 @@ import { useEmpresasGrupo } from "@/components/rfp/dados";
 
 export type UsuarioLinha = {
   id: string; nome: string; email: string; papel: string; empresa_grupo_id: string | null; parceiro_id: string | null;
-  is_diretor: boolean; is_financeiro?: boolean; is_responsavel_parceiro: boolean; ativo: boolean;
+  is_diretor: boolean; is_financeiro?: boolean; atende_consultoria?: boolean; is_responsavel_parceiro: boolean; ativo: boolean;
 };
 
 // Alteração de papel e acesso (só administrador; o gatilho do banco bloqueia os demais).
@@ -42,6 +42,7 @@ export function EditarUsuarioDialog({ usuario, onClose, onSalvo }: { usuario: Us
         parceiro_id: ehParceiro ? u.parceiro_id : null,
         is_diretor: u.papel === "admin" && u.is_diretor,
         is_financeiro: !ehParceiro && (!!u.is_financeiro || u.papel === "financeiro"),
+        atende_consultoria: !ehParceiro && !!u.atende_consultoria,
         is_responsavel_parceiro: ehParceiro && u.is_responsavel_parceiro,
         ativo: u.ativo,
       }).eq("id", u.id);
@@ -109,6 +110,10 @@ export function EditarUsuarioDialog({ usuario, onClose, onSalvo }: { usuario: Us
                 <label className="flex items-center justify-between gap-3 text-sm">
                   Financeiro (vê e paga as comissões)
                   <Switch checked={!!u.is_financeiro || u.papel === "financeiro"} onCheckedChange={(c) => set("is_financeiro", c)} />
+                </label>
+                <label className="flex items-center justify-between gap-3 text-sm">
+                  Consultor (tem carteira de clientes e abre o método)
+                  <Switch checked={!!u.atende_consultoria} onCheckedChange={(c) => set("atende_consultoria", c)} />
                 </label>
               </>
             )}

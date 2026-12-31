@@ -11,22 +11,26 @@ import { embedVideo, useGuardarPosicao, type Progresso } from "./dados";
 // Vídeo em retrato (insights curtos) fica estreito e centralizado.
 // 31/12/2026: com `conteudo`, o vídeo abre no segundo em que a pessoa parou e guarda a posição enquanto toca (migração 112). Só monte depois
 // que o progresso carregou: o ponto de partida é lido uma vez, para o vídeo não recomeçar no meio.
-type Props = { link: string; titulo: string; retrato?: boolean; conteudo?: string; progresso?: Progresso; className?: string };
+type Props = { link: string; titulo: string; retrato?: boolean; conteudo?: string; progresso?: Pick<Progresso, "segundos" | "duracao_seg" | "concluido_em">; guarda?: { aoAvancar: (s: number, d: number | null, ja?: boolean) => void; aoTerminar: () => void }; className?: string };
 
 export function Reprodutor(p: Props) {
   // Outro vídeo é outro player
   return <Player key={`${p.conteudo ?? ""}|${p.link}`} {...p} />;
 }
 
-function Player({ link, titulo, retrato, conteudo, progresso, className }: Props) {
+function Player({ link, titulo, retrato, conteudo, progresso, guarda, className }: Props) {
+  // guarda: quem registra a posição quando a aula não é da Formação (as do método, migração 115)
+  const segue = !!conteudo || !!guarda;
   const embed = embedVideo(link);
   const origem = embed ? origemDoVideo(embed) : "outro";
-  const [inicio, setInicio] = useState(() => (conteudo ? inicioDoVideo(progresso) : 0));
+  const [inicio, setInicio] = useState(() => (segue ? inicioDoVideo(progresso) : 0));
   const [volta, setVolta] = useState(0); // cada "ver do começo" monta o player de novo
   const [tocou, setTocou] = useState(false);
   const quadro = useRef<HTMLIFrameElement>(null);
-  const { aoAvancar, aoTerminar, anotar } = useGuardarPosicao(conteudo);
-  const acompanha = !!conteudo && (origem === "youtube" || origem === "vimeo");
+  const daFormacao = useGuardarPosicao(conteudo);
+  const { anotar } = daFormacao;
+  const { aoAvancar, aoTerminar } = guarda ?? daFormacao;
+  const acompanha = segue && (origem === "youtube" || origem === "vimeo");
 
   useEffect(() => {
     if (!acompanha) return;
@@ -68,14 +72,14 @@ function Player({ link, titulo, retrato, conteudo, progresso, className }: Props
     );
   }
   const doComeco = () => { setInicio(0); setTocou(false); setVolta((n) => n + 1); };
-  const visto = !!conteudo && videoVisto(progresso) && !inicio;
+  const visto = segue && videoVisto(progresso) && !inicio;
   return (
     <div className={cn(retrato ? "mx-auto w-full max-w-[22rem]" : "w-full max-w-4xl", className)}>
       <div className={cn("overflow-hidden rounded-[14px] bg-muted", retrato ? "aspect-[9/16]" : "aspect-video")}>
         <iframe key={volta} ref={quadro} src={comInicio(embed, inicio, window.location.origin)} title={`Vídeo: ${titulo}`} className="h-full w-full" loading="lazy"
           allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" />
       </div>
-      {conteudo && !tocou && (inicio > 0 || visto) && (
+      {segue && !tocou && (inicio > 0 || visto) && (
         <p className="mt-1 flex min-h-11 flex-wrap items-center gap-x-3 text-sm text-muted-foreground">
           {inicio > 0
             ? <><span>Você parou em <strong className="font-semibold tabular-nums text-foreground">{tempoEscrito(inicio)}</strong>{progresso?.duracao_seg ? <span className="tabular-nums"> de {tempoEscrito(progresso.duracao_seg)}</span> : null}. O vídeo já abre nesse ponto.</span>

@@ -11,6 +11,7 @@ import { useRolou } from "@/hooks/useRolou";
 import { useMeuParceiro } from "@/components/portal/dados";
 import { useComunicadosNaoLidos, usePlanoOnboarding } from "@/components/portal/dadosV2";
 import { ORDEM_MEMBRO, SECOES_EMPRESA_HUB, SECOES_PARCEIRO, comParceria, localizar, type AbaParceiro } from "@/lib/navegacao";
+import { useTemConsultoria } from "@/components/carteira/cliente";
 import { useAcessoHub, usePedidosAbertos } from "@/components/catalogo/dados";
 import { BarraAbas, PularParaConteudo, filtrarSecoes, useTrocaDeTela } from "@/components/layout/Navegacao";
 import { useRfpPortal } from "@/components/rfp/funil";
@@ -34,6 +35,7 @@ export function useSecoes() {
   const parceiroQ = useMeuParceiro();
   const hub = useAcessoHub();
   const rfp = useRfpPortal().data;
+  const integral = !!useTemConsultoria(!!perfil?.parceiro_id).data;
   const encerrada = !!useMinhaConsultoria().data?.encerrada;
   const temPlano = !!onboardingQ.data?.plano;
   const comercial = parceiroQ.data?.tipo_parceria === "comercial";
@@ -59,7 +61,7 @@ export function useSecoes() {
   if (empresaHub) {
     // Acabou o plano e a empresa é parceira: sai o que é da consultoria e fica a parceria
     const consultoria = secoes.filter((x) => SECOES_EMPRESA_HUB.includes(x.id) && (!encerrada || x.id === "inicio" || x.id === "empresa")).sort((x, y) => SECOES_EMPRESA_HUB.indexOf(x.id) - SECOES_EMPRESA_HUB.indexOf(y.id));
-    return comParceria(consultoria, { pode: !!a?.pode_ser_parceiro, aberto: !!a?.parceiro_aberto });
+    return comParceria(consultoria, { pode: !!a?.pode_ser_parceiro, aberto: !!a?.parceiro_aberto, integral });
   }
   if (!membro) return secoes;
   return [...secoes].sort((x, y) => ORDEM_MEMBRO.indexOf(x.id) - ORDEM_MEMBRO.indexOf(y.id));

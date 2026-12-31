@@ -44,4 +44,6 @@ export type ProcessoGuia = {
   modelos: ModeloGuia[];
   /** Só o gerente de parcerias trabalha aqui: a Diretoria não vê a tela (Tarefas, Mensagens) */
   rotina?: boolean;
+  /** Só quem tem carteira na consultoria integral e a Diretoria */
+  carteira?: boolean;
 };

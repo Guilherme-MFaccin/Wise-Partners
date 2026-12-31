@@ -68,11 +68,11 @@ export const NIVEIS: ProcessoGuia = {
 };
 
 export const CONSULTORIA: ProcessoGuia = {
-  id: "consultoria", nome: "Consultoria", grupo: "Entrega e dinheiro", foto: "empresa",
+  id: "consultoria", nome: "Consultoria de parceiros", grupo: "Entrega e dinheiro", foto: "empresa",
   pergunta: "Como acompanhar as empresas que estão com um plano da Wise?",
   resumo: "Cada empresa tem um plano com objetivos, cronograma e tarefas. O seu trabalho é ver quem parou e ajudar a voltar antes que o plano esfrie.",
   comeca: "O plano é publicado para o cliente", termina: "Os 6 meses acabam e o cliente decide como continuar",
-  onde: { rotulo: "Abrir Consultoria", to: "/app/hub/empresas" },
+  onde: { rotulo: "Abrir Consultoria de parceiros", to: "/app/hub/empresas" },
   regras: ["Empresa sem atividade há 14 dias aparece como Parou.", "Meça os objetivos todo mês, com os números que a empresa mandou.", "Só a conta principal da empresa vê o faturamento.", "São 50 vagas de consultoria. Cada unidade usa uma, e só o diagnóstico feito conta. Depois delas, tudo é pago.", "O plano tem 6 meses, e o portal fica aberto pelo mesmo tempo."],
   modelos: um("consultoria", "O acompanhamento", [
     { id: "preparo", titulo: "Em preparo", chegou: "A empresa tem conta e o plano está sendo montado.", falta: "Publicar o plano.", passa: "o plano ficar visível para o cliente", quem: "Consultor", segue: { pct: 95, base: "inicial" }, tempo: regra("Até 5 dias úteis"), precisa: ["Objetivos com número de hoje e número de chegada.", "Cronograma com datas.", "Tarefas com responsável e aula de apoio."], sequencia: [t(2, "2 dias úteis", "grupo", "Marque a apresentação.")] },
@@ -80,6 +80,24 @@ export const CONSULTORIA: ProcessoGuia = {
     { id: "parou", titulo: "Parou", chegou: "Faz 14 dias sem atividade.", falta: "Descobrir o motivo e combinar uma volta.", passa: "a empresa voltar a usar", quem: "Consultor", segue: { pct: 60, base: "inicial" }, tempo: regra("Agir no dia em que aparece"), precisa: ["Ligar para quem decide, não só para quem usa.", "Escolher uma tarefa pequena para recomeçar.", "Avisar o parceiro que indicou."],
       sequencia: [t(0, "No mesmo dia", "ligacao", "Pergunte o que mudou na empresa."), t(2, "2 dias úteis", "grupo", "Combine uma tarefa só, com data."), t(5, "5 dias úteis", "parceiro", "Peça ajuda a quem indicou.")], mensagem: "Olá, [nome]! Vi que o plano está parado há duas semanas. Aconteceu alguma coisa por aí? Escolhi uma tarefa pequena para recomeçar: [tarefa]. Conseguem até sexta?" },
     { id: "resultado", titulo: "Resultado", chegou: "O plano terminou.", falta: "Mostrar o antes e o depois e decidir como seguir.", quem: "Consultor", tempo: meta("Até 5 dias úteis"), precisa: ["Comparar cada objetivo com o começo.", "Usar o Relatório do projeto.", "Conversar sobre o próximo ciclo e pedir um depoimento."], sequencia: [t(5, "5 dias úteis", "reuniao", "Apresente o resultado à liderança.")] },
+  ]),
+};
+
+// A consultoria que o consultor da Wise conduz (31/12/2026, migração 115). Aqui só o jeito de trabalhar no portal: o método e as aulas ficam no banco,
+// só para os consultores
+export const CONSULTORIA_INTEGRAL: ProcessoGuia = {
+  id: "consultoria-integral", nome: "Consultoria integral", grupo: "Entrega e dinheiro", foto: "diagnostico", carteira: true,
+  pergunta: "Como cuidar dos clientes que a Wise conduz de perto?",
+  resumo: "O consultor monta o plano, conduz as reuniões e cobra as tarefas dos dois lados. O portal diz o que preparar, o que registrar e quem ficou sem data.",
+  comeca: "O contrato com a Wise é assinado", termina: "O cliente segue com as próprias rotinas",
+  onde: { rotulo: "Abrir Consultoria integral", to: "/app/consultoria" },
+  regras: ["É diferente da Consultoria de parceiros, em que o cliente segue um plano pronto com as aulas dele.", "Cliente ativo nunca fica sem a próxima reunião marcada.", "O cliente vê as tarefas dele, a próxima reunião e o que o consultor liberar. O método, as aulas e as anotações são só da Wise.", "Cada número diz de onde veio: do sistema do cliente, de uma conta ou do que ele contou.", "Fica Parado quem passou o dobro do intervalo combinado sem reunião e está sem a próxima data."],
+  modelos: um("integral", "O trabalho com um cliente", [
+    { id: "preparacao", titulo: "Em preparação", chegou: "O contrato foi assinado e o cliente está na carteira.", falta: "Fazer o diagnóstico e montar o plano.", passa: "o diagnóstico estiver no portal e o plano tiver a primeira etapa em andamento", quem: "Consultor", tempo: meta("Até a segunda reunião"), precisa: ["Cadastro com quem decide, o que o cliente quer e o que foi contratado.", "Diagnóstico com o que acontece, por que acontece e o que prova.", "Plano com poucas etapas em andamento ao mesmo tempo."], sequencia: [t(0, "No mesmo dia", "portal", "Cadastre o cliente e marque a primeira reunião."), t(1, "1 dia útil", "whatsapp", "Confirme a data e peça os números que faltam.")] },
+    { id: "em_dia", titulo: "Em dia", chegou: "Há plano, próxima reunião marcada e nada vencido.", falta: "Preparar, conduzir e fechar cada reunião.", quem: "Consultor", tempo: meta("No ritmo combinado com o cliente"), precisa: ["Antes: fazer o preparo, rever a aula da etapa e mandar a pauta.", "Durante: seguir a pauta e anotar quem ficou com o quê.", "Depois: gravar o resumo, as decisões e as tarefas, e mandar ao cliente no mesmo dia."], sequencia: [t(1, "1 dia útil antes", "whatsapp", "Confirme a reunião com a pauta.")], sozinho: "O texto para o Claude organizar a transcrição já sai pronto na reunião, em Depois." },
+    { id: "atencao", titulo: "Pede atenção", chegou: "Algo venceu ou falta: reunião sem registro, resumo por mandar, tarefa atrasada, contrato perto do fim ou cliente sem data.", falta: "Resolver o motivo que aparece no cartão.", passa: "o motivo for resolvido", quem: "Consultor", tempo: meta("Até 2 dias úteis"), precisa: ["Começar pelo primeiro motivo da lista.", "Cobrar o cliente com uma tarefa por vez, sempre com data."], sequencia: [t(0, "No mesmo dia", "portal", "Abra Hoje e faça na ordem da lista."), t(2, "2 dias úteis", "whatsapp", "Se depende do cliente, combine uma data nova.")] },
+    { id: "parado", titulo: "Parado", chegou: "Passou o dobro do intervalo combinado sem reunião, e não há próxima data.", falta: "Falar com quem decide e marcar.", passa: "a próxima reunião ficar marcada", quem: "Consultor, com a Diretoria", tempo: meta("Agir no dia em que aparece"), precisa: ["Ligar para quem decide.", "Se não houver resposta, tocar em Pedir ajuda à Diretoria."], sequencia: [t(0, "No mesmo dia", "ligacao", "Pergunte o que mudou e ofereça duas datas."), t(2, "2 dias úteis", "whatsapp", "Mande as duas datas por escrito."), t(5, "5 dias úteis", "portal", "Peça ajuda à Diretoria.")], mensagem: "Olá, [nome]! Ficamos sem data para a próxima reunião e não quero que o trabalho esfrie. Consigo na [dia] às [hora] ou na [dia] às [hora]. Qual fica melhor?" },
+    { id: "encerrado", titulo: "Encerrado", chegou: "O trabalho combinado terminou.", falta: "Mostrar o resultado e deixar a rotina com o cliente.", quem: "Consultor", tempo: meta("Na última reunião"), precisa: ["Comparar cada número com o ponto de partida.", "Combinar quem mantém cada rotina.", "Conversar sobre a continuação."], sequencia: [] },
   ]),
 };
 

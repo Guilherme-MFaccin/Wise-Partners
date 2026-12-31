@@ -62,7 +62,7 @@ export default function Empresas() {
   const contar = (u: Uso) => todas.filter((x) => (origem === "todas" || x.origem === origem) && x.uso === u).length;
   const comPlano = todas.filter((x) => (origem === "todas" || x.origem === origem) && (x.uso === "usando" || x.uso === "parou")).length;
 
-  const cabecalho = <Cabecalho titulo="Consultoria" descricao="Quais empresas estão chegando à meta do plano, e quais pararam?" acoes={isParcerias && (
+  const cabecalho = <Cabecalho titulo="Consultoria de parceiros" descricao="Quais empresas estão chegando à meta do plano, e quais pararam?" acoes={isParcerias && (
     <div className="flex flex-wrap gap-2">
       <Button asChild variant="outline" className="h-11 rounded-full px-5"><Link to="/app/hub/conteudos"><BookOpen aria-hidden /> Conteúdos</Link></Button>
       <Button asChild variant="outline" className="h-11 rounded-full px-5"><Link to="/app/hub/roteiro"><ListChecks aria-hidden /> Roteiro</Link></Button>

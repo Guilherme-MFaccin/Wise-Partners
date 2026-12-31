@@ -430,25 +430,6 @@ select public.registrar_encontro_onboarding(m.id, m.prazo - 2, 'Encontro realiza
 from public.marcos_onboarding m join demo_parceiros d on d.id = m.parceiro_id
 where m.tipo like 'encontro_%' and m.prazo < current_date;
 
--- -------------------------------------------------------------------------------------
--- Parceria encerrada por inatividade (fluxo completo, com decisão do Diretor)
--- -------------------------------------------------------------------------------------
-do $$
-declare v_fluxo uuid;
-begin
-  perform pg_temp.como(null);
-  insert into public.fluxos_desligamento (parceiro_id, tipo, estado, em_risco_em, tentativa_1_em, tentativa_2_em, sugerido_em, motivo)
-  values (pg_temp.uid(1041), 'inatividade', 'sugerido', current_date - 75, current_date - 75, current_date - 58, current_date - 25,
-          'Sem indicação qualificada nem contrapartida comprovada em 180 dias')
-  returning id into v_fluxo;
-  perform pg_temp.como(pg_temp.uid(2));
-  perform public.decidir_desligamento(v_fluxo, true);
-  perform pg_temp.como(pg_temp.uid(1));
-  perform public.gerar_aviso_desligamento(v_fluxo);
-  perform pg_temp.como(null);
-  update public.fluxos_desligamento set data_encerramento = current_date where id = v_fluxo;
-  perform public.encerrar_parceria(v_fluxo);
-end $$;
 
 -- -------------------------------------------------------------------------------------
 -- Base Ativa (migração 107): um ciclo em cada momento do programa.
@@ -457,6 +438,9 @@ end $$;
 do $$
 declare v uuid;
 begin
+  -- O Base Ativa é só do nível Elite (migração 113)
+  perform pg_temp.como(null);
+  update public.parceiros set nivel = 'A', nivel_ajuste_motivo = 'Demonstração' where id in (pg_temp.uid(1001), pg_temp.uid(1002), pg_temp.uid(1004), pg_temp.uid(1006), pg_temp.uid(1008), pg_temp.uid(1009));
   perform pg_temp.como(pg_temp.uid(1));
 
   -- Concluído, com o evento há 30 dias e um encontro do mês marcado
@@ -1184,7 +1168,7 @@ begin
 
   -- Empresa fora do perfil: cadastro, formulário guiado, conta e plano publicado
   v_link := public.garantir_link_cliente(v_lit);
-  r := public.cadastrar_cliente_parceiro(jsonb_build_object('codigo', v_link, 'nome', 'Rosa Andrade', 'email', 'rosa@padariaestrela.demo',
+  r := public.cadastrar_cliente_parceiro(jsonb_build_object('aceite_acordo', true, 'aceite_pesquisa', true, 'codigo', v_link, 'nome', 'Rosa Andrade', 'email', 'rosa@padariaestrela.demo',
     'whatsapp', '(44) 99811-2233', 'empresa', 'Padaria Estrela', 'cnpj', pg_temp.cnpj(5001), 'cargo', 'Sócia', 'faturamento_faixa', 'ate_150k',
     'vendedores', '2', 'segmento', 'Padaria e confeitaria', 'desafio', 'Vender encomendas para empresas', 'autoriza_parceiro', true, 'aceite_privacidade', true));
   v_cad := (r->>'id')::uuid; v_chave := r->>'chave';
@@ -1253,7 +1237,7 @@ begin
   perform pg_temp.como(null);
 
   -- Lead no perfil com diagnóstico registrado e plano em rascunho
-  r := public.cadastrar_cliente_parceiro(jsonb_build_object('codigo', v_link, 'nome', 'Paulo Henrique', 'email', 'paulo@metalforte.demo',
+  r := public.cadastrar_cliente_parceiro(jsonb_build_object('aceite_acordo', true, 'aceite_pesquisa', true, 'codigo', v_link, 'nome', 'Paulo Henrique', 'email', 'paulo@metalforte.demo',
     'whatsapp', '(44) 99700-1122', 'empresa', 'Metal Forte', 'cnpj', pg_temp.cnpj(5002), 'cargo', 'Diretor', 'faturamento_faixa', '500k_1m',
     'vendedores', '6', 'segmento', 'Estruturas metálicas', 'desafio', 'Previsibilidade de vendas', 'autoriza_parceiro', true, 'aceite_privacidade', true));
   select id into v_lead from public.indicacoes where cadastro_id = (r->>'id')::uuid;
@@ -1274,7 +1258,7 @@ begin
     jsonb_build_object('pode_produzir', true, 'faltando_obrigatorio', jsonb_build_array(), 'dados_ausentes', jsonb_build_array(jsonb_build_object('bloco', '2.2', 'dado', 'Lista de clientes ativos', 'efeito', 'rebaixa a confiança da análise de carteira')), 'perguntas_ao_consultor', jsonb_build_array()));
 
   -- Lead com plano publicado, grupo de WhatsApp e acompanhamentos
-  r := public.cadastrar_cliente_parceiro(jsonb_build_object('codigo', v_link, 'nome', 'João Ribas', 'email', 'joao@distribuidorario.demo',
+  r := public.cadastrar_cliente_parceiro(jsonb_build_object('aceite_acordo', true, 'aceite_pesquisa', true, 'codigo', v_link, 'nome', 'João Ribas', 'email', 'joao@distribuidorario.demo',
     'whatsapp', '(44) 99655-4433', 'empresa', 'Distribuidora Rio Ivaí', 'cnpj', pg_temp.cnpj(5003), 'cargo', 'Sócio', 'faturamento_faixa', '300k_500k',
     'vendedores', '4', 'segmento', 'Distribuição de bebidas', 'desafio', 'Carteira parada', 'autoriza_parceiro', true, 'aceite_privacidade', true));
   select id into v_lead2 from public.indicacoes where cadastro_id = (r->>'id')::uuid;
@@ -1293,6 +1277,10 @@ begin
         jsonb_build_object('quando', current_date + 1, 'gatilho', 'prazo de M1-A3', 'acoes_ligadas', jsonb_build_array('M1-A3'), 'mensagem', 'Olá, João. A meta de cada vendedor já foi combinada? A aula Meta por vendedor ajuda nessa conta. Mariana'),
         jsonb_build_object('quando', current_date + 30, 'gatilho', 'início do mês 2', 'acoes_ligadas', jsonb_build_array('M2-A1'), 'mensagem', 'Olá, pessoal. Começou o mês 2: como foi a primeira reunião semanal? Mariana'))),
     'ia', now() - interval '80 days', v_mariana, current_date - 75, current_date + 15) returning id into v_pl3;
+  -- O plano só publica com a Matriz 5x5 inteira e o acordo aceito (migração 113). O acordo veio no cadastro
+  insert into public.diagnosticos_lead (indicacao_id, matriz, realizado_em, concluido_em, concluido_por)
+    select indicacao_id, v_matriz, current_date - 85, now() - interval '85 days', v_mariana from public.planos_empresa where id = v_pl3 and indicacao_id is not null
+    on conflict (indicacao_id) do update set matriz = excluded.matriz, realizado_em = excluded.realizado_em, concluido_em = excluded.concluido_em, concluido_por = excluded.concluido_por;
   perform public._publicar_plano(v_pl3, v_mariana);
   v_emp2 := (select parceiro_id from public.planos_empresa where id = v_pl3);
   update public.acompanhamentos set situacao = 'enviada', enviada_em = now() - interval '5 days', enviada_por = v_mariana where plano_id = v_pl3 and quando < current_date;
@@ -1425,11 +1413,36 @@ begin
 end $$;
 
 -- Fornecedores de outros modelos de venda nos pedidos de demonstração, para ver os chips do quadro de RFP
+-- Só Premium e Elite concorrem (migração 113)
+update public.parceiros set nivel = 'B', nivel_ajuste_motivo = 'Demonstração' where id in (pg_temp.uid(1022), pg_temp.uid(1024), pg_temp.uid(1008)) and nivel not in ('A', 'B');
 insert into public.rfp_participantes (pedido_id, parceiro_id, nome, solucao, situacao, proposta_valor, noticia_em, ordem) values
   ('d0000000-0000-4000-a000-0000000a0011', 'd0000000-0000-4000-a000-000000001024', 'Gestão em Foco', 'Consultoria de processos', 'convidado', null, now() - interval '9 days', 8),
   ('d0000000-0000-4000-a000-0000000a0001', 'd0000000-0000-4000-a000-000000001022', 'Pixel e Código', 'Site e landing page', 'proposta', 'R$ 9.500', now() - interval '1 day', 8),
   ('d0000000-0000-4000-a000-0000000a0012', 'd0000000-0000-4000-a000-000000001008', 'Contábil Paraná Consultiva', 'Contabilidade mensal', 'convidado', null, now(), 8)
 on conflict do nothing;
+
+-- Consultoria integral (migração 115): método genérico e duas empresas de demonstração. O método de verdade, as aulas e a carteira nunca vêm
+-- para o repositório: são só dos consultores da Wise
+insert into public.metodo_pilares (n, nome, para_o_cliente) values (1, 'Direção', 'Direção'), (2, 'Time', 'Time') on conflict do nothing;
+insert into public.metodo_passos (n, titulo, pilar, objetivo, para_o_cliente) values
+  (1, 'Etapa um', 1, 'Entender a empresa de demonstração', 'Entender onde a empresa está'), (2, 'Etapa dois', 2, 'Combinar a meta de demonstração', 'Definir a meta') on conflict do nothing;
+insert into public.metodo_aulas (codigo, fase, ordem, fase_nome, titulo, vimeo_id, segundos, resumo) values ('D1-01', 1, 1, 'Fase de demonstração', 'Aula de demonstração', '1', 60, 'Resumo de demonstração') on conflict do nothing;
+insert into public.metodo_passo_aulas (passo, aula, ordem) values (1, 'D1-01', 0) on conflict do nothing;
+insert into public.metodo_tarefas (passo, ordem, encontro, titulo, quem, momento, para_o_cliente, aulas) values
+  (1, 1, 1, 'Pedir os relatórios', 'cliente', 'antes', 'Mande os relatórios de venda dos últimos meses.', '{D1-01}'), (1, 2, 1, 'Conversar com quem decide', 'juntos', 'reuniao', null, '{D1-01}'),
+  (2, 1, 1, 'Fechar a meta do trimestre', 'juntos', 'reuniao', null, '{}') on conflict do nothing;
+update public.perfis set atende_consultoria = true where id in ('d0000000-0000-4000-a000-000000000001', 'd0000000-0000-4000-a000-000000000003') and not atende_consultoria;
+insert into public.carteira_projetos (id, empresa, consultor_id, cadencia, segmento, objetivo, inicio) values
+  ('e0000000-0000-4000-d000-000000000001', 'Empresa de demonstração Um', 'd0000000-0000-4000-a000-000000000001', 'quinzenal', 'Comércio', 'Ter meta e rotina de vendas', public.hoje() - 30),
+  ('e0000000-0000-4000-d000-000000000002', 'Empresa de demonstração Dois', 'd0000000-0000-4000-a000-000000000003', 'semanal', 'Indústria', null, public.hoje() - 60) on conflict do nothing;
+insert into public.carteira_passos (id, projeto_id, passo, titulo, para_o_cliente, situacao, ordem) values
+  ('e0000000-0000-4000-d100-000000000001', 'e0000000-0000-4000-d000-000000000001', 1, 'Etapa um', 'Entender onde a empresa está', 'agora', 1),
+  ('e0000000-0000-4000-d100-000000000002', 'e0000000-0000-4000-d000-000000000001', 2, 'Etapa dois', 'Definir a meta', 'depois', 2) on conflict do nothing;
+insert into public.carteira_reunioes (id, projeto_id, quando, pauta) values
+  ('e0000000-0000-4000-d200-000000000001', 'e0000000-0000-4000-d000-000000000001', date_trunc('day', now()) + interval '3 days 13 hours', '{Conferir os relatórios,Combinar a próxima etapa}') on conflict do nothing;
+insert into public.carteira_tarefas (id, projeto_id, passo_id, reuniao_id, quem, momento, titulo, para_o_cliente, prazo) values
+  ('e0000000-0000-4000-d300-000000000001', 'e0000000-0000-4000-d000-000000000001', 'e0000000-0000-4000-d100-000000000001', 'e0000000-0000-4000-d200-000000000001', 'cliente', 'antes', 'Mandar os relatórios', 'Mande os relatórios de venda dos últimos meses.', public.hoje() + 2),
+  ('e0000000-0000-4000-d300-000000000002', 'e0000000-0000-4000-d000-000000000001', 'e0000000-0000-4000-d100-000000000001', 'e0000000-0000-4000-d200-000000000001', 'consultor', 'antes', 'Ler os relatórios', null, public.hoje() + 2) on conflict do nothing;
 
 -- Fica por último: desliga os gatilhos só para escrever a história antiga e liga de novo
 -- Demonstração da tela Resultados: 12 meses de história. Só linhas novas; nenhuma empresa existente muda de etapa.

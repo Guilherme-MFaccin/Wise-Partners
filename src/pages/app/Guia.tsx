@@ -9,7 +9,7 @@ import { Sequencia, frase, nomeDaBase } from "@/components/kit/EtapaDoGuia";
 import { TextoParaCopiar } from "@/components/kit/TextoParaCopiar";
 import { Button } from "@/components/ui/button";
 import { chegamDeCem, GRUPOS_GUIA, linkDoGuia, PROCESSOS_GUIA, type EtapaGuia, type ModeloGuia, type ProcessoGuia } from "@/lib/guia";
-import { secoesInternas } from "@/lib/navegacao";
+import { secoesInternas, temCarteira } from "@/lib/navegacao";
 import { cn } from "@/lib/utils";
 
 // Pergunta da tela: como se faz cada coisa no Wise Partners, etapa por etapa?
@@ -20,7 +20,7 @@ const calmo = () => window.matchMedia("(prefers-reduced-motion: reduce)").matche
 export default function Guia() {
   const { processo } = useParams();
   const { cuidaDaRotina, perfil } = useAuth();
-  const processos = PROCESSOS_GUIA.filter((p) => !p.rotina || cuidaDaRotina);
+  const processos = PROCESSOS_GUIA.filter((p) => (!p.rotina || cuidaDaRotina) && (!p.carteira || temCarteira(perfil)));
   if (!processo) return <Indice processos={processos} />;
   const p = processos.find((x) => x.id === processo);
   if (!p) return <Navigate to="/app/guia" replace />;

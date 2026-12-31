@@ -68,7 +68,7 @@ export default function ClienteDaConsultoria() {
   const ir = (p: Parte) => setParams(p === "resumo" ? {} : { ver: p }, { replace: true });
   const voltar = (
     <Link to="/app/hub/empresas" className="-ml-1 mb-1 inline-flex min-h-11 items-center gap-1 text-[0.9375rem] text-muted-foreground hover:text-foreground">
-      <ChevronLeft className="size-4" aria-hidden /> Consultoria
+      <ChevronLeft className="size-4" aria-hidden /> Consultoria de parceiros
     </Link>
   );
   if (!pode) return <div>{voltar}<Cabecalho titulo="Cliente" /><Vazio titulo="Sem permissão">Só a equipe da Wise vê os clientes da consultoria.</Vazio></div>;

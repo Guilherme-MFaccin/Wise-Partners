@@ -13,6 +13,7 @@ export type Perfil = {
   parceiro_id: string | null;
   is_diretor: boolean;
   is_financeiro?: boolean; // marcação Financeiro (28/11/2026): vê e paga comissões
+  atende_consultoria?: boolean; // consultor da Wise com carteira na consultoria integral (31/12/2026, migração 115)
   is_responsavel_parceiro: boolean;
   ativo: boolean;
   alertas_desativados: string[];

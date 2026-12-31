@@ -11,7 +11,7 @@ export function Chips<T extends string>({ opcoes, valor, onChange, rotulo }: {
           className={cn("pressionavel flex min-h-8 shrink-0 items-center gap-1.5 rounded-full border px-3 text-[0.8125rem] font-medium transition-colors",
             valor === o.id ? "border-transparent bg-foreground text-background" : "text-muted-foreground hover:text-foreground")}>
           {o.rotulo}
-          {o.n != null && <span className={cn("tabular-nums", valor === o.id ? "opacity-70" : "opacity-60")}>{o.n}</span>}
+          {o.n != null && <span className="tabular-nums">{o.n}</span>}
         </button>
       ))}
     </div>

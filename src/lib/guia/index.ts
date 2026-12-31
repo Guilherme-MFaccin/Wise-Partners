@@ -1,13 +1,13 @@
 import { BASE_ATIVA } from "./baseAtiva";
 import { CLIENTES_INDICADOS } from "./clientes";
-import { CAMPANHAS, COMISSOES, CONSULTORIA, CONTAS, NIVEIS, PAGINA_COMUNIDADE, REUNIAO, ROTINA } from "./outros";
+import { CAMPANHAS, COMISSOES, CONSULTORIA, CONSULTORIA_INTEGRAL, CONTAS, NIVEIS, PAGINA_COMUNIDADE, REUNIAO, ROTINA } from "./outros";
 import { NOVOS_PARCEIROS } from "./parceiros";
 import { RFP_QUEM_PEDE, RFP_QUEM_RESOLVE } from "./rfp";
 import type { EtapaGuia, ProcessoGuia } from "./tipos";
 
 export type * from "./tipos";
 export const PROCESSOS_GUIA: ProcessoGuia[] = [
-  NOVOS_PARCEIROS, CLIENTES_INDICADOS, RFP_QUEM_PEDE, RFP_QUEM_RESOLVE, CAMPANHAS, BASE_ATIVA, CONSULTORIA, COMISSOES, PAGINA_COMUNIDADE, NIVEIS, REUNIAO, ROTINA, CONTAS,
+  NOVOS_PARCEIROS, CLIENTES_INDICADOS, RFP_QUEM_PEDE, RFP_QUEM_RESOLVE, CAMPANHAS, BASE_ATIVA, CONSULTORIA_INTEGRAL, CONSULTORIA, COMISSOES, PAGINA_COMUNIDADE, NIVEIS, REUNIAO, ROTINA, CONTAS,
 ];
 export const GRUPOS_GUIA: { id: ProcessoGuia["grupo"]; texto: string }[] = [
   { id: "Funis", texto: "O caminho de cada empresa e de cada cliente, coluna por coluna." },

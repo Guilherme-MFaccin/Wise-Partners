@@ -1,17 +1,17 @@
 # Graph Report - wise-partners  (2026-12-31)
 
 ## Corpus Check
-- 769 files · ~1,003,759 words
+- 769 files · ~1,003,843 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 12 file(s) not represented in the graph (top: (none) 4, .bat 3, .command 2)
 
 ## Summary
-- 7339 nodes · 29185 edges · 225 communities (187 shown, 38 thin omitted)
+- 7339 nodes · 29184 edges · 225 communities (187 shown, 38 thin omitted)
 - Extraction: 98% EXTRACTED · 2% INFERRED · 0% AMBIGUOUS · INFERRED: 716 edges (avg confidence: 0.85)
 - Token cost: 751,460 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `957e58d8`
+- Built from commit: `413a8fe6`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -1020,7 +1020,7 @@ Nodes (3): cnpjValido(), digitosCnpj(), razaoSocial()
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `cn()` connect `cn` to `lib/formato.ts`, `AbaCliente.tsx`, `FormularioCadastro.tsx`, `LandingParceiros.tsx`, `landing/Parceiros.tsx`, `calculadoras.ts`, `Reprodutor.tsx`, `ErroCarga`, `FigurasProva.tsx`, `PassarContato.tsx`, `app/Tarefas.tsx`, `parceiro/Comissoes.tsx`, `ParceiroLayout.tsx`, `Campos.tsx`, `Catalogo.tsx`, `T`, `FormularioEmpresa.tsx`, `hub/Equipe.tsx`, `CicloBaseAtiva.tsx`, `Cabecalho`, `Usuarios.tsx`, `Mensagens.tsx`, `data`, `Plano.tsx`, `WhatsAppEmpresa.tsx`, `PainelVendas.tsx`, `projeto/dados.ts`, `utils.ts`, `guia/index.ts`, `gestao/formato.ts`, `formulario/Guia.tsx`, `Dados.tsx`, `chart.tsx`, `Pedido.tsx`, `app/Tarefas.tsx`, `Bolha.tsx`, `AvatarEmpresa`, `AutoavaliacaoTela.tsx`, `AceitarTermos.tsx`, `LandingCliente.tsx`, `hub/Inicio.tsx`, `PaginaEmpresa.tsx`, `Oportunidade.tsx`, `diagnostico.ts`, `Button`, `oportunidades/Funil.tsx`, `Button`, `TopoDaTela.tsx`, `PorEmpresa.tsx`, `Curso.tsx`, `EsqueletoTela`, `Leitor.tsx`, `candidatos/Funil.tsx`, `tema.ts`, `PainelVagas.tsx`, `app/Vitrine.tsx`, `LancarVendas.tsx`, `Pecas.tsx`, `parceiroEmpresa.tsx`, `react`, `Logo`, `useAuth`, `progresso.ts`, `QuadroTarefas.tsx`, `formulario/Matriz.tsx`?**
-  _High betweenness centrality (0.088) - this node is a cross-community bridge._
+  _High betweenness centrality (0.098) - this node is a cross-community bridge._
 - **Are the 102 inferred relationships involving `toastErro()` (e.g. with `responder()` and `EscolhasDaEmpresa()`) actually correct?**
   _`toastErro()` has 102 INFERRED edges - model-reasoned connections that need verification._
 - **What connects `DATABASE_URL`, `RFC-6716`, `@playwright/mcp` to the rest of the system?**
@@ -1028,7 +1028,7 @@ _Questions this graph is uniquely positioned to answer:_
 - **Should `certificado.ts` be split into smaller, more focused modules?**
   _Cohesion score 0.11666666666666667 - nodes in this community are weakly interconnected._
 - **Why does `vitest` connect `vitest` to `certificado.ts`, `AbaCliente.tsx`, `.sistema`, `cronograma.ts`, `Reprodutor.tsx`, `Login.tsx`, `diagnostico360.ts`, `package.json`, `Campos do editor de páginas`, `Ferramentas de desenvolvimento`, `index.mjs`, `WhatsAppEmpresa.tsx`, `utils.ts`, `cruzamento.ts`, `contrato.ts`, `Dados.tsx`, `.um`, `vendas.ts`, `PaginaEmpresa.tsx`, `oportunidades/Funil.tsx`, `Q`, `TopoDaTela.tsx`, `navegacao.ts`, `preparar.ts`, `EscreverPlano.tsx`, `candidatos/Funil.tsx`, `app/Parceiros.tsx`, `vite`, `progresso.ts`, `fotoPadrao.ts`, `resultados_bi.test.ts`, `linkAnuncio.ts`, `select_caminho.test.ts`, `unit/landing.test.ts`?**
-  _High betweenness centrality (0.062) - this node is a cross-community bridge._
+  _High betweenness centrality (0.068) - this node is a cross-community bridge._
 - **Should `lib/formato.ts` be split into smaller, more focused modules?**
   _Cohesion score 0.060455486542443065 - nodes in this community are weakly interconnected._
 
