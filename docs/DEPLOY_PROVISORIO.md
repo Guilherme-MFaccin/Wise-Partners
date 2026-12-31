@@ -353,3 +353,10 @@ Variáveis: `SUPABASE_ACCESS_TOKEN`, `NETLIFY_AUTH_TOKEN` e o Reference ID (`REF
 - Enquanto o site novo não entra, não mudar ciclos pela tela antiga do Base Ativa: ela grava direto na tabela, sem passar pelas funções `base_ativa_*`.
 - Função `readai-webhook` (versão 4) sem IA paga e função `whatsapp-robo` (versão 7), que recebe a foto do perfil enviada pelo robô 1.6: publicadas em 27/12/2026. Nomes e cargos de contas corrigidos na mesma data.
 - Publicação do site agendada para 06/01/2027, quando os créditos da Netlify renovam.
+
+## Aplicação de 31/12/2026 (Tornar-se parceiro, Consultoria sem abas extras, Continuar a tarefa): banco aplicado, site pendente
+
+* **Banco:** migrações 110, 111 e 112 aplicadas e registradas. Conferido: funções novas no lugar, nenhuma delas aberta para quem não tem login, 41 páginas da Comunidade e 16 registros de aula sem mudança.
+* **Base Ativa:** PluggMe Hub incluída na etapa Proposta, com a data de entrada de 31/12/2026.
+* **Site:** não publicado. A Netlify desativou o site por falta de pagamento da assinatura da equipe (aviso da própria conta, última mudança em 29/12/2026). O portal inteiro responde 404 até a assinatura voltar. A virada do mês não resolve sozinha.
+* **Pronto para publicar:** a versão do commit 8e359e9, com todas as rodadas desde 27/12. Publicar assim que o site voltar, ou na tarefa agendada de 06/01/2027, às 8h40, que antes confere se o site foi reativado.
