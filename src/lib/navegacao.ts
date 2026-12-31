@@ -227,6 +227,16 @@ export function localizar<T extends Aba>(secoes: { abas: T[] }[], caminho: strin
   return melhor as { secao: number; aba: T; peso: number } | null;
 }
 
+// O que abre pelo endereço (31/12/2026, migração 114): a Gestão abre tudo; Time do grupo e Financeiro, só as telas do próprio menu, a conta e os
+// avisos. Os endereços antigos só redirecionam, e a tela de destino passa pela mesma regra. O banco segue a mesma divisão.
+const DE_TODOS = ["/app", "/app/conta", "/app/notificacoes", "/app/links", "/app/hub", "/app/formacao", "/app/oportunidades", "/app/recebidas", "/app/diagnosticos", "/app/indicacoes"];
+export function podeAbrir(p: PessoaInterna | null | undefined, endereco: string) {
+  if (!p) return false;
+  if (GESTAO.includes(p.papel)) return true;
+  const caminho = endereco.split(/[?#]/)[0].replace(/\/+$/, "") || "/app";
+  return DE_TODOS.includes(caminho) || /^\/app\/indicacoes\/[^/]+$/.test(caminho) || !!localizar(secoesInternas(p), caminho);
+}
+
 
 // Área do parceiro do programa (24/12/2026): o menu é completo e igual para todos os parceiros, desde o primeiro acesso. O que muda com o
 // momento da empresa é só a ordem e o recado "Comece por aqui": fica em Termos até o aceite e em Formação até a pessoa passar na prova. O que

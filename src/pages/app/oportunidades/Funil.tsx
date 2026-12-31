@@ -29,7 +29,8 @@ import { etapaDoGuia, linkDoGuia } from "@/lib/guia";
 const PODEM_REGISTRAR = ["admin", "parcerias", "consultor", "comercial"];
 const TODOS = "todos";
 const MOSTRA = 8;
-const daPagina = (c: ClienteDaWise) => (c.tipo === "indicacao" ? `/app/oportunidades/o/${c.id}` : c.empresa_id ? `/app/parceiros/${c.empresa_id}` : undefined);
+// A empresa que ainda não tem indicação abre a ficha, que só a Gestão abre: para o Time o cartão fica sem link
+const daPagina = (c: ClienteDaWise, gestao: boolean) => (c.tipo === "indicacao" ? `/app/oportunidades/o/${c.id}` : c.empresa_id && gestao ? `/app/parceiros/${c.empresa_id}` : undefined);
 const quemTrouxe = (c: ClienteDaWise) => (c.sentido === "grupo_para_parceiro" ? `A Wise apresentou a ${c.parceiro.nome}` : c.tipo === "cadastro" || c.pelo_link ? `Pelo link de ${c.parceiro.nome}` : `Indicado por ${c.parceiro.nome}`);
 
 export default function ClientesIndicados() {
@@ -127,9 +128,10 @@ export default function ClientesIndicados() {
 }
 
 function Cartao({ c, podeLevar }: { c: ClienteDaWise; podeLevar: boolean }) {
+  const { isParcerias } = useAuth();
   const venda = vendaDoCliente(c);
   return (
-    <CartaoKanban to={daPagina(c)} nome={c.cliente} logo={c.logo_caminho ?? null} titulo={<span className="mt-1 flex items-center gap-1.5"><AvatarEmpresa nome={c.parceiro.nome} caminho={c.parceiro.logo} tamanho="xs" /><span className="min-w-0">{quemTrouxe(c)}</span></span>} frase={fraseDaWise(c)}
+    <CartaoKanban to={daPagina(c, isParcerias)} nome={c.cliente} logo={c.logo_caminho ?? null} titulo={<span className="mt-1 flex items-center gap-1.5"><AvatarEmpresa nome={c.parceiro.nome} caminho={c.parceiro.logo} tamanho="xs" /><span className="min-w-0">{quemTrouxe(c)}</span></span>} frase={fraseDaWise(c)}
       aviso={c.esperando ? "Responder" : undefined} etiqueta={venda && <SeloVenda estado={venda} />} feito={venda === "fechou"}
       rodape={c.tarefa ? <ProximaTarefa t={c.tarefa} /> : c.tipo === "cadastro" ? `Cadastro de ${diaCurto(c.indicado_em)}` : undefined}
       acao={c.tipo === "cadastro" && podeLevar ? <ComecarAtendimento c={c} /> : undefined} />
@@ -158,9 +160,10 @@ function ComecarAtendimento({ c }: { c: ClienteDaWise }) {
 }
 
 function LinhaCliente({ c }: { c: ClienteDaWise }) {
+  const { isParcerias } = useAuth();
   const venda = vendaDoCliente(c);
   return (
-    <Linha to={daPagina(c)} frente={<AvatarEmpresa nome={c.cliente} caminho={c.logo_caminho ?? null} className="rounded-[12px]" />} titulo={c.cliente}
+    <Linha to={daPagina(c, isParcerias)} frente={<AvatarEmpresa nome={c.cliente} caminho={c.logo_caminho ?? null} className="rounded-[12px]" />} titulo={c.cliente}
       detalhe={`${quemTrouxe(c)}. ${fraseDaWise(c)}`} direita={venda && <SeloVenda estado={venda} />} />
   );
 }

@@ -58,7 +58,7 @@ describe("Cadastro pela página da comunidade", () => {
       await q.sistema();
       expect((await q.sql(`select tipo from public.excecoes_abertas() where ref_id = '${r.membro_id}'`)).map((x: any) => x.tipo)).toEqual(["membro_vinculo"]);
 
-      await q.como(U.consultor);
+      await q.como(U.parcerias);
       await q.sql(`select public.decidir_vinculo_cliente('${r.membro_id}', true)`);
       await q.como(NOVO);
       expect((await q.um("select public.acesso_comunidade() a")).a).toMatchObject({ ver_condicoes: true, ofertar: true, indicar: true, cliente_grupo: true });
@@ -146,6 +146,8 @@ describe("Leads que saem do cadastro", () => {
       await q.como(NOVO);
       await q.falha(`select public.marcar_lead_atendido('${r.membro_id}')`);
       await q.como(U.comercial);
+      await q.falha(`select public.marcar_lead_atendido('${r.membro_id}')`);
+      await q.como(U.parcerias);
       await q.sql(`select public.marcar_lead_atendido('${r.membro_id}')`);
       await q.sistema();
       expect(await q.sql(`select 1 from public.excecoes_abertas() where ref_id = '${r.membro_id}'`)).toEqual([]);
@@ -155,13 +157,14 @@ describe("Leads que saem do cadastro", () => {
     transacao(async (q) => {
       const grupo = (await q.um("select id from public.empresas_grupo where codigo = 'wise'")).id;
       const r = await cadastrar(q, { cliente_grupo: true, empresas_grupo: [grupo] });
-      await q.como(U.consultor);
+      await q.como(U.parcerias);
       await q.falha(`select public.decidir_vinculo_cliente('${r.membro_id}', false)`);
       await q.sql(`select public.decidir_vinculo_cliente('${r.membro_id}', false, null, 'Não encontramos contrato ativo com este CNPJ.')`);
       await q.como(NOVO);
       expect((await q.um("select public.acesso_comunidade() a")).a).toMatchObject({ ver_condicoes: false, vinculo_cliente: "nao_confirmado" });
       await q.como(U.consultor);
       await q.sql(`select public.cadastrar_cliente_grupo('{"nome": "Metal Norte", "cnpj": "12345678000195", "empresa_grupo_id": "${grupo}"}'::jsonb)`);
+      await q.como(U.parcerias);
       expect((await q.um(`select vinculo_cliente from public.membros_comunidade where id = '${r.membro_id}'`)).vinculo_cliente).toBe("confirmado");
     }));
 });

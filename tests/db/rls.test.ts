@@ -162,15 +162,14 @@ describe("Parceiro: só a própria parceria", () => {
 
 describe("Consultor, gerente de conta e comercial: sem comissões", () => {
   for (const papel of ["consultor", "comercial"] as const) {
-    it(`${papel} lê parceiros e anotações internas, mas nenhum valor de comissão`, () =>
+    it(`${papel} lê parceiros e indicações, sem a ficha interna e sem nenhum valor de comissão`, () =>
       transacao(async (q) => {
         await q.como(U[papel]);
         expect((await q.sql("select id from public.parceiros")).length).toBe(5);
-        expect((await q.sql("select * from public.parceiros_interno where estrategico")).length).toBe(1);
+        expect(await q.sql("select * from public.parceiros_interno")).toHaveLength(0);
         expect(await q.sql("select * from public.comissoes")).toHaveLength(0);
         expect(await q.sql("select * from public.parceiros_instrumento")).toHaveLength(0);
-        const painel = await q.um("select public.painel_semanal() as p");
-        expect(painel.p.comissoes).toBeNull();
+        await q.falha("select public.painel_semanal()");
         expect(await q.sql("select * from public.historico")).toHaveLength(0);
         // Leem indicações, sem valores de comissão (que ficam só na tabela comissoes)
         expect((await q.sql("select * from public.indicacoes")).length).toBeGreaterThan(0);

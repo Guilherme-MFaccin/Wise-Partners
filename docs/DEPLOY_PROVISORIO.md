@@ -369,4 +369,11 @@ Variáveis: `SUPABASE_ACCESS_TOKEN`, `NETLIFY_AUTH_TOKEN` e o Reference ID (`REF
 * **Dados:** responsáveis da Odonto Excellence e da Império Grill, dados da pesquisa e 29 conversas com parceiros, de 04/01 a 11/01/2027, cinco por dia. As tarefas automáticas antigas e repetidas foram fechadas, nenhuma apagada. O script fica fora do repositório.
 * **Site:** não publicado. A Netlify recusou o pacote (405), porque o site segue desativado por falta de pagamento da assinatura da equipe. Pronto para publicar: a versão do commit d5d5d5c.
 * **Agendamento:** a tarefa de 06/01/2027, às 8h40, passou a usar o commit d5d5d5c. Se a assinatura voltar antes, publicar na hora: com o pagamento, a versão antiga do site volta ao ar com o banco já novo.
-* **Pendente antes de criar contas de Financeiro ou Time do grupo:** o menu esconde as outras telas, mas elas abrem pelo endereço, e o banco deixa essas contas lerem fichas de empresas, contatos e registros de conversa. As mensagens do WhatsApp não aparecem para elas. Hoje só as contas de demonstração usam esses acessos.
+* **Acesso do Financeiro e do Time do grupo:** resolvido na migração 114, na rodada seguinte.
+
+## Rodada de 31/12/2026, terceira parte (acesso pelo menu e espera do aceite)
+
+* **Autorização:** dada pelo patrocinador em 31/12/2026, para corrigir os dois pontos, aplicar a migração 114 e incluir tudo na publicação do site.
+* **Migração 114** (`20270111000114_acesso_pelo_menu.sql`): o Financeiro e o Time do grupo passam a ler no banco só o que as telas do menu deles usam. No site, endereço fora do menu volta para a primeira tela da pessoa.
+* **Espera do aceite:** quem não é a conta principal da empresa em consultoria vê quem precisa aceitar o acordo e entra sozinho quando o aceite chega.
+* **Decisões do patrocinador:** PluggMe Hub e Bioma Equilíbrio seguem no Base Ativa mesmo sem o nível Elite, porque a promessa veio antes da regra. O contato para dúvidas da pesquisa é o do próprio pesquisador, gravado só na configuração do banco.

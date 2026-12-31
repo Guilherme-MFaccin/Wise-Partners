@@ -46,7 +46,7 @@ A pauta, as entregas, a mensagem para o parceiro e o texto para o Claude de cada
 
 * **Quadro** (`/app/base-ativa`): cada empresa é um cartão na coluna do passo. Dá para arrastar ou usar o menu do cartão.
 * **Página do ciclo** (`/app/base-ativa/:id`): o que fazer agora, o que precisa sair pronto, a pauta, dois textos para copiar e os dados do programa.
-* **Entrada**: quem chega ao Elite entra na fila sozinho. Quem recebeu proposta sem ser Elite é incluído à mão.
+* **Entrada**: quem chega ao Elite entra na fila sozinho. Quem recebeu proposta sem ser Elite é incluído à mão. Exceção em 31/12/2026: PluggMe Hub e Bioma Equilíbrio, que receberam a promessa antes da regra.
 * **Tarefa**: ao entrar em um encontro ou no evento, o portal cria uma tarefa com o dia. Na fila não cria, porque a subida de nível já cria a dela.
 * **Sem IA paga**: o texto para o Claude é montado com lógica fixa, a partir dos dados do ciclo.
 * **Quem vê**: só o time interno. As anotações do ciclo não aparecem para o parceiro.

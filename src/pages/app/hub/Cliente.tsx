@@ -109,7 +109,7 @@ export default function ClienteDaConsultoria() {
           <GrupoLinhas titulo="Para quem cuida desta conta">
             {c.indicacao_id && <Linha to={`/app/oportunidades/o/${c.indicacao_id}?aba=cliente`} icone={KeyRound} titulo="Acesso ao portal e dados pedidos" detalhe={c.ultimo_acesso ? `Último acesso ${haQuanto(c.ultimo_acesso)}` : "Ninguém da empresa entrou ainda"} />}
             {c.indicacao_id && <Linha to={`/app/oportunidades/o/${c.indicacao_id}`} icone={ClipboardList} titulo="Cartão da indicação" detalhe="A venda, o contrato e a comissão do parceiro" />}
-            <Linha to={`/app/parceiros/${c.id}`} icone={Building2} titulo="Cadastro da empresa" detalhe="Contatos, responsável e dados" />
+            {isParcerias && <Linha to={`/app/parceiros/${c.id}`} icone={Building2} titulo="Cadastro da empresa" detalhe="Contatos, responsável e dados" />}
           </GrupoLinhas>
         </div>
       )}

@@ -1,7 +1,7 @@
 # Graph Report - wise-partners  (2026-12-31)
 
 ## Corpus Check
-- 764 files · ~1,000,124 words
+- 764 files · ~1,000,264 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 12 file(s) not represented in the graph (top: (none) 4, .bat 3, .command 2)
 
@@ -11,7 +11,7 @@
 - Token cost: 751,460 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `2801693d`
+- Built from commit: `17d106a8`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -1004,7 +1004,7 @@ Nodes (3): criar(), passo1, passo3
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `cn()` connect `cn` to `lib/formato.ts`, `toastErro`, `FormularioCadastro.tsx`, `LandingCliente.tsx`, `projeto/Cronograma.tsx`, `landing/Parceiros.tsx`, `hub/Cliente.tsx`, `Reprodutor.tsx`, `ErroCarga`, `FigurasProva.tsx`, `label.tsx`, `ParceiroLayout.tsx`, `package.json`, `Campos.tsx`, `Catalogo.tsx`, `T`, `FormularioEmpresa.tsx`, `hub/Equipe.tsx`, `CicloBaseAtiva.tsx`, `Cabecalho`, `lucide-react`, `Mensagens.tsx`, `Pecas.tsx`, `data`, `Plano.tsx`, `WhatsAppEmpresa.tsx`, `PainelVendas.tsx`, `projeto/dados.ts`, `utils.ts`, `guia/index.ts`, `gestao/formato.ts`, `Detalhe.tsx`, `Dados.tsx`, `Diagnostico.tsx`, `chart.tsx`, `hojeISO`, `app/Tarefas.tsx`, `Bolha.tsx`, `rfp/Quadro.tsx`, `AutoavaliacaoTela.tsx`, `AceitarTermos.tsx`, `marca.ts`, `Indicar.tsx`, `hub/Inicio.tsx`, `PaginaEmpresa.tsx`, `Oportunidade.tsx`, `diagnostico.ts`, `EditorPlano.tsx`, `oportunidades/Funil.tsx`, `Button`, `TopoDaTela.tsx`, `PorEmpresa.tsx`, `Curso.tsx`, `Midia.tsx`, `parceiro/Parceria.tsx`, `Leitor.tsx`, `projeto/Relatorio.tsx`, `Empresas.tsx`, `candidatos/Funil.tsx`, `tema.ts`, `app/Vitrine.tsx`, `BaseParceiros.tsx`, `AbaDiagnostico.tsx`, `app/Parceiros.tsx`, `parceiroEmpresa.tsx`, `utils.ts`, `acordo/dados.ts`, `PassoAcordo.tsx`, `ErroCarga`, `formulario/Guia.tsx`?**
-  _High betweenness centrality (0.094) - this node is a cross-community bridge._
+  _High betweenness centrality (0.113) - this node is a cross-community bridge._
 - **Are the 102 inferred relationships involving `toastErro()` (e.g. with `responder()` and `EscolhasDaEmpresa()`) actually correct?**
   _`toastErro()` has 102 INFERRED edges - model-reasoned connections that need verification._
 - **What connects `DATABASE_URL`, `RFC-6716`, `@playwright/mcp` to the rest of the system?**
@@ -1012,7 +1012,7 @@ _Questions this graph is uniquely positioned to answer:_
 - **Should `certificado.ts` be split into smaller, more focused modules?**
   _Cohesion score 0.11666666666666667 - nodes in this community are weakly interconnected._
 - **Why does `Button` connect `Button` to `lib/formato.ts`, `toastErro`, `FormularioCadastro.tsx`, `LandingCliente.tsx`, `projeto/Cronograma.tsx`, `landing/Parceiros.tsx`, `hub/Cliente.tsx`, `Rotas do App`, `Reprodutor.tsx`, `ErroCarga`, `label.tsx`, `ParceiroLayout.tsx`, `api.ts`, `Campos.tsx`, `Catalogo.tsx`, `FormularioEmpresa.tsx`, `hub/Equipe.tsx`, `CicloBaseAtiva.tsx`, `Cabecalho`, `lucide-react`, `Mensagens.tsx`, `Pecas.tsx`, `data`, `Plano.tsx`, `WhatsAppEmpresa.tsx`, `PainelVendas.tsx`, `projeto/dados.ts`, `utils.ts`, `guia/index.ts`, `Detalhe.tsx`, `contrato.ts`, `Diagnostico.tsx`, `hojeISO`, `app/Tarefas.tsx`, `rfp/Quadro.tsx`, `AutoavaliacaoTela.tsx`, `AceitarTermos.tsx`, `cn`, `Indicar.tsx`, `catalogo/dados.ts`, `hub/Inicio.tsx`, `PaginaEmpresa.tsx`, `Oportunidade.tsx`, `diagnostico.ts`, `EditorPlano.tsx`, `oportunidades/Funil.tsx`, `PorEmpresa.tsx`, `Curso.tsx`, `Midia.tsx`, `projeto/Relatorio.tsx`, `EscreverPlano.tsx`, `Compositor.tsx`, `Empresas.tsx`, `candidatos/Funil.tsx`, `app/Vitrine.tsx`, `BaseParceiros.tsx`, `AbaDiagnostico.tsx`, `app/Parceiros.tsx`, `utils.ts`, `landing.ts`, `acordo/dados.ts`, `PaginaRfp.tsx`, `Editor`, `PassoAcordo.tsx`, `ErroCarga`, `formulario/Guia.tsx`?**
-  _High betweenness centrality (0.060) - this node is a cross-community bridge._
+  _High betweenness centrality (0.056) - this node is a cross-community bridge._
 - **Should `lib/formato.ts` be split into smaller, more focused modules?**
   _Cohesion score 0.056862745098039215 - nodes in this community are weakly interconnected._
 

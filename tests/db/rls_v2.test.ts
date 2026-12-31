@@ -58,30 +58,31 @@ async function conta(q: Q, papel: Papel, tabela: string, filtro = "true") {
 }
 
 // Quem lê cada tabela (linhas do parceiro A, quando a tabela é por parceiro)
+// Migração 114: as tabelas que nenhuma tela do Time do grupo usa deixaram de abrir para o consultor
 const MATRIZ: { tabela: string; filtro?: string; leem: Papel[] }[] = [
   { tabela: "remuneracoes", leem: ["admin"] },
   { tabela: "atividades_custo", leem: ["admin"] },
   { tabela: "custos_diretos", leem: ["admin"] },
   { tabela: "criterios_scorecard", leem: ["admin", "parcerias", "consultor"] },
-  { tabela: "scorecards", filtro: `parceiro_id = '${P.A}'`, leem: ["admin", "parcerias", "consultor"] },
-  { tabela: "revisoes_nivel", filtro: `parceiro_id = '${P.A}'`, leem: ["admin", "parcerias", "consultor"] },
+  { tabela: "scorecards", filtro: `parceiro_id = '${P.A}'`, leem: ["admin", "parcerias"] },
+  { tabela: "revisoes_nivel", filtro: `parceiro_id = '${P.A}'`, leem: ["admin", "parcerias"] },
   { tabela: "requisitos_nivel", leem: ["admin", "parcerias", "consultor", "comercial", "parceiroA", "parceiroB"] },
-  { tabela: "planos_onboarding", filtro: `parceiro_id = '${P.A}'`, leem: ["admin", "parcerias", "consultor", "parceiroA"] },
-  { tabela: "marcos_onboarding", filtro: `parceiro_id = '${P.A}'`, leem: ["admin", "parcerias", "consultor", "parceiroA"] },
+  { tabela: "planos_onboarding", filtro: `parceiro_id = '${P.A}'`, leem: ["admin", "parcerias", "parceiroA"] },
+  { tabela: "marcos_onboarding", filtro: `parceiro_id = '${P.A}'`, leem: ["admin", "parcerias", "parceiroA"] },
   { tabela: "trilha_gabarito", leem: ["admin"] },
   { tabela: "links_indicacao", filtro: `parceiro_id = '${P.A}'`, leem: ["admin", "parcerias", "consultor", "parceiroA"] },
-  { tabela: "acoes_wise", filtro: `parceiro_id = '${P.A}'`, leem: ["admin", "parcerias", "consultor", "parceiroA"] },
+  { tabela: "acoes_wise", filtro: `parceiro_id = '${P.A}'`, leem: ["admin", "parcerias", "parceiroA"] },
   { tabela: "catalogo_acoes_wise", leem: ["admin", "parcerias", "consultor"] },
-  { tabela: "pontos_ranking", filtro: `parceiro_id = '${P.A}'`, leem: ["admin", "parcerias", "consultor"] },
-  { tabela: "premiacoes", leem: ["admin", "parcerias", "consultor"] },
+  { tabela: "pontos_ranking", filtro: `parceiro_id = '${P.A}'`, leem: ["admin", "parcerias"] },
+  { tabela: "premiacoes", leem: ["admin", "parcerias"] },
   { tabela: "faixas", filtro: `parceiro_id = '${P.A}'`, leem: ["admin", "parcerias", "consultor"] },
   { tabela: "regua_atendimento", leem: ["admin", "parcerias", "consultor"] },
   { tabela: "fluxos_desligamento", filtro: `parceiro_id = '${P.A}'`, leem: ["admin", "parcerias"] },
   { tabela: "indicadores", leem: ["admin", "parcerias", "consultor"] },
-  { tabela: "metas", leem: ["admin", "parcerias", "consultor"] },
+  { tabela: "metas", leem: ["admin", "parcerias"] },
   { tabela: "fase_programa", leem: ["admin", "parcerias", "consultor"] },
   { tabela: "pesquisas_satisfacao", leem: ["admin", "parcerias", "parceiroA"] },
-  { tabela: "avaliacoes_maturidade", filtro: `parceiro_id = '${P.A}'`, leem: ["admin", "parcerias", "consultor"] },
+  { tabela: "avaliacoes_maturidade", filtro: `parceiro_id = '${P.A}'`, leem: ["admin", "parcerias"] },
   { tabela: "versoes_regras", leem: ["admin", "parcerias", "consultor", "comercial", "parceiroA", "parceiroB"] },
   { tabela: "metas_pessoa", leem: ["admin", "parcerias"] },
   { tabela: "criterios_fase", leem: ["admin", "parcerias", "consultor"] },
@@ -155,17 +156,19 @@ describe("Funções exclusivas", () => {
       await q.sql("select public.resultado_canal('2026-01-01', '2026-12-31')");
     }));
 
-  it("todo papel interno abre o painel por etapa; indicadores só de admin vêm sem valor para os outros", () =>
+  it("só a Gestão abre o painel por etapa (migração 114); indicadores só de admin vêm sem valor para os outros", () =>
     transacao(async (q) => {
-      for (const u of [U.admin, U.parcerias, U.consultor, U.comercial, U.financeiro]) {
+      for (const u of [U.admin, U.parcerias]) {
         await q.como(u);
         const p = (await q.um("select public.painel_v2() as p")).p;
         const roi = p.indicadores.find((i: any) => i.chave === "roi");
         if (u === U.admin) expect(roi).toBeTruthy();
         else expect(roi?.valor ?? null).toBeNull();
       }
-      await q.como(U.parceiroA);
-      await q.falha("select public.painel_v2()");
+      for (const u of [U.consultor, U.comercial, U.financeiro, U.parceiroA]) {
+        await q.como(u);
+        await q.falha("select public.painel_v2()");
+      }
     }));
 
   it("anônimo e autenticado não executam config(); anônimo não chama as funções novas", () =>

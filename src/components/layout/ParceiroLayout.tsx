@@ -20,6 +20,7 @@ import { GrupoLinhas, Linha } from "@/components/kit/Lista";
 import { AppParceiro, PendenciasDoParceiro } from "@/components/layout/AppParceiro";
 import { Carregando } from "@/components/comum/Estados";
 import { AntesDeComecar } from "@/components/acordo/AntesDeComecar";
+import { EsperandoAceite } from "@/components/acordo/EsperandoAceite";
 import { FimDaConsultoria } from "@/components/acordo/FimDaConsultoria";
 import { AvisoComunidade } from "@/components/acordo/Escolhas";
 import { useAcordo, useMinhaComunidade, useMinhaConsultoria } from "@/components/acordo/dados";
@@ -107,7 +108,10 @@ export function ParceiroLayout() {
   if (hub.isLoading || fim.isLoading || (cliente && (acordo.isLoading || comunidade.isLoading))) return <div className="grid min-h-dvh place-items-center"><Carregando /></div>;
   if (fim.data?.encerrada && !fim.data.parceira) return <FimDaConsultoria c={fim.data} />;
   // Quem responde é o administrador da conta da empresa. No Ver como, a Wise vê o portal e nunca responde no lugar da pessoa
-  if (acordo.data?.precisa && acordo.data.administra && !fim.data?.encerrada && !MODO_VER_COMO) return <AntesDeComecar acordo={acordo.data} comunidade={!comunidade.data?.respondido} />;
+  // As outras contas da empresa (as unidades, por exemplo) esperam esse aceite
+  if (acordo.data?.precisa && !fim.data?.encerrada && !MODO_VER_COMO) {
+    return acordo.data.administra ? <AntesDeComecar acordo={acordo.data} comunidade={!comunidade.data?.respondido} /> : <EsperandoAceite quem={acordo.data.quem_responde} conferir={acordo.refetch} conferindo={acordo.isFetching} erro={acordo.isRefetchError} />;
+  }
   return hub.data?.parceiroPrograma && !hub.data.cliente_hub ? <AppParceiro /> : <LayoutEmpresa />;
 }
 

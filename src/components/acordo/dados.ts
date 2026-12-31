@@ -5,7 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 // O acordo da consultoria, o convite da pesquisa, a escolha da Comunidade e o fim da consultoria (migração 113). Tudo por função do banco.
 const texto = z.object({ versao: z.number(), titulo: z.string(), resumo: z.string(), texto: z.string(), aprovada: z.boolean().optional() });
 const acordo = z.object({
-  precisa: z.boolean(), administra: z.boolean(), quem_indicou: z.string().nullable(), aceito_em: z.string().nullable(), aceito_por: z.string().nullable(),
+  precisa: z.boolean(), administra: z.boolean(), quem_responde: z.string().nullish(), quem_indicou: z.string().nullable(), aceito_em: z.string().nullable(), aceito_por: z.string().nullable(),
   pesquisa: z.object({ aceitou: z.boolean(), em: z.string() }).nullable(), textos: z.object({ consultoria: texto, pesquisa: texto }),
 });
 export type AcordoDoCliente = z.infer<typeof acordo>;
@@ -28,7 +28,9 @@ async function chamar(nome: string, args?: Record<string, unknown>) {
   return data as unknown;
 }
 
-export const useAcordo = (ativo = true) => useQuery({ queryKey: ["acordo-consultoria"], enabled: ativo, staleTime: 5 * 60_000, queryFn: async () => acordo.nullable().parse(await chamar("acordo_do_cliente")) });
+// Enquanto a conta espera o aceite de outra pessoa, confere de novo a cada minuto
+export const useAcordo = (ativo = true) => useQuery({ queryKey: ["acordo-consultoria"], enabled: ativo, staleTime: 5 * 60_000,
+  refetchInterval: (q) => (q.state.data?.precisa && !q.state.data.administra ? 60_000 : false), queryFn: async () => acordo.nullable().parse(await chamar("acordo_do_cliente")) });
 export const useMinhaComunidade = (ativo = true) => useQuery({ queryKey: ["minha-comunidade"], enabled: ativo, staleTime: 5 * 60_000, queryFn: async () => comunidade.nullable().parse(await chamar("minha_comunidade")) });
 export const useMinhaConsultoria = (ativo = true) => useQuery({ queryKey: ["minha-consultoria"], enabled: ativo, staleTime: 5 * 60_000, queryFn: async () => consultoria.nullable().parse(await chamar("minha_consultoria")) });
 

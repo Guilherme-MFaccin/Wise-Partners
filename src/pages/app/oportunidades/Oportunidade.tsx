@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { LinkFicha } from "@/components/comum/LinkFicha";
 import { Link, Navigate, useParams, useSearchParams } from "react-router-dom";
 import { CalendarClock, ChevronLeft, ChevronRight, CircleAlert, ClipboardList, ExternalLink, KeyRound, ListChecks, Loader2, MessageCircle, MessageCirclePlus, Plus, Target, Users, type LucideIcon } from "lucide-react";
 import { toast } from "sonner";
@@ -145,7 +146,7 @@ export default function Oportunidade() {
             {edita && wise && <ProdutoDaVenda o={o} />}
             <dl className="space-y-2 text-sm">
               <Linha rotulo={funil === "wise" ? "Indicação de" : "Parceiro"}>
-                <Link to={`/app/parceiros/${o.parceiro_id}`} className="font-medium hover:underline">{o.parceiro?.nome_fantasia ?? "Parceiro"}</Link>
+                <LinkFicha id={o.parceiro_id} className="font-medium hover:underline">{o.parceiro?.nome_fantasia ?? "Parceiro"}</LinkFicha>
               </Linha>
               <Linha rotulo={funil === "wise" ? "Quem atende" : "Acompanha"}>{o.responsavel?.nome ?? "Sem responsável"}</Linha>
               {o.unidade && <Linha rotulo="Unidade">{o.unidade}</Linha>}

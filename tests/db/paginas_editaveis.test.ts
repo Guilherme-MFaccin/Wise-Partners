@@ -25,12 +25,14 @@ describe("Cases de resultado", () => {
 
   it("time interno lê; parceiro e anônimo não leem", () =>
     transacao(async (q) => {
-      for (const u of [U.admin, U.parcerias, U.consultor, U.comercial, U.financeiro]) {
+      for (const u of [U.admin, U.parcerias, U.consultor, U.comercial]) {
         await q.como(u);
         expect((await q.um("select count(*)::int n from public.cases_resultado")).n).toBe(8);
       }
-      await q.como(U.parceiroA);
-      expect(await q.sql("select id from public.cases_resultado")).toEqual([]);
+      for (const u of [U.financeiro, U.parceiroA]) {
+        await q.como(u);
+        expect(await q.sql("select id from public.cases_resultado")).toEqual([]);
+      }
       await q.como(null);
       await q.falha("select id from public.cases_resultado");
       await q.falha("select public.resumo_cases()");

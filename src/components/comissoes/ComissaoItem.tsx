@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { LinkFicha } from "@/components/comum/LinkFicha";
 import { Banknote, Copy, FileCheck2, Pencil } from "lucide-react";
 import { toast } from "sonner";
 import { SeloEstado } from "@/components/comum/Selos";
@@ -33,7 +33,7 @@ export function ComissaoItem({ c, modo, onMudarEstado }: {
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="min-w-0">
           <p className="font-semibold">
-            {p ? <Link to={`/app/parceiros/${p.id}`} className="hover:text-menta-400">{p.nome_fantasia}</Link> : "Parceiro"}
+            {p ? <LinkFicha id={p.id} className="hover:text-menta-400">{p.nome_fantasia}</LinkFicha> : "Parceiro"}
             <span className="font-normal text-muted-foreground"> · {c.indicacao?.cliente?.razao_social}</span>
           </p>
           <p className="text-sm text-muted-foreground">{c.indicacao?.empresa?.nome}{c.parcela && ROTULO_PARCELA[c.parcela] ? ` · ${ROTULO_PARCELA[c.parcela]}` : ""} · {beneficiario}</p>

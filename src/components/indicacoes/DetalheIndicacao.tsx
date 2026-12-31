@@ -1,4 +1,5 @@
 import { useEffect, useState, type ReactNode } from "react";
+import { LinkFicha } from "@/components/comum/LinkFicha";
 import { Link } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ExternalLink, Loader2, Save } from "lucide-react";
@@ -85,7 +86,7 @@ function Dados({ i }: { i: Indicacao }) {
       </div>
       <dl className="grid gap-x-4 gap-y-3 text-sm sm:grid-cols-2">
         <Item rotulo="Parceiro">
-          {i.parceiro ? <Link to={`/app/parceiros/${i.parceiro.id}`} className="text-menta-400 hover:underline">{i.parceiro.nome_fantasia}</Link> : ""}
+          {i.parceiro ? <LinkFicha id={i.parceiro.id} className="text-menta-400 hover:underline">{i.parceiro.nome_fantasia}</LinkFicha> : ""}
         </Item>
         <Item rotulo="Empresa do grupo">{i.empresa?.nome}</Item>
         <Item rotulo="Data">{data(i.data)}</Item>

@@ -7,7 +7,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { AuthProvider, useAuth } from "@/hooks/useAuth";
-import { inicioInterno, veRotina } from "@/lib/navegacao";
+import { inicioInterno, veRotina, podeAbrir } from "@/lib/navegacao";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { ParceiroLayout } from "@/components/layout/ParceiroLayout";
 import { Carregando } from "@/components/comum/Estados";
@@ -111,6 +111,12 @@ function InicioInterno() {
   const { perfil } = useAuth();
   return !perfil || veRotina(perfil) ? <Tarefas /> : <Navigate to={inicioInterno(perfil)} replace />;
 }
+// Time do grupo e Financeiro abrem só as telas do próprio menu (migração 114). O resto leva à primeira tela da pessoa
+function SoDoMenu({ children }: { children: ReactNode }) {
+  const { perfil } = useAuth();
+  const { pathname } = useLocation();
+  return perfil && !podeAbrir(perfil, pathname) ? <Navigate to={inicioInterno(perfil)} replace /> : <>{children}</>;
+}
 // As conversas do WhatsApp são do gerente de parcerias (30/12/2026): a Diretoria não abre nem pelo endereço direto
 function SoRotina({ children }: { children: ReactNode }) {
   const { perfil } = useAuth();
@@ -184,7 +190,7 @@ export default function App() {
                 <Route path="/certificado/:codigo" element={<Certificado />} />
                 <Route path="/parceiros/termo" element={<TextoLegalParceiros qual="termo" />} />
                 <Route path="/parceiros/privacidade" element={<TextoLegalParceiros qual="privacidade" />} />
-                <Route path="/app" element={<Protegida publico="interno"><AppLayout /></Protegida>}>
+                <Route path="/app" element={<Protegida publico="interno"><SoDoMenu><AppLayout /></SoDoMenu></Protegida>}>
                   <Route index element={<InicioInterno />} />
                   <Route path="resultados" element={<Resultados />} />
                   <Route path="comunidade" element={<VitrineInterna />} />

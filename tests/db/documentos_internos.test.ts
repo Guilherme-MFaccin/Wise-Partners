@@ -9,12 +9,15 @@ describe("Documentos internos", () => {
     transacao(async (q) => {
       await q.sistema();
       await q.sql("insert into public.documentos_internos (chave, titulo, versao, html) values ('modelo-e-processos', 'Modelo e processos', 'v12', '<p>doc</p>')");
-      for (const u of [U.admin, U.parcerias, U.consultor, U.financeiro]) {
+      for (const u of [U.admin, U.parcerias]) {
         await q.como(u);
         expect((await q.um("select versao from public.documentos_internos where chave = 'modelo-e-processos'")).versao).toBe("v12");
       }
-      await q.como(U.parceiroA);
-      expect(await q.sql("select chave from public.documentos_internos")).toEqual([]);
+      // Migração 114: Time do grupo e Financeiro leem só o que o menu deles usa
+      for (const u of [U.consultor, U.financeiro, U.parceiroA]) {
+        await q.como(u);
+        expect(await q.sql("select chave from public.documentos_internos")).toEqual([]);
+      }
     }));
 
   it("ninguém grava pelo app, nem o administrador", () =>

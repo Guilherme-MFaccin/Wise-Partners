@@ -111,7 +111,7 @@ describe("Quadro do Base Ativa", () => {
     const { id } = await q.um("select id from public.ciclos_base_ativa where parceiro_id = $1", [P.A]);
     expect(await q.falha("select public.base_ativa_mover($1, 'e1')", [id])).toMatch(/administradores/);
     await q.como(U.consultor);
-    expect((await quadro(q)).pode_editar).toBe(false);
+    expect(await q.falha("select public.base_ativa_quadro()")).toMatch(/Sem permissão/);
     expect(await q.falha("select public.base_ativa_excluir($1)", [id])).toMatch(/Só a Gestão/);
     await q.como(U.parceiroA);
     expect(await q.falha("select public.base_ativa_quadro()")).toMatch(/Sem permissão/);
