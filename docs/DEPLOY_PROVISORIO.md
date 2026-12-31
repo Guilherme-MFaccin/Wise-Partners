@@ -361,9 +361,12 @@ Variáveis: `SUPABASE_ACCESS_TOKEN`, `NETLIFY_AUTH_TOKEN` e o Reference ID (`REF
 * **Site:** não publicado. A Netlify desativou o site por falta de pagamento da assinatura da equipe (aviso da própria conta, última mudança em 29/12/2026). O portal inteiro responde 404 até a assinatura voltar. A virada do mês não resolve sozinha.
 * **Pronto para publicar:** a versão do commit 8e359e9, com todas as rodadas desde 27/12. Publicar assim que o site voltar, ou na tarefa agendada de 06/01/2027, às 8h40, que antes confere se o site foi reativado.
 
-## Rodada de 31/12/2026, segunda parte (acordo, 50 vagas, Base de parceiros): nada aplicado, espera autorização
+## Rodada de 31/12/2026, segunda parte (acordo, 50 vagas, Base de parceiros): banco e funções aplicados, site pendente
 
-* **Banco:** migração 113 (`20270110000113_vagas_acordo_base.sql`). Acordo da consultoria e convite da pesquisa, contagem das 50 vagas (parada até a aprovação do Comitê de Ética), matriz com 25 notas antes do plano, plano colado do Claude, plano de 6 meses, Base de parceiros, comissão de 6% no diagnóstico pago, fim do desligamento, RFP só para Premium e Elite, termos em versão nova.
-* **Funções a republicar:** `cliente-parceiro`, `gerar-plano`, `formulario-lembretes`, `resumo-diario` e `backup` (passa a guardar também os aceites, os diagnósticos e os planos).
-* **Dados:** responsável da conta principal da Odonto, dados da pesquisa e tarefas com data a partir de 04/01/2027. O script fica fora do repositório.
-* **Site:** publicar junto, porque as telas novas dependem da migração 113. Ordem: banco, dados, funções, site.
+* **Autorização:** dada pelo patrocinador em 31/12/2026, para a migração 113, os dados, as cinco funções e a publicação do site.
+* **Banco:** migração 113 (`20270110000113_vagas_acordo_base.sql`) aplicada e registrada. Conferido: 50 vagas livres, contagem parada até a aprovação do Comitê de Ética, dois textos de acordo e pesquisa no lugar. A próxima migração é a 114.
+* **Funções no ar:** `cliente-parceiro`, `gerar-plano`, `formulario-lembretes`, `resumo-diario` e `backup`.
+* **Dados:** responsáveis da Odonto Excellence e da Império Grill, dados da pesquisa e 29 conversas com parceiros, de 04/01 a 11/01/2027, cinco por dia. As tarefas automáticas antigas e repetidas foram fechadas, nenhuma apagada. O script fica fora do repositório.
+* **Site:** não publicado. A Netlify recusou o pacote (405), porque o site segue desativado por falta de pagamento da assinatura da equipe. Pronto para publicar: a versão do commit d5d5d5c.
+* **Agendamento:** a tarefa de 06/01/2027, às 8h40, passou a usar o commit d5d5d5c. Se a assinatura voltar antes, publicar na hora: com o pagamento, a versão antiga do site volta ao ar com o banco já novo.
+* **Pendente antes de criar contas de Financeiro ou Time do grupo:** o menu esconde as outras telas, mas elas abrem pelo endereço, e o banco deixa essas contas lerem fichas de empresas, contatos e registros de conversa. As mensagens do WhatsApp não aparecem para elas. Hoje só as contas de demonstração usam esses acessos.
