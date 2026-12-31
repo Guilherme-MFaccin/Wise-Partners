@@ -111,7 +111,7 @@ export function Previa({ cfg, resp, faixa, id, chave, faltam, irPara, irParaPerg
               </li>
             ))}
           </ol>
-          <p className="mt-3 text-[14px] text-neutro-300">O plano completo mostra a causa provável, os números e o que fazer em 90 dias.</p>
+          <p className="mt-3 text-[14px] text-neutro-300">O plano mostra a causa provável, os números e o que fazer primeiro.</p>
         </div>
       )}
 
@@ -183,7 +183,7 @@ export function Acesso({ dados, id, chave, aoConcluir }: { dados: CarregadoV2; i
     return (
       <form onSubmit={trocar} className={`${cartao} max-w-xl space-y-4`}>
         <h3 className="text-[19px] font-semibold">Este e-mail já está em outra conta do portal</h3>
-        <p className="text-[15px] leading-relaxed text-neutro-300">O e-mail {emailCurto} está registrado numa conta que não é de cliente de parceiro. Use outro e-mail para receber o plano.</p>
+        <p className="text-[15px] leading-relaxed text-neutro-300">O e-mail {emailCurto} está registrado numa conta que não é de cliente de parceiro. Use outro e-mail para entrar no portal.</p>
         <label className="block space-y-2">
           <span className="text-[15px] font-semibold">Outro e-mail</span>
           <Input type="email" autoComplete="email" required className="h-12 border-white/40 text-base" value={novoEmail} onChange={(e) => setNovoEmail(e.target.value)} />
@@ -203,7 +203,7 @@ export function Acesso({ dados, id, chave, aoConcluir }: { dados: CarregadoV2; i
         </>
       ) : (
         <>
-          <h3 className="text-[19px] font-semibold">Seu acesso ao plano</h3>
+          <h3 className="text-[19px] font-semibold">Seu acesso ao portal</h3>
           <p className="text-[15px] leading-relaxed text-neutro-300">Mandamos um código de 6 números para {emailCurto}{dados.whatsapp_curto ? ` e para o WhatsApp de ${dados.whatsapp_curto}` : ""}. Não precisa criar senha.</p>
         </>
       )}
@@ -235,7 +235,7 @@ export function Acesso({ dados, id, chave, aoConcluir }: { dados: CarregadoV2; i
       <div className="flex flex-wrap items-center gap-3">
         {(modo === "senha" || enviado) && (
           <Button type="submit" className="h-12 rounded-full px-6" disabled={ocupado || (modo === "codigo" && codigo.length !== 6)}>
-            {ocupado && <Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden />}Ver meu plano
+            {ocupado && <Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden />}Entrar no portal
           </Button>
         )}
         <button type="button" className="min-h-11 text-[14px] underline underline-offset-4" onClick={() => { setErro(null); setModo(modo === "codigo" ? "senha" : "codigo"); }}>

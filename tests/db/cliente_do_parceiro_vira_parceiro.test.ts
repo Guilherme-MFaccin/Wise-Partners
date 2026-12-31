@@ -83,13 +83,13 @@ describe("O cliente do parceiro vira parceiro", () => {
       expect((await q.um(`select public.garantir_link_cliente('${emp}') l`)).l).toMatch(/^[a-z0-9]{5,}$/);
       await q.sistema();
       expect((await q.um("select nome_pessoa n from public.certificados where parceiro_id = $1", [emp])).n).toBe("Lúcia Prado");
-      // Indica outra empresa, nunca a própria
-      const indicar = (nome: string, cnpj: string | null) => ["select public.registrar_indicacao($1::jsonb) i", [JSON.stringify({
-        empresa_grupo_id: grupo, cliente_razao_social: nome, cliente_cnpj: cnpj })]] as const;
+      // Indica outra empresa e também a própria (migração 113)
+      const indicar = (nome: string, cnpj: string | null): [string, any[]] => ["select public.registrar_indicacao($1::jsonb) i", [JSON.stringify({
+        empresa_grupo_id: grupo, cliente_razao_social: nome, cliente_cnpj: cnpj })]];
       const grupo = (await q.um("select id from public.empresas_grupo where codigo = 'wise'")).id;
       await q.como(PESSOA);
-      expect(await q.falha(...(indicar("Clínica com outro nome", CNPJ) as [string, any[]]))).toMatch(/própria empresa/);
-      expect((await q.um(...(indicar("Farmácia Vizinha", null) as [string, any[]]))).i).toBeTruthy();
+      expect((await q.um(...indicar("Clínica com outro nome", CNPJ))).i).toBeTruthy();
+      expect((await q.um(...indicar("Farmácia Vizinha", null))).i).toBeTruthy();
     }));
 
   it("a empresa que não veio de um parceiro continua sem o convite", () =>
@@ -111,15 +111,21 @@ describe("O cliente do parceiro vira parceiro", () => {
       expect((await q.um("select tipo_parceria t from public.parceiros where id = $1", [emp])).t).toBe("cliente");
     }));
 
-  it("o fim da parceria não fecha as contas de quem está em consultoria", () =>
+  it("o fim da consultoria não fecha a conta de quem virou parceiro", () =>
     transacao(async (q) => {
       const { emp } = await clienteDoAlfa(q);
       await aceitar(q);
       await passar(q);
       await q.sistema();
-      const f = (await q.um("insert into public.fluxos_desligamento (parceiro_id, tipo, estado) values ($1, 'inatividade', 'avisado') returning id", [emp])).id;
-      await q.sql("select public.encerrar_parceria($1)", [f]);
-      expect((await q.um("select ativo a from public.perfis where id = $1", [PESSOA])).a).toBe(true);
-      expect(await acesso(q)).toMatchObject({ cliente_hub: true, pode_ser_parceiro: false, parceiro_aberto: false });
+      await q.sql("update public.parceiros set consultoria_ate = public.hoje() - 1 where id = $1", [emp]);
+      expect(await acesso(q)).toMatchObject({ parceiro_programa: true, pode_ser_parceiro: false, parceiro_aberto: true });
+      expect((await q.um("select public.parceiro_atual() p")).p).toBe(emp);
+      expect((await q.um("select public.minha_consultoria() c")).c).toMatchObject({ encerrada: true, parceira: true });
+    }));
+
+  it("não existe mais desligamento de parceria", () =>
+    transacao(async (q) => {
+      expect(await q.sql(`select proname from pg_proc where pronamespace = 'public'::regnamespace
+        and proname in ('avaliar_desligamentos', 'abrir_desligamento_inadequacao', 'decidir_desligamento', 'gerar_aviso_desligamento', 'registrar_tentativa_retomada', 'encerrar_parceria')`)).toEqual([]);
     }));
 });

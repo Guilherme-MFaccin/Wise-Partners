@@ -32,6 +32,7 @@ const PContratacao = lazy(() => import("@/pages/parceiro/Contratacao"));
 const RedirecionarOportunidade = lazy(() => import("@/pages/app/oportunidades/Redirecionar"));
 const Comissoes = lazy(() => import("@/pages/app/Comissoes"));
 const BaseAtiva = lazy(() => import("@/pages/app/BaseAtiva"));
+const BaseParceiros = lazy(() => import("@/pages/app/BaseParceiros"));
 const CicloBaseAtiva = lazy(() => import("@/pages/app/CicloBaseAtiva"));
 const Preparar = lazy(() => import("@/pages/app/Preparar"));
 const PComissoes = lazy(() => import("@/pages/parceiro/Comissoes"));
@@ -59,6 +60,7 @@ const PPedidos = lazy(() => import("@/pages/parceiro/catalogo/Pedidos"));
 const PInicio = lazy(() => import("@/pages/parceiro/Inicio"));
 const PClientes = lazy(() => import("@/pages/parceiro/Clientes"));
 const PCliente = lazy(() => import("@/pages/parceiro/Cliente"));
+const PPlanoDoCliente = lazy(() => import("@/pages/parceiro/PlanoDoCliente"));
 const PParceria = lazy(() => import("@/pages/parceiro/Parceria"));
 const PMarca = lazy(() => import("@/pages/parceiro/Marca"));
 const PContas = lazy(() => import("@/pages/parceiro/Contas"));
@@ -231,6 +233,7 @@ export default function App() {
                   <Route path="comissoes" element={<Comissoes />} />
                   <Route path="guia" element={<Guia />} />
                   <Route path="guia/:processo" element={<Guia />} />
+                  <Route path="base" element={<SoRotina><BaseParceiros /></SoRotina>} />
                   <Route path="base-ativa" element={<BaseAtiva />} />
                   <Route path="base-ativa/:id" element={<CicloBaseAtiva />} />
                   <Route path="contrato" element={<Navigate to="/app/candidatos/funil" replace />} />
@@ -265,6 +268,7 @@ export default function App() {
                   <Route path="comunicados" element={<PComunicados />} />
                   <Route path="clientes" element={<PClientes />} />
                   <Route path="clientes/:id" element={<PCliente />} />
+                  <Route path="clientes/:id/plano" element={<PPlanoDoCliente />} />
                   <Route path="comissoes" element={<PComissoes />} />
                   <Route path="parceria" element={<PParceria />} />
                   <Route path="marca" element={<PMarca />} />

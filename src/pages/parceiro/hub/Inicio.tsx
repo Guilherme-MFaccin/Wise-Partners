@@ -20,6 +20,8 @@ import { CartaoParceria, SeloParceria } from "@/components/hub/empresa/Parceria"
 import { useAcessoHub } from "@/components/catalogo/dados";
 import { useMinhaJornada, type Jornada } from "@/components/hub/jornada/dados";
 import { CartoesDoProjeto } from "@/components/hub/projeto/CartoesInicio";
+import { AvisoFimDaConsultoria, FimDaConsultoria } from "@/components/acordo/FimDaConsultoria";
+import { useMinhaConsultoria } from "@/components/acordo/dados";
 import { AnelDados, CartaoJornada, progressoDados } from "@/components/hub/jornada/Jornada";
 
 // Início da empresa cliente (antigo Wise Hub, 11/12/2026).
@@ -45,6 +47,7 @@ export default function Inicio() {
   const jornada = jornadaQ.data;
   const andamento = useTarefaDoInicio();
   const r = resumoQ.data;
+  const fim = useMinhaConsultoria().data;
   const rotas = useRotasHub();
   const empresa = r?.empresa ?? dadosQ.data?.nome ?? "a empresa";
   // A conta leva o nome da empresa e é de uma pessoa (migração 100): cumprimenta a pessoa; sem ela, a empresa pelo nome inteiro
@@ -58,6 +61,7 @@ export default function Inicio() {
       acoes={<SeloParceria marca={marcaQ.data} />} />
   );
 
+  if (fim?.encerrada) return <FimDaConsultoria c={fim} dentro />;
   if (!perfil?.parceiro_id) return <>{cabecalho}<SemAcesso /></>;
   if (resumoQ.isLoading) return <>{cabecalho}<EsqueletoCartoes linhas={3} /></>;
   if (resumoQ.error) return <>{cabecalho}<ErroCarga erro={resumoQ.error} aoTentar={() => resumoQ.refetch()} /></>;
@@ -85,6 +89,7 @@ export default function Inicio() {
   return (
     <div className="space-y-5">
       <div>{cabecalho}{banner}</div>
+      {fim?.perto && <AvisoFimDaConsultoria c={fim} />}
       <TarefaEmAndamento inicio={andamento} />
       <Progresso resumo={r} />
       <CartoesDoProjeto />

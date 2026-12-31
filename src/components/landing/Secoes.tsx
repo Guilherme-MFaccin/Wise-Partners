@@ -212,7 +212,7 @@ export function Faixa({ children, borda = "y" }: { children: ReactNode; borda?: 
   return <div className={`${b} bg-neutro-800/40`}>{children}</div>;
 }
 
-// Jornada da consultoria (proposta comercial de 26/11/2026): o diagnóstico gratuito e as etapas pagas, opcionais
+// Jornada da consultoria (proposta comercial de 26/11/2026): o diagnóstico e as etapas pagas, opcionais
 export function JornadaConsultoria({ itens, nota }: { itens: Item[]; nota?: string }) {
   if (!itens.length) return null;
   return (

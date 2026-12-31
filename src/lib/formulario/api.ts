@@ -6,14 +6,15 @@ import type { Questionario, Respostas, Resposta } from "@shared/diagnostico360";
 export type CarregadoV2 = {
   empresa: string; nome: string; email: string; whatsapp: string; faixa: string; caminho: "solo" | "lead";
   respostas: Respostas; etapa: string | null; versao: string; config: Questionario; concluido: boolean; conta: boolean;
-  pesquisa: boolean | null; autoriza_parceiro: boolean; plano_id: string | null; codigo: string; iniciado: boolean;
+  /** Chave plano_com_ia do banco: desligada, quem prepara o plano é a Wise. */
+  plano_automatico?: boolean; plano_id: string | null; codigo: string; iniciado: boolean;
   situacao_email: "nova" | "cliente" | "outra"; email_curto: string; whatsapp_curto: string; marca: Marca | null; resend: boolean;
 };
 
 export const carregarV2 = (id: string, chave: string) => enviarCliente<CarregadoV2>({ acao: "v2_carregar", id, chave });
 
-export const salvarV2 = (id: string, chave: string, respostas: Record<string, Resposta>, etapa?: string | null, pesquisa?: boolean | null) =>
-  enviarCliente<{ ok: true; em: string }>({ acao: "v2_salvar", id, chave, respostas, etapa: etapa ?? null, pesquisa: pesquisa ?? null });
+export const salvarV2 = (id: string, chave: string, respostas: Record<string, Resposta>, etapa?: string | null) =>
+  enviarCliente<{ ok: true; em: string }>({ acao: "v2_salvar", id, chave, respostas, etapa: etapa ?? null });
 
 export function eventoV2(id: string, chave: string, tipo: string, etapa?: string | null, segundos?: number) {
   void enviarCliente({ acao: "evento", id, chave, tipo, etapa: etapa ?? null, segundos: segundos == null ? null : Math.round(segundos), sessao: sessaoVisita() })
@@ -32,12 +33,6 @@ export const urlEnvio = (id: string, chave: string, item: string, nome: string) 
 
 export const comparacao = (id: string, chave: string) =>
   enviarCliente<{ disponivel: boolean; n: number; pilares?: Record<string, number> }>({ acao: "comparacao", id, chave });
-
-export type Reavaliacao = { id: string; respostas: Respostas; resultado: unknown; concluida_em: string | null; created_at: string };
-export const reavaliacaoCarregar = (id: string, chave: string) =>
-  enviarCliente<{ antes: unknown; respostas_antes: Respostas; reavaliacoes: Reavaliacao[] }>({ acao: "reavaliacao_carregar", id, chave });
-export const reavaliacaoSalvar = (id: string, chave: string, respostas: Respostas, concluir = false) =>
-  enviarCliente<{ id: string; respostas: Respostas; concluida: boolean }>({ acao: "reavaliacao_salvar", id, chave, respostas, concluir });
 
 export const trocarEmailV2 = (id: string, chave: string, email: string) =>
   enviarCliente<{ situacao: "nova" | "cliente" | "outra"; email: string }>({ acao: "trocar_email", id, chave, email });

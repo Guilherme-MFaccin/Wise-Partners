@@ -5,7 +5,6 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { ok, toastErro } from "@/lib/erros";
 import { hojeISO } from "@/lib/formato";
-import type { ResultadoMatriz } from "@/lib/diagnostico";
 import type { PlanoConteudo, StatusTarefa, TarefaEmpresa } from "@/lib/hub/plano";
 
 // Dados da área da empresa cliente (antigo Wise Hub, 11/12/2026): resumo do Início, marca do parceiro, plano publicado,
@@ -266,31 +265,6 @@ export function useGerarSugestao() {
       qc.invalidateQueries({ queryKey: chave });
     },
     onError: () => toast.error("Não deu para montar a sugestão agora. Tente de novo em alguns minutos."),
-  });
-}
-
-// ------------------------------------------------------------------ autoavaliações (Matriz 5x5)
-export type Avaliacao = { id: string; origem: "formulario" | "diagnostico" | "reavaliacao"; created_at: string; resultado: ResultadoMatriz };
-export const ROTULO_ORIGEM_AVALIACAO: Record<Avaliacao["origem"], string> = {
-  formulario: "Formulário de entrada", diagnostico: "Diagnóstico com a Wise", reavaliacao: "Reavaliação no portal",
-};
-
-export function useAvaliacoes() {
-  const { perfil } = useAuth();
-  return useQuery({
-    queryKey: [CHAVE, "avaliacoes", perfil?.parceiro_id],
-    enabled: !!perfil?.parceiro_id,
-    queryFn: async () => ok<any[]>(await supabase.from("avaliacoes_empresa" as any)
-      .select("id, origem, created_at, resultado").eq("parceiro_id", perfil!.parceiro_id!).order("created_at", { ascending: true })) as Avaliacao[],
-  });
-}
-
-export function useReavaliar() {
-  const qc = useQueryClient();
-  return useMutation({
-    mutationFn: async (respostas: Record<string, number>) => ok<any>(await supabase.rpc("reavaliar_empresa" as any, { p_respostas: respostas })) as ResultadoMatriz,
-    onSuccess: () => qc.invalidateQueries({ queryKey: [CHAVE, "avaliacoes"] }),
-    onError: toastErro,
   });
 }
 

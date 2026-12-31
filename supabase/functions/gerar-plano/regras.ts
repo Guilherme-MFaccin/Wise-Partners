@@ -167,7 +167,7 @@ export function planoPorRegras(entrada: {
 
   return {
     capa: {
-      titulo: "Plano de ação de 3 meses", cliente: empresa, parceiro: parceiro ?? undefined,
+      titulo: "Plano de ação", cliente: empresa, parceiro: parceiro ?? undefined,
       assinatura: parceiro ? `Wise Makers em parceria com ${parceiro}` : "Wise Makers",
       metodologia: "Formulário guiado e Matriz de Governança Comercial 5x5", inicio_plano: inicio, fim_plano: fim,
     },
@@ -177,7 +177,7 @@ export function planoPorRegras(entrada: {
         `A nota geral da empresa no Wise Score é ${score.nota} de 100.`,
         limita ? `O pilar que mais segura as vendas hoje é ${limita}.` : "",
         fat && meta ? `A empresa fatura em média ${fat} por mês e quer chegar a ${meta}.` : fat ? `A empresa fatura em média ${fat} por mês.` : "",
-        "Os 3 meses atacam os pilares mais fracos, um por mês.",
+        "Os 3 primeiros meses atacam os pilares mais fracos, um por mês.",
       ].filter(Boolean).join(" "),
       estagio: score.nota < 35 ? "Inicial" : score.nota < 70 ? "Em estruturação" : "Estruturado",
       o_que_os_3_meses_resolvem: escolhidos.map((p) => p.nome).join(", ") + ".",

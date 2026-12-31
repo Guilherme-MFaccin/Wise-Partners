@@ -114,7 +114,6 @@ export const useMedir = () => useMudanca((v: { medicoes: Medicao[]; data?: strin
 export type LancarVendas = { linhas: LinhaVenda[]; metas?: { mes: string; valor: number | null }[]; apagar?: string[]; origem?: "manual" | "planilha" };
 export const useSalvarVendas = () => useMudanca((v: LancarVendas, p_parceiro) =>
   chamar("vendas_salvar", { p_linhas: v.linhas, p_metas: v.metas ?? [], p_apagar: v.apagar ?? [], p_origem: v.origem ?? "manual", p_parceiro }), (v) => (v.linhas.length ? "Vendas salvas." : "Mês apagado."));
-export const useCompartilhar = () => useMudanca((p_sim: boolean) => chamar("compartilhar_resultado", { p_sim }), (v) => (v ? "O parceiro passa a ver a evolução, em percentual." : "O parceiro não vê mais a evolução."));
 
 // Datas no cronograma: a barra muda na hora e volta se o banco recusar
 export type MudancaData = { id: string; inicio: string | null; prazo: string };

@@ -1,6 +1,6 @@
 // Regras da v2 aplicadas no banco (briefing técnico, seção 10).
 import { beforeAll, describe, expect, it } from "vitest";
-import { P, U, prepararDados, transacao, type Q } from "./ajuda";
+import { P, U, concluirDiagnostico, prepararDados, transacao, type Q } from "./ajuda";
 
 beforeAll(prepararDados);
 
@@ -106,7 +106,7 @@ describe("Scorecard e nível de entrada (Apêndice A)", () => {
 });
 
 describe("Nível por resultado (Apêndice B)", () => {
-  it("regra de 13/12/2026: primeira reunião de um indicado leva a Premium; 5 contratos e carteira de 50 no perfil levam a Elite", () =>
+  it("o primeiro diagnóstico de um indicado leva a Premium; 5 consultorias acompanhadas e carteira de 50 no perfil levam a Elite", () =>
     transacao(async (q) => {
       await semGatilhos(q, async () => {
         await q.sql("update public.parceiros set nivel = 'C', carteira_icp = 10 where id = $1", [P.C]);
@@ -117,10 +117,12 @@ describe("Nível por resultado (Apêndice B)", () => {
       await q.sql("select public.validar_indicacao($1, '{\"icp_confirmado\": true}')", [id]);
       await q.sistema();
       expect(await nivel()).toBe("C");
-      // Reunião marcada para depois não conta; no dia em que acontece, o parceiro sobe
+      // Reunião marcada não conta, nem no dia dela; o diagnóstico concluído sim (migração 113)
       await q.sql("update public.indicacoes set etapa = 'reuniao', data_reuniao = public.hoje() + 3 where id = $1", [id]);
       expect(await nivel()).toBe("C");
       await q.sql("update public.indicacoes set data_reuniao = public.hoje() where id = $1", [id]);
+      expect(await nivel()).toBe("C");
+      await concluirDiagnostico(q, id);
       expect(await nivel()).toBe("B");
       expect((await q.um("select count(*)::int n from public.proximos_passos where parceiro_id = $1 and descricao like 'Começar a indicar%'", [P.C])).n).toBe(1);
       // Indicação para outra empresa do grupo não conta para a Wise
@@ -139,6 +141,11 @@ describe("Nível por resultado (Apêndice B)", () => {
         await q.sql("update public.indicacoes set etapa = 'fechada', valor_base = 5000 where id = $1", [x]);
       }
       expect(await nivel()).toBe("B");
+      // Diagnóstico com plano de ação vendido paga comissão, mas não conta para os 5
+      await q.sql("update public.indicacoes set produto = 'plano' where id = $1", [id]);
+      expect((await q.um("select (public.resultado_nivel($1)->>'contratos_wise')::int n", [P.C])).n).toBe(4);
+      await q.sql("update public.indicacoes set produto = 'acompanhada' where id = $1", [id]);
+      expect((await q.um("select (public.resultado_nivel($1)->>'contratos_wise')::int n", [P.C])).n).toBe(5);
       const falta = (await q.um("select public.cumpre_nivel($1, 'A') c", [P.C])).c;
       expect(falta.cumpre).toBe(false);
       expect(JSON.stringify(falta.grupos.resultado.faltante)).toMatch(/50 empresas no perfil/);
@@ -278,7 +285,7 @@ describe("Onboarding e ativação (Apêndice F)", () => {
     }));
 });
 
-describe("Faixas, ranking e desligamento (Apêndices C, D e K)", () => {
+describe("Faixas e ranking (Apêndices C e D)", () => {
   it("faixas com 20 parceiros pontuados: 1 destaque, 3 potencial, 16 base", () =>
     transacao(async (q) => {
       const ids: string[] = [];
@@ -297,68 +304,17 @@ describe("Faixas, ranking e desligamento (Apêndices C, D e K)", () => {
       expect((await q.um("select parceiro_id from public.faixas where faixa = 'destaque'")).parceiro_id).toBe(ids[19]);
     }));
 
-  it("fluxo de desligamento completo: risco, duas tentativas, sugestão, aprovação do Diretor, aviso e encerramento", () =>
+  it("parceria parada não entra em desligamento: a rotina não fecha nada", () =>
     transacao(async (q) => {
       await semGatilhos(q, async () => {
-        await q.sql("update public.parceiros set data_assinatura = public.hoje() - 200 where id = $1", [P.B]);
-        await q.sql("update public.indicacoes set created_at = now() - interval '200 days' where parceiro_id = $1", [P.B]);
+        await q.sql("update public.parceiros set data_assinatura = public.hoje() - 400, ultimo_contato = public.hoje() - 400 where id = $1", [P.B]);
+        await q.sql("update public.indicacoes set created_at = now() - interval '400 days', data = public.hoje() - 400 where parceiro_id = $1", [P.B]);
       });
-      await q.sql("select public.avaliar_desligamentos()");
-      const f = await q.um("select id, estado from public.fluxos_desligamento where parceiro_id = $1", [P.B]);
-      expect(f.estado).toBe("tentativa_1");
-      expect((await q.sql("select * from public.fluxos_desligamento where parceiro_id in ($1, $2, $3)", [P.A, P.C, P.E])).length).toBe(0);
-      await q.como(U.parcerias);
-      expect(await q.falha("select public.registrar_tentativa_retomada($1)", [f.id])).toMatch(/15 dias/);
-      await semGatilhos(q, async () => {
-        await q.sql("update public.fluxos_desligamento set tentativa_1_em = public.hoje() - 16 where id = $1", [f.id]);
-      });
-      await q.como(U.parcerias);
-      await q.sql("select public.registrar_tentativa_retomada($1, 'Ligação sem retorno')", [f.id]);
-      await q.sistema();
-      await q.sql("select public.avaliar_desligamentos()");
-      expect((await q.um("select estado from public.fluxos_desligamento where id = $1", [f.id])).estado).toBe("tentativa_2");
-      await semGatilhos(q, async () => {
-        await q.sql("update public.fluxos_desligamento set tentativa_2_em = public.hoje() - 31 where id = $1", [f.id]);
-        await q.sql("update public.pontos_contato set created_at = now() - interval '40 days', data = now() - interval '40 days' where parceiro_id = $1", [P.B]);
-      });
-      await q.sql("select public.avaliar_desligamentos()");
-      expect((await q.um("select estado from public.fluxos_desligamento where id = $1", [f.id])).estado).toBe("sugerido");
-      expect((await q.sql("select * from public.notificacoes where tipo = 'desligamento_para_aprovar' and usuario_id = $1", [U.diretor])).length).toBe(1);
-      // Só o Diretor decide
-      for (const u of [U.parcerias, U.admin]) {
-        await q.como(u);
-        await q.falha("select public.decidir_desligamento($1, true)", [f.id]);
-      }
-      await q.como(U.diretor);
-      await q.sql("select public.decidir_desligamento($1, true)", [f.id]);
-      await q.como(U.admin);
-      const texto = (await q.um("select public.gerar_aviso_desligamento($1) as t", [f.id])).t as string;
-      expect(texto).toMatch(/13\.4/);
-      expect(texto).not.toMatch(/[\u2013\u2014]/);
-      await q.sistema();
-      expect((await q.um("select public.elegivel_rfp($1) as e", [P.B])).e).toBe(false);
-      expect((await q.um("select data_encerramento - public.hoje() as d from public.fluxos_desligamento where id = $1", [f.id])).d).toBe(30);
-      await q.sql("update public.fluxos_desligamento set data_encerramento = public.hoje() where id = $1", [f.id]);
-      await q.sql("select public.avaliar_desligamentos()");
-      const p = await q.um("select etapa, motivo_perda from public.parceiros where id = $1", [P.B]);
-      expect(p).toEqual({ etapa: "parceria_encerrada", motivo_perda: "Desligamento por inatividade" });
-      expect((await q.sql("select * from public.links_indicacao where parceiro_id = $1 and ativo", [P.B])).length).toBe(0);
-      expect((await q.sql("select * from public.perfis where parceiro_id = $1 and ativo", [P.B])).length).toBe(0);
-      // Indicações abertas e comissões continuam
-      expect((await q.sql("select * from public.comissoes where parceiro_id = $1 and estado <> 'cancelada'", [P.B])).length).toBeGreaterThan(0);
-    }));
-
-  it("indicação qualificada durante o fluxo cancela o desligamento", () =>
-    transacao(async (q) => {
-      await semGatilhos(q, async () => {
-        await q.sql("update public.parceiros set data_assinatura = public.hoje() - 200 where id = $1", [P.B]);
-        await q.sql("update public.indicacoes set created_at = now() - interval '200 days' where parceiro_id = $1", [P.B]);
-      });
-      await q.sql("select public.avaliar_desligamentos()");
-      const id = await indicacao(q, P.B, "Retomada SA", { cliente_cnpj: "45.723.174/0001-10", necessidade: "Processo" });
-      await q.sql("select public.validar_indicacao($1, '{\"icp_confirmado\": true}')", [id]);
-      await q.sistema();
-      expect((await q.um("select estado from public.fluxos_desligamento where parceiro_id = $1", [P.B])).estado).toBe("cancelado");
+      const r = (await q.um("select public.rotina_diaria() r")).r;
+      expect(r.desligamentos).toBe(0);
+      expect(await q.sql("select 1 from public.fluxos_desligamento")).toEqual([]);
+      expect((await q.um("select etapa <> 'parceria_encerrada' and data_encerramento is null aberta from public.parceiros where id = $1", [P.B])).aberta).toBe(true);
+      expect((await q.um("select ativo from public.perfis where id = $1", [U.parceiroB])).ativo).toBe(true);
     }));
 });
 

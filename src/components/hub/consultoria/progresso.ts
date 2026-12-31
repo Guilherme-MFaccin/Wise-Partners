@@ -1,11 +1,19 @@
-import { CRITERIOS, TOTAL_PERGUNTAS, chaveResposta, nomePilar } from "@/lib/diagnostico";
+import { CRITERIOS, PILARES, TOTAL_PERGUNTAS, chaveResposta, nomePilar } from "@/lib/diagnostico";
 import type { ConteudoRoteiro, DiagnosticoLead } from "./dados";
+
+/** O acordo e o convite da pesquisa têm passo próprio na reunião: a pergunta do roteiro que repete o aceite sai da conversa */
+export function semAceiteRepetido(roteiro: ConteudoRoteiro): ConteudoRoteiro {
+  return { ...roteiro, blocos: roteiro.blocos.map((b) => ({ ...b, perguntas: b.perguntas.filter((p) => !(/pesquisa/i.test(p.texto) && /aceite|termo/i.test(p.texto))) })) };
+}
+
+/** Quantas das 25 notas estão marcadas, de 1 a 5 */
+export const notasMarcadas = (matriz: Record<string, number> | undefined) => PILARES.reduce((s, p) => s + notasDoPilar(matriz, p.chave), 0);
 
 // Conta o que o roteiro pede contra o que já foi registrado (é a mesma conta da conferência da IA, em versão simples)
 export function calcularProgresso(roteiro: ConteudoRoteiro, e: Pick<DiagnosticoLead, "respostas" | "matriz" | "dados">) {
   let essenciais = 0, essenciaisFeitos = 0, perguntas = 0, respondidas = 0, itensDados = 0, dadosRecebidos = 0, temMatriz = false;
   const faltando: { id: string; texto: string; bloco: string }[] = [];
-  const notas = Object.keys(e.matriz ?? {}).length;
+  const notas = notasMarcadas(e.matriz);
   for (const b of roteiro.blocos) {
     if (b.tipo === "matriz") {
       temMatriz = true; essenciais++;

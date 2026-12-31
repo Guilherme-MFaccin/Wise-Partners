@@ -1,6 +1,6 @@
 // Migração 109 (01/2027): o quadro de clientes do gerente usa a mesma regra do parceiro, com tudo o que a Wise pode ver.
 import { beforeAll, describe, expect, it } from "vitest";
-import { P, U, prepararDados, transacao, type Q } from "./ajuda";
+import { P, U, concluirDiagnostico, prepararDados, transacao, type Q } from "./ajuda";
 
 beforeAll(prepararDados);
 
@@ -57,15 +57,15 @@ describe("A mesma etapa, com o que o parceiro não vê", () => {
       }
     }));
 
-  it("cliente que pediu reserva fica em Indicado para o parceiro e na etapa certa para a Wise", () =>
+  it("a marca antiga de reserva não esconde mais: quem indicou vê a mesma etapa que a Wise", () =>
     transacao(async (q) => {
       const id = await indicar(q, "Reserva Ltda");
       const cad = await cadastro(q, "Reserva", false);
       await q.sql("update public.indicacoes set cadastro_id = $2, primeiro_contato_em = now(), cliente_respondeu_em = public.hoje() where id = $1", [id, cad]);
       await q.como(U.parceiroA);
       const doParceiro = (await q.um("select public.parceiro_cliente($1) r", [id])).r;
-      expect([doParceiro.visivel, doParceiro.passo]).toEqual([false, "indicado"]);
-      expect(await um(q, id)).toMatchObject({ visivel: true, passo: "reuniao", parceiro_ve: false });
+      expect([doParceiro.visivel, doParceiro.passo]).toEqual([true, "reuniao"]);
+      expect(await um(q, id)).toMatchObject({ visivel: true, passo: "reuniao", parceiro_ve: true });
     }));
 });
 
@@ -112,9 +112,10 @@ describe("Consultoria", () => {
       await q.sistema();
       const id = await indicar(q, "Plano Ltda");
       await q.sistema();
-      const conteudo = JSON.stringify({ meses: [{ mes: 1, tema: "Registro", objetivo_de_negocio: "Saber de onde vem cada venda", indicadores_saida: ["Metas publicadas"], frentes: [] }],
+      const conteudo = JSON.stringify({ roteiro: [{ mes: 1, tema: "Registro", objetivo_de_negocio: "Saber de onde vem cada venda", indicadores_saida: ["Metas publicadas"], frentes: [] }],
         indicadores: { tabela: [{ indicador: "Faturamento do mês", unidade: "R$", linha_base: 100000, meta_mes3: 150000, frequencia: "mensal" }] } });
       const plano = (await q.um("insert into public.planos_empresa (indicacao_id, origem, situacao, conteudo, inicio, fim) values ($1, 'consultoria', 'rascunho', $2, public.hoje(), public.hoje() + 90) returning id", [id, conteudo])).id;
+      await concluirDiagnostico(q, id);
       const emp = (await q.um("select public._publicar_plano($1, $2) e", [plano, U.consultor])).e;
       await q.como(U.consultor);
       const e = (await q.um("select public.empresas_da_consultoria() r")).r.find((x: any) => x.parceiro_id === emp);

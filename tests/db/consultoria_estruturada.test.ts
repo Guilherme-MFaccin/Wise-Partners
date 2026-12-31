@@ -1,6 +1,6 @@
 // Migração 105 (01/2027): objetivos com resultados medidos, cronograma e vendas antes e depois do plano.
 import { beforeAll, describe, expect, it } from "vitest";
-import { P, U, prepararDados, transacao, type Q } from "./ajuda";
+import { P, U, concluirDiagnostico, prepararDados, transacao, type Q } from "./ajuda";
 
 beforeAll(prepararDados);
 
@@ -32,6 +32,7 @@ async function empresaComPlano(q: Q, extra: Record<string, unknown> = {}) {
     ] }, ...extra,
   };
   const plano = (await q.um("insert into public.planos_empresa (indicacao_id, origem, situacao, conteudo, inicio, fim) values ($1, 'consultoria', 'rascunho', $2, $3, $4) returning id", [lead, conteudo, d.ini, d.fim])).id as string;
+  await concluirDiagnostico(q, lead);
   const emp = (await q.um("select public._publicar_plano($1, $2) e", [plano, U.consultor])).e as string;
   const outra = (await q.um("insert into public.parceiros (nome_fantasia, parceiro_origem_id) values ('Outra empresa', $1) returning id", [P.A])).id as string;
   for (const [id, e, lider] of [[DONA, emp, true], [UNIDADE, emp, false], [OUTRA, outra, true]] as const) {
@@ -193,21 +194,20 @@ describe("Vendas: antes e depois", () => {
 });
 
 describe("O que o parceiro que indicou vê", () => {
-  it("vê o avanço, nunca valores; a evolução só com a autorização da empresa", () =>
+  // Acordo da consultoria (migração 113): quem indicou acompanha a etapa, o diagnóstico, o plano, as tarefas e os resultados
+  it("com o acordo aceito, vê o avanço e as vendas em reais, nunca os nomes dos vendedores", () =>
     transacao(async (q) => {
       const { emp, lead } = await empresaComPlano(q);
       await lancar(q);
       const ver = async () => { await q.sistema(); return (await q.um("select public._acompanhamento_do_cliente($1) a", [lead])).a; };
-      let a = await ver();
+      const a = await ver();
       expect(a.projeto.objetivos).toHaveLength(3);
-      expect(a.projeto).toMatchObject({ fase: "execucao", resultado: null });
-      await q.como(DONA);
-      await q.um("select public.compartilhar_resultado(true)");
-      a = await ver();
-      expect(a.projeto.resultado).toEqual({ variacao: 25, meses: 2 });
-      expect(JSON.stringify(a.projeto)).not.toMatch(/125000|100000|Ana|Bruno/);
-      await q.como(U.consultor);
-      expect(await q.falha("select public.compartilhar_resultado(true)")).toContain(RESERVADO);
+      expect(a.projeto.fase).toBe("execucao");
+      expect(a.projeto.resultado).toEqual({ variacao: 25, meses: 2, antes: 100000, depois: 125000 });
+      expect(JSON.stringify(a.projeto)).not.toMatch(/Ana|Bruno/);
+      // Sem o aceite, o parceiro acompanha as etapas, mas não vê os resultados
+      await q.sql("delete from public.acordos_respostas");
+      expect((await ver()).projeto.resultado).toBeNull();
       await q.como(DONA);
       expect((await q.um("select public.projeto_empresa() p")).p).toMatchObject({ fase: "execucao", plano: { mes: expect.any(Number) }, vendas: { variacao: 25, falta_mes: null }, tarefas: { total: 3 } });
       await q.como(OUTRA);

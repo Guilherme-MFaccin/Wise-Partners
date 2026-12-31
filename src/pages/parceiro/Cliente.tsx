@@ -1,5 +1,5 @@
 import { Link, useParams, useSearchParams } from "react-router-dom";
-import { ShieldCheck } from "lucide-react";
+import { ChevronRight, FileText, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Cabecalho } from "@/components/comum/Cabecalho";
 import { ErroCarga, Vazio } from "@/components/comum/Estados";
@@ -71,6 +71,7 @@ function Detalhe({ c, contar }: { c: ClienteDetalhe; contar: () => void }) {
           </section>
         )}
 
+        {c.plano && <LinkDoPlano id={c.id} cliente={c.cliente} falta={c.plano === "falta_acordo"} />}
         {c.acompanhamento && <AcompanhamentoCliente a={c.acompanhamento} cliente={c.cliente} />}
 
         <div className="max-w-2xl space-y-5">
@@ -85,6 +86,21 @@ function Detalhe({ c, contar }: { c: ClienteDetalhe; contar: () => void }) {
       </div>
     </>
   );
+}
+
+function LinkDoPlano({ id, cliente, falta }: { id: string; cliente: string; falta: boolean }) {
+  const caixa = "flex items-center gap-4 rounded-[22px] border border-border bg-card p-5";
+  const texto = (
+    <>
+      <FileText className="size-6 shrink-0 text-menta-400" aria-hidden />
+      <span className="min-w-0 flex-1">
+        <span className="block font-semibold leading-snug">O diagnóstico e o plano</span>
+        <span className="mt-0.5 block text-sm leading-relaxed text-muted-foreground">{falta ? `Aparecem aqui quando a ${cliente} aceitar o acordo da consultoria.` : "O que a Wise encontrou e o que a empresa faz em cada mês."}</span>
+      </span>
+    </>
+  );
+  if (falta) return <div className={caixa}>{texto}</div>;
+  return <Link to={`/parceiro/clientes/${id}/plano`} className={`${caixa} pressionavel sombra-cartao hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring`}>{texto}<ChevronRight className="size-5 shrink-0 text-muted-foreground" aria-hidden /></Link>;
 }
 
 function Comissao({ c }: { c: ClienteDetalhe }) {

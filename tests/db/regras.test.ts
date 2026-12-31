@@ -515,8 +515,10 @@ describe("Base Ativa", () => {
 });
 
 describe("Pedido de RFP e página pública", () => {
-  async function pedidoComOpcoes(q: Q, parceiros: string[]) {
+  // Só Premium e Elite participam (migração 113). Alfa é Elite e Beta é Premium; os testes que precisam de mais opções sobem as outras
+  async function pedidoComOpcoes(q: Q, parceiros: string[], premium: string[] = []) {
     await q.sistema();
+    await q.sql("update public.parceiros set nivel = 'B', nivel_ajuste_motivo = 'Nível de teste' where id = any($1::uuid[])", [premium]);
     const emp = await empresa(q, "wise");
     const erp = (await q.um("select id from public.categorias where nome = 'ERP'")).id;
     await q.como(U.consultor);
@@ -536,9 +538,9 @@ describe("Pedido de RFP e página pública", () => {
     return { ped: ped.id as string, blocos, erp };
   }
 
-  it("bloqueia menos de 3 opções quando há 3 ou mais assinados na categoria", () =>
+  it("bloqueia menos de 3 opções quando há 3 ou mais Premium ou Elite na categoria", () =>
     transacao(async (q) => {
-      const { ped, blocos } = await pedidoComOpcoes(q, [P.A, P.B]);
+      const { ped, blocos } = await pedidoComOpcoes(q, [P.A, P.B], [P.C]);
       const msg = await q.falha("select public.publicar_pagina_rfp($1, $2)", [ped, JSON.stringify(blocos)]);
       expect(msg).toMatch(/no mínimo 3/);
     }));
@@ -554,10 +556,20 @@ describe("Pedido de RFP e página pública", () => {
       expect(JSON.stringify(cand.c)).not.toMatch(/Concorrente secreto/);
     }));
 
-  it("permite menos de 3 quando não há assinados suficientes e registra a exceção", () =>
+  it("parceiro Select não é candidato, não entra na página nem na disputa", () =>
     transacao(async (q) => {
+      const { ped, blocos } = await pedidoComOpcoes(q, [P.A, P.B, P.C]);
+      expect((await q.um("select public.rfp_candidatos() as c")).c.map((x: any) => x.parceiro_id).sort()).toEqual([P.A, P.B].sort());
+      await q.falha("select public.publicar_pagina_rfp($1, $2)", [ped, JSON.stringify(blocos)]);
       await q.sistema();
-      await q.sql("update public.parceiros set etapa = 'parceria_encerrada' where id in ($1, $2)", [P.C, P.E]);
+      expect((await q.um("select public.elegivel_rfp($1) c, public.elegivel_rfp($2) b, public.elegivel_rfp($3) a", [P.C, P.B, P.A]))).toEqual({ c: false, b: true, a: true });
+      const inclui = (x: string): [string, any[]] => ["insert into public.rfp_participantes (pedido_id, parceiro_id, nome) values ($1, $2, 'Empresa')", [ped, x]];
+      expect(await q.falha(...inclui(P.C))).toMatch(/Premium ou Elite/);
+      await q.sql(...inclui(P.B));
+    }));
+
+  it("permite menos de 3 quando não há Premium ou Elite suficientes e registra a exceção", () =>
+    transacao(async (q) => {
       const { ped, blocos } = await pedidoComOpcoes(q, [P.A, P.B]);
       const r = await q.um("select public.publicar_pagina_rfp($1, $2) as r", [ped, JSON.stringify(blocos)]);
       expect(r.r.excecoes[0].disponiveis).toBe(2);
@@ -565,7 +577,7 @@ describe("Pedido de RFP e página pública", () => {
 
   it("publica com 3 opções, cria indicações, aviso de relação comercial e link de 30 dias", () =>
     transacao(async (q) => {
-      const { ped, blocos } = await pedidoComOpcoes(q, [P.A, P.B, P.C]);
+      const { ped, blocos } = await pedidoComOpcoes(q, [P.A, P.B, P.C], [P.C]);
       const r = (await q.um("select public.publicar_pagina_rfp($1, $2) as r", [ped, JSON.stringify(blocos)])).r;
       expect(r.token).toMatch(/^[A-Za-z0-9_-]{43}$/);
       const pag = await q.um("select blocos, (expira_em - publicada_em) as validade from public.paginas_rfp where pedido_id = $1", [ped]);
@@ -585,7 +597,7 @@ describe("Pedido de RFP e página pública", () => {
 
   it("página pública só devolve campos permitidos e registra aberturas e cliques", () =>
     transacao(async (q) => {
-      const { ped, blocos } = await pedidoComOpcoes(q, [P.A, P.B, P.C]);
+      const { ped, blocos } = await pedidoComOpcoes(q, [P.A, P.B, P.C], [P.C]);
       // texto de bloco com campo extra tentando vazar dados internos
       (blocos[1] as any).parceiros[0].nivel = "A";
       (blocos[1] as any).comissao = 40;
@@ -620,7 +632,7 @@ describe("Pedido de RFP e página pública", () => {
 
   it("token inválido, expirado e revogado não mostram conteúdo; renovação reabre por 30 dias", () =>
     transacao(async (q) => {
-      const { ped, blocos } = await pedidoComOpcoes(q, [P.A, P.B, P.C]);
+      const { ped, blocos } = await pedidoComOpcoes(q, [P.A, P.B, P.C], [P.C]);
       const r = (await q.um("select public.publicar_pagina_rfp($1, $2) as r", [ped, JSON.stringify(blocos)])).r;
       await q.sistema();
       expect((await q.um("select public.rfp_pagina_publica('token-invalido-com-tamanho-suficiente-123') as p")).p).toEqual({ estado: "nao_encontrada" });
@@ -651,7 +663,7 @@ describe("Pedido de RFP e página pública", () => {
       const e = await q.um("select id from public.campos_categoria where chave = 'email_comercial'");
       await q.sql("delete from public.parceiro_campos where parceiro_id = $1 and campo_id = $2", [P.C, w.id]);
       await q.sql("insert into public.parceiro_campos (parceiro_id, campo_id, valor) values ($1, $2, '\"vendas@gama.com\"')", [P.C, e.id]);
-      const { ped, blocos } = await pedidoComOpcoes(q, [P.A, P.B, P.C]);
+      const { ped, blocos } = await pedidoComOpcoes(q, [P.A, P.B, P.C], [P.C]);
       const r = (await q.um("select public.publicar_pagina_rfp($1, $2) as r", [ped, JSON.stringify(blocos)])).r;
       expect(r.avisos.join(" ")).toMatch(/Parceiro Gama não tem WhatsApp/);
       await q.sistema();

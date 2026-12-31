@@ -10,20 +10,21 @@ import { Button } from "@/components/ui/button";
 import { useAcessoHub } from "@/components/catalogo/dados";
 import { DialogoParceria } from "@/components/catalogo/Componentes";
 import { AulasWise } from "@/components/comum/AulasWise";
+import { VagasConsultoria } from "@/components/kit/VagasConsultoria";
 
 // O que a Wise faz (28/11/2026): página para a empresa entender a Wise Makers em um minuto e indicar com segurança.
 // Promessa, o que o cliente recebe, para quem é, resultados, a jornada com a comissão e as aulas do minicurso em texto.
 const FATOS = [
   { icone: Users, numero: "40+", texto: "indústrias e empresas B2B com o comercial estruturado" },
-  { icone: Sparkles, numero: "R$ 5 mil", texto: "é o valor de referência do diagnóstico, sem custo para o seu cliente" },
-  { icone: ClipboardList, numero: "6 meses", texto: "de plano de ação, com prioridades e indicadores" },
+  { icone: Sparkles, numero: "R$ 5 mil", texto: "é o valor de referência do diagnóstico, sem custo dentro das 50 vagas de consultoria" },
+  { icone: ClipboardList, numero: "6 meses", texto: "de plano de ação e de portal, com prioridades e indicadores" },
 ];
 const RECEBE = [
   { titulo: "Reunião de diagnóstico", texto: "Cerca de 2 horas, online, pela Matriz de Governança Comercial 5x5: posicionamento, aquisição, conversão, retenção e governança do time." },
-  { titulo: "Plano de ação para 6 meses", texto: "O que priorizar, quem faz e como medir. Chega por e-mail em até 2 dias úteis." },
-  { titulo: "Acesso ao Wise Hub", texto: "Imersão de mais de 20 horas em quatro módulos, treinamentos curtos, calculadoras, planilhas e checklists." },
+  { titulo: "Plano de ação para 6 meses", texto: "O que priorizar, quem faz e como medir. As tarefas ficam nos 3 primeiros meses." },
+  { titulo: "Portal por 6 meses", texto: "O plano em tarefas, aulas curtas, calculadoras, planilhas e checklists." },
 ];
-const PERFIL = ["Tem dois ou mais vendedores", "Fatura a partir de R$ 300 mil por mês", "Precisa estruturar o comercial (metas, funil, rotina)", "Vende produto, não só serviço", "Não é varejo de ticket baixo e giro alto"];
+const PERFIL = ["Tem dois ou mais vendedores", "Fatura a partir de R$ 300 mil por mês", "Precisa estruturar o comercial (metas, funil, rotina)", "Não é varejo de ticket baixo e giro alto"];
 const CASES = [["Florart's Decor", "+89%"], ["Maringá Portas", "+44%"], ["Fusion Alumínios", "+26%"], ["Protectpool", "+21%"]] as const;
 
 type Jornada = { diagnostico: number; preco_mes1: number; preco_mes1_tabela: number; preco_mes2: number; preco_continuidade: number; preco_semanal?: number; pct_pontual: number | null; pct_continuo: number };
@@ -45,7 +46,7 @@ function JornadaComPrecos({ indicar }: { indicar: boolean }) {
   if (!j) return null;
   const pct = (v: number | null) => `${Number(v ?? 0).toLocaleString("pt-BR")}%`;
   const etapas = [
-    { n: 0, titulo: "Diagnóstico gratuito", texto: `Reunião de cerca de 2 horas, plano para 6 meses e Wise Hub. Valor de referência ${moeda(j.diagnostico)}, sem custo.`, ganho: null },
+    { n: 0, titulo: "Diagnóstico", texto: `Reunião de cerca de 2 horas, plano e portal por 6 meses. Valor de referência ${moeda(j.diagnostico)}, sem custo nas 50 vagas de consultoria.`, ganho: null },
     { n: 1, titulo: "Projeto de 1 mês", texto: `Escopo fechado, 4 sessões semanais: ferramentas, equipe treinada e perspectiva de 12 meses. ${moeda(j.preco_mes1)}.`, ganho: pct(j.pct_pontual) },
     { n: 2, titulo: "Projeto de 2 meses", texto: `Escopo fechado, 8 sessões: soma metas, comissão e bônus, playbook e reativação da base. ${moeda(j.preco_mes2)} pelos 2 meses.`, ganho: pct(j.pct_pontual) },
     { n: 3, titulo: "Projeto contínuo", texto: `Desde o primeiro mês: reuniões quinzenais por ${moeda(j.preco_continuidade)} ou semanais por ${moeda(j.preco_semanal ?? 7500)} por mês.`, ganho: `${pct(j.pct_continuo)} da 1ª mensalidade` },
@@ -98,7 +99,7 @@ export default function ConhecerWise() {
           A consultoria que estrutura o comercial de indústrias e empresas B2B.
         </h2>
         <p className="mt-3 max-w-[60ch] text-muted-foreground">
-          Por você, o seu cliente faz um diagnóstico comercial gratuito e sai com um plano para vender mais nos próximos seis meses.
+          Por você, o seu cliente faz o diagnóstico comercial sem custo, enquanto houver vaga, e sai com um plano para vender mais nos próximos seis meses.
         </p>
         <div className="mt-5 flex flex-wrap gap-2">
           {indicar ? <Button asChild><Link to="/parceiro/indicar">Copiar o meu link<ArrowRight className="ml-1.5 h-4 w-4" aria-hidden /></Link></Button>
@@ -125,7 +126,8 @@ export default function ConhecerWise() {
       </section>
 
       <section aria-labelledby="t-recebe">
-        <h2 id="t-recebe" className="text-[1.375rem] font-semibold tracking-[-0.019em]">O que o seu cliente recebe, sem custo</h2>
+        <h2 id="t-recebe" className="text-[1.375rem] font-semibold tracking-[-0.019em]">O que o seu cliente recebe</h2>
+        <VagasConsultoria compacto />
         <ol className="mt-4 grid gap-4 md:grid-cols-3">
           {RECEBE.map((r, i) => (
             <li key={r.titulo} className="rounded-[18px] border border-white/10 bg-card p-5">
@@ -140,7 +142,7 @@ export default function ConhecerWise() {
       <section className="grid gap-4 lg:grid-cols-2">
         <div className="rounded-[18px] border border-white/10 bg-card p-5">
           <h2 className="text-lg font-semibold">Para quem é</h2>
-          <p className="mt-1 text-sm text-muted-foreground">A reunião com a equipe da Wise é para empresas com este perfil. As demais fazem o autodiagnóstico online e recebem o Wise Hub.</p>
+          <p className="mt-1 text-sm text-muted-foreground">A reunião com a equipe da Wise é para empresas com este perfil. As demais respondem o diagnóstico sozinhas, no portal.</p>
           <ul className="mt-3 space-y-2">{PERFIL.map((x) => <li key={x} className="flex gap-2 text-sm"><CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-menta-400" aria-hidden />{x}</li>)}</ul>
         </div>
         <div className="rounded-[18px] border border-white/10 bg-card p-5">

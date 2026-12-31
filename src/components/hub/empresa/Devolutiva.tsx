@@ -2,9 +2,7 @@
 // a meta em escada e as hipóteses. Mais o PDF (impressão do navegador) e o resumo pronto para o WhatsApp.
 // Cada seção some quando o plano não traz o dado, então planos antigos seguem iguais.
 import { useEffect } from "react";
-import { useQuery } from "@tanstack/react-query";
-import { FileDown, MessageCircle, RefreshCw } from "lucide-react";
-import { supabase } from "@/integrations/supabase/client";
+import { FileDown, MessageCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { moeda } from "@/lib/formato";
 import type { PlanoConteudo } from "@/lib/hub/plano";
@@ -149,32 +147,6 @@ export function AcoesPlano({ c }: { c: PlanoConteudo }) {
         <a href={`https://wa.me/?text=${encodeURIComponent(resumoWhatsApp(c))}`} target="_blank" rel="noopener noreferrer">
           <MessageCircle className="mr-1.5 h-4 w-4" aria-hidden />Resumo no WhatsApp
         </a>
-      </Button>
-    </div>
-  );
-}
-
-type MinhaReavaliacao = { cadastro_id: string; chave: string; codigo: string | null; concluido_em: string | null; depois: unknown } | null;
-
-/** A partir de 80 dias do diagnóstico, convida para a reavaliação (as 25 frases de novo, com antes e depois). */
-export function CartaoReavaliacao() {
-  const { data } = useQuery({
-    queryKey: ["minha-reavaliacao"], staleTime: 5 * 60_000,
-    queryFn: async () => {
-      const { data, error } = await supabase.rpc("minha_reavaliacao" as never);
-      if (error) throw error;
-      return data as unknown as MinhaReavaliacao;
-    },
-  });
-  if (!data?.concluido_em || !data.codigo) return null;
-  const dias = Math.floor((Date.now() - new Date(data.concluido_em).getTime()) / 86_400_000);
-  if (dias < 80 && !data.depois) return null;
-  const url = `/c/${data.codigo}/plano?id=${data.cadastro_id}&chave=${data.chave}&reavaliar=1`;
-  return (
-    <div className="flex flex-col gap-3 rounded-[14px] border border-primary/30 bg-primary/10 p-4 text-sm print:hidden sm:flex-row sm:items-center sm:justify-between">
-      <span>{data.depois ? "A reavaliação está feita. Veja o que mudou nos 5 pilares desde o diagnóstico." : `Já se passaram ${dias} dias do diagnóstico. Responda as 25 frases de novo e veja o antes e depois.`}</span>
-      <Button asChild variant="outline" className="h-11 shrink-0 rounded-full">
-        <a href={url}><RefreshCw className="mr-2 h-4 w-4" aria-hidden />{data.depois ? "Ver o antes e depois" : "Fazer a reavaliação"}</a>
       </Button>
     </div>
   );

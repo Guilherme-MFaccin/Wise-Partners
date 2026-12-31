@@ -82,6 +82,9 @@ describe("3 pontos e plano por regras", () => {
     const plano = planoPorRegras360(cfg, base, { faixa: "100k_200k", empresa: "Empresa Teste", parceiro: "Parceiro", hoje: "2026-12-18" });
     const texto = JSON.stringify(plano);
     expect(texto).not.toMatch(/[\u2013\u2014]/);
+    // 31/12/2026: sem reavaliação, e o plano não se apresenta mais como de 90 dias
+    expect(texto).not.toMatch(/reavalia|plano de ação de 90 dias|os 90 dias/i);
+    expect(plano.acompanhamento).toEqual([]);
     expect(plano.tres_pontos).toHaveLength(3);
     expect(plano.meta_escada?.base_mensal).toBe(180000);
   });

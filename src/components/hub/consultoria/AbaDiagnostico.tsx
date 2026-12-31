@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Check, ChevronDown, CircleAlert, Clock, ExternalLink, Loader2, Users } from "lucide-react";
+import { Check, ChevronDown, CircleAlert, ExternalLink, Loader2, Users } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
 import { Carregando, ErroCarga, Vazio } from "@/components/comum/Estados";
 import { Segmentado } from "@/components/comum/Visoes";
 import { CLASSE_CARD } from "@/components/painel/Blocos";
@@ -10,21 +11,24 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { mensagemErro } from "@/lib/erros";
 import { data as dataCurta, minutosParaHoras, semTravessao } from "@/lib/formato";
-import { CRITERIOS, TOTAL_PERGUNTAS, type ResultadoMatriz } from "@/lib/diagnostico";
+import { TOTAL_PERGUNTAS, type ResultadoMatriz } from "@/lib/diagnostico";
 import { cn } from "@/lib/utils";
 import {
   gravarDiagnostico, minutosDoRoteiro, useDiagnosticoLead, useRoteiroDoDiagnostico,
   type BlocoRoteiro, type CamposDiagnostico, type ConteudoRoteiro, type DiagnosticoLead, type Modalidade, type StatusDado,
 } from "./dados";
+import { useAcordoDoLead, useConcluirDiagnostico } from "./acordo";
 import { MatrizEditor } from "./Matriz";
+import { PassoAcordo } from "./PassoAcordo";
 import { Link } from "react-router-dom";
 import { useDadosPedidos, type DadoPedido } from "@/components/hub/jornada/dados";
-import { calcularProgresso, notasDoPilar } from "./progresso";
+import { calcularProgresso, notasMarcadas, semAceiteRepetido } from "./progresso";
 
-// Aba Diagnóstico do lead Wise (11/12/2026): o consultor conduz a reunião de 2 horas pelo roteiro ativo, registra as respostas,
-// a Matriz 5x5, a checagem dos dados recebidos no grupo e a transcrição. Tudo salva sozinho, pouco depois de parar de digitar.
+// A reunião de diagnóstico, na ordem em que acontece (01/2027): ler o acordo, convidar para a pesquisa, conversar pelo roteiro ativo, marcar as
+// 25 notas da Matriz 5x5 e concluir. Depois vem o que ajuda a escrever o plano: transcrição e observações. Tudo salva sozinho, pouco depois de
+// parar de digitar. Concluído o diagnóstico, as notas não mudam mais.
 
-type Estado = Required<Pick<DiagnosticoLead, "respostas" | "matriz" | "matriz_cliente" | "dados">> &
+type Estado = Required<Pick<DiagnosticoLead, "respostas" | "matriz" | "dados">> &
   Pick<DiagnosticoLead, "participantes" | "modalidade" | "transcricao" | "observacoes" | "realizado_em">;
 type Salvamento = "ocioso" | "salvando" | "salvo" | "erro";
 
@@ -37,18 +41,19 @@ export function AbaDiagnostico({ indicacaoId, dataReuniao, grupo }: {
 }) {
   const diag = useDiagnosticoLead(indicacaoId);
   const roteiro = useRoteiroDoDiagnostico(diag.data?.roteiro_versao, !diag.isLoading);
+  const conversa = useMemo(() => roteiro.data && semAceiteRepetido(roteiro.data.conteudo), [roteiro.data]);
 
   if (diag.isLoading || roteiro.isLoading) return <Carregando texto="Carregando o diagnóstico" />;
   if (diag.error) return <ErroCarga erro={diag.error} aoTentar={() => diag.refetch()} />;
   if (roteiro.error) return <ErroCarga erro={roteiro.error} aoTentar={() => roteiro.refetch()} />;
-  if (!roteiro.data) {
+  if (!roteiro.data || !conversa) {
     return (
       <Vazio titulo="Nenhum roteiro ativo">
-        A Gestão escolhe o roteiro do diagnóstico em Empresas clientes, Roteiro e prompts. Sem ele não dá para registrar a reunião.
+        O gerente escolhe o roteiro em Consultoria, Roteiro. Sem ele não dá para registrar a reunião.
       </Vazio>
     );
   }
-  return <Formulario key={indicacaoId} indicacaoId={indicacaoId} inicial={diag.data} roteiro={roteiro.data.conteudo}
+  return <Formulario key={indicacaoId} indicacaoId={indicacaoId} inicial={diag.data ?? null} roteiro={conversa}
     versao={roteiro.data.versao} dataReuniao={dataReuniao} grupo={grupo} />;
 }
 
@@ -58,7 +63,7 @@ function Formulario({ indicacaoId, inicial, roteiro, versao, dataReuniao, grupo 
 }) {
   const qc = useQueryClient();
   const [estado, setEstado] = useState<Estado>(() => ({
-    respostas: inicial?.respostas ?? {}, matriz: inicial?.matriz ?? {}, matriz_cliente: inicial?.matriz_cliente ?? {}, dados: inicial?.dados ?? {},
+    respostas: inicial?.respostas ?? {}, matriz: inicial?.matriz ?? {}, dados: inicial?.dados ?? {},
     participantes: inicial?.participantes ?? null, modalidade: inicial?.modalidade ?? null,
     transcricao: inicial?.transcricao ?? null, observacoes: inicial?.observacoes ?? null, realizado_em: inicial?.realizado_em ?? null,
   }));
@@ -121,201 +126,190 @@ function Formulario({ indicacaoId, inicial, roteiro, versao, dataReuniao, grupo 
     }])),
   }, [estado, pedidos]);
   const progresso = useMemo(() => calcularProgresso(roteiro, estadoProg), [roteiro, estadoProg]);
-  // Roteiro v3: o resultado da Matriz aparece no último bloco de Matriz, depois do quinto pilar
-  const ultimaMatriz = useMemo(() => roteiro.blocos.filter((b) => b.tipo === "matriz").at(-1)?.id, [roteiro]);
-  const [abertos, setAbertos] = useState<Set<string>>(() => {
-    const primeiro = roteiro.blocos.find((b) => !blocoCompleto(b, estadoProg));
-    return new Set(primeiro ? [primeiro.id] : []);
-  });
-  const alternar = (id: string, abrir?: boolean) => setAbertos((s) => {
-    const n = new Set(s);
-    if (abrir ?? !n.has(id)) n.add(id); else n.delete(id);
-    return n;
-  });
-  const irPara = (id: string) => {
-    alternar(id, true);
-    requestAnimationFrame(() => document.getElementById(`bloco-${id}`)?.scrollIntoView({ behavior: "smooth", block: "start" }));
-  };
+  const conversas = useMemo(() => roteiro.blocos.filter((b) => b.tipo !== "matriz"), [roteiro]);
+  const [abertos, setAbertos] = useState<Set<string>>(() => new Set());
+  const alternar = (id: string) => setAbertos((s) => { const n = new Set(s); if (!n.delete(id)) n.add(id); return n; });
 
-  const totalBlocos = minutosDoRoteiro(roteiro);
-  const todosAbertos = abertos.size === roteiro.blocos.length;
+  const acordoQ = useAcordoDoLead(indicacaoId);
+  const acordo = acordoQ.data;
+  const concluir = useConcluirDiagnostico(indicacaoId);
+  const concluidoEm = inicial?.concluido_em ?? acordo?.concluido_em ?? null;
+  const notas = notasMarcadas(estado.matriz), faltam = TOTAL_PERGUNTAS - notas;
+  const motivo = !acordo ? "Carregando a resposta do acordo." : !acordo.consultoria.aceitou
+    ? (acordo.consultoria.aceitou === false ? "A empresa não aceitou o acordo. Sem ele, o diagnóstico não é concluído." : "Falta registrar o aceite do acordo, no passo 1.")
+    : faltam ? `${faltam === 1 ? "Falta 1 nota" : `Faltam ${faltam} notas`} no passo 4.` : null;
+  async function fechar() {
+    // As últimas notas podem estar na fila: grava antes de concluir
+    gravar();
+    await fila.current;
+    if (Object.keys(pendentes.current).length) return;
+    concluir.mutate(undefined, { onSuccess: () => toast.success("Diagnóstico concluído. O próximo passo é o plano.") });
+  }
+  const erroDoAcordo = acordoQ.error ? <ErroCarga erro={acordoQ.error} aoTentar={() => acordoQ.refetch()} /> : <p className="text-sm text-muted-foreground" role="status">Carregando o texto</p>;
 
   return (
-    <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_20rem]">
-      <aside className="min-w-0 space-y-4 lg:order-2">
-        <div className="grid gap-4 md:grid-cols-2 md:items-start lg:sticky lg:top-20 lg:grid-cols-1">
-          <section className={cn(CLASSE_CARD, "space-y-4 p-4")} aria-labelledby="reuniao-titulo">
-            <header className="flex items-start justify-between gap-2">
-              <h2 id="reuniao-titulo" className="font-semibold">Reunião</h2>
-              <EstadoSalvamento estado={salvamento} salvoEm={salvoEm} falha={falha} aoTentar={gravar} />
-            </header>
-            <div className="space-y-1.5">
-              <Label htmlFor="diag-data">Data</Label>
-              <Input id="diag-data" type="date" value={(estado.realizado_em ?? "").slice(0, 10)} onChange={(e) => mudar({ realizado_em: e.target.value || null })} />
-              {!estado.realizado_em && dataReuniao && <p className="text-xs text-muted-foreground">Agendada para {dataCurta(dataReuniao)}.</p>}
-            </div>
-            <div className="space-y-1.5">
-              <span className="text-sm font-medium" id="diag-modalidade">Modalidade</span>
-              <Segmentado<Modalidade | "">
-                rotulo="Modalidade da reunião"
-                opcoes={[{ id: "online", rotulo: "Online" }, { id: "presencial", rotulo: "Presencial" }]}
-                valor={estado.modalidade ?? ""} onChange={(v) => mudar({ modalidade: v || null })} />
-            </div>
-            <div className="space-y-1.5">
-              <Label htmlFor="diag-participantes">Participantes</Label>
-              <Textarea id="diag-participantes" rows={2} className="min-h-0 [field-sizing:content]" maxLength={500}
-                placeholder="Nome e cargo de quem participou, da empresa e da Wise"
-                value={estado.participantes ?? ""} onChange={(e) => mudar({ participantes: semTravessao(e.target.value) || null })} />
-            </div>
-          </section>
+    <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_19rem]">
+      <div className="min-w-0 space-y-5">
+        <Passo n={1} titulo="Leia o acordo em voz alta" detalhe="Sem o sim da empresa, o diagnóstico não começa." feito={!!acordo?.consultoria.aceitou}>
+          {acordo ? <PassoAcordo indicacaoId={indicacaoId} tipo="consultoria" acordo={acordo} pergunta="A empresa aceita?" depoisDoNao="Combine com quem indicou antes de seguir." /> : erroDoAcordo}
+        </Passo>
+        <Passo n={2} titulo="Leia o convite da pesquisa" detalhe="É opcional. O sim ou o não mudam nada na consultoria." feito={acordo != null && acordo.pesquisa.aceitou !== null}>
+          {acordo ? <PassoAcordo indicacaoId={indicacaoId} tipo="pesquisa" acordo={acordo} pergunta="A empresa quer participar?" sugestao={acordo.consultoria.nome} depoisDoNao="Tudo bem. Siga a reunião do mesmo jeito." /> : erroDoAcordo}
+        </Passo>
 
-          <section className={cn(CLASSE_CARD, "space-y-3 p-4")} aria-labelledby="progresso-titulo">
-            <h2 id="progresso-titulo" className="font-semibold">Quanto do essencial já foi respondido</h2>
-            <div>
-              <div className="flex items-baseline justify-between text-sm">
-                <span className="text-muted-foreground">Essencial</span>
-                <span className="font-semibold tabular-nums">{progresso.essenciaisFeitos} de {progresso.essenciais}</span>
-              </div>
-              <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-white/10" role="progressbar" aria-valuemin={0}
-                aria-valuemax={progresso.essenciais} aria-valuenow={progresso.essenciaisFeitos} aria-label="Itens essenciais respondidos">
-                <div className="h-full rounded-full bg-menta-500 transition-[width] duration-300 motion-reduce:transition-none"
-                  style={{ width: `${progresso.essenciais ? (progresso.essenciaisFeitos / progresso.essenciais) * 100 : 0}%` }} />
-              </div>
+        <Passo n={3} titulo="Converse sobre a empresa" feito={progresso.perguntas > 0 && progresso.respondidas === progresso.perguntas}
+          detalhe={`Siga os blocos e anote o que ouvir. ${progresso.respondidas} de ${progresso.perguntas} perguntas anotadas.`}>
+          <ol className="divide-y divide-border overflow-hidden rounded-[14px] border border-border">
+            {conversas.map((b) => (
+              <Bloco key={b.id} bloco={b} feitas={b.tipo === "perguntas" ? b.perguntas.filter((p) => estado.respostas[p.id]?.trim()).length : undefined} aberto={abertos.has(b.id)} onAlternar={() => alternar(b.id)}>
+                {b.tipo === "perguntas" && (
+                  <ol className="space-y-5">
+                    {b.perguntas.map((p) => (
+                      <li key={p.id} className="space-y-1.5">
+                        <Label htmlFor={`resp-${p.id}`} className="block text-[0.9375rem] leading-snug">{p.texto}</Label>
+                        {p.ajuda && <p className="text-[0.8125rem] leading-snug text-muted-foreground">{p.ajuda}</p>}
+                        <Textarea id={`resp-${p.id}`} rows={2} className="min-h-[2.75rem] [field-sizing:content]" maxLength={4000}
+                          placeholder="O que a empresa respondeu"
+                          value={estado.respostas[p.id] ?? ""}
+                          onChange={(e) => {
+                            const respostas = { ...atual.current.respostas, [p.id]: semTravessao(e.target.value) };
+                            if (!respostas[p.id]) delete respostas[p.id];
+                            mudar({ respostas });
+                          }} />
+                      </li>
+                    ))}
+                    {!b.perguntas.length && <li className="text-sm text-muted-foreground">Este bloco não tem perguntas no roteiro.</li>}
+                  </ol>
+                )}
+                {b.tipo === "dados" && pedidos.length > 0 && <DadosNoPortal pedidos={pedidos} />}
+                {b.tipo === "dados" && !pedidos.length && (
+                  <DadosRecebidos bloco={b} dados={estado.dados} grupo={grupo}
+                    onChange={(id, v) => {
+                      const antes = atual.current.dados[id] ?? { status: "pendente" as StatusDado, nota: "" };
+                      mudar({ dados: { ...atual.current.dados, [id]: { ...antes, ...v } } });
+                    }} />
+                )}
+              </Bloco>
+            ))}
+          </ol>
+        </Passo>
+
+        <Passo n={4} titulo="Marque as 25 notas" feito={!faltam} detalhe={concluidoEm ? "Diagnóstico concluído. As notas não mudam mais." : "Leia cada frase, peça um exemplo e marque a nota pelo que a empresa mostrou."}>
+          <MatrizEditor notas={estado.matriz} resultado={resultado} desabilitado={!!concluidoEm} notasCliente={inicial?.matriz_cliente}
+            onChange={(k, n) => mudar({ matriz: { ...atual.current.matriz, [k]: n } })} />
+        </Passo>
+
+        <Passo n={5} titulo={concluidoEm ? "Diagnóstico concluído" : "Conclua o diagnóstico"} feito={!!concluidoEm}
+          detalhe={concluidoEm ? `Concluído em ${dataCurta(concluidoEm)}. O próximo passo é o plano de ação.` : "As notas ficam guardadas como estão, e o cliente passa para a etapa dos dados."}>
+          {concluidoEm ? <Button asChild className="h-12 w-full sm:w-auto sm:px-6"><Link to="?aba=plano">Ir para o plano</Link></Button> : (
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-5">
+              <Button className="h-12 w-full text-base sm:w-auto sm:px-8" disabled={!!motivo || concluir.isPending || salvamento === "erro"} aria-describedby={motivo ? "motivo-concluir" : undefined} onClick={fechar}>
+                {concluir.isPending && <Loader2 className="animate-spin" aria-hidden />} Concluir o diagnóstico
+              </Button>
+              {motivo && <p id="motivo-concluir" className="text-sm text-muted-foreground">{motivo}</p>}
             </div>
-            <dl className="space-y-1.5 text-sm">
-              <LinhaProgresso rotulo="Perguntas respondidas" valor={`${progresso.respondidas} de ${progresso.perguntas}`} />
-              {progresso.temMatriz && <LinhaProgresso rotulo="Matriz 5x5" valor={`${progresso.notas} de ${TOTAL_PERGUNTAS}`} ok={progresso.notas === TOTAL_PERGUNTAS} />}
-              {pedidos.length > 0
-                ? <LinhaProgresso rotulo="Dados conferidos" valor={`${pedidos.filter((p) => p.status === "recebido" || p.status === "nao_tem").length} de ${pedidos.length}`} />
-                : progresso.itensDados > 0 && <LinhaProgresso rotulo="Dados recebidos" valor={`${progresso.dadosRecebidos} de ${progresso.itensDados}`} />}
-              <LinhaProgresso rotulo="Transcrição" valor={estado.transcricao?.trim() ? "Colada" : "Falta"} ok={!!estado.transcricao?.trim()} />
-            </dl>
-            {progresso.faltando.length > 0 && (
-              <div className="border-t border-white/10 pt-3">
-                <p className="mb-1.5 text-xs font-medium text-muted-foreground">Essenciais em aberto</p>
-                <ul className="space-y-1">
-                  {progresso.faltando.slice(0, 5).map((f) => (
-                    <li key={f.id}>
-                      <button type="button" onClick={() => irPara(f.bloco)} className="w-full rounded-[8px] px-2 py-1 text-left text-sm hover:bg-white/5">
-                        {f.texto}
-                      </button>
-                    </li>
-                  ))}
-                  {progresso.faltando.length > 5 && <li className="px-2 text-xs text-muted-foreground">e mais {progresso.faltando.length - 5}</li>}
-                </ul>
-              </div>
-            )}
-          </section>
-        </div>
-      </aside>
+          )}
+        </Passo>
 
-      <div className="min-w-0 space-y-4 lg:order-1">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <p className="flex items-center gap-1.5 text-sm text-muted-foreground">
-            <Clock className="size-4" aria-hidden />
-            {roteiro.titulo}: {roteiro.blocos.length} blocos, {minutosParaHoras(totalBlocos)}
-            {roteiro.duracao_min && roteiro.duracao_min !== totalBlocos ? ` de ${minutosParaHoras(roteiro.duracao_min)}` : ""}
-          </p>
-          <Button variant="ghost" size="sm" onClick={() => setAbertos(todosAbertos ? new Set() : new Set(roteiro.blocos.map((b) => b.id)))}>
-            {todosAbertos ? "Recolher todos" : "Abrir todos"}
-          </Button>
-        </div>
-
-        {roteiro.blocos.map((b, i) => (
-          <Bloco key={b.id} bloco={b} numero={i + 1} aberto={abertos.has(b.id)} onAlternar={() => alternar(b.id)}>
-            {b.tipo === "perguntas" && (
-              <ol className="space-y-5">
-                {b.perguntas.map((p) => (
-                  <li key={p.id} className="space-y-1.5">
-                    <Label htmlFor={`resp-${p.id}`} className="flex flex-wrap items-center gap-x-2 gap-y-1 leading-snug">
-                      <span>{p.texto}</span>
-                      {p.essencial && <SeloEssencial feito={!!estado.respostas[p.id]?.trim()} />}
-                    </Label>
-                    {(p.ajuda || p.origem.length > 0) && (
-                      <p className="text-xs text-muted-foreground">
-                        {p.ajuda}{p.ajuda && p.origem.length > 0 ? " " : ""}{p.origem.length > 0 && `Também vem de: ${p.origem.join(", ")}.`}
-                      </p>
-                    )}
-                    {p.nota && <p className="text-xs text-muted-foreground">Nota do roteiro: {p.nota}</p>}
-                    <Textarea id={`resp-${p.id}`} rows={2} className="min-h-[2.75rem] [field-sizing:content]" maxLength={4000}
-                      placeholder="O que a empresa respondeu"
-                      value={estado.respostas[p.id] ?? ""}
-                      onChange={(e) => {
-                        const respostas = { ...atual.current.respostas, [p.id]: semTravessao(e.target.value) };
-                        if (!respostas[p.id]) delete respostas[p.id];
-                        mudar({ respostas });
-                      }} />
-                  </li>
-                ))}
-                {!b.perguntas.length && <li className="text-sm text-muted-foreground">Este bloco não tem perguntas no roteiro.</li>}
-              </ol>
-            )}
-            {b.tipo === "matriz" && (
-              <MatrizEditor notas={estado.matriz} resultado={resultado}
-                pilares={b.pilar ? [b.pilar] : undefined}
-                mostrarResultado={!b.pilar || b.id === ultimaMatriz}
-                notasCliente={b.pilar ? estado.matriz_cliente : undefined}
-                onChangeCliente={b.pilar ? (k, n) => mudar({ matriz_cliente: { ...atual.current.matriz_cliente, [k]: n } }) : undefined}
-                onChange={(k, n) => mudar({ matriz: { ...atual.current.matriz, [k]: n } })} />
-            )}
-            {b.tipo === "dados" && pedidos.length > 0 && <DadosNoPortal pedidos={pedidos} />}
-            {b.tipo === "dados" && !pedidos.length && (
-              <DadosRecebidos bloco={b} dados={estado.dados} grupo={grupo}
-                onChange={(id, v) => {
-                  const antes = atual.current.dados[id] ?? { status: "pendente" as StatusDado, nota: "" };
-                  mudar({ dados: { ...atual.current.dados, [id]: { ...antes, ...v } } });
-                }} />
-            )}
-          </Bloco>
-        ))}
-
-        <section className={cn(CLASSE_CARD, "space-y-2 p-4")} aria-labelledby="transcricao-titulo">
+        <h2 className="px-1 pt-3 text-lg font-semibold tracking-[-0.012em]">Para escrever o plano</h2>
+        <section className={cn(CLASSE_CARD, "space-y-2 p-4 sm:p-5")} aria-labelledby="transcricao-titulo">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <h2 id="transcricao-titulo" className="font-semibold">Transcrição</h2>
+            <h3 id="transcricao-titulo" className="font-semibold">Transcrição</h3>
             {!!estado.transcricao?.trim() && <span className="text-xs tabular-nums text-muted-foreground">{contarPalavras(estado.transcricao)} palavras</span>}
           </div>
-          <p className="text-sm text-muted-foreground">Cole o texto da transcrição da reunião (Read AI ou outra ferramenta). A IA usa para conferir as respostas antes do plano.</p>
-          <Textarea aria-labelledby="transcricao-titulo" rows={8} className="max-h-[32rem] font-mono text-[13px]" maxLength={200000}
+          <p className="text-sm text-muted-foreground">Cole a transcrição da reunião. Ela entra no texto que você leva ao Claude para escrever o plano.</p>
+          <Textarea aria-labelledby="transcricao-titulo" rows={6} className="max-h-[32rem]" maxLength={200000}
             placeholder="Cole aqui a transcrição"
             value={estado.transcricao ?? ""} onChange={(e) => mudar({ transcricao: e.target.value || null })} />
         </section>
-
-        <section className={cn(CLASSE_CARD, "space-y-2 p-4")} aria-labelledby="observacoes-titulo">
-          <h2 id="observacoes-titulo" className="font-semibold">Observações do consultor</h2>
+        <section className={cn(CLASSE_CARD, "space-y-2 p-4 sm:p-5")} aria-labelledby="observacoes-titulo">
+          <h3 id="observacoes-titulo" className="font-semibold">Observações do consultor</h3>
           <p className="text-sm text-muted-foreground">O que você percebeu e não está nas respostas: clima, resistências, quem decide de verdade.</p>
           <Textarea aria-labelledby="observacoes-titulo" rows={4} className="[field-sizing:content] min-h-[6rem]" maxLength={8000}
             value={estado.observacoes ?? ""} onChange={(e) => mudar({ observacoes: semTravessao(e.target.value) || null })} />
         </section>
       </div>
+
+      <aside className="min-w-0">
+        <section className={cn(CLASSE_CARD, "space-y-4 p-4 sm:p-5 lg:sticky lg:top-20")} aria-labelledby="reuniao-titulo">
+          <header className="flex items-start justify-between gap-2">
+            <h2 id="reuniao-titulo" className="font-semibold">Reunião</h2>
+            <EstadoSalvamento estado={salvamento} salvoEm={salvoEm} />
+          </header>
+          <p className="text-sm text-muted-foreground">Reserve cerca de {minutosParaHoras(roteiro.duracao_min ?? minutosDoRoteiro(roteiro))}.</p>
+          <div className="space-y-1.5">
+            <Label htmlFor="diag-data">Data</Label>
+            <Input id="diag-data" type="date" value={(estado.realizado_em ?? "").slice(0, 10)} onChange={(e) => mudar({ realizado_em: e.target.value || null })} />
+            {!estado.realizado_em && dataReuniao && <p className="text-xs text-muted-foreground">Marcada para {dataCurta(dataReuniao)}.</p>}
+          </div>
+          <div className="space-y-1.5">
+            <span className="text-sm font-medium" id="diag-modalidade">Como foi</span>
+            <Segmentado<Modalidade | "">
+              rotulo="Como foi a reunião"
+              opcoes={[{ id: "online", rotulo: "Online" }, { id: "presencial", rotulo: "Presencial" }]}
+              valor={estado.modalidade ?? ""} onChange={(v) => mudar({ modalidade: v || null })} />
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="diag-participantes">Quem participou</Label>
+            <Textarea id="diag-participantes" rows={2} className="min-h-0 [field-sizing:content]" maxLength={500}
+              placeholder="Nome e cargo de cada um"
+              value={estado.participantes ?? ""} onChange={(e) => mudar({ participantes: semTravessao(e.target.value) || null })} />
+          </div>
+        </section>
+      </aside>
+
+      {salvamento === "erro" && (
+        <div role="alert" className="sombra-flutuante sticky bottom-[calc(var(--barra-app,0px)+1rem)] z-10 flex flex-wrap items-center justify-between gap-3 rounded-[14px] border border-destructive/50 bg-card/90 p-3 backdrop-blur-xl lg:col-span-2">
+          <p className="flex min-w-0 items-start gap-2 text-sm"><CircleAlert className="mt-0.5 size-4 shrink-0 text-destructive" aria-hidden /><span><strong className="font-semibold">O que você escreveu ainda não foi salvo.</strong> {falha}</span></p>
+          <Button className="h-11" onClick={gravar}>Tentar de novo</Button>
+        </div>
+      )}
     </div>
   );
 }
 
-function Bloco({ bloco: b, numero, aberto, onAlternar, children }: {
-  bloco: BlocoRoteiro; numero: number; aberto: boolean; onAlternar: () => void; children: React.ReactNode;
-}) {
-  const essenciais = b.perguntas.filter((p) => p.essencial).length;
-  const tipo = b.tipo === "matriz" ? (b.pilar ? "5 afirmações" : "Matriz 5x5") : b.tipo === "dados" ? "Dados a receber" : `${b.perguntas.length} ${b.perguntas.length === 1 ? "pergunta" : "perguntas"}`;
+// Um passo da reunião: o número, o que fazer e, quando já foi feito, o certo no lugar do número
+function Passo({ n, titulo, detalhe, feito, children }: { n: number; titulo: string; detalhe: string; feito: boolean; children: React.ReactNode }) {
   return (
-    <section id={`bloco-${b.id}`} className={cn(CLASSE_CARD, "scroll-mt-24")} aria-labelledby={`bloco-titulo-${b.id}`}>
-      <button type="button" aria-expanded={aberto} aria-controls={`bloco-corpo-${b.id}`} onClick={onAlternar}
-        className="pressionavel flex w-full items-start gap-3 rounded-[14px] p-4 text-left">
-        <span className="mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-full bg-white/10 text-xs font-semibold tabular-nums">{numero}</span>
-        <span className="min-w-0 flex-1">
-          <span id={`bloco-titulo-${b.id}`} className="block font-semibold leading-snug">{b.titulo}</span>
-          <span className="mt-0.5 block text-xs text-muted-foreground">
-            {b.minutos != null ? `${b.minutos} min` : "Depois da reunião"} · {tipo}{essenciais > 0 ? ` · ${essenciais} ${essenciais === 1 ? "essencial" : "essenciais"}` : ""}
+    <section className="sombra-cartao rounded-[22px] border border-border bg-card p-5 sm:p-7" aria-labelledby={`passo-${n}`}>
+      <header className="mb-5 flex items-start gap-3.5">
+        <span aria-hidden className={cn("grid size-8 shrink-0 place-items-center rounded-full text-sm font-semibold tabular-nums", feito ? "bg-primary text-primary-foreground" : "bg-muted")}>{feito ? <Check className="size-4" strokeWidth={3} /> : n}</span>
+        <div className="min-w-0">
+          <h2 id={`passo-${n}`} className="text-balance text-xl font-semibold leading-8 tracking-[-0.018em]"><span className="sr-only">Passo {n}{feito ? ", feito" : ""}: </span>{titulo}</h2>
+          <p className="mt-0.5 max-w-[62ch] text-[0.9375rem] leading-relaxed text-muted-foreground">{detalhe}</p>
+        </div>
+      </header>
+      {children}
+    </section>
+  );
+}
+
+function Bloco({ bloco: b, feitas, aberto, onAlternar, children }: {
+  bloco: BlocoRoteiro; feitas?: number; aberto: boolean; onAlternar: () => void; children: React.ReactNode;
+}) {
+  const n = b.perguntas.length;
+  return (
+    <li>
+      <h3>
+        <button type="button" aria-expanded={aberto} aria-controls={`bloco-corpo-${b.id}`} onClick={onAlternar}
+          className="flex min-h-14 w-full items-center gap-3 px-4 py-3 text-left transition-colors duration-100 active:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring">
+          <span className="min-w-0 flex-1">
+            <span className="block text-[0.9375rem] font-medium leading-snug">{b.titulo}</span>
+            <span className="mt-0.5 block text-[0.8125rem] tabular-nums leading-snug text-muted-foreground">
+              {[b.minutos != null ? `${b.minutos} min` : "Depois da reunião", feitas != null && `${feitas} de ${n} anotadas`].filter(Boolean).join(", ")}
+            </span>
           </span>
-        </span>
-        <ChevronDown className={cn("mt-1 size-4 shrink-0 text-muted-foreground transition-transform duration-200 motion-reduce:transition-none", aberto && "rotate-180")} aria-hidden />
-      </button>
+          {feitas != null && n > 0 && feitas === n && <Check className="size-4 shrink-0 text-menta-400" aria-hidden />}
+          <ChevronDown className={cn("size-4 shrink-0 text-muted-foreground transition-transform duration-200 motion-reduce:transition-none", aberto && "rotate-180")} aria-hidden />
+        </button>
+      </h3>
       {aberto && (
-        <div id={`bloco-corpo-${b.id}`} className="space-y-4 border-t border-white/10 p-4">
-          {b.objetivo && <p className="text-sm text-muted-foreground"><span className="font-medium text-foreground">Objetivo:</span> {b.objetivo}</p>}
+        <div id={`bloco-corpo-${b.id}`} className="space-y-4 border-t border-border px-4 py-5">
+          {b.objetivo && <p className="text-sm leading-relaxed text-muted-foreground">{b.objetivo}</p>}
           {children}
         </div>
       )}
-    </section>
+    </li>
   );
 }
 
@@ -349,7 +343,7 @@ function DadosRecebidos({ bloco, dados, grupo, onChange }: {
         <span className="min-w-0">
           {grupo ? <>Os arquivos chegam pelo grupo {grupo.nome ? <strong className="font-medium">{grupo.nome}</strong> : "do WhatsApp"}. Marque o que já chegou.</>
             : grupo === undefined ? "Os arquivos chegam pelo grupo de WhatsApp do cliente. Marque o que já chegou."
-            : "O lead ainda não tem grupo de WhatsApp ligado. Crie ou ligue o grupo na aba Resumo para receber os arquivos."}
+            : "O lead ainda não tem grupo de WhatsApp ligado. Crie ou ligue o grupo no cartão do cliente para receber os arquivos."}
           {grupo?.convite && (
             <a href={grupo.convite} target="_blank" rel="noreferrer" className="ml-1 inline-flex items-center gap-1 font-medium underline underline-offset-2">
               Abrir o grupo<ExternalLink className="size-3.5" aria-hidden /><span className="sr-only"> (abre em outra aba)</span>
@@ -357,17 +351,14 @@ function DadosRecebidos({ bloco, dados, grupo, onChange }: {
           )}
         </span>
       </p>
-      <ul className="divide-y divide-white/10">
+      <ul className="divide-y divide-border">
         {bloco.perguntas.map((p) => {
           const d = dados[p.id];
           const status = d?.status ?? "pendente";
           return (
             <li key={p.id} className="grid gap-2 py-3 first:pt-0 last:pb-0 md:grid-cols-[minmax(0,1fr)_18rem] md:items-start md:gap-4">
               <div className="min-w-0">
-                <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm font-medium">
-                  <span>{p.texto}</span>
-                  {p.essencial && <SeloEssencial feito={status !== "pendente"} />}
-                </p>
+                <p className="text-sm font-medium">{p.texto}</p>
                 {p.ajuda && <p className="mt-0.5 text-xs text-muted-foreground">{p.ajuda}</p>}
                 <Input className="mt-2 h-9" aria-label={`Observação sobre ${p.texto}`} maxLength={300}
                   placeholder="Observação, por exemplo o período do arquivo"
@@ -383,44 +374,14 @@ function DadosRecebidos({ bloco, dados, grupo, onChange }: {
   );
 }
 
-function SeloEssencial({ feito }: { feito: boolean }) {
-  return feito ? (
-    <span className="inline-flex items-center gap-1 text-xs font-medium text-menta-400"><Check className="size-3.5" aria-hidden />Essencial</span>
-  ) : (
-    <span className="inline-flex items-center rounded-full bg-warning/15 px-2 py-0.5 text-xs font-semibold text-warning">Essencial</span>
-  );
-}
-
-function LinhaProgresso({ rotulo, valor, ok }: { rotulo: string; valor: string; ok?: boolean }) {
-  return (
-    <div className="flex items-baseline justify-between gap-2">
-      <dt className="text-muted-foreground">{rotulo}</dt>
-      <dd className={cn("flex items-center gap-1 tabular-nums", ok && "text-menta-400")}>{ok && <Check className="size-3.5" aria-hidden />}{valor}</dd>
-    </div>
-  );
-}
-
-function EstadoSalvamento({ estado, salvoEm, falha, aoTentar }: { estado: Salvamento; salvoEm: string | null; falha: string | null; aoTentar: () => void }) {
-  if (estado === "salvando") return <span className="flex items-center gap-1 text-xs text-muted-foreground" role="status"><Loader2 className="size-3.5 animate-spin" aria-hidden />Salvando</span>;
-  if (estado === "erro") {
-    return (
-      <span className="flex flex-col items-end gap-1 text-right text-xs text-destructive" role="alert">
-        <span className="flex items-center gap-1"><CircleAlert className="size-3.5" aria-hidden />Não salvou</span>
-        {falha && <span className="max-w-[12rem] text-muted-foreground">{falha}</span>}
-        <button type="button" onClick={aoTentar} className="font-medium text-foreground underline underline-offset-2">Tentar de novo</button>
-      </span>
-    );
-  }
-  if (estado === "salvo") return <span className="flex items-center gap-1 text-xs text-muted-foreground" role="status"><Check className="size-3.5 text-menta-400" aria-hidden />Salvo</span>;
-  return salvoEm ? <span className="text-xs text-muted-foreground">Salvo em {dataCurta(salvoEm)}</span> : <span className="text-xs text-muted-foreground">Ainda não iniciado</span>;
+function EstadoSalvamento({ estado, salvoEm }: { estado: Salvamento; salvoEm: string | null }) {
+  const classe = "flex items-center gap-1 text-xs text-muted-foreground";
+  if (estado === "salvando") return <span className={classe} role="status"><Loader2 className="size-3.5 animate-spin" aria-hidden />Salvando</span>;
+  if (estado === "erro") return <span className="flex items-center gap-1 text-xs text-destructive"><CircleAlert className="size-3.5" aria-hidden />Não salvou</span>;
+  if (estado === "salvo") return <span className={classe} role="status"><Check className="size-3.5 text-menta-400" aria-hidden />Salvo</span>;
+  return <span className="text-xs text-muted-foreground">{salvoEm ? `Salvo em ${dataCurta(salvoEm)}` : "Salva sozinho"}</span>;
 }
 
 function contarPalavras(t: string) {
   return t.trim().split(/\s+/).filter(Boolean).length.toLocaleString("pt-BR");
-}
-
-function blocoCompleto(b: BlocoRoteiro, e: Estado) {
-  if (b.tipo === "matriz") return b.pilar ? notasDoPilar(e.matriz, b.pilar) >= CRITERIOS.length : Object.keys(e.matriz).length >= TOTAL_PERGUNTAS;
-  if (b.tipo === "dados") return b.perguntas.every((p) => (e.dados[p.id]?.status ?? "pendente") !== "pendente");
-  return b.perguntas.every((p) => !!e.respostas[p.id]?.trim());
 }

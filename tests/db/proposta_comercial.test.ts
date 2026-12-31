@@ -9,7 +9,7 @@ describe("Proposta comercial", () => {
     transacao(async (q) => {
       await q.como(U.parceiroA);
       const j = (await q.um("select public.jornada_wise() j")).j;
-      expect(j).toMatchObject({ diagnostico: 5000, preco_mes1: 4997, preco_mes1_tabela: 7000, preco_mes2: 4997, preco_continuidade: 3997, pct_pontual: 6, pct_continuo: 40 });
+      expect(j).toMatchObject({ diagnostico: 5000, preco_mes1: 8000, preco_mes1_tabela: 8000, preco_mes2: 14000, preco_continuidade: 4500, preco_semanal: 7500, pct_pontual: 6, pct_continuo: 40 });
       await q.sistema();
       expect((await q.um("select pct_responsavel_pontual::float p, pct_responsavel::float c from public.empresas_grupo where codigo = 'wise'"))).toEqual({ p: 1.5, c: 10 });
     }));

@@ -90,35 +90,30 @@ describe("Lista e detalhe", () => {
     }));
 });
 
-describe("Cliente que não autorizou mostrar o andamento", () => {
-  it("aparece só com o nome e a data, e a tabela também não entrega o resto", () =>
+// Migração 113: acompanhar tudo faz parte do acordo da consultoria. A marca antiga de autorização não esconde mais nada
+describe("Quem indicou acompanha tudo", () => {
+  it("o cadastro com a marca antiga em falso aparece por inteiro, só para quem indicou", () =>
     transacao(async (q) => {
       const id = await indicar(q, "Reservada Ltda");
       const cad = await cadastro(q, "Reservada", false);
       await q.sql("update public.indicacoes set cadastro_id = $2 where id = $1", [id, cad]);
-      await q.sql("update public.indicacoes set etapa = 'proposta', necessidade = 'Segredo' where id = $1", [id]);
-      const c = (await clientes(q)).find((x) => x.id === id);
-      expect(c.visivel).toBe(false);
-      expect([c.etapa, c.reuniao_em, c.proposta_em, c.comissao_valor]).toEqual([null, null, null, null]);
-      expect((await cliente(q, id)).necessidade).toBeNull();
+      await q.sql("update public.indicacoes set etapa = 'proposta', necessidade = 'Equipe de vendas' where id = $1", [id]);
+      expect((await clientes(q)).find((x) => x.id === id)).toMatchObject({ visivel: true, etapa: "proposta" });
+      expect((await cliente(q, id)).necessidade).toBe("Equipe de vendas");
+      expect(await q.sql("select id from public.indicacoes where id = $1", [id])).toHaveLength(1);
+      expect((await clientes(q, U.parceiroB)).map((x) => x.id)).not.toContain(id);
       expect(await q.sql("select id from public.indicacoes where id = $1", [id])).toHaveLength(0);
-      expect((await inicio(q)).movimentos.filter((m: any) => m.id === id && m.chave === "proposta")).toHaveLength(0);
-      await q.sistema();
-      await q.sql("update public.cadastros_cliente set autoriza_parceiro = true where id = $1", [cad]);
-      expect((await clientes(q)).find((x) => x.id === id).etapa).toBe("proposta");
     }));
 
-  it("a comissão dele aparece quando é liberada, não antes", () =>
+  it("a comissão dele entra no extrato desde o fechamento", () =>
     transacao(async (q) => {
       const id = await indicar(q, "Comissão Reservada Ltda");
       const cad = await cadastro(q, "Comissão Reservada", false);
       await q.sql("update public.indicacoes set cadastro_id = $2 where id = $1", [id, cad]);
       await q.sql("update public.indicacoes set etapa = 'fechada', valor_base = 10000 where id = $1", [id]);
-      expect((await ganhos(q)).itens.filter((i: any) => i.cliente_id === id)).toHaveLength(0);
-      expect(await q.sql("select id from public.comissoes where indicacao_id = $1", [id])).toHaveLength(0);
-      await q.sistema();
-      await q.sql("update public.indicacoes set data_compensacao = current_date where id = $1", [id]);
-      expect((await ganhos(q)).itens.filter((i: any) => i.cliente_id === id).length).toBeGreaterThan(0);
+      expect((await ganhos(q)).itens.filter((i: any) => i.cliente_id === id)).toHaveLength(1);
+      expect(await q.sql("select beneficiario from public.comissoes where indicacao_id = $1 and estado <> 'cancelada'", [id])).toEqual([{ beneficiario: "parceiro" }]);
+      expect((await ganhos(q, U.parceiroB)).itens.filter((i: any) => i.cliente_id === id)).toHaveLength(0);
     }));
 });
 

@@ -19,6 +19,11 @@ import { MenuLateral, useMenuRecolhido } from "@/components/layout/MenuLateral";
 import { GrupoLinhas, Linha } from "@/components/kit/Lista";
 import { AppParceiro, PendenciasDoParceiro } from "@/components/layout/AppParceiro";
 import { Carregando } from "@/components/comum/Estados";
+import { AntesDeComecar } from "@/components/acordo/AntesDeComecar";
+import { FimDaConsultoria } from "@/components/acordo/FimDaConsultoria";
+import { AvisoComunidade } from "@/components/acordo/Escolhas";
+import { useAcordo, useMinhaComunidade, useMinhaConsultoria } from "@/components/acordo/dados";
+import { MODO_VER_COMO } from "@/integrations/supabase/client";
 
 // Seções da área logada (src/lib/navegacao.ts), filtradas pelo acesso que o banco devolve (acesso_comunidade):
 // parceiro do programa vê as suas seções; empresa sem parceria (cliente do grupo ou cadastrada) vê Catálogo, Indicar e Conhecer.
@@ -28,6 +33,7 @@ export function useSecoes() {
   const parceiroQ = useMeuParceiro();
   const hub = useAcessoHub();
   const rfp = useRfpPortal().data;
+  const encerrada = !!useMinhaConsultoria().data?.encerrada;
   const temPlano = !!onboardingQ.data?.plano;
   const comercial = parceiroQ.data?.tipo_parceria === "comercial";
   const a = hub.data;
@@ -50,7 +56,8 @@ export function useSecoes() {
     return (!x.responsavel || !!perfil?.is_responsavel_parceiro) && (!x.onboarding || temPlano) && (!x.comercial || comercial);
   });
   if (empresaHub) {
-    const consultoria = secoes.filter((x) => SECOES_EMPRESA_HUB.includes(x.id)).sort((x, y) => SECOES_EMPRESA_HUB.indexOf(x.id) - SECOES_EMPRESA_HUB.indexOf(y.id));
+    // Acabou o plano e a empresa é parceira: sai o que é da consultoria e fica a parceria
+    const consultoria = secoes.filter((x) => SECOES_EMPRESA_HUB.includes(x.id) && (!encerrada || x.id === "inicio" || x.id === "empresa")).sort((x, y) => SECOES_EMPRESA_HUB.indexOf(x.id) - SECOES_EMPRESA_HUB.indexOf(y.id));
     return comParceria(consultoria, { pode: !!a?.pode_ser_parceiro, aberto: !!a?.parceiro_aberto });
   }
   if (!membro) return secoes;
@@ -92,7 +99,15 @@ function AbasDaSecao() {
 // de um parceiro continuam com o menu de seções, também depois que ela vira parceira (migração 104)
 export function ParceiroLayout() {
   const hub = useAcessoHub();
-  if (hub.isLoading) return <div className="grid min-h-dvh place-items-center"><Carregando /></div>;
+  // 01/2027 (migração 113): a empresa em consultoria aceita o acordo no primeiro acesso, e o portal dela vai até o fim dos 6 meses
+  const fim = useMinhaConsultoria();
+  const cliente = !!hub.data?.cliente_hub;
+  const acordo = useAcordo(cliente);
+  const comunidade = useMinhaComunidade(cliente);
+  if (hub.isLoading || fim.isLoading || (cliente && (acordo.isLoading || comunidade.isLoading))) return <div className="grid min-h-dvh place-items-center"><Carregando /></div>;
+  if (fim.data?.encerrada && !fim.data.parceira) return <FimDaConsultoria c={fim.data} />;
+  // Quem responde é o administrador da conta da empresa. No Ver como, a Wise vê o portal e nunca responde no lugar da pessoa
+  if (acordo.data?.precisa && acordo.data.administra && !fim.data?.encerrada && !MODO_VER_COMO) return <AntesDeComecar acordo={acordo.data} comunidade={!comunidade.data?.respondido} />;
   return hub.data?.parceiroPrograma && !hub.data.cliente_hub ? <AppParceiro /> : <LayoutEmpresa />;
 }
 
@@ -140,6 +155,7 @@ function LayoutEmpresa() {
           {/* A aba Pedidos saiu (26/12/2026): quem recebeu um pedido de contato vê o recado na Comunidade */}
           <TopoDaTela publico="empresa" abas={<>
             <div className="print:hidden"><AbasDaSecao /></div>
+            {!MODO_VER_COMO && <AvisoComunidade />}
             {pathname === "/parceiro/indicar" && parceira && <PendenciasDoParceiro />}
             {pathname === "/parceiro/catalogo" && pedidos > 0 && <PedidosDeContato n={pedidos} />}
           </>}><Outlet /></TopoDaTela>

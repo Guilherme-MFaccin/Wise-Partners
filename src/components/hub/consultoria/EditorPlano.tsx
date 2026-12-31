@@ -9,15 +9,17 @@ import { CLASSE_CARD } from "@/components/painel/Blocos";
 import { data as dataCurta, semTravessao } from "@/lib/formato";
 import type { Acao, PlanoConteudo } from "@/lib/hub/plano";
 import { cn } from "@/lib/utils";
+import type { ConteudoComObjetivos, ResultadoObjetivo } from "./planoClaude";
 import { avisosAcompanhamento } from "./regras";
 
-// Editor do rascunho do plano (11/12/2026): o consultor revisa o que a IA escreveu antes de publicar.
+// Editor do rascunho do plano (11/12/2026): o consultor revisa o plano antes de publicar.
+// Plano colado do Claude traz os objetivos medidos (okrs); o antigo, as prioridades e os indicadores. Cada um aparece só quando existe.
 // Cada seção edita uma parte de planos_empresa.conteudo; o que não aparece aqui (tese longa, trilha de aulas, rituais) segue como veio.
 
-type Alterar = (fn: (c: PlanoConteudo) => void) => void;
+type Alterar = (fn: (c: ConteudoComObjetivos) => void) => void;
 const t = (v: string) => semTravessao(v);
 
-export function EditorPlano({ conteudo: c, alterar }: { conteudo: PlanoConteudo; alterar: Alterar }) {
+export function EditorPlano({ conteudo: c, alterar }: { conteudo: ConteudoComObjetivos; alterar: Alterar }) {
   return (
     <div className="space-y-4">
       <Secao titulo="Diagnóstico resumido" descricao="O que a empresa vai ler primeiro.">
@@ -34,7 +36,7 @@ export function EditorPlano({ conteudo: c, alterar }: { conteudo: PlanoConteudo;
             <Input id="pl-estagio" value={c.sumario_executivo?.estagio ?? ""} maxLength={60}
               onChange={(e) => alterar((x) => { (x.sumario_executivo ??= {}).estagio = t(e.target.value); })} />
           </Campo>
-          <Campo rotulo="O que os 3 meses resolvem" id="pl-resolvem">
+          <Campo rotulo="O que os 3 meses de tarefas resolvem" id="pl-resolvem">
             <Input id="pl-resolvem" value={c.sumario_executivo?.o_que_os_3_meses_resolvem ?? ""}
               onChange={(e) => alterar((x) => { (x.sumario_executivo ??= {}).o_que_os_3_meses_resolvem = t(e.target.value); })} />
           </Campo>
@@ -43,11 +45,12 @@ export function EditorPlano({ conteudo: c, alterar }: { conteudo: PlanoConteudo;
           onChange={(l) => alterar((x) => { (x.sumario_executivo ??= {}).tres_maiores_riscos = l; })} />
       </Secao>
 
-      <Secao titulo="Objetivos" descricao="As prioridades em ordem, com o que fazer em cada uma.">
+      {c.okrs && <Objetivos c={c} alterar={alterar} />}
+      {(!c.okrs || !!c.prioridades?.length) && <Secao titulo={c.okrs ? "Prioridades" : "Objetivos"} descricao="As prioridades em ordem, com o que fazer em cada uma.">
         <ol className="space-y-3">
           {(c.prioridades ?? []).map((p, i) => (
-            <li key={i} className="grid grid-cols-[1.75rem_minmax(0,1fr)_auto] items-start gap-2 rounded-[12px] border border-white/10 p-3">
-              <span className="flex size-7 items-center justify-center rounded-full bg-white/10 text-xs font-semibold tabular-nums">{i + 1}</span>
+            <li key={i} className="grid grid-cols-[1.75rem_minmax(0,1fr)_auto] items-start gap-2 rounded-[12px] border border-border p-3">
+              <span className="flex size-7 items-center justify-center rounded-full bg-foreground/10 text-xs font-semibold tabular-nums">{i + 1}</span>
               <div className="min-w-0 space-y-2">
                 <Input aria-label={`Objetivo ${i + 1}`} value={p.titulo} placeholder="Objetivo"
                   onChange={(e) => alterar((x) => { x.prioridades![i].titulo = t(e.target.value); })} />
@@ -64,17 +67,17 @@ export function EditorPlano({ conteudo: c, alterar }: { conteudo: PlanoConteudo;
         <Button variant="outline" size="sm" onClick={() => alterar((x) => { (x.prioridades ??= []).push({ ordem: x.prioridades.length + 1, titulo: "" }); })}>
           <Plus /> Objetivo
         </Button>
-      </Secao>
+      </Secao>}
 
       {(c.roteiro ?? []).map((m, mi) => <Mes key={mi} c={c} mi={mi} alterar={alterar} />)}
       {!c.roteiro?.length && (
-        <p className="rounded-[14px] border border-dashed border-white/15 p-4 text-sm text-muted-foreground">O plano veio sem o roteiro dos 3 meses. Gere de novo para publicar.</p>
+        <p className="rounded-[14px] border border-dashed border-border p-4 text-sm text-muted-foreground">O plano veio sem o roteiro dos meses. Troque o plano para publicar.</p>
       )}
 
-      <Secao titulo="Indicadores" descricao="Como a empresa vai saber que andou: linha de base e meta do mês 3.">
+      {(!c.okrs || !!c.indicadores?.tabela?.length) && <Secao titulo="Indicadores" descricao="Como a empresa vai saber que andou: linha de base e meta do mês 3.">
         <ul className="space-y-3">
           {(c.indicadores?.tabela ?? []).map((ind, i) => (
-            <li key={i} className="grid gap-2 rounded-[12px] border border-white/10 p-3 sm:grid-cols-2 lg:grid-cols-[minmax(0,2fr)_repeat(3,minmax(0,1fr))_minmax(0,1.2fr)_auto] lg:items-end">
+            <li key={i} className="grid gap-2 rounded-[12px] border border-border p-3 sm:grid-cols-2 lg:grid-cols-[minmax(0,2fr)_repeat(3,minmax(0,1fr))_minmax(0,1.2fr)_auto] lg:items-end">
               <Campo rotulo="Indicador" id={`ind-${i}-n`}>
                 <Input id={`ind-${i}-n`} value={ind.indicador} onChange={(e) => alterar((x) => { x.indicadores!.tabela![i].indicador = t(e.target.value); })} />
               </Campo>
@@ -99,10 +102,59 @@ export function EditorPlano({ conteudo: c, alterar }: { conteudo: PlanoConteudo;
         <Button variant="outline" size="sm" onClick={() => alterar((x) => { ((x.indicadores ??= {}).tabela ??= []).push({ indicador: "" }); })}>
           <Plus /> Indicador
         </Button>
-      </Secao>
+      </Secao>}
 
       <MensagensRascunho c={c} alterar={alterar} />
     </div>
+  );
+}
+
+// Os objetivos medidos: viram a parte Objetivos do cliente quando o plano é publicado
+function Objetivos({ c, alterar }: { c: ConteudoComObjetivos; alterar: Alterar }) {
+  const mudar = (i: number, j: number, fn: (r: ResultadoObjetivo) => void) => alterar((x) => { fn(x.okrs![i].resultados[j]); });
+  return (
+    <Secao titulo="Objetivos" descricao="Aonde a empresa quer chegar e como vai saber que chegou. Sem número de hoje, deixe em branco: a empresa mede.">
+      <ol className="space-y-3">
+        {c.okrs!.map((o, i) => (
+          <li key={i} className="space-y-3 rounded-[12px] border border-border p-3">
+            <div className="flex items-end gap-2">
+              <Campo rotulo={`Objetivo ${i + 1}`} id={`ok-${i}`} className="flex-1">
+                <Input id={`ok-${i}`} value={o.titulo} className="font-medium" onChange={(e) => alterar((x) => { x.okrs![i].titulo = t(e.target.value); })} />
+              </Campo>
+              <BotaoRemover rotulo={`Remover o objetivo ${i + 1}`} onClick={() => alterar((x) => { x.okrs!.splice(i, 1); })} />
+            </div>
+            {o.resultados.map((r, j) => (
+              <div key={j} className="grid grid-cols-2 gap-2 border-t border-border pt-3 md:grid-cols-[minmax(0,2fr)_repeat(3,minmax(0,1fr))_auto] md:items-end">
+                <Campo rotulo="O que medir" id={`ok-${i}-${j}-t`} className="col-span-2 md:col-span-1">
+                  <Input id={`ok-${i}-${j}-t`} value={r.titulo} onChange={(e) => mudar(i, j, (x) => { x.titulo = t(e.target.value); })} />
+                </Campo>
+                {r.tipo === "entrega" ? <p className="col-span-2 pb-2.5 text-sm text-muted-foreground md:col-span-3">Uma entrega: feita ou não feita.</p> : (
+                  <>
+                    <CampoNumero rotulo="Hoje" id={`ok-${i}-${j}-b`} valor={r.base} mudar={(v) => mudar(i, j, (x) => { x.base = v; })} />
+                    <CampoNumero rotulo="Meta" id={`ok-${i}-${j}-m`} valor={r.meta} mudar={(v) => mudar(i, j, (x) => { x.meta = v; })} />
+                    <Campo rotulo="Unidade" id={`ok-${i}-${j}-u`}><Input id={`ok-${i}-${j}-u`} value={r.unidade ?? ""} maxLength={20} onChange={(e) => mudar(i, j, (x) => { x.unidade = t(e.target.value); })} /></Campo>
+                  </>
+                )}
+                {o.resultados.length > 1 && <BotaoRemover rotulo={`Remover ${r.titulo || "resultado"}`} onClick={() => alterar((x) => { x.okrs![i].resultados.splice(j, 1); })} className="self-end" />}
+              </div>
+            ))}
+            <Button variant="ghost" size="sm" onClick={() => alterar((x) => { x.okrs![i].resultados.push({ titulo: "", tipo: "numero", base: null, meta: null, direcao: "subir", fonte: "manual" }); })}><Plus /> Resultado</Button>
+          </li>
+        ))}
+      </ol>
+      <Button variant="outline" size="sm" onClick={() => alterar((x) => { x.okrs!.push({ titulo: "", mes_inicio: 1, mes_fim: 3, resultados: [{ titulo: "", tipo: "numero", base: null, meta: null, direcao: "subir", fonte: "manual" }] }); })}><Plus /> Objetivo</Button>
+    </Secao>
+  );
+}
+
+// Guarda o que a pessoa digita até sair do campo, para a vírgula do decimal não sumir no meio
+function CampoNumero({ rotulo, id, valor, mudar }: { rotulo: string; id: string; valor?: number | null; mudar: (v: number | null) => void }) {
+  const [texto, setTexto] = useState<string | null>(null);
+  return (
+    <Campo rotulo={rotulo} id={id}>
+      <Input id={id} inputMode="decimal" className="tabular-nums" value={texto ?? (valor == null ? "" : valor.toLocaleString("pt-BR", { maximumFractionDigits: 4 }))}
+        onChange={(e) => { setTexto(e.target.value); mudar(numero(e.target.value)); }} onBlur={() => setTexto(null)} />
+    </Campo>
   );
 }
 
@@ -148,7 +200,7 @@ function Mes({ c, mi, alterar }: { c: PlanoConteudo; mi: number; alterar: Altera
 function LinhaAcao({ acao: a, mudar, remover }: { acao: Acao; mudar: (fn: (a: Acao) => void) => void; remover: () => void }) {
   const [detalhe, setDetalhe] = useState(false);
   return (
-    <li className="rounded-[12px] border border-white/10 p-3">
+    <li className="rounded-[12px] border border-border p-3">
       <div className="grid gap-2 md:grid-cols-[minmax(0,1fr)_10rem_9.5rem_8.5rem_auto] md:items-end">
         <Campo rotulo={`Ação ${a.id}`} id={`ac-${a.id}-t`}>
           <Input id={`ac-${a.id}-t`} value={a.titulo} placeholder="O que fazer" onChange={(e) => mudar((x) => { x.titulo = t(e.target.value); })} />
@@ -208,7 +260,7 @@ function MensagensRascunho({ c, alterar }: { c: PlanoConteudo; alterar: Alterar 
       )}
       <ul className="space-y-3">
         {lista.map((m, i) => (
-          <li key={i} className="grid gap-2 rounded-[12px] border border-white/10 p-3 md:grid-cols-[9.5rem_minmax(0,1fr)_auto] md:items-start">
+          <li key={i} className="grid gap-2 rounded-[12px] border border-border p-3 md:grid-cols-[9.5rem_minmax(0,1fr)_auto] md:items-start">
             <Campo rotulo="Data" id={`msg-${i}-d`}>
               <Input id={`msg-${i}-d`} type="date" value={(m.quando ?? "").slice(0, 10)}
                 onChange={(e) => alterar((x) => { x.acompanhamento![i].quando = e.target.value; })} />
@@ -248,7 +300,7 @@ function Secao({ titulo, descricao, children, recolhivel }: { titulo: string; de
       {recolhivel ? (
         <h3><button type="button" aria-expanded={aberto} onClick={() => setAberto((v) => !v)} className="pressionavel flex w-full items-start gap-3 rounded-[14px] p-4 text-left">{cabeca}</button></h3>
       ) : <h3 className="flex items-start gap-3 p-4 pb-0">{cabeca}</h3>}
-      {aberto && <div className={cn("space-y-4 p-4", recolhivel && "border-t border-white/10")}>{children}</div>}
+      {aberto && <div className={cn("space-y-4 p-4", recolhivel && "border-t border-border")}>{children}</div>}
     </section>
   );
 }

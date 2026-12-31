@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { AlarmClock, ArrowRight, Copy, Hand, Link2, Monitor, MousePointer2, Repeat2, Smartphone, UserRound } from "lucide-react";
 import { ETAPAS_CICLO, MINIMO_EVENTO } from "@/lib/baseAtiva";
 import { MODELOS_FUNIL, ORDEM_MODELOS } from "@/lib/funil";
@@ -283,7 +284,41 @@ function Guia() {
   );
 }
 
+// Base de parceiros: três perguntas levam ao grupo. As respostas funcionam
+const PERGUNTAS = [["Já trouxe uma venda?", "valor"], ["Indicou nos últimos 90 dias?", "frequência"], ["Conversou nas últimas 2 semanas?", "recência"]] as const;
+function Base() {
+  const [r, setR] = useState([false, true, true]);
+  const [venda, indicou, falou] = r;
+  const [grupo, fazer] = venda ? ["Já gerou venda", "Agradeça e peça a próxima indicação parecida."]
+    : indicou ? ["Indicou uma vez", "Conte como está o cliente dele e combine o segundo."]
+      : falou ? ["Em conversa", "Resolva a dúvida que falta e mande o acesso."] : ["Conversa parada", "Retome com uma pergunta simples."];
+  return (
+    <>
+      <Palco tom="menta" className="px-6 pb-7 pt-14 sm:px-10">
+        <p aria-live="polite" className="min-h-[7.5rem] sm:min-h-[6.5rem]"><span className="block text-sm font-medium">Este parceiro está em</span>
+          <strong key={grupo} className="mt-1 block font-display text-4xl font-bold leading-none tracking-[-0.03em] animate-in fade-in duration-300 sm:text-5xl">{grupo}</strong><span className="mt-2.5 block text-[0.9375rem] font-medium leading-snug">{fazer}</span></p>
+      </Palco>
+      <ul className="divide-y divide-border border-b border-border">
+        {PERGUNTAS.map(([p, nome], i) => (
+          <li key={p} className="flex min-h-16 items-center gap-4 px-6 py-2 sm:px-10">
+            <span id={`base-q${i}`} className="min-w-0 flex-1 text-[0.9375rem] font-medium leading-snug">{p} <span className="block text-xs font-normal text-muted-foreground">{nome}</span></span>
+            <button type="button" id={`base-r${i}`} aria-labelledby={`base-q${i} base-r${i}`} onClick={() => setR((v) => v.map((x, k) => (k === i ? !x : x)))}
+              className={cn("pressionavel h-11 w-16 shrink-0 rounded-full text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring", r[i] ? "bg-foreground text-background" : "bg-foreground/[0.08]")}>{r[i] ? "Sim" : "Não"}</button>
+          </li>
+        ))}
+      </ul>
+      <Texto>
+        <T>Três respostas dizem com quem falar</T>
+        <P>Mude as respostas acima e veja o parceiro trocar de grupo. Na tela, o portal responde sozinho, com o que já está registrado.</P>
+        <P>Quem já trouxe venda ou indica vem primeiro na fila. <F>Marcar conversas</F> cria uma tarefa por parceiro, em dias úteis, com o que pedir e o texto da mensagem.</P>
+        <P>Concluiu a tarefa? A conversa conta como feita, e a próxima nasce no prazo do grupo.</P>
+      </Texto>
+    </>
+  );
+}
+
 export const ROTINA: Record<string, Explicacao> = {
+  "wise-base-parceiros": { largura: "m", Corpo: Base },
   "wise-tarefas": { largura: "m", Corpo: Tarefas }, "wise-mensagens": { largura: "m", Corpo: Mensagens }, "wise-reunioes": { largura: "m", Corpo: Reunioes },
   "wise-preparar": { largura: "m", Corpo: Preparar }, "wise-funil": { largura: "m", Corpo: Funil }, "wise-base-ativa": { largura: "m", Corpo: BaseAtiva },
   "wise-guia": { largura: "m", Corpo: Guia }, "wise-campanhas": { largura: "g", Corpo: Campanhas }, "wise-conta": { largura: "p", Corpo: Conta }, "wise-avisos": { largura: "p", Corpo: Avisos },

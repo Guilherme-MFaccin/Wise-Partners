@@ -1,6 +1,6 @@
-import { useState } from "react";
+import { useState, type ComponentProps } from "react";
 import { Link } from "react-router-dom";
-import { AlertTriangle, ArrowRight, Check, CircleAlert, HelpCircle, Loader2, RefreshCw, Send, Sparkles } from "lucide-react";
+import { AlertTriangle, ArrowRight, Check, CircleAlert, ClipboardPaste, HelpCircle, Loader2, Send } from "lucide-react";
 import { toast } from "sonner";
 import { Carregando, ErroCarga } from "@/components/comum/Estados";
 import { Pilula } from "@/components/comum/Selos";
@@ -10,21 +10,25 @@ import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter,
   AlertDialogHeader, AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import { Dialog, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Folha } from "@/components/kit/Folha";
 import { data as dataCurta, dataHora } from "@/lib/formato";
-import type { Conferencia, PlanoConteudo, PlanoEmpresa } from "@/lib/hub/plano";
+import type { Conferencia, PlanoEmpresa } from "@/lib/hub/plano";
 import { cn } from "@/lib/utils";
 import {
-  useDiagnosticoLead, useGerarPlano, usePlanoDoLead, usePublicarPlano, useRoteiroDoDiagnostico, useSalvarConteudoPlano,
+  useDiagnosticoLead, useGerarPlano, useJaPublicou, usePlanoDoLead, usePublicarPlano, useSalvarConteudoPlano,
 } from "./dados";
 import { EditorPlano } from "./EditorPlano";
-import { calcularProgresso } from "./progresso";
+import { EscreverPlano } from "./EscreverPlano";
+import type { ConteudoComObjetivos } from "./planoClaude";
 import { avisosAcompanhamento } from "./regras";
 
-// Aba Plano do lead Wise (11/12/2026): gerar com a IA, acompanhar a geração, revisar o rascunho, publicar para a empresa
-// e, depois, mandar as mensagens de acompanhamento pelo grupo. Responde "o plano desta empresa está pronto e andando?".
-export function AbaPlano({ indicacaoId, cliente, irParaDiagnostico }: {
+// O plano em preparo (01/2027): escrever no Claude, colar aqui, revisar o rascunho e publicar para a empresa. Publicado, ele mora em Consultoria.
+// A geração pela IA do portal segue pronta, mas só aparece com a configuração plano_com_ia ligada (EscreverPlano).
+export function AbaPlano({ indicacaoId, cliente, indicadoPor = null, irParaDiagnostico }: {
   indicacaoId: string;
   cliente: string;
+  indicadoPor?: string | null;
   irParaDiagnostico: () => void;
 }) {
   const plano = usePlanoDoLead(indicacaoId);
@@ -38,71 +42,27 @@ export function AbaPlano({ indicacaoId, cliente, irParaDiagnostico }: {
     onSuccess: () => toast.success("A IA começou. Primeiro confere os dados, depois escreve o plano. Pode levar alguns minutos."),
   });
 
-  if (!p) return <SemPlano indicacaoId={indicacaoId} gerando={gerar.isPending} aoGerar={pedirGeracao} irParaDiagnostico={irParaDiagnostico} />;
+  const escrever = { indicacaoId, cliente, indicadoPor, irParaDiagnostico, aoGerar: pedirGeracao, gerando: gerar.isPending };
+  if (!p) return <EscreverPlano {...escrever} />;
   if (p.situacao === "gerando") return <Gerando plano={p} />;
   if (p.situacao === "erro") {
     return (
-      <section role="alert" className={cn(CLASSE_CARD, "space-y-3 border-destructive/40 p-5")}>
-        <div className="flex items-start gap-3">
-          <CircleAlert className="mt-0.5 size-5 shrink-0 text-destructive" aria-hidden />
-          <div className="min-w-0">
-            <h2 className="font-semibold">A IA não conseguiu gerar o plano</h2>
-            <p className="mt-1 text-sm text-muted-foreground">{p.erro || "A geração parou sem dizer o motivo."} O diagnóstico continua salvo.</p>
-            {p.gerado_em && <p className="mt-1 text-xs text-muted-foreground">Tentativa de {dataHora(p.gerado_em)}</p>}
-          </div>
-        </div>
-        <Button onClick={pedirGeracao} disabled={gerar.isPending}>
-          {gerar.isPending ? <Loader2 className="animate-spin" /> : <RefreshCw />} Tentar de novo
-        </Button>
-      </section>
+      <div className="space-y-5">
+        <p role="alert" className="rounded-[18px] border border-destructive/40 p-5 text-[0.9375rem] leading-relaxed">
+          <strong className="font-semibold">A IA não conseguiu escrever o plano.</strong> {p.erro || "Ela parou sem dizer o motivo."} O diagnóstico continua salvo.
+        </p>
+        <EscreverPlano {...escrever} />
+      </div>
     );
   }
   if (p.situacao === "publicado") return <Publicado plano={p} cliente={cliente} />;
-  return <Rascunho key={p.id} plano={p} indicacaoId={indicacaoId} cliente={cliente} aoGerar={pedirGeracao} gerando={gerar.isPending} irParaDiagnostico={irParaDiagnostico} />;
-}
-
-function SemPlano({ indicacaoId, gerando, aoGerar, irParaDiagnostico }: { indicacaoId: string; gerando: boolean; aoGerar: () => void; irParaDiagnostico: () => void }) {
-  const diag = useDiagnosticoLead(indicacaoId);
-  const roteiro = useRoteiroDoDiagnostico(diag.data?.roteiro_versao, !diag.isLoading);
-  const prog = roteiro.data && diag.data ? calcularProgresso(roteiro.data.conteudo, diag.data) : null;
-  const pronto = !!prog && prog.essenciaisFeitos === prog.essenciais;
-  return (
-    <section className={cn(CLASSE_CARD, "p-5")} aria-labelledby="sem-plano-titulo">
-      <div className="flex items-start gap-3">
-        <Sparkles className="mt-0.5 size-5 shrink-0 text-menta-400" aria-hidden />
-        <div className="min-w-0 flex-1">
-          <h2 id="sem-plano-titulo" className="font-semibold">Ainda não há plano</h2>
-          <p className="mt-1 max-w-[68ch] text-sm text-muted-foreground">
-            A IA lê o diagnóstico (respostas, Matriz 5x5, dados recebidos e transcrição), confere se falta algo essencial e escreve o plano de 3 meses.
-            Você revisa e só então publica para a empresa.
-          </p>
-          <div className="mt-4 rounded-[10px] bg-muted/60 p-3 text-sm">
-            {diag.isLoading || roteiro.isLoading ? <span className="text-muted-foreground">Conferindo o diagnóstico...</span>
-              : !diag.data ? <span>O diagnóstico ainda não foi registrado. A IA vai parar na conferência.</span>
-              : prog ? (
-                <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                  <span className={cn("flex items-center gap-1 font-medium", pronto ? "text-menta-400" : "text-warning")}>
-                    {pronto ? <Check className="size-4" aria-hidden /> : <AlertTriangle className="size-4" aria-hidden />}
-                    Essencial: {prog.essenciaisFeitos} de {prog.essenciais}
-                  </span>
-                  <span className="text-muted-foreground">{diag.data.transcricao?.trim() ? "Transcrição colada" : "Sem transcrição"}</span>
-                </span>
-              ) : <span className="text-muted-foreground">Não deu para conferir o diagnóstico agora.</span>}
-          </div>
-          <div className="mt-4 flex flex-wrap gap-2">
-            <Button onClick={aoGerar} disabled={gerando}>{gerando ? <Loader2 className="animate-spin" /> : <Sparkles />} Gerar plano com a IA</Button>
-            {!pronto && <Button variant="outline" onClick={irParaDiagnostico}>Completar o diagnóstico</Button>}
-          </div>
-        </div>
-      </div>
-    </section>
-  );
+  return <Rascunho key={p.id} plano={p} escrever={escrever} />;
 }
 
 function Gerando({ plano }: { plano: PlanoEmpresa }) {
   const etapas = [
     { id: "conferencia", rotulo: "Conferindo os dados do diagnóstico" },
-    { id: "plano", rotulo: "Escrevendo o plano de 3 meses" },
+    { id: "plano", rotulo: "Escrevendo o plano" },
   ];
   const atual = plano.etapa_ia === "plano" ? 1 : 0;
   return (
@@ -168,16 +128,18 @@ function ConferenciaCard({ c }: { c: Conferencia }) {
   );
 }
 
-function Rascunho({ plano: p, indicacaoId, cliente, aoGerar, gerando, irParaDiagnostico }: {
-  plano: PlanoEmpresa; indicacaoId: string; cliente: string; aoGerar: () => void; gerando: boolean; irParaDiagnostico: () => void;
-}) {
-  const [conteudo, setConteudo] = useState<PlanoConteudo | null>(() => (p.conteudo ? structuredClone(p.conteudo) : null));
+function Rascunho({ plano: p, escrever }: { plano: PlanoEmpresa; escrever: ComponentProps<typeof EscreverPlano> }) {
+  const { indicacaoId, cliente, irParaDiagnostico } = escrever;
+  const diag = useDiagnosticoLead(indicacaoId);
+  const ja = useJaPublicou(indicacaoId);
+  const falta = diag.isSuccess && !diag.data?.concluido_em && ja.data === false;
+  const [conteudo, setConteudo] = useState<ConteudoComObjetivos | null>(() => (p.conteudo ? structuredClone(p.conteudo) : null));
   const [sujo, setSujo] = useState(false);
-  const [dialogo, setDialogo] = useState<"publicar" | "gerar" | null>(null);
+  const [dialogo, setDialogo] = useState<"publicar" | "colar" | null>(null);
   const salvar = useSalvarConteudoPlano(indicacaoId);
   const publicar = usePublicarPlano(indicacaoId);
 
-  const alterar = (fn: (c: PlanoConteudo) => void) => {
+  const alterar = (fn: (c: ConteudoComObjetivos) => void) => {
     setConteudo((prev) => { if (!prev) return prev; const n = structuredClone(prev); fn(n); return n; });
     setSujo(true);
   };
@@ -186,7 +148,7 @@ function Rascunho({ plano: p, indicacaoId, cliente, aoGerar, gerando, irParaDiag
   const semTitulo = (conteudo?.roteiro ?? []).some((m) => m.frentes.some((f) => f.acoes.some((a) => !a.titulo.trim())));
   const mensagens = (conteudo?.acompanhamento ?? []).filter((a) => a.quando && a.mensagem?.trim()).length;
   const avisosMsg = avisosAcompanhamento((conteudo?.acompanhamento ?? []).map((a) => a.quando));
-  const podePublicar = !!conteudo?.roteiro?.length && acoes > 0 && !semTitulo;
+  const podePublicar = !!conteudo?.roteiro?.length && acoes > 0 && !semTitulo && !falta;
 
   async function salvarAgora() {
     if (!conteudo) return;
@@ -201,17 +163,23 @@ function Rascunho({ plano: p, indicacaoId, cliente, aoGerar, gerando, irParaDiag
           <div className="flex flex-wrap items-center gap-2">
             <Pilula tom="info">Rascunho</Pilula>
             <span className="text-sm text-muted-foreground">
-              {p.feito_por === "consultor" ? "Revisado por você" : "Escrito pela IA"}{p.gerado_em ? ` em ${dataHora(p.gerado_em)}` : ""}
+              {p.feito_por === "consultor" ? "Colado ou revisado pelo time" : "Escrito pela IA"}{p.gerado_em ? ` em ${dataHora(p.gerado_em)}` : ""}
             </span>
           </div>
           {conteudo && <p className="mt-1 text-sm text-muted-foreground">{acoes} {acoes === 1 ? "ação vira tarefa" : "ações viram tarefas"} da empresa, {mensagens} {mensagens === 1 ? "mensagem" : "mensagens"} de acompanhamento.</p>}
         </div>
         <div className="flex flex-wrap gap-2">
-          <Button variant="outline" onClick={() => setDialogo("gerar")} disabled={gerando}><RefreshCw /> Gerar de novo</Button>
-          {conteudo && <Button onClick={() => setDialogo("publicar")} disabled={!podePublicar || publicar.isPending}><Send /> Publicar para a empresa</Button>}
+          {conteudo && <Button variant="outline" className="h-11" onClick={() => setDialogo("colar")}><ClipboardPaste aria-hidden /> Trocar o plano</Button>}
+          {conteudo && <Button className="h-11" onClick={() => setDialogo("publicar")} disabled={!podePublicar || publicar.isPending}><Send /> Publicar para a empresa</Button>}
         </div>
       </section>
 
+      {falta && conteudo && (
+        <div className="flex flex-col gap-3 rounded-[18px] border border-warning/50 bg-warning/10 p-5 sm:flex-row sm:items-center sm:justify-between">
+          <p className="max-w-[62ch] text-[0.9375rem] leading-relaxed"><strong className="font-semibold">Falta concluir o diagnóstico.</strong> O plano é publicado depois do acordo aceito e das 25 notas da Matriz.</p>
+          <Button variant="outline" className="h-11 shrink-0" onClick={irParaDiagnostico}>Abrir o diagnóstico</Button>
+        </div>
+      )}
       {p.conferencia && <ConferenciaCard c={p.conferencia} />}
 
       {conteudo ? (
@@ -220,13 +188,7 @@ function Rascunho({ plano: p, indicacaoId, cliente, aoGerar, gerando, irParaDiag
           <EditorPlano conteudo={conteudo} alterar={alterar} />
         </>
       ) : (
-        <section className={cn(CLASSE_CARD, "p-5")}>
-          <h2 className="font-semibold">A IA parou na conferência</h2>
-          <p className="mt-1 max-w-[68ch] text-sm text-muted-foreground">Faltam dados essenciais para escrever um plano confiável. Complete o diagnóstico com o que está acima e gere de novo.</p>
-          <div className="mt-4 flex flex-wrap gap-2">
-            <Button variant="outline" onClick={irParaDiagnostico}>Abrir o diagnóstico <ArrowRight /></Button>
-          </div>
-        </section>
+        <EscreverPlano {...escrever} />
       )}
 
       {sujo && (
@@ -241,20 +203,15 @@ function Rascunho({ plano: p, indicacaoId, cliente, aoGerar, gerando, irParaDiag
         </div>
       )}
 
-      <AlertDialog open={dialogo === "gerar"} onOpenChange={(v) => !v && setDialogo(null)}>
-        <AlertDialogContent className="w-[calc(100vw-1rem)] rounded-[14px]">
-          <AlertDialogHeader>
-            <AlertDialogTitle>Gerar o plano de novo?</AlertDialogTitle>
-            <AlertDialogDescription>
-              A IA confere o diagnóstico de novo e escreve outro rascunho, que substitui este. {sujo || p.feito_por === "consultor" ? "As suas edições neste rascunho se perdem." : ""}
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter className="gap-2">
-            <AlertDialogCancel>Cancelar</AlertDialogCancel>
-            <AlertDialogAction onClick={() => { setDialogo(null); aoGerar(); }}><RefreshCw /> Gerar de novo</AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+      <Dialog open={dialogo === "colar"} onOpenChange={(v) => !v && setDialogo(null)}>
+        <Folha className="sm:max-w-4xl">
+          <DialogHeader className="text-left">
+            <DialogTitle>Trocar o plano</DialogTitle>
+            <DialogDescription>O plano que você colar entra no lugar deste rascunho. O que foi mudado aqui se perde.</DialogDescription>
+          </DialogHeader>
+          <EscreverPlano {...escrever} aoGerar={() => { setDialogo(null); escrever.aoGerar(); }} aoColar={() => setDialogo(null)} />
+        </Folha>
+      </Dialog>
 
       <AlertDialog open={dialogo === "publicar"} onOpenChange={(v) => !v && !publicar.isPending && setDialogo(null)}>
         <AlertDialogContent className="w-[calc(100vw-1rem)] rounded-[14px]">
@@ -266,8 +223,8 @@ function Rascunho({ plano: p, indicacaoId, cliente, aoGerar, gerando, irParaDiag
                 <ul className="list-disc space-y-1 pl-5">
                   <li>a empresa ganha a área no portal (a conta é criada se ainda não existe);</li>
                   <li>{acoes} {acoes === 1 ? "ação vira tarefa" : "ações viram tarefas"} da empresa, com dono, prazo e esforço;</li>
-                  <li>{mensagens} {mensagens === 1 ? "mensagem de acompanhamento fica agendada" : "mensagens de acompanhamento ficam agendadas"}, cada uma com uma tarefa sua na data;</li>
-                  <li>a reavaliação do mês 3 entra na sua lista.</li>
+                  <li>o acesso ao portal vale por 6 meses, com tarefas nos 3 primeiros;</li>
+                  <li>{mensagens} {mensagens === 1 ? "mensagem de acompanhamento fica agendada" : "mensagens de acompanhamento ficam agendadas"}, com uma tarefa sua por vez.</li>
                 </ul>
                 {avisosMsg.length > 0 && <p className="rounded-[10px] bg-warning/10 p-2 text-foreground">{avisosMsg[0]}</p>}
                 {sujo && <p>As alterações não salvas são salvas antes.</p>}

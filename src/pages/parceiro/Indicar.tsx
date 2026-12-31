@@ -9,6 +9,7 @@ import { LinkCopiavel } from "@/components/kit/LinkCopiavel";
 import { useLinkAfiliado } from "@/components/app-parceiro/dados";
 import { useMomento } from "@/components/app-parceiro/momento";
 import { PassarContato } from "@/components/app-parceiro/PassarContato";
+import { VagasConsultoria } from "@/components/kit/VagasConsultoria";
 import { PreviaPagina } from "@/components/app-parceiro/PreviaPagina";
 import { useCaminhoSelect } from "@/components/portal/CaminhoSelect";
 import { BannerDaTela } from "@/components/layout/TopoDaTela";
@@ -45,6 +46,7 @@ export default function Indicar() {
                 <Link to="/parceiro/regras" className="mt-3 inline-flex min-h-11 w-fit items-center rounded-full px-5 text-[0.9375rem] font-medium text-puro/85 underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-puro">Quanto rende cada projeto</Link>
               </BannerDaTela>
             )}
+            {p.tipo_parceria !== "cliente" && <VagasConsultoria className="mb-5" />}
             <div className="grid gap-5 lg:grid-cols-2 lg:items-start lg:gap-6">
               {faltaAceite ? <Aviso titulo="Aceite os termos para indicar" botao="Ler e aceitar os termos" para="/parceiro/contrato">Depois do aceite, você já pode passar o contato de um cliente por aqui.</Aviso>
                 : <div className={cn(cartao, !semLink && "lg:order-2")}><PassarContato titulo={semLink ? "Passe o contato" : "Ou passe o contato"} /></div>}

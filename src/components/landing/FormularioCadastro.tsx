@@ -2,6 +2,8 @@ import { useMemo, useRef, useState, type FocusEvent, type FormEvent, type ReactN
 import { Link } from "react-router-dom";
 import { ArrowLeft, ArrowRight, CheckCircle2, Loader2 } from "lucide-react";
 import { Campo } from "@/components/landing/Blocos";
+import { AjudaCnpj, AvisoJaCadastrada } from "@/components/landing/CnpjEmpresa";
+import { useConferirCnpj } from "@/hooks/useConferirCnpj";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
@@ -84,6 +86,8 @@ export function FormularioCadastro({ empresasGrupo, categorias, botao, aoEnviado
   const alternar = (k: "empresas_grupo" | "interesses", v: string, on: boolean) =>
     setF((x) => ({ ...x, [k]: on ? [...new Set([...x[k], v])] : x[k].filter((y) => y !== v) }));
 
+  const conf = useConferirCnpj(f.cnpj, (trocar) => setF((x) => ({ ...x, empresa: trocar(x.empresa) })));
+  const erroCnpj = () => erro(0, "cnpj") || (conf.completo && !conf.valido ? "Informe um CNPJ válido." : "");
   const grupo = empresasGrupo;
   const querParceria = f.interesses.includes("ser_parceiro");
   const querOferecer = f.interesses.includes("oferecer");
@@ -146,6 +150,7 @@ export function FormularioCadastro({ empresasGrupo, categorias, botao, aoEnviado
 
   async function enviar(e: FormEvent) {
     e.preventDefault();
+    if (conf.cadastrada) return;
     if (etapa < 2) return avancar();
     setTocado((t) => ({ ...t, 2: true }));
     setFalha(null);
@@ -171,6 +176,8 @@ export function FormularioCadastro({ empresasGrupo, categorias, botao, aoEnviado
       const d = await r.json().catch(() => ({}));
       if (!r.ok) {
         setFalha(d?.erro ?? "Não foi possível concluir o cadastro. Tente de novo.");
+        // A empresa entrou no portal enquanto a pessoa preenchia: volta ao CNPJ, onde está o aviso com o WhatsApp do gerente
+        if (r.status === 409 && (await conf.conferir()).data?.cadastrada) irPara(0);
         return;
       }
       registrarCadastro(eventId);
@@ -213,16 +220,21 @@ export function FormularioCadastro({ empresasGrupo, categorias, botao, aoEnviado
           <input type="text" name="website" value={f.website} onChange={(e) => set("website", e.target.value)} tabIndex={-1} autoComplete="off" aria-hidden className="hidden" />
 
           {etapa === 0 && (
-            <fieldset className="space-y-5">
+            <fieldset className="min-w-0 space-y-5">
               <legend ref={legenda} tabIndex={-1} className="text-lg font-semibold focus:outline-none">Sua empresa</legend>
               <div className="grid gap-5 sm:grid-cols-2">
-                <Campo id="cnpj" rotulo="CNPJ" erro={erro(0, "cnpj")}>
-                  <Input id="cnpj" inputMode="numeric" autoComplete="off" value={f.cnpj} onChange={(e) => set("cnpj", mascaraCnpj(e.target.value))} aria-invalid={!!erro(0, "cnpj")} aria-describedby={erro(0, "cnpj") ? "cnpj-erro" : undefined} />
+                <Campo id="cnpj" rotulo="CNPJ" erro={erroCnpj()}>
+                  <Input id="cnpj" inputMode="numeric" autoComplete="off" value={f.cnpj} onChange={(e) => set("cnpj", mascaraCnpj(e.target.value))} aria-invalid={!!erroCnpj()} aria-describedby={cn("cnpj-ajuda", erroCnpj() && "cnpj-erro")} />
+                  <AjudaCnpj id="cnpj-ajuda" conferindo={conf.conferindo} semRazao={conf.semRazao} />
                 </Campo>
+                {!conf.cadastrada && (
                 <Campo id="empresa" rotulo="Nome da empresa" erro={erro(0, "empresa")}>
                   <Input id="empresa" autoComplete="organization" value={f.empresa} onChange={(e) => set("empresa", e.target.value)} aria-invalid={!!erro(0, "empresa")} aria-describedby={erro(0, "empresa") ? "empresa-erro" : undefined} />
                 </Campo>
+                )}
               </div>
+              {conf.cadastrada ? <AvisoJaCadastrada situacao={conf.cadastrada} cnpj={f.cnpj} /> : (
+              <>
               <Campo id="segmento" rotulo="O que a empresa faz" erro={erro(0, "segmento")}>
                 <Input id="segmento" value={f.segmento} onChange={(e) => set("segmento", e.target.value)} placeholder="Ex.: indústria de embalagens, software de gestão, contabilidade" maxLength={160}
                   aria-invalid={!!erro(0, "segmento")} aria-describedby={erro(0, "segmento") ? "segmento-erro" : undefined} />
@@ -253,11 +265,13 @@ export function FormularioCadastro({ empresasGrupo, categorias, botao, aoEnviado
               <Campo id="site" rotulo="Site" opcional>
                 <Input id="site" type="url" inputMode="url" value={f.site} onChange={(e) => set("site", e.target.value)} placeholder="www.suaempresa.com.br" />
               </Campo>
+              </>
+              )}
             </fieldset>
           )}
 
           {etapa === 1 && (
-            <fieldset className="space-y-6">
+            <fieldset className="min-w-0 space-y-6">
               <legend ref={legenda} tabIndex={-1} className="text-lg font-semibold focus:outline-none">Relação com o Grupo Tríade</legend>
               <div className="space-y-2">
                 <p id="cliente-rotulo" className="text-sm font-medium">A sua empresa é cliente de alguma empresa do Grupo Tríade?</p>
@@ -337,7 +351,7 @@ export function FormularioCadastro({ empresasGrupo, categorias, botao, aoEnviado
           )}
 
           {etapa === 2 && (
-            <fieldset className="space-y-5">
+            <fieldset className="min-w-0 space-y-5">
               <legend ref={legenda} tabIndex={-1} className="text-lg font-semibold focus:outline-none">Seu contato</legend>
               <div className="grid gap-5 sm:grid-cols-2">
                 <Campo id="nome" rotulo="Seu nome" erro={erro(2, "nome")}>
@@ -377,6 +391,7 @@ export function FormularioCadastro({ empresasGrupo, categorias, botao, aoEnviado
 
           {falha && <p role="alert" className="rounded-[10px] border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm">{falha}</p>}
 
+          {!conf.cadastrada && (
           <div className="flex flex-col-reverse gap-3 border-t border-white/10 pt-5 sm:flex-row sm:justify-between">
             {etapa > 0 ? <Button type="button" variant="ghost" onClick={() => irPara(etapa - 1)} disabled={enviando}><ArrowLeft className="mr-1.5 h-4 w-4" aria-hidden />Voltar</Button> : <span />}
             <Button type="submit" size="lg" className="h-12 px-6" disabled={enviando}>
@@ -384,6 +399,7 @@ export function FormularioCadastro({ empresasGrupo, categorias, botao, aoEnviado
                 : etapa < 2 ? <>Continuar<ArrowRight className="ml-1.5 h-4 w-4" aria-hidden /></> : (botao || "Enviar cadastro")}
             </Button>
           </div>
+          )}
         </form>
     </div>
   );

@@ -1,24 +1,29 @@
 // Página do cliente do parceiro (/c/:codigo, ou /c/:apelido com o nome do parceiro) e formulário guiado (/c/:codigo/plano). Sem login.
 // Desde 11/12/2026 a página é white label: mostra a logo, as cores e o banner do parceiro que mandou o link.
 // GET ?codigo=: se o link vale, marca do parceiro, vídeo, IDs de medição, conteúdo editável, valores, perfil da reunião e cases.
-// POST {acao:"cadastro"}: formulário simples (empresa, responsável, e-mail, WhatsApp, vendedores e faturamento médio).
-//   No perfil (a partir de R$ 130 mil por mês) vira lead no funil da Wise, que chama a pessoa no WhatsApp.
+// POST {acao:"cnpj"}: confere o CNPJ (31/12/2026). Já cadastrado, devolve o gerente e o WhatsApp dele; novo, a razão social pela BrasilAPI.
+//   A página de parceiros usa a mesma ação.
+// POST {acao:"cadastro"}: formulário simples (CNPJ, empresa, responsável, e-mail, WhatsApp, vendedores e faturamento médio), com o
+//   acordo da consultoria (obrigatório) e a resposta da pesquisa (opcional).
+//   No perfil, ou quando as vagas sem custo acabaram, vira lead no funil da Wise, que chama a pessoa no WhatsApp.
 //   Fora do perfil devolve id e chave para o formulário guiado.
 // POST {acao:"formulario_carregar" | "formulario_salvar"}: o formulário guiado, passo a passo, com id e chave.
 // POST {acao:"verificar_email" | "trocar_email"}: o passo Acesso confere se o e-mail é novo, de cliente de parceiro ou de outra conta.
 // POST {acao:"concluir"}: cria a empresa e a conta (e-mail e senha). Cliente de parceiro com conta entra com a senha e o
 //   diagnóstico vai para a empresa dela; e-mail de outra conta do portal não conclui (18/12/2026). Com o Resend configurado, a conta só entra depois
-//   da confirmação pelo e-mail; sem ele, a conta já nasce confirmada. Depois pede o plano de 3 meses (gerar-plano, modo solo).
+//   da confirmação pelo e-mail; sem ele, a conta já nasce confirmada. O plano só é pedido à função gerar-plano com a chave
+//   plano_com_ia ligada em configuracoes; desligada, quem prepara o plano é a Wise.
 // POST {acao:"diagnostico"}: Matriz 5x5 do fluxo antigo (cadastros feitos antes de 11/12/2026).
 // Versão 2 (18/12/2026, Diagnóstico 360 em autopreenchimento): cadastro de 5 campos com e-mail único; e-mail que já existe
 //   recebe o link de retomada por e-mail e WhatsApp. Ações v2: retomar, v2_carregar, v2_salvar, evento, enviar_codigo,
-//   v2_concluir (código de 6 números ou senha), upload_url, comparacao, reavaliacao_carregar, reavaliacao_salvar.
+//   v2_concluir (código de 6 números ou senha), upload_url, comparacao.
 import { createClient, type SupabaseClient } from "npm:@supabase/supabase-js@2";
 import { cors, erro, json } from "../_shared/cors.ts";
 import { admin, urlDoApp } from "../_shared/supabase.ts";
 import { excedeuLimite, ipDe } from "../_shared/limite.ts";
 import { enviarEmail, layoutEmail } from "../_shared/email.ts";
 import { COLUNAS_CLIENTE, icp, valores } from "../_shared/paginas.ts";
+import { cnpjValido, digitosCnpj, razaoSocial } from "../_shared/cnpj.ts";
 import { avisar, linkDoFormulario, mascararEmail, mascararFone, primeiroNome } from "../_shared/formulario.ts";
 import { metaEscada, miniRetrato, retrato, revisoes, tresPontos, type Questionario, type Respostas } from "../_shared/diagnostico360.ts";
 
@@ -85,11 +90,33 @@ function limparErro(m: string) {
   return m.replace(/^.*?: /, "");
 }
 
+// Chave plano_com_ia (31/12/2026): só com ela ligada o plano nasce sozinho depois do formulário
+async function planoAutomatico(sb: SupabaseClient) {
+  const { data } = await sb.from("configuracoes").select("valor").eq("chave", "plano_com_ia").maybeSingle();
+  return data?.valor === true;
+}
+
+// O que acontece com o plano depois do formulário, sem prometer prazo
+const fraseDoPlano = (automatico: boolean) => automatico
+  ? "O plano de ação da sua empresa está sendo preparado e aparece no portal quando ficar pronto."
+  : "Recebemos o seu diagnóstico. A Wise Makers prepara o plano de ação, e ele aparece no portal quando ficar pronto.";
+
 type Rt = { EdgeRuntime?: { waitUntil(p: Promise<unknown>): void } };
 function emSegundoPlano(p: Promise<unknown>) {
   const rt = (globalThis as Rt).EdgeRuntime;
   if (rt) rt.waitUntil(p);
   else p.catch(() => {});
+}
+
+// Pede o plano em segundo plano; a área da empresa mostra "preparando" até ficar pronto
+function pedirPlano(id: string) {
+  const segredo = Deno.env.get("CRON_SECRET");
+  if (!segredo) return;
+  emSegundoPlano(fetch(`${URL_BASE}/functions/v1/gerar-plano`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "x-cron-secret": segredo, Authorization: `Bearer ${Deno.env.get("SUPABASE_ANON_KEY")}` },
+    body: JSON.stringify({ modo: "solo", cadastro_id: id }),
+  }).then((r) => r.text()));
 }
 
 async function hashIp(ip: string) {
@@ -110,7 +137,7 @@ type Carregado = {
   config: Questionario; concluido: boolean; conta: boolean; parceiro_id: string; codigo: string; etapa: string | null; plano_id: string | null;
 };
 
-// Resumo que a Wise e o parceiro (com autorização) leem: notas, três pontos, sem respostas abertas
+// Resumo que a Wise e o parceiro leem: notas, três pontos, sem respostas abertas
 function resumoResultado(c: Carregado) {
   const rv = revisoes(c.config, c.respostas);
   const ret = retrato(c.config, c.respostas);
@@ -129,14 +156,14 @@ async function mandarRetomada(sb: SupabaseClient, r: { id: string; chave: string
   const nome = primeiroNome(r.nome);
   return await avisar(sb, {
     email: r.email, whatsapp: r.whatsapp, nome: r.nome, parceiro_id: parceiro,
-    assunto: r.conta ? "Seu acesso ao plano de ação" : "Continue o seu diagnóstico de onde parou",
-    titulo: r.conta ? "O seu plano está no portal" : "Continue de onde parou",
+    assunto: r.conta ? "Seu acesso ao portal" : "Continue o seu diagnóstico de onde parou",
+    titulo: r.conta ? "O seu diagnóstico está concluído" : "Continue de onde parou",
     paragrafos: r.conta
-      ? [`Olá, ${nome}. O diagnóstico da sua empresa já foi concluído. Entre no portal com este e-mail para ver o plano de ação.`]
+      ? [`Olá, ${nome}. O diagnóstico da sua empresa já foi concluído. Entre no portal com este e-mail. O plano de ação fica lá quando estiver pronto.`]
       : [`Olá, ${nome}. As suas respostas estão salvas. O link abaixo abre o diagnóstico exatamente na etapa em que você parou.`],
     botao: { texto: r.conta ? "Entrar no portal" : "Continuar o diagnóstico", url },
     whats: r.conta
-      ? `Olá, ${nome}. Aqui é a Wise Makers. O diagnóstico da sua empresa já está concluído. Entre no portal com o seu e-mail para ver o plano: ${url}`
+      ? `Olá, ${nome}. Aqui é a Wise Makers. O diagnóstico da sua empresa já está concluído. Entre no portal com o seu e-mail: ${url}`
       : `Olá, ${nome}. Aqui é a Wise Makers. As suas respostas do diagnóstico estão salvas. Continue de onde parou por este link: ${url}`,
   });
 }
@@ -179,6 +206,17 @@ Deno.serve(async (req) => {
     const id = texto(b?.id, 40);
     const chave = texto(b?.chave, 80);
 
+    if (b?.acao === "cnpj") {
+      if (excedeuLimite(`lcn:${ip}`, 30, 3_600_000)) return erro("Muitas consultas a partir desta conexão. Tente de novo mais tarde.", 429);
+      const cnpj = digitosCnpj(texto(b?.cnpj, 20));
+      if (!cnpjValido(cnpj)) return json({ valido: false }, 200, SEM_CACHE);
+      const { data, error } = await sb.rpc("cnpj_situacao", { p_cnpj: cnpj, p_codigo: texto(b?.codigo, 60) || null });
+      if (error) return erro(limparErro(error.message), 500);
+      const s = data as { valido: boolean; cadastrada?: boolean };
+      if (!s.valido || s.cadastrada) return json(s, 200, SEM_CACHE);
+      return json({ ...s, razao_social: await razaoSocial(cnpj) }, 200, SEM_CACHE);
+    }
+
     // ------------------------------------------------------------------ versão 2
     if (b?.acao === "retomar") {
       if (excedeuLimite(`lcr:${ip}`, 6, 3_600_000)) return erro("Muitas tentativas a partir desta conexão. Tente de novo mais tarde.", 429);
@@ -188,7 +226,7 @@ Deno.serve(async (req) => {
       const r = data as { id: string; chave: string; nome: string; email: string; whatsapp: string; codigo: string; concluido: boolean; conta: boolean } | null;
       if (!r) return json({ ok: true, encontrado: false }, 200, SEM_CACHE);
       const envio = await mandarRetomada(sb, r, null);
-      return json({ ok: true, encontrado: true, email: mascararEmail(r.email), whatsapp: mascararFone(r.whatsapp), ...envio }, 200, SEM_CACHE);
+      return json({ ok: true, encontrado: true, email: envio.email ? mascararEmail(r.email) : null, whatsapp: envio.whatsapp ? mascararFone(r.whatsapp) : null }, 200, SEM_CACHE);
     }
 
     if (b?.acao === "v2_carregar") {
@@ -196,8 +234,8 @@ Deno.serve(async (req) => {
       const { data, error } = await sb.rpc("formulario_v2_carregar", { p_id: id, p_chave: chave });
       if (error) return erro(limparErro(error.message), 404);
       const { parceiro_id, ...resto } = (data ?? {}) as Record<string, unknown>;
-      const situacao = await situacaoDoEmail(sb, String(resto.email ?? ""));
-      return json({ ...resto, situacao_email: situacao, email_curto: mascararEmail(String(resto.email ?? "")), whatsapp_curto: mascararFone(String(resto.whatsapp ?? "")),
+      const [situacao, plano_automatico] = await Promise.all([situacaoDoEmail(sb, String(resto.email ?? "")), planoAutomatico(sb)]);
+      return json({ ...resto, situacao_email: situacao, plano_automatico, email_curto: mascararEmail(String(resto.email ?? "")), whatsapp_curto: mascararFone(String(resto.whatsapp ?? "")),
         marca: await marcaDoParceiro(sb, parceiro_id as string), resend: !!Deno.env.get("RESEND_API_KEY") }, 200, SEM_CACHE);
     }
 
@@ -209,8 +247,7 @@ Deno.serve(async (req) => {
         if (/^[a-z0-9_.]{1,60}$/.test(k) && v && typeof v === "object" && !Array.isArray(v)) limpas[k] = v;
       }
       const etapa = texto(b?.etapa, 40) || null;
-      const pesquisa = typeof b?.pesquisa === "boolean" ? b.pesquisa : null;
-      const { error } = await sb.rpc("formulario_v2_salvar", { p_id: id, p_chave: chave, p_respostas: limpas, p_etapa: etapa, p_resultado: null, p_pesquisa: pesquisa });
+      const { error } = await sb.rpc("formulario_v2_salvar", { p_id: id, p_chave: chave, p_respostas: limpas, p_etapa: etapa, p_resultado: null, p_pesquisa: null });
       if (error) return erro(limparErro(error.message));
       if (Object.keys(limpas).some((k) => k.startsWith("matriz.") || k.startsWith("e2_") || k === "f4")) {
         const { data } = await sb.rpc("formulario_v2_carregar", { p_id: id, p_chave: chave });
@@ -245,8 +282,8 @@ Deno.serve(async (req) => {
       const envio = await avisar(sb, {
         email: c.email, whatsapp: c.whatsapp, nome: c.nome, parceiro_id: c.parceiro_id,
         assunto: `Seu código de acesso: ${codigo}`, titulo: `Seu código: ${codigo}`,
-        paragrafos: [`Olá, ${nome}. Use o código ${codigo} para ver o plano de ação da sua empresa. Ele vale por 15 minutos.`, "Se não foi você que pediu, ignore esta mensagem."],
-        whats: `Olá, ${nome}. Seu código de acesso ao plano da Wise Makers é ${codigo}. Ele vale por 15 minutos.`,
+        paragrafos: [`Olá, ${nome}. Use o código ${codigo} para entrar no portal da Wise Makers. Ele vale por 15 minutos.`, "Se não foi você que pediu, ignore esta mensagem."],
+        whats: `Olá, ${nome}. Seu código de acesso ao portal da Wise Makers é ${codigo}. Ele vale por 15 minutos.`,
       });
       return json({ ok: true, email: envio.email ? mascararEmail(c.email) : null, whatsapp: envio.whatsapp ? mascararFone(c.whatsapp) : null }, 200, SEM_CACHE);
     }
@@ -289,6 +326,7 @@ Deno.serve(async (req) => {
       });
       if (e2) return erro(limparErro(e2.message));
       const f = fim as { empresa_id: string; ja_existia: boolean };
+      const automatico = await planoAutomatico(sb);
       let conta: "criada" | "confirmar" | "existente" = situacao === "cliente" || f.ja_existia ? "existente" : "criada";
 
       if (conta === "criada") {
@@ -304,9 +342,9 @@ Deno.serve(async (req) => {
           const url = link.data?.properties?.action_link;
           if (url) {
             try {
-              await enviarEmail(email, "Confirme o seu e-mail para ver o plano de ação", layoutEmail({
+              await enviarEmail(email, "Confirme o seu e-mail para entrar no portal", layoutEmail({
                 titulo: "Falta só confirmar o e-mail",
-                paragrafos: [`Olá, ${primeiroNome(c.nome)}. O plano de ação de 90 dias da sua empresa está sendo preparado.`, "Confirme o e-mail no botão abaixo para entrar no portal."],
+                paragrafos: [`Olá, ${primeiroNome(c.nome)}. ${fraseDoPlano(automatico)}`, "Confirme o e-mail no botão abaixo para entrar no portal."],
                 botao: { texto: "Confirmar e-mail", url },
               }), `Confirme o seu e-mail: ${url}`);
               conta = "confirmar";
@@ -324,16 +362,7 @@ Deno.serve(async (req) => {
         token_hash = (link.data?.properties as { hashed_token?: string } | undefined)?.hashed_token ?? null;
       }
 
-      if (!c.concluido) {
-        const segredo = Deno.env.get("CRON_SECRET");
-        if (segredo) {
-          emSegundoPlano(fetch(`${URL_BASE}/functions/v1/gerar-plano`, {
-            method: "POST",
-            headers: { "Content-Type": "application/json", "x-cron-secret": segredo, Authorization: `Bearer ${Deno.env.get("SUPABASE_ANON_KEY")}` },
-            body: JSON.stringify({ modo: "solo", cadastro_id: id }),
-          }).then((r) => r.text()));
-        }
-      }
+      if (!c.concluido && automatico) pedirPlano(id);
       await sb.rpc("formulario_evento", { p: { tipo: "acesso", id, chave } });
       return json({ ok: true, conta, email, token_hash }, 200, SEM_CACHE);
     }
@@ -354,15 +383,6 @@ Deno.serve(async (req) => {
     if (b?.acao === "comparacao") {
       const { data, error } = await sb.rpc("formulario_comparacao", { p_id: id, p_chave: chave });
       if (error) return erro(limparErro(error.message), 404);
-      return json(data, 200, SEM_CACHE);
-    }
-
-    if (b?.acao === "reavaliacao_carregar" || b?.acao === "reavaliacao_salvar") {
-      if (excedeuLimite(`lcs:${ip}`, 400)) return erro("Muitas requisições. Tente de novo em instantes.", 429);
-      const { data, error } = b.acao === "reavaliacao_carregar"
-        ? await sb.rpc("reavaliacao_carregar", { p_id: id, p_chave: chave })
-        : await sb.rpc("reavaliacao_salvar", { p_id: id, p_chave: chave, p_respostas: b?.respostas ?? {}, p_concluir: b?.concluir === true });
-      if (error) return erro(limparErro(error.message));
       return json(data, 200, SEM_CACHE);
     }
 
@@ -410,6 +430,7 @@ Deno.serve(async (req) => {
       const email = String((cad as { email?: string })?.email ?? "").toLowerCase();
       const nome = String((cad as { nome?: string })?.nome ?? "");
       const jaConcluido = !!(cad as { concluido?: boolean })?.concluido;
+      const automatico = await planoAutomatico(sb);
 
       // E-mail de outra conta do portal (gestão, time, parceiro, empresa, login sem perfil): nada é criado
       const { data: sit } = await sb.rpc("situacao_email_cliente", { p_email: email });
@@ -453,10 +474,10 @@ Deno.serve(async (req) => {
             conta = "criada";
           } else {
             try {
-              await enviarEmail(email, "Confirme o seu e-mail para ver o plano de ação", layoutEmail({
+              await enviarEmail(email, "Confirme o seu e-mail para entrar no portal", layoutEmail({
                 titulo: "Falta só confirmar o e-mail",
                 paragrafos: [
-                  `Olá, ${nome.split(" ")[0] || "tudo bem"}. O plano de ação de 3 meses da sua empresa está sendo preparado.`,
+                  `Olá, ${primeiroNome(nome)}. ${fraseDoPlano(automatico)}`,
                   "Confirme o e-mail no botão abaixo. Depois é só entrar no portal com este e-mail e a senha que você criou.",
                 ],
                 botao: { texto: "Confirmar e-mail", url },
@@ -469,15 +490,7 @@ Deno.serve(async (req) => {
         }
       }
 
-      // O plano de 3 meses é gerado em segundo plano; a área da empresa mostra "preparando" até ficar pronto
-      const segredo = Deno.env.get("CRON_SECRET");
-      if (segredo) {
-        emSegundoPlano(fetch(`${URL_BASE}/functions/v1/gerar-plano`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json", "x-cron-secret": segredo, Authorization: `Bearer ${Deno.env.get("SUPABASE_ANON_KEY")}` },
-          body: JSON.stringify({ modo: "solo", cadastro_id: id }),
-        }).then((r) => r.text()));
-      }
+      if (automatico) pedirPlano(id);
       return json({ ok: true, conta, email }, 200, SEM_CACHE);
     }
 
@@ -497,15 +510,16 @@ Deno.serve(async (req) => {
     if (texto(b?.website, 200) || texto(b?.empresa_site, 200)) return json({ ok: true, id: null });
     const dados = {
       codigo: texto(b?.codigo, 40), nome: texto(b?.nome, 120), email: texto(b?.email, 160).toLowerCase(), whatsapp: texto(b?.whatsapp, 40),
-      empresa: texto(b?.empresa, 160), cnpj: texto(b?.cnpj, 20), cargo: texto(b?.cargo, 120), faturamento_faixa: texto(b?.faturamento_faixa, 20),
-      vendedores: /^\d{1,6}$/.test(String(b?.vendedores ?? "")) ? String(b.vendedores) : "", segmento: texto(b?.segmento, 120),
-      desafio: texto(b?.desafio, 600), autoriza_parceiro: b?.autoriza_parceiro === true, aceite_privacidade: b?.aceite_privacidade === true,
+      empresa: texto(b?.empresa, 160), cnpj: digitosCnpj(texto(b?.cnpj, 20)), razao_social: texto(b?.razao_social, 200), cargo: texto(b?.cargo, 120), faturamento_faixa: texto(b?.faturamento_faixa, 20),
+      vendedores: /^\d{1,4}$/.test(String(b?.vendedores ?? "")) ? String(b.vendedores) : "", segmento: texto(b?.segmento, 120),
+      desafio: texto(b?.desafio, 600), aceite_acordo: b?.aceite_acordo === true, aceite_pesquisa: b?.aceite_pesquisa === true, aceite_privacidade: b?.aceite_privacidade === true,
       utm_source: texto(b?.utm_source, 120), utm_medium: texto(b?.utm_medium, 120), utm_campaign: texto(b?.utm_campaign, 120),
       utm_content: texto(b?.utm_content, 120), utm_term: texto(b?.utm_term, 120), referencia: texto(b?.referencia, 300),
     };
+    if (!cnpjValido(dados.cnpj)) return erro("Confira o CNPJ da empresa.");
     dados.codigo = await codigoDoLink(sb, dados.codigo);
     const { data, error } = await sb.rpc("cadastrar_cliente_parceiro", { p: { ...dados, ip_hash: await hashIp(ip) } });
-    if (error) return erro(limparErro(error.message));
+    if (error) return erro(limparErro(error.message), error.code === "23505" ? 409 : 400);
     const { parceiro: _parceiro, ...resposta } = (data ?? {}) as Record<string, unknown>;
     if (resposta.existente) {
       // E-mail que já tem cadastro: o link de retomada vai para o e-mail e o WhatsApp dele, nunca para a tela

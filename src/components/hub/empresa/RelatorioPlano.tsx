@@ -213,7 +213,7 @@ export function Arquitetura({ c }: { c: PlanoConteudo }) {
 }
 
 // ------------------------------------------------------------------ trilha de aulas do plano
-export function TrilhaPlano({ c }: { c: PlanoConteudo }) {
+export function TrilhaPlano({ c, leitura = false }: { c: PlanoConteudo; leitura?: boolean }) {
   const rotas = useRotasHub();
   const conteudosQ = useConteudos();
   const trilhasQ = useTrilhas();
@@ -246,12 +246,12 @@ export function TrilhaPlano({ c }: { c: PlanoConteudo }) {
 
   return (
     <Cartao titulo="Trilha de aulas do seu plano" id="plano-trilha" subtitulo={c.trilha_resumo}
-      acao={<Pilula tom={feitas === aulas.length ? "menta" : "neutro"}>{feitas} de {aulas.length} assistidas</Pilula>}>
+      acao={!leitura && <Pilula tom={feitas === aulas.length ? "menta" : "neutro"}>{feitas} de {aulas.length} assistidas</Pilula>}>
       {minutos > 0 && !c.trilha_resumo && <p className="-mt-2 mb-3 text-xs tabular-nums text-muted-foreground">Cerca de {Math.round(minutos / 60)} h de aula ao todo, uma ou duas por semana.</p>}
       <ol className="divide-y divide-white/10 rounded-[10px] border border-white/10">
         {aulas.map((a) => {
-          const ok = feita(a.codigo);
-          const destino = link(a.codigo);
+          const ok = !leitura && feita(a.codigo);
+          const destino = leitura ? null : link(a.codigo);
           const corpo = (
             <>
               <span className={cn("mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-bold tabular-nums",
@@ -264,7 +264,7 @@ export function TrilhaPlano({ c }: { c: PlanoConteudo }) {
                   {a.mes && <span>Mês {a.mes}</span>}
                   {a.minutos ? <span className="tabular-nums">{a.minutos} min</span> : null}
                   {a.quem_assiste && <span>{a.quem_assiste}</span>}
-                  <span className="sr-only">{ok ? "Assistida" : "Ainda não assistida"}</span>
+                  {!leitura && <span className="sr-only">{ok ? "Assistida" : "Ainda não assistida"}</span>}
                 </span>
                 {a.por_que_agora && <span className="mt-1.5 block text-sm text-muted-foreground">{a.por_que_agora}</span>}
                 {a.entregavel && <span className="mt-1 block text-sm"><span className="text-muted-foreground">Depois da aula: </span>{a.entregavel}</span>}

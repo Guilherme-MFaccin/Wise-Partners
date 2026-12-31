@@ -10,6 +10,7 @@ import { AvatarEmpresa } from "@/components/catalogo/Componentes";
 import { CLASSE_CARD } from "@/components/painel/Blocos";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
+import { Folha } from "@/components/kit/Folha";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -20,7 +21,7 @@ import { BotaoGrupo, useGruposDasEmpresas } from "@/components/mensagens/BotaoGr
 import {
   AJUDA_ETAPA_RFP, diasNaEtapaRfp, NOME_ETAPA_RFP, nomeCliente, tarefasAbertasRfp, tituloPedido,
   useEmpresasGrupo, useEmpresasParaRfp, useHistoricoRfp, useNovoRegistroRfp, usePedidoRfp, useRemoverParticipante, useSalvarParticipante,
-  usePodeGerirRfp, useSalvarPedido, useTimeRfp, useVeRfp, type HistoricoRfp, type ParticipanteRfp, type PedidoRfp, type Requisito, logoParticipante,
+  recebeRfp, usePodeGerirRfp, useSalvarPedido, useTimeRfp, useVeRfp, type HistoricoRfp, type ParticipanteRfp, type PedidoRfp, type Requisito, logoParticipante,
 } from "@/components/rfp/funil";
 import { PerguntarAoCliente, RegistrarAndamento, situacaoDoFornecedor, TrilhaMarcos, UltimaNoticia } from "@/components/rfp/Trilha";
 import { encerrado, precisaPerguntar, tomSituacao } from "@/components/rfp/trilha";
@@ -99,7 +100,7 @@ export default function PedidoRfpPagina() {
                     aoRegistrar={() => setAndamento([x])} aoEditar={() => setParticipante(x)} />
                 ))}
               </ul>
-            ) : <p className="mt-4 text-sm text-muted-foreground">Nenhum fornecedor no pedido. Inclua os parceiros e os produtos do grupo que vão concorrer.</p>}
+            ) : <p className="mt-4 text-sm text-muted-foreground">Nenhum fornecedor no pedido. Inclua os parceiros Premium ou Elite e os produtos do grupo que vão concorrer.</p>}
           </section>
 
           <section className={cn(CLASSE_CARD, "p-4 sm:p-5")} aria-labelledby="rfp-necessidade">
@@ -367,8 +368,11 @@ function DialogoParticipante({ p, alvo, onClose }: { p: PedidoRfp; alvo: Partici
   if (!alvo) return null;
   const ja = new Set(p.participantes.map((x) => x.parceiro_id ?? x.empresa_grupo_id));
   const opcoes = origem === "parceiro"
-    ? (empresas.data ?? []).filter((e) => e.tipo_parceria !== "cliente" && e.id !== p.cliente_parceiro_id && !ja.has(e.id)).map((e) => ({ id: e.id, nome: e.nome_fantasia }))
-    : (grupo.data ?? []).filter((g) => !ja.has(g.id)).map((g) => ({ id: g.id, nome: g.nome }));
+    ? (empresas.data ?? []).filter((e) => e.tipo_parceria !== "cliente" && e.id !== p.cliente_parceiro_id && !ja.has(e.id)).map((e) => ({ id: e.id, nome: e.nome_fantasia, pode: recebeRfp(e) }))
+      // Quem pode vem primeiro; o resto fica à vista, apagado, para ninguém procurar à toa
+      .sort((a, b) => Number(b.pode) - Number(a.pode))
+    : (grupo.data ?? []).filter((g) => !ja.has(g.id)).map((g) => ({ id: g.id, nome: g.nome, pode: true }));
+  const carregando = origem === "parceiro" ? empresas.isLoading : grupo.isLoading, erroLista = origem === "parceiro" ? empresas.error : grupo.error;
   const muda = (k: keyof typeof f) => (e: { target: { value: string } }) => setF((x) => ({ ...x, [k]: e.target.value }));
   const valido = (novo ? !!f.ref && !!f.nome.trim() && (!f.convite_em || f.convite_em <= hojeISO()) : !!f.nome.trim());
   const limpo = (t: string) => semTravessao(t.trim()) || null;
@@ -389,7 +393,7 @@ function DialogoParticipante({ p, alvo, onClose }: { p: PedidoRfp; alvo: Partici
 
   return (
     <Dialog open onOpenChange={(v) => { if (!v) onClose(); }}>
-      <DialogContent className="max-h-[90dvh] max-w-lg overflow-y-auto">
+      <Folha className="sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>{novo ? "Incluir fornecedor" : `Dados de ${(alvo as ParticipanteRfp).nome}`}</DialogTitle>
           <DialogDescription>
@@ -413,9 +417,16 @@ function DialogoParticipante({ p, alvo, onClose }: { p: PedidoRfp; alvo: Partici
               <div className="space-y-1.5">
                 <Label htmlFor="pt-ref">{origem === "parceiro" ? "Empresa" : "Empresa do grupo"}</Label>
                 <Select value={f.ref} onValueChange={(v) => setF((x) => ({ ...x, ref: v, nome: x.nome || (opcoes.find((o) => o.id === v)?.nome ?? "") }))}>
-                  <SelectTrigger id="pt-ref"><SelectValue placeholder="Escolha" /></SelectTrigger>
-                  <SelectContent>{opcoes.map((o) => <SelectItem key={o.id} value={o.id}>{o.nome}</SelectItem>)}</SelectContent>
+                  <SelectTrigger id="pt-ref" aria-describedby={origem === "parceiro" ? "pt-regra" : undefined}><SelectValue placeholder={carregando ? "Carregando" : "Escolha"} /></SelectTrigger>
+                  <SelectContent className="w-[var(--radix-select-trigger-width)]">
+                    {opcoes.map((o) => (
+                      <SelectItem key={o.id} value={o.id} disabled={!o.pode}>{o.nome}{!o.pode && <span className="ml-2 text-xs">Só a partir do Premium</span>}</SelectItem>
+                    ))}
+                  </SelectContent>
                 </Select>
+                {erroLista ? <p role="alert" className="text-xs text-destructive">A lista não carregou. Feche e abra de novo.</p>
+                  : !carregando && !opcoes.some((o) => o.pode) ? <p className="text-xs text-muted-foreground">{origem === "parceiro" ? "Nenhum parceiro Premium ou Elite livre para entrar neste pedido." : "Todas as empresas do grupo já estão no pedido."}</p>
+                    : origem === "parceiro" && <p id="pt-regra" className="text-xs text-muted-foreground">Só parceiros Premium e Elite recebem pedido de RFP.</p>}
               </div>
             </>
           )}
@@ -458,7 +469,7 @@ function DialogoParticipante({ p, alvo, onClose }: { p: PedidoRfp; alvo: Partici
             <Button disabled={!valido || salvar.isPending} onClick={gravar}>{salvar.isPending && <Loader2 className="animate-spin" />} {novo ? "Incluir" : "Salvar"}</Button>
           </div>
         </DialogFooter>
-      </DialogContent>
+      </Folha>
     </Dialog>
   );
 }

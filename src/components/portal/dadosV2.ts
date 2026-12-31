@@ -6,7 +6,7 @@ import { hojeISO } from "@/lib/formato";
 import { MARCOS_ONBOARDING, rotulo } from "@/lib/rotulos";
 
 // Dados da v2 no portal do parceiro. As funções do banco já devolvem só o que o parceiro pode ver
-// (sem faixa, maturidade, desligamento nem notas internas).
+// (sem faixa, maturidade nem notas internas).
 
 export type GrupoNivel = { cumprido: boolean; descricao: string | null; faltante: string[] };
 export type CumpreNivel = { nivel: string; cumpre: boolean; grupos: Record<string, GrupoNivel> };

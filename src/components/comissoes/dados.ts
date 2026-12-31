@@ -1,3 +1,5 @@
+import { moeda } from "@/lib/formato";
+
 // Tipos e regras de exibição das comissões.
 
 export type Comissao = {
@@ -38,10 +40,32 @@ export const SELECT_COMISSAO = `
 export const ESTADOS_TODOS = ["aguardando_fechamento", "aguardando_compensacao", "a_pagar", "nf_recebida", "paga", "cancelada"];
 
 export function estadosPermitidosFinanceiro(c: Pick<Comissao, "estado" | "beneficiario">): string[] {
-  if (c.beneficiario === "grupo") return [];
   if (c.estado === "a_pagar") return ["nf_recebida", "paga"];
   if (c.estado === "nf_recebida") return ["paga"];
   return [];
+}
+
+/** O que falta para o dinheiro andar, e de quem é a vez */
+export function deQuemEAVez(c: Pick<Comissao, "estado" | "beneficiario">): string | null {
+  const recebe = c.beneficiario === "grupo";
+  if (c.estado === "aguardando_fechamento") return "O cliente ainda não fechou.";
+  if (c.estado === "aguardando_compensacao") return "O cliente fechou. Falta o pagamento dele compensar.";
+  if (c.estado === "a_pagar") return recebe ? "Emita a nota e cobre o parceiro." : c.beneficiario === "parceiro" ? "Peça a nota fiscal ao parceiro." : "Pode pagar.";
+  if (c.estado === "nf_recebida") return recebe ? "Nota emitida. Confira se o pagamento entrou." : "A nota chegou. Pode pagar.";
+  return null;
+}
+
+/** Mensagem pronta para pedir a nota (a Wise paga) ou cobrar a comissão (a Wise recebe) */
+export function mensagemDaComissao(c: Comissao): string | null {
+  if (c.valor == null || c.beneficiario === "responsavel" || !["a_pagar", "nf_recebida"].includes(c.estado)) return null;
+  const nome = c.parceiro?.nome_fantasia ?? "tudo bem";
+  const cliente = c.indicacao?.cliente?.razao_social ?? "o cliente";
+  if (c.beneficiario === "grupo") {
+    return `Olá, ${nome}! Aqui é do financeiro da Wise Makers. A comissão da Wise pela indicação de ${cliente} está liberada, no valor de ${moeda(c.valor)}. ${c.estado === "nf_recebida" ? "A nota fiscal já foi emitida. Pode me confirmar a data do pagamento?" : "Vou emitir a nota fiscal. Pode me confirmar os dados para o faturamento e a data do pagamento?"}`;
+  }
+  return c.estado === "a_pagar"
+    ? `Olá, ${nome}! Aqui é do financeiro da Wise Makers. A sua comissão pela indicação de ${cliente} está liberada, no valor de ${moeda(c.valor)}. Pode me enviar a nota fiscal, com os dados para o pagamento?`
+    : null;
 }
 
 export function somar(lista: Comissao[], filtro: (c: Comissao) => boolean) {

@@ -117,11 +117,11 @@ describe("Leads que saem do cadastro", () => {
       const ap = (await q.um(`select public.aprovar_cadastro_landing('${r.fila_id}') a`)).a;
       expect(ap).toMatchObject({ parceiro_id: r.parceiro_id, ja_tem_acesso: true });
       expect(await q.um(`select tipo_parceria, etapa, nivel from public.parceiros where id = '${r.parceiro_id}'`))
-        .toMatchObject({ tipo_parceria: "comercial", etapa: "onboarding", nivel: "C" });
+        .toMatchObject({ tipo_parceria: "comercial", etapa: "qualificacao", nivel: "C" });
       await q.como(NOVO);
       expect((await q.um("select public.acesso_comunidade() a")).a).toMatchObject({ parceiro_programa: true, nivel: null, indicar: true });
-      // Aprovada na fila, a parceria começou, mas o Select (e o link) só vem com o curso e a prova (migração 92)
-      expect(await q.falha(`select public.garantir_link_cliente('${r.parceiro_id}')`)).toMatch(/passe na prova/);
+      // A aprovação não assina pela empresa: o link pede os termos aceitos no portal e depois a prova (migrações 92 e 113)
+      expect(await q.falha(`select public.garantir_link_cliente('${r.parceiro_id}')`)).toMatch(/aceitaram os termos/);
     }));
 
   it("membro pede para ser parceiro por dentro do portal", () =>
@@ -167,13 +167,16 @@ describe("Leads que saem do cadastro", () => {
 });
 
 describe("Página pública", () => {
-  it("o resumo só mostra contagens e categorias, e só a Edge Function lê a configuração e o resumo", () =>
+  it("o resumo só mostra contagens, categorias e a lista de empresas sem contato, e só a Edge Function lê a configuração e o resumo", () =>
     transacao(async (q) => {
       await ofertaElitePublicada(q);
       await q.sistema();
       const r = (await q.um("select public.resumo_comunidade() r")).r;
       expect(r.ofertas).toBeGreaterThanOrEqual(1);
-      expect(Object.keys(r).sort()).toEqual(["categorias", "empresas_ofertando", "membros", "ofertas"]);
+      expect(Object.keys(r).sort()).toEqual(["areas", "categorias", "categorias_area", "empresas", "empresas_ofertando", "marcas", "membros", "ofertas"]);
+      expect(r.empresas.length).toBeGreaterThan(0);
+      for (const e of r.empresas) expect(Object.keys(e).sort()).toEqual(["area", "categoria", "logo", "nome"]);
+      for (const m of r.marcas) expect(Object.keys(m).sort()).toEqual(["area", "logo", "nome"]);
       await q.como(U.parceiroA);
       await q.falha("select public.resumo_comunidade()");
       expect(await q.sql("select 1 from public.config_comunidade")).toEqual([]);

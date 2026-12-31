@@ -70,10 +70,10 @@ function Lista() {
 
 // Ficha: a pasta da empresa, lida antes e escrita depois
 function Ficha() {
-  const abas = ["Contatos", "Conversas", "Indicações", "Contas"];
+  const abas = ["Resumo", "Conversas", "Termos", "Parceria"];
   return (
     <>
-      <Palco tom="brisa" rotulo="Uma pasta com as divisórias Contatos, Conversas, Indicações e Contas" className="px-5 pt-14 sm:px-10">
+      <Palco tom="brisa" rotulo="Uma pasta com as divisórias Resumo, Conversas, Termos e Parceria" className="px-5 pt-14 sm:px-10">
         <div className="relative h-44">
           {abas.map((a, i) => (
             <div key={a} style={{ top: i * 26, ...depois(i * 90) }} className={cn(ENTRA, "absolute inset-x-0 h-44")}>
@@ -90,6 +90,7 @@ function Ficha() {
           <div className="border-t-2 border-foreground pt-3"><S>Antes de falar com a empresa</S><p className="mt-1 text-[0.9375rem] leading-relaxed text-muted-foreground">Leia o último contato e o que ficou combinado. Leva um minuto.</p></div>
           <div className="border-t-2 border-menta-500 pt-3"><S>Logo depois de falar</S><p className="mt-1 text-[0.9375rem] leading-relaxed text-muted-foreground">Registre o que aconteceu, o próximo passo e uma data.</p></div>
         </div>
+        <P className="border-t border-border pt-4">A empresa quer aparecer na Comunidade? A resposta é dela. Se vier por conversa, registre em <F>Parceria</F>, com o nome de quem respondeu.</P>
       </Texto>
     </>
   );
@@ -229,7 +230,7 @@ function Roteiro() {
         <T>A receita do diagnóstico e do plano</T>
         <dl className="mt-5 space-y-4">
           <div><dt className="font-semibold">Roteiro</dt><dd className="mt-0.5 text-[0.9375rem] leading-relaxed text-muted-foreground">O que perguntar à empresa na reunião de diagnóstico.</dd></div>
-          <div><dt className="font-semibold">Prompts</dt><dd className="mt-0.5 text-[0.9375rem] leading-relaxed text-muted-foreground">Instruções escritas para a inteligência artificial. Dizem como as respostas viram o plano. Na consultoria, alguém da Wise revisa antes de publicar.</dd></div>
+          <div><dt className="font-semibold">Prompts</dt><dd className="mt-0.5 text-[0.9375rem] leading-relaxed text-muted-foreground">As instruções que vão no texto copiado para o Claude. Dizem como as respostas viram o plano. O consultor cola o resultado no portal, revisa e publica.</dd></div>
         </dl>
       </Texto>
     </>

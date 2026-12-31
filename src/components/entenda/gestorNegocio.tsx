@@ -1,27 +1,33 @@
-import { CalendarDays, Check, Coins, Eye, Handshake, Receipt, ShoppingBag, Store } from "lucide-react";
+import { CalendarDays, Check, Coins, Eye, Handshake, KeyRound, Receipt, ShoppingBag, Store } from "lucide-react";
 import { PASSOS_CLIENTE } from "@/components/app-parceiro/jornada";
 import { LISTA_PROCESSOS } from "@/components/rfp/processos";
 import { cn } from "@/lib/utils";
 import { BRILHO, CHEIO, depois, DO_LADO, ENTRA, F, Lado, P, Palco, Pilula, S, T, Texto, type Explicacao } from "./pecas";
 
-// Consultoria: o batimento da empresa
+// Consultoria: a chave do portal, da fila até a entrega
 function Consultoria() {
+  const passos = [["Na fila", "A empresa foi indicada e tem 10 dias úteis para marcar a reunião."], ["Marcada", "A reunião tem dia. No fim das vagas, ela já segura a dela."], ["Usada", "O diagnóstico foi concluído e a empresa aceitou a pesquisa."]] as const;
   return (
     <>
-      <Palco tom="noite" className="px-6 pb-7 pt-14 sm:px-10">
-        {([["Usando o plano", "M0 30 H60 L72 8 L86 52 L98 30 H150 L162 8 L176 52 L188 30 H240 L252 8 L266 52 L278 30 H400", BRILHO], ["Parou", "M0 30 H60 L72 14 L86 44 L98 30 H400", "text-puro/60"]] as const).map(([nome, d, cor]) => (
-          <div key={nome} className="grid grid-cols-[6.5rem_1fr] items-center gap-4 border-b border-puro/15 py-3 last:border-0 sm:grid-cols-[8rem_1fr]">
-            <span className="text-sm font-semibold">{nome}</span>
-            <svg viewBox="0 0 400 60" preserveAspectRatio="none" aria-hidden className={cn("h-14 w-full", cor)}><path d={d} fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinejoin="round" vectorEffect="non-scaling-stroke" pathLength={1} className="[stroke-dasharray:1] motion-safe:animate-[tracar_1.4s_ease-out_both]" /></svg>
-          </div>
-        ))}
+      <Palco tom="noite" className="px-6 pb-8 pt-14 sm:px-10">
+        <div className="relative grid grid-cols-3 border-t-4 border-puro/30">
+          {passos.map(([nome], i) => (
+            <div key={nome} style={depois(i * 130)} className={cn(ENTRA, "flex flex-col items-center")}>
+              <span aria-hidden className="h-6 w-0.5 bg-puro/30" />
+              <span className={cn("grid size-16 place-items-center rounded-full", i === 0 ? "border-2 border-dashed border-puro/50 text-puro/60" : i === 1 ? "bg-puro text-[rgb(var(--verde-wise))]" : "bg-menta-500 text-[rgb(var(--verde-wise))]")}><KeyRound className="size-7" aria-hidden /></span>
+              <span className="mt-3 text-sm font-semibold">{nome}</span>
+            </div>
+          ))}
+        </div>
       </Palco>
       <Texto>
-        <T>Aqui se mede ritmo, não tamanho</T>
-        <P>O que conta é se a empresa está usando o plano. Quem ficou <F>mais de 14 dias sem mexer em nada</F> passa para "Parou" e sobe para o alto.</P>
-        <P>Empresa parada raramente avisa. Ligue antes que vire desistência e pergunte por uma tarefa só: a próxima. Ela está na página da empresa, em "O que fazer agora".</P>
-        <S className="mt-7">Duas origens, para não estranhar</S>
-        <P className="mt-1"><F>Consultoria:</F> fez o diagnóstico em reunião e tem consultor. <F>Formulário guiado:</F> respondeu sozinha e recebeu o plano direto no portal.</P>
+        <T>A vaga só é usada quando o diagnóstico acontece</T>
+        <dl className="mt-5 divide-y divide-border border-y border-border">
+          {passos.map(([nome, texto]) => <div key={nome} className="grid gap-1 py-3 sm:grid-cols-[7rem_minmax(0,1fr)] sm:gap-4"><dt className="font-semibold">{nome}</dt><dd className="text-[0.9375rem] leading-relaxed text-muted-foreground">{texto}</dd></div>)}
+        </dl>
+        <P>O prazo passou e ninguém marcou? Ligue. Se a empresa ainda quer, clique em <F>Dar mais 10 dias úteis</F>. Quem recusa a pesquisa faz a consultoria igual, sem ocupar vaga.</P>
+        <S className="mt-7">Quem já tem a área no portal</S>
+        <P className="mt-1">A segunda lista mostra se a empresa usa o plano. Mais de 14 dias sem mexer em nada, ela passa para "Parou" e sobe para o alto. Ligue e pergunte por uma tarefa só: a próxima.</P>
       </Texto>
     </>
   );
@@ -29,7 +35,7 @@ function Consultoria() {
 
 // Um cliente da consultoria: o mural das tarefas, mês a mês. Cada quadrado é uma tarefa
 function ClienteDaConsultoria() {
-  const meses = [[12, 12], [10, 4], [8, 0]];
+  const meses = [[12, 12], [10, 4], [8, 0]]; // as tarefas ficam nos 3 primeiros meses; o acesso dura 6
   return (
     <>
       <Palco tom="menta" className="px-6 pb-7 pt-14 sm:px-10">
@@ -47,8 +53,9 @@ function ClienteDaConsultoria() {
       <Texto>
         <T>Cada quadrado é uma tarefa. O plano é encher o mural</T>
         <P>O <F>Resumo</F> diz quanto já foi feito, o que a empresa precisa fazer agora e se ela está chegando aos objetivos. Para a maioria das conversas, ele basta.</P>
+        <P>As tarefas ficam nos 3 primeiros meses. O portal continua aberto por 6, para a empresa terminar com calma.</P>
         <P>Quer o detalhe? O <F>Cronograma</F> mostra cada tarefa na semana dela, e os <F>Resultados</F> comparam as vendas de antes e de depois. O <F>Relatório</F> junta tudo em uma folha para a reunião com os sócios.</P>
-        <P className="border-t border-border pt-4">São as mesmas telas que o cliente vê. O que você mudar aqui muda no portal dele.</P>
+        <P className="border-t border-border pt-4">São as mesmas telas que o cliente vê. O que você mudar aqui muda no portal dele. No alto está o dia em que o acesso termina, e <F>Prorrogar</F> dá mais tempo.</P>
       </Texto>
     </>
   );
@@ -93,7 +100,8 @@ function Cliente() {
       <T>Não feche esta página com a data em branco</T>
       <P>No alto está a etapa em que a empresa se encontra e o que falta para ela avançar. O que já foi dito e o que sabemos dela ficam fechados embaixo: abra se precisar.</P>
       <P>Leia, converse, registre. E antes de sair, marque <F>o próximo passo e o dia dele</F>. Cliente sem próximo passo esfria sem ninguém perceber.</P>
-      <P>Quando a consultoria começa, um aviso nesta página leva ao plano do cliente.</P>
+      <P><F>Tem mais de uma unidade?</F> Adicione cada uma. Ela ganha página, reunião e vaga próprias.</P>
+      <P>Perder a venda não encerra a consultoria: o cliente segue com o plano e o portal até o fim do prazo.</P>
     </Lado>
   );
 }
@@ -109,7 +117,7 @@ function Rfp() {
     <>
       <Texto className="pr-16">
         <T>Um pedido, dois lados da mesa</T>
-        <P>RFP é a sigla em inglês para pedido de proposta. Um cliente precisa de algo que a Wise não faz, e empresas da Comunidade concorrem para entregar.</P>
+        <P>RFP é a sigla em inglês para pedido de proposta. Um cliente precisa de algo que a Wise não faz, e parceiros <F>Premium e Elite</F> concorrem para entregar.</P>
       </Texto>
       <div className="grid gap-3 px-5 sm:grid-cols-[1fr_auto_1fr] sm:items-stretch sm:gap-0 sm:px-8">
         {lados.map(({ icone: Icone, titulo, texto, etapas }, i) => (
@@ -148,6 +156,7 @@ function Pedido() {
       <Texto>
         <T>Cada fornecedor corre na sua raia</T>
         <P>É normal um estar na proposta e outro ainda no convite. O que trava a escolha é ninguém contar que andou.</P>
+        <P>Para pôr mais alguém na corrida, a lista mostra todos os parceiros, mas só dá para escolher quem é <F>Premium ou Elite</F>.</P>
         <P>Falou com o cliente? <F>Registre o que ele disse</F> e atualize a raia de cada empresa.</P>
         <p className="mt-5 flex items-start gap-3 rounded-[14px] bg-muted p-4 text-[0.9375rem] leading-relaxed"><Eye className="mt-0.5 size-5 shrink-0" aria-hidden /><span>O que você marcar como <strong className="font-semibold">visível</strong> aparece para o cliente. O resto fica só entre nós.</span></p>
       </Texto>
@@ -172,6 +181,7 @@ function Comissoes() {
       <Texto className="self-center">
         <T className="pr-8">Sempre falta alguém fazer alguma coisa</T>
         <P>Cada comissão espera por uma pessoa. O nome em verde é o estado que você vê na lista, e diz <F>de quem é a vez</F>.</P>
+        <P>Há dois lados. Em <F>A pagar</F>, a Wise deve ao parceiro. Em <F>A receber</F>, o parceiro deve à Wise, porque ela apresentou o cliente. Os dois trazem a mensagem pronta para copiar.</P>
         <P>O parceiro acompanha cada mudança no portal dele. Se a nota ainda não veio, lembre antes que ele pergunte pelo dinheiro.</P>
         <P>Nenhuma comissão é paga sem o pagamento do cliente ter compensado.</P>
       </Texto>

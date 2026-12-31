@@ -25,7 +25,7 @@ export function BlocoDaAula({ n }: { n: number }) {
     case 3: return <Parte titulo={s.beneficios.titulo}><Beneficios itens={s.beneficios.itens} fotos={FOTOS_BENEFICIO} total={valores.total.toLocaleString("pt-BR", { style: "currency", currency: "BRL", maximumFractionDigits: 0 })} /></Parte>;
     case 4: return <Parte titulo="É isto que o seu cliente abre." texto="A página é sua: o seu logo, as suas cores e o vídeo que explica a consultoria."><PreviaPagina className="mt-8 max-w-2xl" /></Parte>;
     case 5: return (
-      <Parte titulo="O que o seu cliente recebe, sem custo.">
+      <Parte titulo="O que o seu cliente recebe na consultoria.">
         <div className="mt-8 grid gap-8 lg:grid-cols-[1fr_1.15fr] lg:items-start"><Recibo valores={valores} /><ListaEntregas itens={s.incluido.itens} colunas="sm:grid-cols-2" /></div>
       </Parte>
     );

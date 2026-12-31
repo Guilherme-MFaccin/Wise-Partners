@@ -67,7 +67,7 @@ describe("Formulário único da página do portal", () => {
       expect((await q.um(`select titulo from public.excecoes_abertas() where ref_id = '${r.cadastro_id}'`)).titulo).toBe("Falar com o candidato pelo WhatsApp");
       await q.como(U.parcerias);
       const a = (await q.um(`select public.aprovar_cadastro_landing('${r.cadastro_id}') a`)).a;
-      expect(await q.um(`select tipo_parceria, etapa from public.parceiros where id = '${a.parceiro_id}'`)).toMatchObject({ tipo_parceria: "comercial", etapa: "onboarding" });
+      expect(await q.um(`select tipo_parceria, etapa from public.parceiros where id = '${a.parceiro_id}'`)).toMatchObject({ tipo_parceria: "comercial", etapa: "qualificacao" });
     }));
 
   it("o formulário antigo da página (sem as perguntas novas) continua sendo de parceiro", () =>

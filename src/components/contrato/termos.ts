@@ -129,6 +129,15 @@ export const RESUMO_TERMOS: Record<number, { titulo: string; texto: string; soCo
     { titulo: "A Wise também indica você", texto: "Do nível Premium em diante. A venda é sua, e você paga à Wise o que preencher aqui embaixo.", soComercial: true },
     { titulo: "Sair é simples", texto: "Aviso de 30 dias, sem multa. As comissões já geradas continuam sendo pagas." },
   ],
+  5: [
+    { titulo: "Não custa nada", texto: "Sem mensalidade, sem taxa, sem exclusividade e sem meta. Você pode indicar até a sua própria empresa." },
+    { titulo: "Você indica, a Wise vende e entrega", texto: "A Wise fala com o cliente em até 2 dias úteis. Você acompanha tudo aqui, do diagnóstico aos resultados." },
+    { titulo: "O que o seu cliente recebe", texto: "Diagnóstico, plano de ação e 6 meses de portal, sem custo enquanto houver vaga. São 50 vagas de consultoria no programa inteiro. Depois delas, o diagnóstico é pago.", soComercial: true },
+    { titulo: "Quanto você ganha", texto: "Wise Makers: 6% do diagnóstico pago e do projeto de 1 ou 2 meses, e 40% da primeira mensalidade do contrato contínuo. Tríade: 40% da primeira parcela. Swallow: 6% do projeto. Uma vez por cliente novo, depois que ele paga e com a sua nota fiscal.", soComercial: true },
+    { titulo: "O cliente fica protegido como seu", texto: "Por 180 dias desde a última conversa registrada, vale quem indicou primeiro." },
+    { titulo: "A Wise também indica você", texto: "Do nível Premium em diante, inclusive nas concorrências (RFP). A venda é sua, e você paga à Wise o que preencher aqui embaixo.", soComercial: true },
+    { titulo: "A conta fica aberta", texto: "A Wise não encerra a parceria por falta de indicação. Se quiser sair, avise por escrito, sem multa. As comissões já geradas continuam sendo pagas." },
+  ],
 };
 
 // Os níveis em uma olhada, com o que fazer para chegar em cada um. São os mesmos do texto completo (item 2 da versão 4).
@@ -138,5 +147,11 @@ export const NIVEIS_TERMOS: Record<number, { nome: string; faz: string; ganha: s
     { nome: "Select", faz: "Passe na prova, com 70% de acertos", ganha: "Recebe o seu link e a sua página para mandar aos clientes" },
     { nome: "Premium", faz: "Um cliente seu faz a primeira reunião com a Wise", ganha: "A Wise passa a indicar você aos clientes dela" },
     { nome: "Elite", faz: "5 clientes seus fecham com a Wise, e você tem 50 empresas no perfil", ganha: "Recebe o programa Base Ativa" },
+  ],
+  5: [
+    { nome: "Aspirante", faz: "Aceite estes termos", ganha: "Passa contatos de clientes e entra na Comunidade" },
+    { nome: "Select", faz: "Passe na prova, com 70% de acertos", ganha: "Recebe o seu link e a sua página para mandar aos clientes" },
+    { nome: "Premium", faz: "Um cliente seu faz o diagnóstico com a Wise", ganha: "A Wise passa a indicar você aos clientes dela, e você entra nas concorrências (RFP)" },
+    { nome: "Elite", faz: "5 clientes seus contratam a consultoria acompanhada, e você tem 50 empresas no perfil", ganha: "Recebe o programa Base Ativa" },
   ],
 };

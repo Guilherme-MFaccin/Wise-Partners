@@ -1,7 +1,7 @@
 // Princípio II (não negociável): cada público vê só o que é seu. Um teste por linha da matriz
 // do briefing técnico (seção 3), com usuários de cada papel e dois parceiros distintos.
 import { beforeAll, describe, expect, it } from "vitest";
-import { P, U, prepararDados, transacao } from "./ajuda";
+import { P, U, prepararDados, transacao, type Q } from "./ajuda";
 
 beforeAll(prepararDados);
 
@@ -223,18 +223,29 @@ describe("Consultor, gerente de conta e comercial: sem comissões", () => {
     }));
 });
 
-describe("Financeiro: só comissões a pagar em diante", () => {
-  it("lê comissões a pagar ao parceiro e ao responsável, nunca as do grupo nem as anteriores", () =>
+// A comissão que a Wise recebe do parceiro, já liberada
+async function doGrupo(q: Q) {
+  await q.sistema();
+  return (await q.um(`insert into public.comissoes (indicacao_id, parceiro_id, beneficiario, estado, valor)
+    select indicacao_id, parceiro_id, 'grupo', 'a_pagar', 100 from public.comissoes where beneficiario = 'parceiro' and estado = 'a_pagar' limit 1 returning id`)).id as string;
+}
+
+describe("Financeiro: vê o dinheiro dos dois lados e registra só o que já foi liberado", () => {
+  it("lê todas as comissões, inclusive as que ainda não venceram e as que a Wise recebe, e nada além delas", () =>
     transacao(async (q) => {
       await q.sistema();
       // Uma comissão ainda aguardando fechamento
       const emp = await q.um("select id from public.empresas_grupo where codigo = 'swallow'");
       await q.sql("select set_config('request.jwt.claims', $1, true)", [JSON.stringify({ sub: U.parcerias })]);
       await q.sql("select public.registrar_indicacao(jsonb_build_object('parceiro_id',$1::text,'empresa_grupo_id',$2::text,'cliente_razao_social','Cliente Swallow'))", [P.A, emp.id]);
+      await doGrupo(q);
       await q.como(U.financeiro);
       const cs = await q.sql("select estado, beneficiario from public.comissoes");
-      expect(cs.length).toBe(4); // A e B: parceiro e responsável
-      expect(cs.every((c) => c.estado === "a_pagar" && c.beneficiario !== "grupo")).toBe(true);
+      await q.sistema();
+      expect(cs.length).toBe((await q.um("select count(*)::int n from public.comissoes")).n);
+      expect(new Set(cs.map((c) => c.beneficiario))).toEqual(new Set(["parceiro", "responsavel", "grupo"]));
+      expect(cs.some((c) => c.estado !== "a_pagar")).toBe(true);
+      await q.como(U.financeiro);
       expect(await q.sql("select * from public.parceiros_interno")).toHaveLength(0);
       expect(await q.sql("select * from public.pontos_contato")).toHaveLength(0);
       expect(await q.sql("select * from public.parceiros_instrumento")).toHaveLength(0);
@@ -242,11 +253,20 @@ describe("Financeiro: só comissões a pagar em diante", () => {
 
   it("registra nota fiscal e pagamento, mas não muda outros estados nem valores", () =>
     transacao(async (q) => {
+      const grupo = await doGrupo(q);
       await q.como(U.financeiro);
-      const c = await q.um("select id from public.comissoes limit 1");
+      const c = await q.um("select id from public.comissoes where estado = 'a_pagar' and beneficiario = 'parceiro' limit 1");
       await q.sql("select public.atualizar_estado_comissao($1, 'nf_recebida')", [c.id]);
       await q.sql("select public.atualizar_estado_comissao($1, 'paga')", [c.id]);
       await q.falha("select public.atualizar_estado_comissao($1, 'a_pagar')", [c.id]);
+      // O que a Wise recebe do parceiro também passa por ele; o que não foi liberado, não
+      await q.sql("select public.atualizar_estado_comissao($1, 'nf_recebida')", [grupo]);
+      await q.sistema();
+      await q.sql("update public.comissoes set estado = 'aguardando_fechamento' where id = $1", [c.id]);
+      await q.como(U.financeiro);
+      expect(await q.falha("select public.atualizar_estado_comissao($1, 'paga')", [c.id])).toMatch(/já liberadas/);
+      await q.como(U.consultor);
+      expect(await q.falha("select public.atualizar_estado_comissao($1, 'paga')", [grupo])).toMatch(/Sem permissão/);
       expect(await q.sql("update public.comissoes set valor = 1 where id = $1 returning id", [c.id])).toHaveLength(0);
     }));
 });

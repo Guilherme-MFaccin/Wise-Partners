@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { AlertCircle, CheckCircle2, Circle, CircleDashed, Lock, type LucideIcon } from "lucide-react";
 import { Anel } from "@/components/kit/Anel";
-import { diaCurto, haQuanto } from "@/lib/formato";
+import { diaCurto, haQuanto, moedaInteira } from "@/lib/formato";
 import { cn } from "@/lib/utils";
 import { Pilula } from "@/components/comum/Selos";
 import { Barra } from "@/components/hub/projeto/Objetivos";
@@ -58,7 +58,7 @@ export function AcompanhamentoCliente({ a, cliente }: { a: Acompanhamento; clien
   );
 }
 
-// Aonde o projeto quer chegar e quanto falta (01/2027). Em reais, nada: o crescimento vem em percentual e só se a empresa deixar
+// Aonde o projeto quer chegar e quanto falta (01/2027). O resultado aparece depois que a empresa aceita o acordo da consultoria
 function Projeto({ p, cliente }: { p: NonNullable<Acompanhamento["projeto"]>; cliente: string }) {
   const r = p.resultado;
   return (
@@ -86,8 +86,8 @@ function Projeto({ p, cliente }: { p: NonNullable<Acompanhamento["projeto"]>; cl
           <h3 className="text-lg font-semibold tracking-[-0.012em]">Vendas desde o começo</h3>
           {r?.variacao != null ? (
             <><p className={cn("mt-2 font-display text-4xl font-bold leading-none tracking-[-0.03em] tabular-nums", r.variacao >= 0 ? "text-menta-400" : "text-warning")}>{variacao(r.variacao)}</p>
-              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">no faturamento médio por mês, {r.meses === 1 ? "no primeiro mês fechado" : `em ${r.meses} meses fechados`}.</p></>
-          ) : <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">{r ? "Ainda não há meses suficientes para comparar." : `${cliente} decide se mostra o crescimento, sempre em percentual. Ainda não liberou.`}</p>}
+              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">no faturamento médio por mês, {r.meses === 1 ? "no primeiro mês fechado" : `em ${r.meses} meses fechados`}.{r.antes != null && r.depois != null && ` De ${moedaInteira(r.antes)} para ${moedaInteira(r.depois)}.`}</p></>
+          ) : <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">{r ? "Ainda não há meses suficientes para comparar." : `Aparece aqui quando a ${cliente} aceitar o acordo da consultoria.`}</p>}
         </div>
       </div>
     </div>

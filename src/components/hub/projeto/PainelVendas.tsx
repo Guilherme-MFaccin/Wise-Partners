@@ -5,11 +5,9 @@ import { ErroCarga } from "@/components/comum/Estados";
 import { Segmentado } from "@/components/comum/Visoes";
 import { Bloco, EsqueletoTela } from "@/components/kit/Esqueleto";
 import { Button } from "@/components/ui/button";
-import { Label } from "@/components/ui/label";
-import { Switch } from "@/components/ui/switch";
 import { moedaInteira, numeroBr } from "@/lib/formato";
 import { cn } from "@/lib/utils";
-import { mesCurto, mesLongo, useCompartilhar, useEmpresaDoProjeto, useVendas, variacao, type Vendas } from "./dados";
+import { mesCurto, mesLongo, useEmpresaDoProjeto, useVendas, variacao, type Vendas } from "./dados";
 import { LancarVendas } from "./LancarVendas";
 import type { Metrica } from "./GraficosVendas";
 
@@ -40,7 +38,7 @@ export function PainelVendas({ relatorio }: { relatorio?: string }) {
       <Apoio v={v} />
       <Grafico v={v} aoLancar={(mes) => setLancar({ mes })} />
       <Vendedores v={v} />
-      {!wise && v.parceiro && <Compartilhar v={v} />}
+      {!wise && v.parceiro && <QuemVe parceiro={v.parceiro} />}
       {janela}
     </div>
   );
@@ -216,15 +214,7 @@ function Vendedores({ v }: { v: Vendas }) {
   );
 }
 
-function Compartilhar({ v }: { v: Vendas }) {
-  const mudar = useCompartilhar();
-  return (
-    <section className={cn(cartao, "flex items-start gap-4 p-5 sm:items-center sm:p-6")}>
-      <div className="min-w-0 flex-1">
-        <Label htmlFor="comp" className="text-[0.9375rem] font-semibold">Mostrar a evolução para {v.parceiro}</Label>
-        <p className="mt-1 max-w-[62ch] text-sm leading-relaxed text-muted-foreground">O parceiro vê só o percentual de crescimento. Valores em reais e nomes de vendedores nunca aparecem para ele.</p>
-      </div>
-      <Switch id="comp" checked={mudar.isPending ? mudar.variables : !!v.compartilha} disabled={mudar.isPending} onCheckedChange={(x) => mudar.mutate(x)} />
-    </section>
-  );
+// O acordo da consultoria já diz que quem indicou acompanha os resultados (31/12/2026)
+function QuemVe({ parceiro }: { parceiro: string }) {
+  return <p className="flex items-start gap-2 px-1 text-sm leading-relaxed text-muted-foreground"><Lock className="mt-0.5 size-4 shrink-0" aria-hidden />A Wise Makers e a {parceiro} acompanham estes resultados, como está no acordo da consultoria. Os nomes dos vendedores ficam só com a sua empresa e a Wise.</p>;
 }

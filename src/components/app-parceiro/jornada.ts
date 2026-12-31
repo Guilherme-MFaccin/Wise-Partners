@@ -31,7 +31,7 @@ export function fraseDoCliente(c: Cliente, hoje = hojeISO()): string {
     case "negociacao": return "Acertando os detalhes para fechar";
     case "nutricao": return c.retomar_em ? `Em pausa, retoma ${diaCurto(c.retomar_em, hoje)}` : "Em pausa";
     case "fechada": return c.fechado_em ? `Fechou ${diaCurto(c.fechado_em, hoje)}` : "Fechou negócio";
-    case "perdida": return "Não avançou desta vez";
+    case "perdida": return comPlano(c) ? "Não contratou o projeto e segue com o plano" : "Não avançou desta vez";
     default: return "Esperando o primeiro contato";
   }
 }
@@ -52,7 +52,9 @@ export const PASSOS_CLIENTE: { id: PassoCliente; titulo: string; marco: string; 
   { id: "concluiu", titulo: "Concluiu", marco: "Concluído", frase: "Terminou toda a formação e as tarefas" },
 ];
 export const passoDoCliente = (c: Pick<Cliente, "passo">) => PASSOS_CLIENTE.find((p) => p.id === c.passo);
-const parou = (c: Cliente) => c.situacao === "encerrado" || c.etapa === "nutricao" || c.etapa === "perdida";
+// Quem não comprou o projeto pago continua com o plano e o portal até o fim dos 6 meses (01/2027): o cliente segue no quadro
+const comPlano = (c: Cliente) => !!c.passo && ["apresentar", "primeiro_uso", "em_uso", "concluiu"].includes(c.passo);
+const parou = (c: Cliente) => !comPlano(c) && (c.situacao === "encerrado" || c.etapa === "nutricao" || c.etapa === "perdida");
 /** Onde o cliente aparece: no quadro, nas outras vendas (as que não seguem o programa da Wise) ou entre os que pararam */
 export const lugarDoCliente = (c: Cliente): "quadro" | "outras" | "parado" => (parou(c) ? "parado" : c.passo ? "quadro" : "outras");
 /** A venda, quando já há uma: proposta na mesa ou fechada. Não é etapa do programa, então vira etiqueta */

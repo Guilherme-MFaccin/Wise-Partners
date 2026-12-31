@@ -274,7 +274,9 @@ export function useNovoRegistroRfp() {
 }
 
 // Empresas que podem ser cliente do pedido (qualquer empresa do portal, clientes primeiro) e fornecedores possíveis
-export type EmpresaOpcao = { id: string; nome_fantasia: string; tipo_parceria: string; cliente_grupo: boolean; logo_caminho: string | null };
+export type EmpresaOpcao = { id: string; nome_fantasia: string; tipo_parceria: string; cliente_grupo: boolean; logo_caminho: string | null; nivel: string | null };
+/** Só parceiro Premium ou Elite recebe pedido de RFP (migração 113; o banco confere na gravação) */
+export const recebeRfp = (e: Pick<EmpresaOpcao, "nivel">) => e.nivel === "B" || e.nivel === "A";
 export function useEmpresasParaRfp() {
   const ve = useVeRfp();
   return useQuery({
@@ -283,7 +285,7 @@ export function useEmpresasParaRfp() {
     staleTime: 60_000,
     queryFn: async () => {
       const { data, error } = await (supabase.from("parceiros" as any) as any)
-        .select("id, nome_fantasia, tipo_parceria, cliente_grupo, logo_caminho").eq("demonstracao", false).order("nome_fantasia");
+        .select("id, nome_fantasia, tipo_parceria, cliente_grupo, logo_caminho, nivel").eq("demonstracao", false).order("nome_fantasia");
       if (error) throw error;
       return (data ?? []) as EmpresaOpcao[];
     },

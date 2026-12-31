@@ -33,6 +33,11 @@ export const SECOES_INTERNAS: SecaoNav[] = [
     abas: [{ to: "/app", rotulo: "Tarefas", exato: true, papeis: GESTAO }],
   },
   {
+    // 01/2027 (migração 113): a carteira do gerente por recência, frequência e valor, com um plano de contato por segmento
+    id: "base-parceiros", rotulo: "Base de parceiros", curto: "Base", icone: Users, descricao: "Com quem falar agora e o que dizer a cada grupo de parceiros", rotina: true,
+    abas: [{ to: "/app/base", rotulo: "Base de parceiros", papeis: GESTAO }],
+  },
+  {
     // Um lugar só para tudo o que anda por etapas: quem entra no programa, quem os parceiros indicaram e quem está comprando pela Comunidade
     id: "candidatos", rotulo: "Funis", icone: SquareKanban, descricao: "Novos parceiros, clientes indicados e pedidos de RFP, etapa por etapa",
     abas: [
@@ -122,7 +127,7 @@ export const SECOES_PARCEIRO: SecaoParceiro[] = [
     abas: [{ to: "/parceiro/tarefas", rotulo: "Tarefas", membro: true, plano: true }],
   },
   {
-    // 11/12/2026: o plano de ação de 3 meses (antigo Wise Hub); dentro dele, Plano, Diagnóstico e Riscos
+    // 11/12/2026: o plano de ação (antigo Wise Hub); dentro dele, Plano, Diagnóstico e Riscos
     id: "plano", rotulo: "Meu plano", icone: Target, descricao: "O plano de ação, o porquê de cada decisão e os riscos",
     // 01/2027 (migração 105): os objetivos medidos e o cronograma do mesmo plano
     abas: [
@@ -140,7 +145,7 @@ export const SECOES_PARCEIRO: SecaoParceiro[] = [
     ],
   },
   {
-    // 13/12/2026: cliente do parceiro no diagnóstico gratuito (passos e dados pedidos). 16/12/2026: vira Levantamento,
+    // 13/12/2026: cliente do parceiro no diagnóstico (passos e dados pedidos). 16/12/2026: vira Levantamento,
     // para não repetir o nome da visão Diagnóstico dentro de Meu plano
     id: "diagnostico", rotulo: "Levantamento", icone: ClipboardCheck, descricao: "Os dados que a Wise pediu e em que passo está o trabalho",
     abas: [{ to: "/parceiro/diagnostico", rotulo: "Levantamento", jornada: true }],

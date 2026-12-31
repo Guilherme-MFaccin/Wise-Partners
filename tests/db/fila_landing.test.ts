@@ -36,7 +36,7 @@ describe("Fila de espera dos parceiros", () => {
       await q.falha("select public.entrar_fila_landing($1::jsonb)", [JSON.stringify(dados(cat, { cnpj: "11.222.333/0001-81", aceite_termo: false }))]);
     }));
 
-  it("a aprovação cria o parceiro em onboarding, com aceite eletrônico, e marca o cadastro como aprovado", () =>
+  it("a aprovação cria o parceiro em qualificação, sem assinar por ele, e marca o cadastro como aprovado", () =>
     transacao(async (q) => {
       await q.sistema();
       const r = (await q.um("select public.entrar_fila_landing($1::jsonb) as r", [JSON.stringify(dados(await erp(q)))])).r;
@@ -45,9 +45,9 @@ describe("Fila de espera dos parceiros", () => {
       const a = (await q.um("select public.aprovar_cadastro_landing($1) as a", [r.cadastro_id])).a;
       expect(a).toMatchObject({ email: "bruno@softfila.com.br", empresa: "Soft Fila" });
       await q.sistema();
-      const p = await q.um("select etapa, nivel, origem from public.parceiros where id = $1", [a.parceiro_id]);
-      expect(p).toMatchObject({ etapa: "onboarding", nivel: "C", origem: "landing_saas" });
-      expect((await q.um("select tipo from public.aprovacoes where parceiro_id = $1", [a.parceiro_id])).tipo).toBe("aceite_eletronico");
+      const p = await q.um("select etapa, nivel, origem, data_assinatura from public.parceiros where id = $1", [a.parceiro_id]);
+      expect(p).toEqual({ etapa: "qualificacao", nivel: "C", origem: "landing_saas", data_assinatura: null });
+      expect(await q.sql("select 1 from public.aprovacoes where parceiro_id = $1", [a.parceiro_id])).toEqual([]);
       const c = await q.um("select status, parceiro_id is not null as tem, observacao from public.cadastros_landing where id = $1", [r.cadastro_id]);
       expect(c).toMatchObject({ status: "aprovado", tem: true, observacao: "Falei no WhatsApp" });
       await q.como(U.parcerias);

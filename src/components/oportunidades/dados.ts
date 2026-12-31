@@ -37,6 +37,13 @@ export const NOME_ETAPA: Record<Funil, Record<Etapa, string>> = {
   },
 };
 
+// O que está sendo vendido (migração 113). As duas vendas pagam comissão; só a acompanhada conta para o nível Elite
+export type Produto = "acompanhada" | "plano";
+export const PRODUTOS: { id: Produto; nome: string; detalhe: string }[] = [
+  { id: "acompanhada", nome: "Consultoria acompanhada", detalhe: "O consultor segue com a empresa. Conta para o nível Elite de quem indicou." },
+  { id: "plano", nome: "Diagnóstico com plano de ação", detalhe: "Só o diagnóstico e o plano. Paga comissão, mas não conta para o Elite." },
+];
+
 export type TarefaResumo = { id: string; titulo: string; prazo: string | null; status: string; tipo: string; responsavel_id: string | null; link: string | null };
 export type GrupoLigado = { jid: string; nome: string | null; convite: string | null; tipo: "grupo" | "pessoa"; ativo: boolean };
 
@@ -46,7 +53,7 @@ export type Oportunidade = {
   primeiro_contato_em: string | null; cliente_respondeu_em: string | null; dados_recebidos_em: string | null; diagnostico_enviado_em: string | null;
   data: string; data_reuniao: string | null; valor_base: number | null; valor_total: number | null; prazo_meses: number | null;
   origem: string; necessidade: string | null; observacoes: string | null; responsavel_id: string | null; parceiro_id: string;
-  cadastro_id: string | null; created_at: string; atualizacao_pendente: Record<string, unknown> | null;
+  cadastro_id: string | null; created_at: string; produto: Produto; unidade: string | null; unidade_de: string | null; atualizacao_pendente: Record<string, unknown> | null;
   parceiro: { id: string; nome_fantasia: string } | null;
   cliente: { id: string; razao_social: string; contato_nome: string | null; email: string | null; telefone: string | null; cnpj: string | null } | null;
   responsavel: { id: string; nome: string } | null;
@@ -55,7 +62,7 @@ export type Oportunidade = {
 };
 
 const SELECT = `id, sentido, etapa, etapa_desde, nutricao_ate, motivo_perda, dados_ate, devolutiva_em, primeiro_contato_em, cliente_respondeu_em, dados_recebidos_em, diagnostico_enviado_em, data, data_reuniao, valor_base, valor_total, prazo_meses, origem,
-  necessidade, observacoes, responsavel_id, parceiro_id, cadastro_id, created_at, atualizacao_pendente,
+  necessidade, observacoes, responsavel_id, parceiro_id, cadastro_id, created_at, produto, unidade, unidade_de, atualizacao_pendente,
   parceiro:parceiros!indicacoes_parceiro_id_fkey(id, nome_fantasia),
   cliente:clientes(id, razao_social, contato_nome, email, telefone, cnpj),
   responsavel:perfis!indicacoes_responsavel_id_fkey(id, nome),
@@ -88,7 +95,7 @@ export function useLevarAoFunil() {
 
 export type MudancaEtapa = {
   id: string; etapa: Etapa; data_reuniao?: string | null; nutricao_ate?: string | null; motivo_perda?: string | null;
-  dados_ate?: string | null; devolutiva_em?: string | null;
+  dados_ate?: string | null; devolutiva_em?: string | null; produto?: Produto;
 };
 export function useMudarEtapa() {
   const qc = useQueryClient();
@@ -99,6 +106,7 @@ export function useMudarEtapa() {
       if (m.etapa === "nutricao") campos.nutricao_ate = m.nutricao_ate ?? null;
       if (m.etapa === "perdida") campos.motivo_perda = m.motivo_perda?.trim() || null;
       if (m.etapa === "dados" && m.dados_ate) campos.dados_ate = m.dados_ate;
+      if (m.etapa === "fechada" && m.produto) campos.produto = m.produto;
       if (m.etapa === "plano" && m.devolutiva_em) campos.devolutiva_em = m.devolutiva_em;
       const { error } = await supabase.from("indicacoes").update(campos as any).eq("id", id);
       if (error) throw error;
@@ -113,7 +121,7 @@ export function useMudarEtapa() {
 }
 
 // Datas do lead (diagnóstico, dados combinados, apresentação do plano). O banco refaz as tarefas quando elas mudam.
-export type DatasLead = Partial<Pick<Oportunidade, "data_reuniao" | "dados_ate" | "devolutiva_em" | "nutricao_ate" | "primeiro_contato_em" | "cliente_respondeu_em" | "dados_recebidos_em" | "diagnostico_enviado_em">>;
+export type DatasLead = Partial<Pick<Oportunidade, "produto" | "data_reuniao" | "dados_ate" | "devolutiva_em" | "nutricao_ate" | "primeiro_contato_em" | "cliente_respondeu_em" | "dados_recebidos_em" | "diagnostico_enviado_em">>;
 export function useSalvarDatas(id: string) {
   const qc = useQueryClient();
   return useMutation({
@@ -126,6 +134,19 @@ export function useSalvarDatas(id: string) {
       qc.invalidateQueries({ queryKey: ["oportunidade"] });
       qc.invalidateQueries({ queryKey: ["tarefas-lista"] });
     },
+    onError: toastErro,
+  });
+}
+
+export function useAdicionarUnidade() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (v: { indicacaoId: string; unidade: string; cnpj: string | null }) => {
+      const { data, error } = await supabase.rpc("unidade_adicionar" as any, { p_indicacao: v.indicacaoId, p_unidade: v.unidade, p_cnpj: v.cnpj } as any);
+      if (error) throw error;
+      return data as unknown as string;
+    },
+    onSuccess: () => { for (const k of ["oportunidades", "oportunidade", "vagas-painel", "tarefas-lista"]) qc.invalidateQueries({ queryKey: [k] }); },
     onError: toastErro,
   });
 }

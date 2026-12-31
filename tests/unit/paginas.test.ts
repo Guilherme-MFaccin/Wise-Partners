@@ -1,8 +1,8 @@
 // Conteúdo editável das páginas públicas: padrão do código + o que o portal salvou, marcadores e textos sem travessão.
 import { describe, expect, it } from "vitest";
 import {
-  BLOCOS_CLIENTE, BLOCOS_PARCEIROS, META_CLIENTE, PADRAO_CLIENTE, PADRAO_PARCEIROS, compactarConteudo, montarConteudo, perfilReuniao,
-  preencher, reais, resolverDados, temTravessao,
+  BLOCOS_CLIENTE, BLOCOS_PARCEIROS, META_CLIENTE, PADRAO_CLIENTE, PADRAO_CLIENTE_PAGO, PADRAO_CRM_ERP, PADRAO_CRM_ERP_PAGO, PADRAO_PARCEIROS,
+  PADRAO_PARCEIROS_PAGO, compactarConteudo, montarConteudo, perfilReuniao, preencher, reais, resolverDados, temTravessao, variaveisParceiro, variaveisVagas,
 } from "@/lib/paginas";
 
 describe("paginas", () => {
@@ -51,6 +51,34 @@ describe("paginas", () => {
 
   it("o editor descreve todos os blocos da página do cliente", () => {
     expect(META_CLIENTE.map((m) => m.chave)).toEqual([...BLOCOS_CLIENTE]);
+  });
+});
+
+// 31/12/2026: grátis só nas vagas do programa, com 6 meses de portal
+describe("promessas das páginas", () => {
+  const TODAS = { PADRAO_CLIENTE, PADRAO_CLIENTE_PAGO, PADRAO_PARCEIROS, PADRAO_PARCEIROS_PAGO, PADRAO_CRM_ERP, PADRAO_CRM_ERP_PAGO };
+  const PAGAS = { PADRAO_CLIENTE_PAGO, PADRAO_PARCEIROS_PAGO, PADRAO_CRM_ERP_PAGO };
+
+  it.each(Object.entries(TODAS))("%s não promete o que não dá para cumprir nem fixa o número de vagas", (_, p) => {
+    const t = JSON.stringify(p);
+    expect(t).not.toMatch(/para sempre|pra sempre|fica(m)? com você|90 dias|3 meses de acesso|de graça|desligamento|reavalia|autoriza(r|ção)|avisando com 30 dias/i);
+    expect(t).not.toMatch(/\b50\b/);
+    expect(temTravessao(p)).toBe(false);
+  });
+
+  it.each(Object.entries(PAGAS))("%s não oferece nada gratuito ao cliente", (_, p) => {
+    const t = JSON.stringify({ ...p, secoes: Object.fromEntries(Object.entries(p.secoes).filter(([, b]) => b.visivel)) });
+    expect(t).not.toMatch(/gratuit|\{primeiras_empresas\}/i);
+    expect(t).toMatch(/passa o valor/);
+  });
+
+  it("o total de vagas entra pelos marcadores, e nenhum marcador sobra na página", () => {
+    expect(variaveisVagas({ total: 37 }).primeiras_empresas).toBe("37 primeiras empresas");
+    expect(variaveisVagas(null).primeiras_empresas).toBe("primeiras empresas");
+    const { vars } = resolverDados(null);
+    for (const p of Object.values(TODAS)) {
+      expect(JSON.stringify(montarConteudo<string>(p as any, null, { ...vars, ...variaveisVagas({ total: 37 }), ...variaveisParceiro("Parceiro") }))).not.toMatch(/\{[a-z_]+\}/);
+    }
   });
 });
 

@@ -12,12 +12,14 @@ import { CLASSE_CARD } from "@/components/painel/Blocos";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useEmpresasArea, type EmpresaArea } from "@/components/hub/consultoria/dados";
+import { PainelVagas } from "@/components/hub/consultoria/PainelVagas";
 import { SITUACAO } from "@/components/hub/projeto/dados";
 import { data as dataCurta, diaCurto, haQuanto } from "@/lib/formato";
 import { cn } from "@/lib/utils";
 
 // Consultoria, antes Empresas clientes (11/12/2026): as empresas com área no portal, da consultoria e do formulário guiado.
 // Pergunta: "Quais empresas estão usando o plano e quais pararam?". Usando = alguma atividade nos últimos 14 dias.
+// 01/2027: no alto, as vagas da consultoria sem custo (PainelVagas): quantas restam e quem precisa andar.
 // 01/2027: a meta principal de cada plano e o tempo do projeto; Conteúdos e Roteiro saíram das abas e abrem daqui, só para a Gestão.
 
 const DIAS_PARADA = 14;
@@ -67,11 +69,12 @@ export default function Empresas() {
     </div>
   )} />;
   if (!pode) return <div>{cabecalho}<Vazio titulo="Sem permissão">Só a equipe da Wise vê as empresas clientes.</Vazio></div>;
-  if (consulta.isLoading) return <div>{cabecalho}<Carregando texto="Carregando as empresas" /></div>;
-  if (consulta.error) return <div>{cabecalho}<ErroCarga erro={consulta.error} aoTentar={() => consulta.refetch()} /></div>;
+  if (consulta.isLoading) return <div>{cabecalho}<PainelVagas /><Carregando texto="Carregando as empresas" /></div>;
+  if (consulta.error) return <div>{cabecalho}<PainelVagas /><ErroCarga erro={consulta.error} aoTentar={() => consulta.refetch()} /></div>;
   if (!todas.length) {
     return (
       <div>{cabecalho}
+        <PainelVagas />
         <Vazio titulo="Nenhuma empresa com área no portal">
           A empresa ganha a área quando o plano da consultoria é publicado no cartão do lead, ou quando conclui o formulário guiado pelo link de um parceiro.
         </Vazio>
@@ -83,7 +86,9 @@ export default function Empresas() {
   return (
     <div className="pb-16 lg:pb-0">
       {cabecalho}
+      <PainelVagas />
 
+      <h2 className="mb-3 px-1 text-lg font-semibold tracking-[-0.012em]">Quem já tem a área no portal</h2>
       <div className="mb-6 grid gap-3 sm:grid-cols-3">
         <Resumo rotulo="Usando o plano" valor={contar("usando")} total={comPlano} detalhe={`com atividade nos últimos ${DIAS_PARADA} dias`} tom="menta"
           ativo={uso === "usando"} onClick={() => setUso(uso === "usando" ? "todas" : "usando")} />

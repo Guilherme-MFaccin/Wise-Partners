@@ -44,5 +44,4 @@ export const PAPEIS_V2 = {
   onboarding: ["admin", "parcerias", "consultor"],
   acoes: ["admin", "parcerias", "consultor"],
   maturidade: ["admin", "parcerias", "consultor"],
-  desligamento: ["admin", "parcerias"],
 };

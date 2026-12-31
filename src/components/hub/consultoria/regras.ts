@@ -8,7 +8,7 @@ export function avisosAcompanhamento(datas: (string | null | undefined)[]) {
   const avisos: string[] = [];
   const validas = datas.map((d) => (d ?? "").slice(0, 10)).filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d)).sort();
   if (validas.length < datas.length) avisos.push("Há mensagem sem data. Sem data ela não é agendada.");
-  if (validas.length < MIN_MENSAGENS) avisos.push(`São ${validas.length} ${validas.length === 1 ? "mensagem" : "mensagens"}. O combinado é de ${MIN_MENSAGENS} a ${MAX_MENSAGENS} nos 3 meses.`);
+  if (validas.length < MIN_MENSAGENS) avisos.push(`${validas.length === 1 ? "É 1 mensagem" : `São ${validas.length} mensagens`}. O combinado é de ${MIN_MENSAGENS} a ${MAX_MENSAGENS} nos 3 meses de tarefas.`);
   if (validas.length > MAX_MENSAGENS) avisos.push(`São ${validas.length} mensagens. O máximo é ${MAX_MENSAGENS}.`);
   for (let i = 1; i < validas.length; i++) {
     const dias = (new Date(validas[i] + "T12:00:00").getTime() - new Date(validas[i - 1] + "T12:00:00").getTime()) / 86_400_000;

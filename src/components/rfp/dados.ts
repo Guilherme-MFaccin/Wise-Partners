@@ -5,7 +5,7 @@ import type { Candidato, OpcaoRfp, PaginaRfp, PedidoRfp } from "./tipos";
 
 export type Categoria = { id: string; nome: string; tipo: string; ativa: boolean; ordem: number };
 
-// Parceiros elegíveis (o banco filtra: assinados, sem encerramento, com ficha publicada)
+// Parceiros elegíveis (o banco filtra: Premium ou Elite, com ficha publicada)
 export function useCandidatos() {
   return useQuery({
     queryKey: ["rfp-candidatos"],

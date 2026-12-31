@@ -107,7 +107,7 @@ const COMUM: Partial<Record<ColunaFunil, Detalhe>> = {
   },
   indicou: {
     quem: G, tempo: { texto: "Sai do quadro depois de 45 dias", base: "regra" },
-    precisa: ["Contar ao parceiro cada passo do cliente que ele trouxe.", "Combinar a próxima conversa: a cada 90 dias no Select e a cada 30 no Premium e no Elite.", "Oferecer o Base Ativa quando a relação estiver firme."],
+    precisa: ["Contar ao parceiro cada passo do cliente que ele trouxe.", "Combinar a próxima conversa: a cada 90 dias no Select e a cada 30 no Premium e no Elite.", "Olhar a Base de parceiros: ela diz com quem falar primeiro e o que dizer."],
     sequencia: [
       { dia: 0, quando: "No mesmo dia", canal: "grupo", faz: "Agradeça e diga quando a Wise vai chamar o cliente." },
       { dia: 5, quando: "A cada passo", canal: "grupo", faz: "Conte quando o cliente responde, faz a reunião e recebe o plano." },

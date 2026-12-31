@@ -4,7 +4,8 @@
 //                                      o plano (numa segunda chamada desta função, para cada etapa ter o próprio tempo).
 //                                      Termina em "rascunho" (conteudo nulo se a conferência barrar) ou "erro".
 //   { modo: "conferencia", indicacao_id } gente interna. Só a conferência: { conferencia }.
-//   { modo: "solo", cadastro_id }      rotina (x-cron-secret), chamada por cliente-parceiro ao concluir o formulário.
+//   { modo: "solo", cadastro_id }      rotina (x-cron-secret), chamada por cliente-parceiro ao concluir o formulário, só com a chave
+//                                      plano_com_ia ligada em configuracoes.
 //                                      IA com o prompt planejamento_solo; sem IA ou se ela falhar, plano por regras
 //                                      (Wise Score). Publica na hora: as tarefas aparecem na área da empresa.
 //   { modo: "sugestao", tarefa_id }    a empresa dona da tarefa ou gente interna: passo a passo da tarefa do plano.

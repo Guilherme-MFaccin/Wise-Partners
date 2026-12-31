@@ -67,6 +67,10 @@ const PARCEIRO: Tela[] = [
     banner: { foto: "/landing/evento.webp", titulo: "Acompanhe este cliente de perto", texto: "Veja o que já aconteceu, o que a Wise está fazendo agora e o que vem depois.", acao: { rotulo: "Ver o andamento", to: NA_TELA } },
   },
   {
+    rotas: ["/parceiro/clientes/:id/plano"], nome: "O plano do cliente", explica: "plano-do-cliente",
+    banner: { foto: "/banners/plano.webp", titulo: "O plano que a sua indicação abriu", texto: "O diagnóstico e o caminho de cada mês, como a empresa vê. Use para conversar com ela sobre o que já andou.", acao: { rotulo: "Ver o plano", to: NA_TELA } },
+  },
+  {
     rotas: ["/parceiro/comissoes"], nome: "Comissões", explica: "comissoes",
     banner: { foto: f("comissoes"), titulo: "O que você ganha por cliente que indicou", texto: "Quanto está a caminho, quanto já foi liberado e quanto já caiu na conta.", acao: { rotulo: "Ver os meus valores", to: NA_TELA } },
   },
@@ -205,6 +209,10 @@ const WISE: Tela[] = [
     banner: { foto: f("tarefas"), titulo: "Comece o dia pelo que não pode esperar", texto: "O que está atrasado e o que vence hoje vem primeiro. Resolva, marque como feito e siga.", acao: { rotulo: "Ver as tarefas", to: NA_TELA } },
   },
   {
+    rotas: ["/app/base"], nome: "Base de parceiros", explica: "wise-base-parceiros",
+    banner: { foto: f("parceria"), titulo: "Parceria que não conversa, esfria", texto: "Cada parceiro está no grupo certo, com o que fazer e o que dizer. Marque as conversas e siga a ordem.", acao: { rotulo: "Ver com quem falar", to: NA_TELA } },
+  },
+  {
     rotas: ["/app/mensagens"], nome: "Mensagens", explica: "wise-mensagens",
     banner: { foto: f("conversas"), titulo: "Relacionamento é responder na hora certa", texto: "Todas as conversas da Wise no WhatsApp em um só lugar: parceiros, clientes e grupos.", acao: { rotulo: "Abrir as conversas", to: NA_TELA } },
   },
@@ -266,7 +274,7 @@ const WISE: Tela[] = [
   },
   {
     rotas: ["/app/hub/empresas"], nome: "Consultoria", explica: "wise-consultoria",
-    banner: { foto: f("empresas"), titulo: "Plano parado não dá resultado", texto: "Veja quem está avançando, quem parou e ligue para quem precisa de um empurrão.", acao: { rotulo: "Ver quem parou", to: NA_TELA } },
+    banner: { foto: f("empresas"), titulo: "Plano parado não dá resultado", texto: "Veja quem avança, quem parou e quantas vagas de consultoria ainda restam.", acao: { rotulo: "Ver quem parou", to: NA_TELA } },
   },
   {
     rotas: ["/app/hub/empresas/:id"], nome: "Um cliente da consultoria", explica: "wise-cliente-consultoria",
@@ -278,7 +286,7 @@ const WISE: Tela[] = [
   },
   {
     rotas: ["/app/hub/roteiro"], nome: "Roteiro e prompts", explica: "wise-roteiro",
-    banner: { foto: f("roteiro"), titulo: "Perguntas certas, plano certo", texto: "O roteiro que guia o diagnóstico e as instruções que a IA recebe para montar o plano.", acao: { rotulo: "Ver o roteiro", to: NA_TELA } },
+    banner: { foto: f("roteiro"), titulo: "Perguntas certas, plano certo", texto: "O roteiro que guia o diagnóstico e as instruções que vão no texto para o Claude.", acao: { rotulo: "Ver o roteiro", to: NA_TELA } },
   },
   {
     rotas: ["/app/oportunidades/wise"], nome: "Clientes indicados", explica: "wise-clientes",
@@ -298,7 +306,7 @@ const WISE: Tela[] = [
   },
   {
     rotas: ["/app/comissoes"], nome: "Comissões", explica: "wise-comissoes",
-    banner: { foto: f("comissoes"), titulo: "Parceiro pago em dia indica de novo", texto: "O que está liberado, o que espera a nota fiscal e o que já foi pago.", acao: { rotulo: "Ver o que pagar", to: NA_TELA } },
+    banner: { foto: f("comissoes"), titulo: "Parceiro pago em dia indica de novo", texto: "O que pagar, o que cobrar dos parceiros e o que ainda está a caminho.", acao: { rotulo: "Ver o que pagar", to: NA_TELA } },
   },
   {
     rotas: ["/app/resultados"], nome: "Resultados", explica: "wise-resultados",
@@ -382,11 +390,12 @@ const NO_MENU: Record<Publico, Record<string, string>> = {
   wise: {
     conversas: "As conversas da Wise no WhatsApp e as reuniões gravadas que esperam você conferir.",
     tarefas: "O que cada pessoa da Wise tem para fazer hoje e o que atrasou. Comece o dia por aqui.",
+    "base-parceiros": "Todos os parceiros separados por quando foi a última conversa, quanto indicam e quanto venderam. Cada grupo tem um plano.",
     candidatos: "Tudo o que anda por etapas: os novos parceiros, os clientes que eles indicaram, os pedidos de RFP e as campanhas.",
     "base-ativa": "O programa de 12 semanas que a Wise conduz com o parceiro para ele voltar a falar com os clientes que já tem.",
     catalogo: "Todas as empresas do Wise Partners, na vitrine ou em lista. Use para achar quem resolve o problema de um cliente.",
     hub: "Os clientes que têm um plano da Wise: o que já foi feito, o que vem agora e quem parou.",
-    comissoes: "As comissões dos parceiros: o que está liberado, o que espera a nota fiscal e o que já foi pago.",
+    comissoes: "As comissões dos dois lados: o que a Wise paga aos parceiros, o que ela recebe deles e o que ainda está a caminho.",
     resultados: "Os números do programa: de onde vêm os clientes e a receita, e onde o caminho trava.",
     guia: "O passo a passo de cada processo: o que fazer em cada etapa, em quanto tempo, quantos devem seguir e o que dizer.",
     ajustes: "Todas as contas de acesso em uma lista. Dá para abrir o portal como qualquer pessoa e ver o histórico.",

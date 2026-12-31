@@ -12,7 +12,6 @@ import { Alertas, Grade5x5, MiniRetrato, RadarRetrato } from "@/components/formu
 import { EtapaDados, enviarArquivo } from "@/components/formulario/Dados";
 import { Acesso, Previa, agrupar } from "@/components/formulario/Fim";
 import { Moldura } from "@/components/formulario/Moldura";
-import { Reavaliacao } from "@/components/formulario/Reavaliacao";
 import { carregarV2, concluirV2, eventoV2, salvarV2, type CarregadoV2 } from "@/lib/formulario/api";
 import { guardarMarca, useIconeDaMarca, useIdentidadeDaMarca } from "@/lib/marca";
 import { cn } from "@/lib/utils";
@@ -26,7 +25,12 @@ import {
 // Ordem: Combinados, Sua empresa em números (2 partes), os 5 pilares (perguntas e, no fim, as 5 frases), Envio de dados,
 // Próximos passos, prévia do retrato e acesso sem senha. Cada resposta salva sozinha; sem conexão, fica guardada no
 // aparelho e sobe quando a conexão volta. Quem fecha a aba volta pelo mesmo link (ou pelo "Continuar de onde parei").
-// Pergunta que a tela responde: "O que preciso contar para receber um plano de 90 dias feito para a minha empresa?"
+// Pergunta que a tela responde: "O que preciso contar para receber um plano feito para a minha empresa?"
+// O acordo e a pesquisa são respondidos no cadastro (31/12/2026); aqui não se pergunta de novo.
+
+// O questionário salvo no banco ainda diz que só a Wise vê as respostas; pelo acordo, quem indicou também acompanha
+const combinadoAtual = (t: string) => /ficam só com a Wise Makers/i.test(t)
+  ? "A Wise Makers e quem indicou a sua empresa veem as informações. Ninguém mais tem acesso." : t;
 
 type Passo = { id: string; titulo: string; curto: string; etapa?: Etapa };
 const CHAVE_LOCAL = (id: string) => `wise-form-v2:${id}`;
@@ -127,7 +131,6 @@ export default function FormularioEmpresa() {
   useEffect(() => { if (dados?.marca) guardarMarca(dados.marca); }, [dados?.marca]);
 
   const [resp, setResp] = useState<Respostas>({});
-  const [pesquisa, setPesquisa] = useState<boolean | null>(null);
   const [passoId, setPassoId] = useState<string | null>(null);
   const [abertas, setAbertas] = useState<Set<string>>(new Set());
   const [estado, setEstado] = useState<"ok" | "salvando" | "offline" | "erro">("ok");
@@ -140,15 +143,15 @@ export default function FormularioEmpresa() {
   const inicioEtapa = useRef<number>(Date.now());
   const tituloRef = useRef<HTMLHeadingElement>(null);
 
-  const salvarAgora = useCallback(async (etapa?: string | null, pesq?: boolean | null) => {
+  const salvarAgora = useCallback(async (etapa?: string | null) => {
     window.clearTimeout(timer.current);
     const lote = pend.current;
-    if (!Object.keys(lote).length && etapa == null && pesq == null) return;
+    if (!Object.keys(lote).length && etapa == null) return;
     if (typeof navigator !== "undefined" && !navigator.onLine) { setEstado("offline"); return; }
     setEstado("salvando");
     pend.current = {};
     try {
-      await salvarV2(id, chave, lote, etapa ?? null, pesq ?? null);
+      await salvarV2(id, chave, lote, etapa ?? null);
       gravarLocal(id, pend.current);
       setEstado("ok"); setSalvoEm(new Date());
     } catch {
@@ -164,7 +167,6 @@ export default function FormularioEmpresa() {
     const local = lerLocal(id);
     pend.current = local;
     setResp({ ...dados.respostas, ...local });
-    setPesquisa(dados.pesquisa);
     const pedido = params.get("etapa");
     const ids = dados.config.etapas.map((e) => e.id);
     const inicial = dados.concluido ? (pedido === "dados" ? "dados" : null) : pedido && ids.includes(pedido) ? pedido : dados.etapa && ids.includes(dados.etapa) ? dados.etapa : ids[0];
@@ -204,7 +206,7 @@ export default function FormularioEmpresa() {
   const passos: Passo[] = useMemo(() => cfg ? [
     ...cfg.etapas.map((e) => ({ id: e.id, titulo: e.titulo, curto: e.curto ?? e.titulo, etapa: e })),
     { id: "previa", titulo: "Seu retrato", curto: "Retrato" },
-    ...(dados?.caminho === "lead" ? [] : [{ id: "acesso", titulo: "Acesso ao plano", curto: "Acesso" }]),
+    ...(dados?.caminho === "lead" ? [] : [{ id: "acesso", titulo: "Acesso ao portal", curto: "Acesso" }]),
   ] : [], [cfg, dados?.caminho]);
   const idx = Math.max(0, passos.findIndex((p) => p.id === passoId));
   const passo = passoId ? passos[idx] : undefined;
@@ -243,15 +245,13 @@ export default function FormularioEmpresa() {
       acao={<Button className="h-11 rounded-full" onClick={() => refetch()}>Tentar de novo</Button>} />;
   }
 
-  if (params.get("reavaliar") === "1" && dados.concluido) return <Reavaliacao dados={dados} id={id} chave={chave} />;
-
   const salvamento = estado === "offline"
     ? <span className="inline-flex items-center gap-1.5 text-warning"><WifiOff className="h-4 w-4 shrink-0" aria-hidden />Sem conexão. Salvamos quando voltar.</span>
     : estado === "erro" ? <span className="text-warning">Não salvou. Tentamos de novo.</span>
     : estado === "salvando" ? "Salvando…"
     : salvoEm ? `Salvo às ${salvoEm.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}` : null;
 
-  // Concluído: o plano está na conta (ou com a Wise, no caminho do consultor)
+  // Concluído: o plano aparece na conta quando ficar pronto (no caminho do consultor, a Wise chama no WhatsApp)
   if (fim || !passo) {
     const lead = fim?.lead || dados.caminho === "lead";
     return (
@@ -259,13 +259,14 @@ export default function FormularioEmpresa() {
         <div className="mx-auto max-w-xl space-y-5 pt-6 text-center">
           <CheckCircle2 className="mx-auto h-12 w-12 text-menta-400" aria-hidden />
           <h1 className="text-balance text-[28px] font-semibold leading-tight">
-            {lead ? "Diagnóstico enviado para a Wise Makers" : fim?.conta === "confirmar" ? "Falta só confirmar o e-mail" : fim ? "Seu plano está sendo preparado" : "Seu diagnóstico está concluído"}
+            {lead ? "Diagnóstico enviado para a Wise Makers" : fim?.conta === "confirmar" ? "Falta só confirmar o e-mail" : "Seu diagnóstico está concluído"}
           </h1>
           <p className="text-[16px] leading-relaxed text-neutro-300">
             {lead ? "Um consultor lê tudo e fala com você pelo WhatsApp em até 24 horas úteis para marcar a conversa."
               : fim?.conta === "confirmar" ? `Mandamos um link para ${fim.email}. Abra o e-mail e confirme para entrar no portal.`
-              : fim ? "O plano de 90 dias fica pronto em alguns minutos na sua conta. Entre com o seu e-mail."
-              : "O plano de 90 dias está na sua conta. Entre com o seu e-mail para ver o plano e as tarefas."}
+              : dados.plano_id ? "O plano está na sua conta. Entre com o seu e-mail para ver o plano e as tarefas."
+              : dados.plano_automatico ? "O plano de ação está sendo preparado e aparece na sua conta quando ficar pronto. Entre com o seu e-mail."
+              : "A Wise Makers prepara o plano de ação, e ele aparece na sua conta quando ficar pronto. Entre com o seu e-mail."}
           </p>
           <div className="flex flex-wrap justify-center gap-3">
             {!lead && <Button asChild className="h-12 rounded-full px-6"><Link to="/login">Entrar no portal</Link></Button>}
@@ -336,7 +337,7 @@ export default function FormularioEmpresa() {
             {etapa?.tipo === "pilar" ? `Pilar ${etapa.numero}. ${etapa.titulo}` : tituloComParte(cfg, passo)}
           </h1>
           <p className="max-w-[62ch] text-[16px] leading-relaxed text-neutro-300">
-            {etapa?.descricao ?? (passo.id === "previa" ? "O que as suas respostas mostram até aqui, antes de abrir o plano." : passo.id === "acesso" ? "Entre sem senha, com o código que mandamos para você." : "")}
+            {etapa?.descricao ?? (passo.id === "previa" ? "O que as suas respostas mostram até aqui." : passo.id === "acesso" ? "Entre sem senha, com o código que mandamos para você." : "")}
           </p>
           {etapa && etapa.tipo !== "combinados" && (
             <div className="flex flex-wrap items-center gap-x-4 text-[14px] text-neutro-300">
@@ -349,20 +350,13 @@ export default function FormularioEmpresa() {
         </header>
 
         {etapa?.tipo === "combinados" && (
-          <div className="space-y-5">
-            <ul className="space-y-3">
-              {cfg.combinados.map((t) => (
-                <li key={t} className="flex gap-3 rounded-[16px] border border-white/10 p-4 text-[16px] leading-snug">
-                  <Check className="mt-0.5 h-5 w-5 shrink-0 text-menta-400" aria-hidden />{t}
-                </li>
-              ))}
-            </ul>
-            <label className="flex min-h-11 cursor-pointer gap-3 rounded-[16px] border border-white/10 p-4 text-[15px] leading-snug">
-              <input type="checkbox" className="mt-0.5 h-5 w-5 shrink-0 accent-[hsl(var(--primary))]" checked={!!pesquisa}
-                onChange={(e) => { setPesquisa(e.target.checked); void salvarAgora(null, e.target.checked); }} />
-              <span>{cfg.pesquisa} <span className="text-neutro-300">(opcional)</span></span>
-            </label>
-          </div>
+          <ul className="space-y-3">
+            {cfg.combinados.map(combinadoAtual).map((t) => (
+              <li key={t} className="flex gap-3 rounded-[16px] border border-white/10 p-4 text-[16px] leading-snug">
+                <Check className="mt-0.5 h-5 w-5 shrink-0 text-menta-400" aria-hidden />{t}
+              </li>
+            ))}
+          </ul>
         )}
 
         {etapa && etapa.tipo !== "dados" && perguntas.map((p) => (
@@ -387,7 +381,7 @@ export default function FormularioEmpresa() {
 
         {passo.id === "acesso" && (n25 < 25 ? (
           <div className="rounded-[20px] border border-white/10 p-4 sm:p-6">
-            <p className="text-[16px]">Para abrir o plano faltam {25 - n25} das 25 frases. "Não sei" também vale.</p>
+            <p className="text-[16px]">Para concluir, faltam {25 - n25} das 25 frases. "Não sei" também vale.</p>
             <ul className="mt-3 flex flex-wrap gap-2">
               {cfg.etapas.filter((e) => e.tipo === "pilar" && cfg.angulos.some((a) => notaFrase(resp, e.pilar!, a.chave) === null)).map((e) => (
                 <li key={e.id}><Button variant="outline" className="h-11 rounded-full" onClick={() => irPara(e.id)}>{e.curto ?? e.titulo}</Button></li>
@@ -410,7 +404,7 @@ export default function FormularioEmpresa() {
               ) : <span />}
               {!ultimo && proximo && (
                 <Button className="h-12 rounded-full px-6" onClick={() => irPara(proximo.id)}>
-                  {passo.id === "previa" ? "Abrir meu plano" : etapa?.tipo === "combinados" ? "Começar" : `Continuar: ${proximo.curto}`}
+                  {passo.id === "previa" ? "Concluir" : etapa?.tipo === "combinados" ? "Começar" : `Continuar: ${proximo.curto}`}
                   <ArrowRight className="ml-1.5 h-4 w-4" aria-hidden />
                 </Button>
               )}

@@ -1,7 +1,7 @@
 // Hub integrado: formulário guiado, empresa cliente, plano de 3 meses, tarefas da empresa, acompanhamentos,
 // formação, autoavaliações, marca do parceiro e o que o parceiro vê dos clientes do link.
 import { beforeAll, describe, expect, it } from "vitest";
-import { P, U, prepararDados, transacao, type Q } from "./ajuda";
+import { P, U, concluirDiagnostico, matriz5x5, prepararDados, transacao, type Q } from "./ajuda";
 
 beforeAll(prepararDados);
 
@@ -12,15 +12,12 @@ function dados(codigo: string, extra: Record<string, unknown> = {}) {
   return {
     codigo, nome: "Rita Souza", email: "rita@padaria.com.br", whatsapp: "(44) 97777-0000", empresa: "Padaria Exemplo",
     cnpj: "33.444.555/0001-81", cargo: "Sócia", faturamento_faixa: "ate_130k", vendedores: "1",
-    segmento: "Varejo", desafio: "Vender mais", autoriza_parceiro: true, aceite_privacidade: true, ...extra,
+    segmento: "Varejo", desafio: "Vender mais", aceite_privacidade: true, aceite_acordo: true, ...extra,
   };
 }
 
 // 25 respostas da Matriz 5x5 (todas com nota 3)
-const MATRIZ = Object.fromEntries(
-  ["identidade", "demanda", "conversao", "expansao", "governanca"].flatMap((p) =>
-    ["estrategia", "processo", "dados", "tecnologia", "pessoas"].map((c) => [`${p}.${c}`, 3])),
-);
+const MATRIZ = matriz5x5();
 
 const PLANO = {
   sumario_executivo: { tese: "Vender com método", estagio: "Estruturação" },
@@ -58,7 +55,7 @@ describe("Formulário guiado (fora do perfil)", () => {
       expect(c.caminho).toBe("solo");
       expect(await q.falha("select public.formulario_cliente_carregar($1, 'errada')", [c.id])).toMatch(/Link inválido/);
       const ini = (await q.um("select public.formulario_cliente_carregar($1, $2) r", [c.id, c.chave])).r;
-      expect(ini.formulario.geral).toMatchObject({ empresa: "Padaria Exemplo", segmento: "Varejo" });
+      expect(ini).toMatchObject({ empresa: "Padaria Exemplo", formulario: {}, concluido: false });
 
       await q.sql("select public.formulario_cliente_salvar($1, $2, 3, $3::jsonb)",
         [c.id, c.chave, JSON.stringify({ comercial: { canais: ["indicacao"] }, invasor: { x: 1 } })]);
@@ -66,7 +63,6 @@ describe("Formulário guiado (fora do perfil)", () => {
       expect(meio.passo).toBe(3);
       expect(meio.formulario.comercial).toEqual({ canais: ["indicacao"] });
       expect(meio.formulario.invasor).toBeUndefined();
-      expect(meio.formulario.geral.empresa).toBe("Padaria Exemplo");
 
       expect(await q.falha("select public.concluir_formulario_cliente($1, $2)", [c.id, c.chave])).toMatch(/matriz/);
       await q.sql("select public.formulario_cliente_salvar($1, $2, 10, $3::jsonb)", [c.id, c.chave, JSON.stringify({ matriz: MATRIZ })]);
@@ -112,8 +108,10 @@ describe("Plano de 3 meses e tarefas da empresa", () => {
         { acao_id: "A2", mes: 1, frente: "Funil", esforco: "alto", h: null, prazo: "2027-01-30", aula: false },
         { acao_id: "A3", mes: 2, frente: "Rotina", esforco: "medio", h: null, prazo: null, aula: false },
       ]);
-      const p = await q.um("select situacao, parceiro_id, fim - inicio dias from public.planos_empresa where id = $1", [pl]);
-      expect(p).toEqual({ situacao: "publicado", parceiro_id: emp, dias: 90 });
+      // Tarefas nos 3 primeiros meses, acesso por 6 (migração 113)
+      const p = await q.um("select situacao, parceiro_id, fim = (inicio + interval '6 months')::date seis_meses from public.planos_empresa where id = $1", [pl]);
+      expect(p).toEqual({ situacao: "publicado", parceiro_id: emp, seis_meses: true });
+      expect((await q.um("select consultoria_ate = (public.hoje() + interval '6 months')::date ok from public.parceiros where id = $1", [emp])).ok).toBe(true);
       // Publicar de novo não duplica
       await q.sql("select public._publicar_plano($1, null)", [pl]);
       expect((await q.um("select count(*)::int n from public.tarefas_empresa where plano_id = $1", [pl])).n).toBe(3);
@@ -189,7 +187,7 @@ describe("Consultoria: plano do lead e acompanhamentos", () => {
     await q.sistema();
     const codigo = (await q.um("select public.garantir_link_cliente($1) as c", [P.A])).c;
     const r = (await q.um("select public.cadastrar_cliente_parceiro($1::jsonb) as r",
-      [JSON.stringify(dados(codigo, { faturamento_faixa: "250k_500k", cnpj: "44.555.666/0001-81", empresa: "Metal Sul" }))])).r;
+      [JSON.stringify(dados(codigo, { faturamento_faixa: "300k_500k", vendedores: "4", cnpj: "44.555.666/0001-81", empresa: "Metal Sul" }))])).r;
     const lead = (await q.um("select id from public.indicacoes where cadastro_id = $1", [r.id])).id as string;
     await q.sql("update public.indicacoes set responsavel_id = $1 where id = $2", [U.consultor, lead]);
     const pl = (await q.um("insert into public.planos_empresa (indicacao_id, origem, situacao, conteudo) values ($1, 'consultoria', 'rascunho', $2::jsonb) returning id",
@@ -197,27 +195,37 @@ describe("Consultoria: plano do lead e acompanhamentos", () => {
     return { lead, pl, cadastro: r.id as string };
   }
 
-  it("publicar cria a empresa do lead, as mensagens com tarefa para o consultor e a reavaliação", () =>
+  it("publicar pede o diagnóstico concluído, cria a empresa do lead e uma tarefa de mensagem por vez, sem reavaliação", () =>
     transacao(async (q) => {
       const { lead, pl, cadastro } = await leadComPlano(q);
+      await q.sql("update public.planos_empresa set conteudo = jsonb_set(conteudo, '{acompanhamento}', conteudo->'acompanhamento' || $2::jsonb) where id = $1",
+        [pl, JSON.stringify([{ quando: "2027-02-10", gatilho: "Mês 1", mensagem: "Como foram as metas?" }])]);
+      await q.como(U.consultor);
+      expect(await q.falha("select public.publicar_plano($1)", [pl])).toMatch(/Conclua o diagnóstico/);
+      await concluirDiagnostico(q, lead);
       await q.como(U.consultor);
       const emp = (await q.um("select public.publicar_plano($1) e", [pl])).e;
       await q.sistema();
       expect((await q.um("select empresa_id from public.indicacoes where id = $1", [lead])).empresa_id).toBe(emp);
       expect((await q.um("select empresa_id from public.cadastros_cliente where id = $1", [cadastro])).empresa_id).toBe(emp);
       expect((await q.um("select tipo_parceria, parceiro_origem_id from public.parceiros where id = $1", [emp]))).toEqual({ tipo_parceria: "cliente", parceiro_origem_id: P.A });
-      const ac = await q.sql("select quando::text, mensagem, tarefa_id is not null t from public.acompanhamentos where plano_id = $1", [pl]);
-      expect(ac).toEqual([{ quando: "2027-01-10", mensagem: "Como foi o desenho do funil?", t: true }]);
-      const tarefas = await q.sql("select tipo, responsavel_id, split_part(chave_regra, ':', 1) k from public.tarefas where indicacao_id = $1 and tipo = 'acompanhamento' order by k", [lead]);
-      expect(tarefas).toEqual([
-        { tipo: "acompanhamento", responsavel_id: U.consultor, k: "acompanhamento" },
-        { tipo: "acompanhamento", responsavel_id: U.consultor, k: "reavaliacao" },
-      ]);
+      const mensagens = () => q.sql("select id, quando::text, mensagem, tarefa_id is not null t from public.acompanhamentos where plano_id = $1 order by quando", [pl]);
+      const ac = await mensagens();
+      expect(ac).toMatchObject([{ quando: "2027-01-10", mensagem: "Como foi o desenho do funil?", t: true }, { quando: "2027-02-10", t: false }]);
+      const tarefas = () => q.sql("select responsavel_id, split_part(chave_regra, ':', 1) k, status from public.tarefas where indicacao_id = $1 and tipo = 'acompanhamento' order by created_at, status desc", [lead]);
+      expect(await tarefas()).toEqual([{ responsavel_id: U.consultor, k: "acompanhamento", status: "a_fazer" }]);
+      // Resolvida a primeira, a seguinte ganha a própria tarefa
+      await q.como(U.consultor);
+      await q.sql("select public.pular_acompanhamento($1)", [ac[0].id]);
+      await q.sistema();
+      expect((await mensagens()).map((m: any) => m.t)).toEqual([true, true]);
+      expect((await tarefas()).map((t: any) => t.status).sort()).toEqual(["a_fazer", "cancelada"]);
     }));
 
   it("enviar a mensagem exige grupo ligado, põe na fila do robô e fecha a tarefa; pular cancela", () =>
     transacao(async (q) => {
       const { lead, pl } = await leadComPlano(q);
+      await concluirDiagnostico(q, lead);
       await q.sql("select public._publicar_plano($1, $2)", [pl, U.consultor]);
       const ac = await q.um("select id, tarefa_id from public.acompanhamentos where plano_id = $1", [pl]);
       await q.como(U.consultor);
@@ -315,7 +323,7 @@ describe("Marca do parceiro e clientes do link", () => {
       expect(await q.falha("select public.definir_cores_parceiro('#000000', null, $1)", [P.A])).toMatch(/responsável/);
     }));
 
-  it("o parceiro vê o caminho e o plano do cliente; o andamento só com autorização", () =>
+  it("o parceiro vê o caminho, o plano, o resultado e o andamento do cliente; outro parceiro não", () =>
     transacao(async (q) => {
       const c = await cadastroSolo(q);
       await q.sql("select public.formulario_cliente_salvar($1, $2, 10, $3::jsonb)", [c.id, c.chave, JSON.stringify({ matriz: MATRIZ })]);
@@ -325,9 +333,9 @@ describe("Marca do parceiro e clientes do link", () => {
       await q.sql("update public.tarefas_empresa set status = 'feito' where plano_id = $1 and acao_id = 'A1'", [pl]);
       const linha = (await q.sql("select * from public.clientes_do_link($1)", [P.A]))[0];
       expect(linha).toMatchObject({ empresa: "Padaria Exemplo", caminho: "solo", status: "conta_criada", plano_publicado: true, tarefas_feitas: 1, tarefas_total: 3 });
-      await q.sql("update public.cadastros_cliente set autoriza_parceiro = false where id = $1", [c.id]);
-      const sem = (await q.sql("select * from public.clientes_do_link($1)", [P.A]))[0];
-      expect(sem).toMatchObject({ plano_publicado: true, tarefas_feitas: null, tarefas_total: null, resultado: null });
+      expect(linha.resultado).toMatchObject({ media: 3 });
+      await q.como(U.parceiroB);
+      expect(await q.falha("select * from public.clientes_do_link($1)", [P.A])).toMatch(/permiss/i);
       await q.como(U.parcerias);
       expect((await q.sql("select empresa, caminho, origem_parceiro from public.empresas_area_cliente()"))).toEqual(
         expect.arrayContaining([{ empresa: "Padaria Exemplo", caminho: "solo", origem_parceiro: "Parceiro Alfa" }]));
@@ -337,7 +345,7 @@ describe("Marca do parceiro e clientes do link", () => {
 });
 
 describe("Autoavaliação da empresa", () => {
-  it("guarda a do formulário, aceita a reavaliação da empresa e esconde das outras", () =>
+  it("guarda a do formulário, sem segunda medição, e esconde das outras", () =>
     transacao(async (q) => {
       await q.sistema();
       const codigo = (await q.um("select public.garantir_link_cliente($1) as c", [P.A])).c as string;
@@ -347,24 +355,22 @@ describe("Autoavaliação da empresa", () => {
       expect(await q.sql("select origem from public.avaliacoes_empresa where parceiro_id = $1", [emp])).toEqual([{ origem: "formulario" }]);
       await usuarioDa(q, USUARIO_EMPRESA, "rita@padaria.com.br", emp);
       await q.como(USUARIO_EMPRESA);
-      const r = (await q.um("select public.reavaliar_empresa($1::jsonb) r", [JSON.stringify(MATRIZ)])).r;
-      expect(r.percentual).toBeDefined();
-      expect((await q.sql("select origem from public.avaliacoes_empresa order by created_at")).map((x) => x.origem)).toEqual(["formulario", "reavaliacao"]);
+      expect(await q.sql("select origem from public.avaliacoes_empresa")).toEqual([{ origem: "formulario" }]);
       await q.como(U.parceiroA);
       expect(await q.sql("select 1 from public.avaliacoes_empresa")).toEqual([]);
     }));
 });
 
 describe("Ajustes de 11/12/2026: cadastro simples, roteiro e prompts, grupo do lead, Minha empresa", () => {
-  it("o cadastro simples aceita sem CNPJ, cargo, segmento e desafio; o CNPJ, se vier, precisa ter 14 dígitos", () =>
+  it("o cadastro simples aceita sem cargo, segmento e desafio, e pede o CNPJ com 14 dígitos", () =>
     transacao(async (q) => {
       await q.sistema();
       const codigo = (await q.um("select public.garantir_link_cliente($1) as c", [P.A])).c as string;
       const r = (await q.um("select public.cadastrar_cliente_parceiro($1::jsonb) as r",
-        [JSON.stringify(dados(codigo, { cnpj: "", cargo: "", segmento: "", desafio: "" }))])).r;
+        [JSON.stringify(dados(codigo, { cargo: "", segmento: "", desafio: "" }))])).r;
       expect(r.caminho).toBe("solo");
-      expect((await q.um("select cnpj from public.cadastros_cliente where id = $1", [r.id])).cnpj).toBeFalsy();
-      expect(await q.falha("select public.cadastrar_cliente_parceiro($1::jsonb)", [JSON.stringify(dados(codigo, { cnpj: "123" }))])).toMatch(/CNPJ/);
+      expect((await q.um("select cnpj from public.cadastros_cliente where id = $1", [r.id])).cnpj).toBe("33444555000181");
+      for (const cnpj of ["", "123"]) expect(await q.falha("select public.cadastrar_cliente_parceiro($1::jsonb)", [JSON.stringify(dados(codigo, { cnpj, email: "nova@padaria.com.br" }))])).toMatch(/CNPJ/);
     }));
 
   it("só a Gestão troca o roteiro e os prompts, e sempre fica uma versão ativa", () =>

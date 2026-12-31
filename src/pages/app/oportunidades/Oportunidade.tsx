@@ -15,6 +15,7 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { CLASSE_CARD } from "@/components/painel/Blocos";
 import { DetalheIndicacao } from "@/components/indicacoes/DetalheIndicacao";
 import { PASSOS_CLIENTE, lugarDoCliente, vendaDoCliente } from "@/components/app-parceiro/jornada";
@@ -26,10 +27,11 @@ import { COMO_ANDA, useClienteDaWise, type ClienteDaWise } from "@/components/op
 import { FichaCliente } from "@/components/oportunidades/FichaCliente";
 import { HistoricoOportunidade } from "@/components/oportunidades/Historico";
 import { SeletorEtapaOportunidade, useTrocaDeEtapa } from "@/components/oportunidades/MudarEtapa";
+import { UnidadeDialog } from "@/components/oportunidades/UnidadeDialog";
 import { GrupoDoLeadDialog, linkConversa } from "@/components/mensagens/BotaoGrupo";
 import {
   clienteEsperando, diasNaEtapa, FUNIL_DO_SENTIDO, gruposDoLead, NOME_ETAPA, tarefasAbertas, useConcluirTarefa, useConversasDaOportunidade,
-  useNovaTarefa, useOportunidade, useSalvarDatas, type DatasLead, type Oportunidade as TipoOportunidade,
+  PRODUTOS, useNovaTarefa, useOportunidade, useSalvarDatas, type DatasLead, type Oportunidade as TipoOportunidade, type Produto,
 } from "@/components/oportunidades/dados";
 import { data as dataCurta, hojeISO, moeda, semTravessao } from "@/lib/formato";
 import { ORIGENS_INDICACAO, rotulo } from "@/lib/rotulos";
@@ -44,8 +46,8 @@ import { cn } from "@/lib/utils";
 type Preparo = "diagnostico" | "plano" | "cliente";
 const PREPARO: Record<Preparo, { titulo: string; detalhe: string; icone: LucideIcon }> = {
   cliente: { titulo: "Acesso ao portal e dados pedidos", detalhe: "Criar a conta do cliente e pedir os dados da empresa", icone: KeyRound },
-  diagnostico: { titulo: "Respostas do diagnóstico", detalhe: "O que o cliente contou na reunião", icone: ListChecks },
-  plano: { titulo: "Plano em preparo", detalhe: "Revisar e publicar o plano para a empresa", icone: Target },
+  diagnostico: { titulo: "Reunião de diagnóstico", detalhe: "O acordo, a conversa e as 25 notas", icone: ListChecks },
+  plano: { titulo: "Plano em preparo", detalhe: "Escrever no Claude, revisar e publicar para a empresa", icone: Target },
 };
 
 export default function Oportunidade() {
@@ -54,6 +56,7 @@ export default function Oportunidade() {
   const consulta = useOportunidade(id);
   const programa = useClienteDaWise(id, isInterno && perfil?.papel !== "financeiro");
   const [dados, setDados] = useState(false);
+  const [unidade, setUnidade] = useState(false);
   const troca = useTrocaDeEtapa();
   const [params, setParams] = useSearchParams();
   // O time não lê a tabela de grupos (RLS só da Gestão): o banco diz se o lead tem grupo ligado
@@ -99,14 +102,14 @@ export default function Oportunidade() {
         <ChevronLeft className="size-4" aria-hidden /> {aba === "resumo" ? "Clientes indicados" : cliente}
       </Link>
       <Cabecalho titulo={aba === "resumo" ? cliente : PREPARO[aba].titulo}
-        descricao={aba !== "resumo" ? `${cliente}: ${PREPARO[aba].detalhe.toLowerCase()}.` : funil === "wise"
+        descricao={aba !== "resumo" ? `${cliente}: ${PREPARO[aba].detalhe[0].toLowerCase()}${PREPARO[aba].detalhe.slice(1)}.` : funil === "wise"
           ? `Em que pé está ${cliente}, e qual é o próximo passo?`
           : `Como está a venda de ${o.parceiro?.nome_fantasia ?? "parceiro"} para ${cliente}, e o que a Wise precisa acompanhar?`} />
 
       {aba === "diagnostico" && <AbaDiagnostico indicacaoId={o.id} dataReuniao={o.data_reuniao} grupo={grupoCliente} />}
       {aba === "cliente" && <AbaCliente indicacaoId={o.id} cliente={cliente} podeEditar={isInterno} />}
       {aba === "plano" && (
-        <AbaPlano indicacaoId={o.id} cliente={cliente} irParaDiagnostico={() => setParams({ aba: "diagnostico" })} />
+        <AbaPlano indicacaoId={o.id} cliente={cliente} indicadoPor={o.parceiro?.nome_fantasia ?? null} irParaDiagnostico={() => setParams({ aba: "diagnostico" })} />
       )}
       {aba === "resumo" && (
       <div className="space-y-5">
@@ -139,11 +142,14 @@ export default function Oportunidade() {
                 <SeletorEtapaOportunidade o={o} aoEscolher={(e) => troca.escolher(o, e)} className="w-full" rotulo={`Etapa de ${cliente}`} />
               </div>
             ) : <p className="text-lg font-semibold">{nomes[o.etapa]}</p>}
+            {edita && wise && <ProdutoDaVenda o={o} />}
             <dl className="space-y-2 text-sm">
               <Linha rotulo={funil === "wise" ? "Indicação de" : "Parceiro"}>
                 <Link to={`/app/parceiros/${o.parceiro_id}`} className="font-medium hover:underline">{o.parceiro?.nome_fantasia ?? "Parceiro"}</Link>
               </Linha>
               <Linha rotulo={funil === "wise" ? "Quem atende" : "Acompanha"}>{o.responsavel?.nome ?? "Sem responsável"}</Linha>
+              {o.unidade && <Linha rotulo="Unidade">{o.unidade}</Linha>}
+              {!edita && wise && <Linha rotulo="Venda">{PRODUTOS.find((p) => p.id === o.produto)?.nome}</Linha>}
               {o.cliente?.contato_nome && <Linha rotulo="Contato">{o.cliente.contato_nome}</Linha>}
               {!edita && o.data_reuniao && <Linha rotulo={funil === "wise" ? "Diagnóstico" : "Reunião"}>{dataCurta(o.data_reuniao)}</Linha>}
               {!edita && o.dados_ate && <Linha rotulo="Dados até">{dataCurta(o.dados_ate)}</Linha>}
@@ -154,6 +160,7 @@ export default function Oportunidade() {
               {o.etapa === "perdida" && o.motivo_perda && <Linha rotulo="Motivo">{o.motivo_perda}</Linha>}
             </dl>
             {o.necessidade && <p className="rounded-[10px] bg-muted/60 p-3 text-sm">{o.necessidade}</p>}
+            {edita && wise && <Button variant="outline" className="h-11 w-full" onClick={() => setUnidade(true)}><Plus aria-hidden /> Adicionar unidade</Button>}
             {edita && !consultoria && <DatasDoLead o={o} wise={funil === "wise"} />}
           </section>
 
@@ -177,7 +184,23 @@ export default function Oportunidade() {
       )}
 
       {troca.dialogo}
+      {unidade && <UnidadeDialog indicacaoId={o.id} cliente={cliente} aoFechar={() => setUnidade(false)} />}
       <DetalheIndicacao id={dados ? o.id : null} onOpenChange={(a) => { if (!a) { setDados(false); consulta.refetch(); programa.refetch(); } }} />
+    </div>
+  );
+}
+
+// O que está sendo vendido: decide se a venda conta para o nível Elite de quem indicou
+function ProdutoDaVenda({ o }: { o: TipoOportunidade }) {
+  const salvar = useSalvarDatas(o.id);
+  return (
+    <div className="space-y-1.5">
+      <Label htmlFor="produto">O que está sendo vendido</Label>
+      <Select value={o.produto} disabled={salvar.isPending} onValueChange={(v) => salvar.mutate({ produto: v as Produto }, { onSuccess: () => toast.success(`Venda: ${PRODUTOS.find((p) => p.id === v)?.nome}.`) })}>
+        <SelectTrigger id="produto"><SelectValue /></SelectTrigger>
+        <SelectContent>{PRODUTOS.map((p) => <SelectItem key={p.id} value={p.id}>{p.nome}</SelectItem>)}</SelectContent>
+      </Select>
+      <p className="text-[0.8125rem] leading-snug text-muted-foreground">{PRODUTOS.find((p) => p.id === o.produto)?.detalhe}</p>
     </div>
   );
 }
@@ -195,7 +218,6 @@ function Programa({ c }: { c: ClienteDaWise }) {
         <div><dt className="text-sm text-muted-foreground">{anda.passa ? "Falta" : "E agora"}</dt><dd className="mt-0.5">{anda.falta}</dd></div>
         {anda.passa && <div><dt className="text-sm text-muted-foreground">O que leva à próxima etapa</dt><dd className="mt-0.5">{anda.passa}</dd></div>}
       </dl>
-      {!c.parceiro_ve && <p className="mt-4 text-sm text-muted-foreground">O cliente pediu para não mostrar o andamento a {c.parceiro.nome}. Para o parceiro, ele continua em Indicado.</p>}
     </section>
   );
 }

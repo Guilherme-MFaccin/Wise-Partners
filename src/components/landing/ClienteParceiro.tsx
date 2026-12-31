@@ -146,7 +146,7 @@ export function IncluidoCliente({ itens, valores, frase }: { itens: Item[]; valo
 }
 
 // ---------------------------------------------------------------------------
-// Por que é de graça: três pontos lado a lado
+// Por que é gratuita: três pontos lado a lado
 // ---------------------------------------------------------------------------
 export function PontosGratis({ itens }: { itens: Item[] }) {
   return (

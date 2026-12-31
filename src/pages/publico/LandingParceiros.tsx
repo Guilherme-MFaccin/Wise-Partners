@@ -4,6 +4,8 @@ import { useQuery } from "@tanstack/react-query";
 import { LogIn, MessageCircle, ShieldCheck, Unlock, Wallet } from "lucide-react";
 import { FormularioCadastro } from "@/components/landing/FormularioCadastro";
 import { Logo } from "@/components/comum/Logo";
+import { VagasConsultoria } from "@/components/kit/VagasConsultoria";
+import { useVagas } from "@/hooks/useVagas";
 import { FaixaLogos, Video } from "@/components/landing/Blocos";
 import { BarraFixa, EsqueletoPagina, ListaPerguntas, PaginaAviso, useBarraFixa, useCabecalhoPagina } from "@/components/landing/Secoes";
 import {
@@ -13,7 +15,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { capturarOrigem, carregarConfig, iniciarMedicao, type ConfigLanding } from "@/lib/landing";
 import { useMedicaoPagina } from "@/lib/medicao";
-import { PADRAO_CRM_ERP, PADRAO_PARCEIROS, montarConteudo, reais, resolverDados } from "@/lib/paginas";
+import { PADRAO_CRM_ERP, PADRAO_CRM_ERP_PAGO, PADRAO_PARCEIROS, PADRAO_PARCEIROS_PAGO, montarConteudo, reais, resolverDados, variaveisVagas } from "@/lib/paginas";
 import { cn } from "@/lib/utils";
 
 // Página de parceiros (/parceiros), refeita em 17/12/2026 a partir das 33 respostas do formulário de decisões.
@@ -43,7 +45,7 @@ async function carregarConfigGuardando(): Promise<ConfigLanding> {
 
 // Campanhas com endereço próprio (28/11/2026): a página geral fica em /parceiros; cada campanha tem o seu caminho e o seu texto.
 const CAMPANHAS = {
-  "crm-erp": { pagina: "parceiros-crm-erp", padrao: PADRAO_CRM_ERP, titulo: "Wise Partners | Consultoria comercial incluída no seu CRM ou ERP", interesses: ["ser_parceiro"] },
+  "crm-erp": { pagina: "parceiros-crm-erp", padrao: PADRAO_CRM_ERP, pago: PADRAO_CRM_ERP_PAGO, titulo: "Wise Partners | Consultoria comercial incluída no seu CRM ou ERP", interesses: ["ser_parceiro"] },
 } as const;
 export type CampanhaParceiros = keyof typeof CAMPANHAS;
 
@@ -70,8 +72,15 @@ export default function LandingParceiros({ campanha }: { campanha?: CampanhaParc
     placeholderData: lerConfigGuardada,
   });
 
-  const { valores, vars } = useMemo(() => resolverDados(cfg), [cfg]);
-  const conteudo = useMemo(() => (c ? montarConteudo(c.padrao, null, vars) : montarConteudo(PADRAO_PARCEIROS, cfg?.conteudo, vars)), [c, cfg?.conteudo, vars]);
+  // As vagas sem custo vêm do banco; quando acabam, os textos passam a falar em consultoria paga
+  const { data: vagas } = useVagas();
+  const gratis = vagas?.gratis !== false;
+  const { valores, vars } = useMemo(() => {
+    const d = resolverDados(cfg);
+    return { ...d, vars: { ...d.vars, ...variaveisVagas(vagas) } };
+  }, [cfg, vagas]);
+  const conteudo = useMemo(() => (c ? montarConteudo(gratis ? c.padrao : c.pago, null, vars)
+    : montarConteudo(gratis ? PADRAO_PARCEIROS : PADRAO_PARCEIROS_PAGO, cfg?.conteudo, vars)), [c, gratis, cfg?.conteudo, vars]);
   const s = conteudo.secoes;
   const foraDoAr = !!cfg && !cfg.publicada;
   const carregandoTudo = isLoading && !cfg;
@@ -136,6 +145,7 @@ export default function LandingParceiros({ campanha }: { campanha?: CampanhaParc
               <Button ref={ctaTopo} size="lg" onClick={irParaCadastro} className="h-12 self-start rounded-full px-7 text-base">{fixoTexto}</Button>
               {s.topo.nota && <p className="text-sm text-neutro-300">{s.topo.nota}</p>}
             </div>
+            <VagasConsultoria className="mt-6" />
             {avisoCliente && (
               <p className="mt-6 text-sm text-neutro-300">
                 {avisoCliente.titulo}{" "}

@@ -7,6 +7,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { rotuloFaixa } from "@/lib/diagnostico";
 import { data, formatarCnpj } from "@/lib/formato";
 import { cn } from "@/lib/utils";
+import { EscolhasDaEmpresa } from "@/components/acordo/Escolhas";
 import { useDadosEmpresa, useMarcaAtual, type DadosEmpresa } from "@/components/hub/empresa/dados";
 import { CartaoParceria } from "@/components/hub/empresa/Parceria";
 import { EsqueletoCartoes, SemAcesso } from "@/components/hub/empresa/Partes";
@@ -42,6 +43,7 @@ export default function MinhaEmpresa() {
         <DadosCadastro d={d} className="lg:col-span-5" />
       </div>
       <CartaoParceria marca={marcaQ.data} detalhado />
+      <EscolhasDaEmpresa consultoria />
       <Ficha d={d} />
     </div>
   );

@@ -1,3 +1,4 @@
+import { EscolhasDaEmpresa } from "@/components/acordo/Escolhas";
 import { useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { ChevronRight, Inbox, LogOut, MessageCircle, Palette, ShieldCheck, Store, UserCircle, UsersRound } from "lucide-react";
@@ -70,6 +71,7 @@ export default function Parceria() {
           <Linha icone={UserCircle} titulo="Minha conta" detalhe="E-mail, telefone, senha e foto" to="/parceiro/conta" />
           <Linha icone={LogOut} titulo="Sair" seta={false} onClick={async () => { await sair(); navigate("/login"); }} />
         </GrupoLinhas>
+        <EscolhasDaEmpresa />
       </div>
     </div>
   );

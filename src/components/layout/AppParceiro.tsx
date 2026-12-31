@@ -17,6 +17,8 @@ import { useAuth } from "@/hooks/useAuth";
 import { useRolou } from "@/hooks/useRolou";
 import { SECOES_PARCEIRO, localizar, type SecaoApp } from "@/lib/navegacao";
 import { cn } from "@/lib/utils";
+import { MODO_VER_COMO } from "@/integrations/supabase/client";
+import { AvisoComunidade } from "@/components/acordo/Escolhas";
 
 // Área do parceiro do programa. O menu é completo e igual para todos (24/12/2026, useMomento), em quadros claros e translúcidos com uma foto do assunto
 // (27/12/2026). No computador fica na lateral e recolhe para uma coluna de ícones; no celular, a barra de baixo tem o que é do dia a
@@ -99,6 +101,7 @@ export function AppParceiro() {
           {/* Aulas e Ferramentas, e o plano com os objetivos e o cronograma: as únicas abas que ficaram */}
           <TopoDaTela publico="parceiro" abas={<>
             <div className="print:hidden"><BarraAbas secoes={secao?.id === "plano" ? [secao] : FORMACAO} /></div>
+            {!MODO_VER_COMO && <AvisoComunidade />}
             {pathname === momento.inicio && !search && !momento.carregando && <Pendencias momento={momento} />}
           </>}><Outlet /></TopoDaTela>
         </main>

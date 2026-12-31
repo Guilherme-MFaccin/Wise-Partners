@@ -141,9 +141,32 @@ function UmCliente() {
         <T>Um recado seu abre mais portas que três da Wise</T>
         <P>O cliente confia em você. Quando ele some, é a sua mensagem que ele responde. Por isso ela já vem pronta: toque em Mandar, escolha o contato no WhatsApp e mude o que quiser.</P>
         <P>O resto da tela conta a história até aqui: quando ele entrou, com quem a Wise falou, o que já foi entregue e qual é o próximo passo.</P>
-        <P className="flex items-start gap-2.5"><Lock className="mt-1 size-4 shrink-0" aria-hidden /><span>Os documentos e as respostas do cliente ficam entre ele e a Wise.</span></P>
+        <P>Quando a empresa aceita o acordo da consultoria, o diagnóstico e o plano dela também abrem para você.</P>
       </Texto>
     </>
+  );
+}
+
+// O plano do cliente: uma folha que os dois leem, com a caneta só do lado da Wise
+function PlanoDoCliente() {
+  const linha = "h-2.5 rounded-full bg-foreground/15";
+  return (
+    <Lado colunas="md:grid-cols-[1fr_0.9fr]" cena={
+      <Palco tom="papel" className="px-8 pb-10 pt-14">
+        <div className="mx-auto max-w-[15rem] -rotate-2 rounded-[14px] bg-card p-5 shadow-lg ring-1 ring-border">
+          <p className="text-sm font-semibold">O plano</p>
+          {["Mês 1", "Mês 2", "Mês 3"].map((m, i) => (
+            <div key={m} className="mt-4"><p className="text-xs text-muted-foreground">{m}</p><span aria-hidden style={depois(150 + i * 140)} className={cn(DO_LADO, linha, "mt-1.5 block", ["w-full", "w-4/5", "w-3/5"][i])} /><span aria-hidden className={cn(linha, "mt-1.5 block w-2/3")} /></div>
+          ))}
+        </div>
+        <ul className="mx-auto mt-6 flex max-w-[17rem] justify-between text-center text-xs font-medium">{["A empresa lê", "Você lê", "A Wise escreve"].map((x, i) => <li key={x} className={cn("rounded-full px-2.5 py-1.5", i === 2 ? cn(FUNDO, "text-puro") : "bg-card ring-1 ring-border")}>{x}</li>)}</ul>
+      </Palco>
+    }>
+      <T>A mesma folha, três leitores</T>
+      <P>Este é o plano que a empresa segue. Ele sai da reunião de diagnóstico, dura 6 meses e tem as tarefas nos 3 primeiros.</P>
+      <P>Você lê tudo e não muda nada. Viu algo que não bate com a realidade do cliente? <F>Conte ao seu gerente de parcerias.</F></P>
+      <P>O que está aqui é da empresa. Trate como conversa reservada.</P>
+    </Lado>
   );
 }
 
@@ -260,6 +283,6 @@ function Comunicados() {
 
 export const INDICAR: Record<string, Explicacao> = {
   "tornar-se-parceiro": { largura: "g", Corpo: TornarSe }, termos: { largura: "m", Corpo: Termos }, formacao: { largura: "m", Corpo: Formacao }, indicar: { largura: "m", Corpo: Indicar }, clientes: { largura: "g", Corpo: Clientes },
-  "um-cliente": { largura: "p", Corpo: UmCliente }, comissoes: { largura: "m", Corpo: Comissoes }, regras: { largura: "g", Corpo: Regras }, "wise-makers": { largura: "p", Corpo: WiseMakers },
+  "um-cliente": { largura: "p", Corpo: UmCliente }, "plano-do-cliente": { largura: "m", Corpo: PlanoDoCliente }, comissoes: { largura: "m", Corpo: Comissoes }, regras: { largura: "g", Corpo: Regras }, "wise-makers": { largura: "p", Corpo: WiseMakers },
   conta: { largura: "g", Corpo: Conta }, avisos: { largura: "p", Corpo: Avisos }, comunicados: { largura: "p", Corpo: Comunicados },
 };

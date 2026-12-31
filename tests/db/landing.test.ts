@@ -18,17 +18,17 @@ function dados(categoria: string, extra: Record<string, unknown> = {}) {
 }
 
 describe("Cadastro pela landing page", () => {
-  it("cria parceiro em onboarding, com aceite eletrônico, categoria, contato, convite e registro com UTM", () =>
+  it("cria a empresa sem assinar por ela, com categoria, contato, convite e registro com UTM", () =>
     transacao(async (q) => {
       await q.sistema();
       const cat = await categoriaErp(q);
       const r = await q.um("select public.cadastrar_parceiro_landing($1::jsonb) as r", [JSON.stringify(dados(cat))]);
       const id = r.r.parceiro_id as string;
       const p = await q.um("select etapa, nivel, origem, data_assinatura is not null as assinado, cnpj from public.parceiros where id = $1", [id]);
-      expect(p).toMatchObject({ etapa: "onboarding", nivel: "C", origem: "landing_saas", assinado: true, cnpj: "11222333000181" });
-      expect((await q.um("select tipo, aprovado_por from public.aprovacoes where parceiro_id = $1", [id]))).toMatchObject({ tipo: "aceite_eletronico", aprovado_por: null });
+      expect(p).toMatchObject({ etapa: "qualificacao", nivel: "C", origem: "landing_saas", assinado: false, cnpj: "11222333000181" });
+      // Os termos são aceitos no primeiro acesso, com os dados da empresa (migração 113)
+      expect(await q.sql("select 1 from public.aprovacoes where parceiro_id = $1", [id])).toEqual([]);
       expect((await q.um("select count(*)::int n from public.parceiro_categorias where parceiro_id = $1 and principal", [id])).n).toBe(1);
-      expect((await q.um("select count(*)::int n from public.tarefas_onboarding where parceiro_id = $1", [id])).n).toBeGreaterThan(0);
       const c = await q.um("select papel, parceiro_id, is_responsavel_parceiro from public.convites where email = 'ana@softexemplo.com.br'");
       expect(c).toMatchObject({ papel: "parceiro", parceiro_id: id, is_responsavel_parceiro: true });
       const cad = await q.um("select utm_content, categoria_nome, clientes_ativos, status from public.cadastros_landing where parceiro_id = $1", [id]);
@@ -44,7 +44,7 @@ describe("Cadastro pela landing page", () => {
       const email = (await q.um("select email from public.perfis where id = $1", [U.parcerias])).email;
       expect(await q.falha("select public.cadastrar_parceiro_landing($1::jsonb)", [JSON.stringify(dados(cat, { email }))])).toMatch(/já tem acesso/);
       await q.sql("select public.cadastrar_parceiro_landing($1::jsonb)", [JSON.stringify(dados(cat))]);
-      expect(await q.falha("select public.cadastrar_parceiro_landing($1::jsonb)", [JSON.stringify(dados(cat, { email: "outra@soft.com.br" }))])).toMatch(/já está cadastrada/);
+      expect(await q.falha("select public.cadastrar_parceiro_landing($1::jsonb)", [JSON.stringify(dados(cat, { email: "outra@soft.com.br" }))])).toMatch(/já tem cadastro no Wise Partners.*gerente de parcerias/);
     }));
 
   it("desfazer remove parceiro e convite e marca o registro como falho", () =>

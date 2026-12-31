@@ -1,5 +1,5 @@
 // Telas que aparecem no lugar do cadastro da página do link do parceiro (/c/:codigo), desde 18/12/2026:
-// acima de R$ 300 mil (consultor, agenda e diagnóstico adiantado), e-mail que já tinha cadastro e "Continuar de onde parei".
+// a Wise chama no WhatsApp (perfil da reunião, ou vagas sem custo já usadas), e-mail que já tinha cadastro e "Continuar de onde parei".
 import { useEffect, useState, type FormEvent, type RefObject } from "react";
 import { CalendarClock, CheckCircle2, Loader2, Mail, MessageCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -20,15 +20,17 @@ export function useEhCelular() {
   return sim;
 }
 
-export function TelaConsultor({ refFoco, nome, agenda, aoAgendar, aoAdiantar }: {
-  refFoco: RefObject<HTMLParagraphElement>; nome: string; agenda: string | null; aoAgendar: () => void; aoAdiantar: () => void;
+export function TelaConsultor({ refFoco, nome, gratis, agenda, aoAgendar }: {
+  refFoco: RefObject<HTMLParagraphElement>; nome: string; gratis: boolean; agenda: string | null; aoAgendar: () => void;
 }) {
   return (
     <div className="space-y-5">
       <p ref={refFoco} tabIndex={-1} role="status" className="flex items-center gap-2 text-[21px] font-semibold outline-none">
         <CheckCircle2 className="h-6 w-6 shrink-0 text-menta-400" aria-hidden />Recebemos{nome ? `, ${nome}` : ""}.
       </p>
-      <p className="text-base leading-relaxed">Sua empresa se encaixa no Diagnóstico Comercial 360 completo com um consultor da Wise Makers.</p>
+      <p className="text-base leading-relaxed">
+        {gratis ? "Sua empresa se encaixa no diagnóstico com um consultor da Wise Makers." : "As vagas sem custo já foram usadas. O consultor explica o diagnóstico e passa o valor na conversa."}
+      </p>
       {agenda ? (
         <Button asChild size="lg" className="h-12 w-full rounded-full text-base">
           <a href={agenda} target="_blank" rel="noopener noreferrer" onClick={aoAgendar}><CalendarClock className="mr-2 h-5 w-5" aria-hidden />Escolher o horário da reunião</a>
@@ -39,12 +41,6 @@ export function TelaConsultor({ refFoco, nome, agenda, aoAgendar, aoAdiantar }: 
           <p className="text-base leading-relaxed">A Wise te chama no WhatsApp que você informou em até 24 horas úteis para marcar a reunião. Responda por lá, por favor.</p>
         </div>
       )}
-      <div className="space-y-3 border-t border-white/10 pt-5">
-        <p className="text-[15px] leading-snug text-neutro-300">
-          Quer ganhar tempo? Você pode adiantar o diagnóstico agora. O consultor chega à reunião com as suas respostas. É opcional.
-        </p>
-        <Button type="button" variant="outline" size="lg" className="h-12 w-full rounded-full text-base" onClick={aoAdiantar}>Adiantar o diagnóstico</Button>
-      </div>
     </div>
   );
 }

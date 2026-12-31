@@ -1,3 +1,4 @@
+import type { PlanoConteudo } from "@/lib/hub/plano";
 import type { SituacaoObjetivo } from "@/components/hub/projeto/dados";
 import { useQuery, type QueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -64,11 +65,13 @@ export type Acompanhamento = {
   projeto?: {
     inicio: string | null; fim: string | null; fase: "execucao" | "fechamento"; tempo: number | null;
     objetivos: { titulo: string; pct: number | null; situacao: SituacaoObjetivo; prazo: string | null }[];
-    resultado: { variacao: number | null; meses: number | null } | null;
+    resultado: { variacao: number | null; meses: number | null; antes?: number | null; depois?: number | null } | null;
   } | null;
 };
 
-export type ClienteDetalhe = Cliente & { contato: Contato; tabela: TabelaComissao; valor_base: number | null; necessidade: string | null; acompanhamento?: Acompanhamento | null };
+export type ClienteDetalhe = Cliente & { contato: Contato; tabela: TabelaComissao; valor_base: number | null; necessidade: string | null; acompanhamento?: Acompanhamento | null; plano?: "aberto" | "falta_acordo" | null };
+/** O diagnóstico e o plano do cliente, liberados quando a empresa aceita o acordo da consultoria */
+export type PlanoDoCliente = { cliente: string; situacao: "publicado" | "sem_plano" | "sem_acordo"; inicio?: string | null; fim?: string | null; conteudo?: PlanoConteudo };
 
 export type Resumo = {
   liberado: number; falta_nota: number; aguardando: number; a_receber: number; recebido: number; abertos: number; estimativa_min: number | null; recebe_comissao: boolean;
@@ -116,6 +119,7 @@ export const useClientes = () => useTela<{ clientes: Cliente[]; tabela: TabelaCo
   (d) => ({ ...d, clientes: d.clientes.map(curto) }));
 // Relê sozinho a cada 30 segundos: o parceiro vê o cliente concluir uma tarefa com a página aberta
 export const useCliente = (id: string | undefined) => useTela<ClienteDetalhe | null>("cliente", "parceiro_cliente", (d) => d && curto(d), { p_id: id }, !!id, 30_000);
+export const usePlanoDoCliente = (id: string | undefined) => useTela<PlanoDoCliente | null>("plano-do-cliente", "cliente_plano", (d) => d, { p_id: id }, !!id);
 export const useGanhos = () => useTela<DadosGanhos>("ganhos", "parceiro_ganhos", (d) => ({ ...d, itens: d.itens.map(curto) }));
 
 /** Depois de registrar um cliente ou contar como está a venda, todas as telas do aplicativo se atualizam */

@@ -5,8 +5,8 @@ import { ok, toastErro } from "@/lib/erros";
 import type { Acompanhamento, Conferencia, PlanoConteudo, PlanoEmpresa } from "@/lib/hub/plano";
 import type { SituacaoObjetivo } from "@/components/hub/projeto/dados";
 
-// Consultoria (11/12/2026): o roteiro do diagnóstico, o diagnóstico registrado no lead, o plano de 3 meses
-// gerado pela IA e as mensagens de acompanhamento. Tabelas da seção 6 e 7 da migração do Hub.
+// Consultoria (11/12/2026): o roteiro do diagnóstico, o diagnóstico registrado no lead, o plano (escrito no Claude e colado aqui)
+// e as mensagens de acompanhamento. Tabelas da seção 6 e 7 da migração do Hub.
 
 // ---------- Roteiro do diagnóstico (roteiros_diagnostico.conteudo) ----------
 const perguntaSchema = z.object({
@@ -127,8 +127,8 @@ export function useAtivarRoteiro() {
 
 // ---------- Prompts da IA ----------
 export const CHAVES_PROMPT = [
-  { chave: "conferencia", nome: "Conferência", uso: "Confere os dados do diagnóstico antes do plano e diz o que falta." },
-  { chave: "planejamento_consultoria", nome: "Plano da consultoria", uso: "Escreve o plano de 3 meses a partir do diagnóstico da reunião." },
+  { chave: "conferencia", nome: "Conferência", uso: "Confere o diagnóstico antes do plano. Só roda com a IA do plano ligada." },
+  { chave: "planejamento_consultoria", nome: "Plano da consultoria", uso: "Escreve o plano a partir da reunião. Só roda com a IA do plano ligada; sem ela, o plano é escrito no Claude." },
   { chave: "planejamento_solo", nome: "Plano do formulário guiado", uso: "Escreve o plano da empresa fora do perfil, a partir do formulário." },
   { chave: "sugestao_tarefa", nome: "Sugestão de tarefa", uso: "Sugere à empresa como fazer uma tarefa, em 2 a 4 passos." },
 ] as const;
@@ -177,7 +177,7 @@ export type DiagnosticoLead = {
   roteiro_versao: string | null;
   respostas: Record<string, string>;
   matriz: Record<string, number>;
-  // Roteiro v3: a nota que o cliente deu (0 é não sei). A oficial, que vai para o resultado, é a do consultor (matriz).
+  // Só nos diagnósticos antigos: a nota que o cliente deu (0 é não sei). Desde 01/2027 quem marca as 25 é o consultor (matriz).
   matriz_cliente: Record<string, number>;
   matriz_resultado: import("@/lib/diagnostico").ResultadoMatriz | null;
   dados: Record<string, { status: StatusDado; nota?: string }>;
@@ -186,9 +186,11 @@ export type DiagnosticoLead = {
   transcricao: string | null;
   observacoes: string | null;
   realizado_em: string | null;
+  // Migração 113: concluído, as notas não mudam mais
+  concluido_em: string | null;
   updated_at: string;
 };
-export type CamposDiagnostico = Partial<Omit<DiagnosticoLead, "indicacao_id" | "matriz_resultado" | "updated_at">>;
+export type CamposDiagnostico = Partial<Omit<DiagnosticoLead, "indicacao_id" | "matriz_cliente" | "matriz_resultado" | "concluido_em" | "updated_at">>;
 
 export function useDiagnosticoLead(indicacaoId: string | undefined) {
   return useQuery({
@@ -225,6 +227,14 @@ export function usePlanoDoLead(indicacaoId: string | undefined) {
   });
 }
 
+/** Cliente que já teve um plano publicado pode receber outro sem refazer o diagnóstico (o banco confere do mesmo jeito) */
+export function useJaPublicou(indicacaoId: string) {
+  return useQuery({
+    queryKey: ["consultoria", "ja-publicou", indicacaoId],
+    queryFn: async () => (ok(await supabase.from("planos_empresa" as any).select("id").eq("indicacao_id", indicacaoId).not("publicado_em", "is", null).limit(1)) as unknown[]).length > 0,
+  });
+}
+
 async function chamarGerarPlano(body: Record<string, unknown>) {
   const { data, error } = await supabase.functions.invoke("gerar-plano", { body });
   if (error) {
@@ -243,6 +253,16 @@ export function useGerarPlano(indicacaoId: string) {
   return useMutation({
     mutationFn: () => chamarGerarPlano({ modo: "plano", indicacao_id: indicacaoId }),
     onSettled: () => qc.invalidateQueries({ queryKey: ["consultoria", "plano", indicacaoId] }),
+    onError: toastErro,
+  });
+}
+
+/** O plano escrito fora do portal, já conferido por lerPlanoColado: vira o rascunho deste cliente */
+export function useColarPlano(indicacaoId: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (conteudo: PlanoConteudo) => { ok(await supabase.rpc("plano_colar" as any, { p_indicacao: indicacaoId, p_conteudo: conteudo } as any)); },
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["consultoria", "plano", indicacaoId] }),
     onError: toastErro,
   });
 }

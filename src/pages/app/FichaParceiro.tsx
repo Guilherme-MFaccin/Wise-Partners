@@ -1,8 +1,6 @@
 import type { ReactNode } from "react";
 import { useParams, useSearchParams } from "react-router-dom";
-import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/useAuth";
-import { ETAPAS_PERDA } from "@/lib/rotulos";
 import { NavegacaoSecoes } from "@/components/comum/NavegacaoSecoes";
 import { Carregando, ErroCarga, Vazio } from "@/components/comum/Estados";
 import { AbaContrato } from "@/components/contrato/AbaContrato";
@@ -22,7 +20,7 @@ import { AbaDocumentos } from "@/components/parceiros/ficha/AbaDocumentos";
 import { AbaNossaParceria } from "@/components/parceiros/ficha/AbaNossaParceria";
 import { AbaNivel } from "@/components/parceiros/ficha/AbaNivel";
 import { AbaOnboarding } from "@/components/parceiros/ficha/AbaOnboarding";
-import { AbaDesligamento, useFluxosDesligamento } from "@/components/parceiros/ficha/AbaDesligamento";
+import { EscolhaComunidade } from "@/components/parceiros/ficha/EscolhaComunidade";
 import { PAPEIS_V2 } from "@/components/parceiros/ficha/v2";
 import { RfpsDaEmpresa } from "@/components/rfp/RfpsDaEmpresa";
 
@@ -30,16 +28,15 @@ type Aba = { valor: string; rotulo: string; grupo?: string; fixa?: boolean; pape
 
 // Ficha em quatro abas (28/11/2026, resposta G6): cada aba responde uma pergunta de quem abre a ficha.
 // Resumo (quem é e o que trouxe), Conversas (WhatsApp, contatos e histórico), Contrato e onboarding, Parceria (o que combinamos).
-// Scorecard e Maturidade saíram; o desligamento aparece só quando existe um fluxo aberto ou alguém começa a encerrar.
+// Na Parceria fica também a escolha da empresa sobre a página na Comunidade (01/2027).
 const LEITURA = ["admin", "parcerias", "consultor", "comercial"];
-function abasDoParceiro(p: { tipo_parceria: string; data_assinatura: string | null; etapa: string }, temFluxo: boolean, encerrando: boolean): Aba[] {
+function abasDoParceiro(p: { tipo_parceria: string; data_assinatura: string | null; etapa: string }): Aba[] {
   return [
     { valor: "visao", rotulo: "Resumo", fixa: true },
     { valor: "conversas", rotulo: "Conversas", papeis: LEITURA },
     // Contrato só para parceiro (comercial ou entidade); cliente do grupo e empresa da comunidade não assinam (29/11/2026)
     { valor: "contrato", rotulo: "Termos e onboarding", papeis: LEITURA, mostrar: ["comercial", "institucional"].includes(p.tipo_parceria) },
     { valor: "parceria", rotulo: "Parceria", papeis: PAPEIS_V2.nossaParceria },
-    { valor: "desligamento", rotulo: "Desligamento", papeis: PAPEIS_V2.desligamento, mostrar: temFluxo || encerrando },
   ];
 }
 
@@ -63,11 +60,10 @@ function Bloco({ titulo, children }: { titulo: string; children: ReactNode }) {
 export default function FichaParceiro() {
   const { id = "" } = useParams();
   const [params, setParams] = useSearchParams();
-  const { perfil, veComissao, isAdmin, isParcerias, cuidaDaRotina } = useAuth();
+  const { perfil, veComissao, cuidaDaRotina } = useAuth();
   const papel = perfil?.papel ?? "";
   const q = useParceiro(id);
   const interno = useInterno(id, leInterno(papel));
-  const fluxos = useFluxosDesligamento(id, isParcerias && !!id);
 
   if (q.isLoading) return <Carregando />;
   if (q.error) return <ErroCarga erro={q.error} />;
@@ -75,11 +71,9 @@ export default function FichaParceiro() {
   if (!p) return <Vazio titulo="Parceiro não encontrado.">Ele pode ter sido excluído ou você não tem acesso a esta ficha.</Vazio>;
 
   const comercial = p.tipo_parceria === "comercial";
-  const assinado = !!p.data_assinatura && !ETAPAS_PERDA.includes(p.etapa);
   const pedidaBruta = params.get("aba") ?? "";
   const pedida = ABA_ANTIGA[pedidaBruta] ?? pedidaBruta;
-  const abas = abasDoParceiro(p, (fluxos.data?.length ?? 0) > 0, pedida === "desligamento" && isAdmin && assinado)
-    .filter((a) => (!a.papeis || a.papeis.includes(papel)) && a.mostrar !== false);
+  const abas = abasDoParceiro(p).filter((a) => (!a.papeis || a.papeis.includes(papel)) && a.mostrar !== false);
   const aba = abas.some((a) => a.valor === pedida) ? pedida : "visao";
 
   return (
@@ -106,11 +100,6 @@ export default function FichaParceiro() {
             {leInterno(papel) && <DadosInternos parceiroId={p.id} />}
             {veComissao && <InstrumentoParceiro parceiroId={p.id} />}
             {LEITURA.includes(papel) && <Bloco titulo="Perfil e categoria"><AbaPerfil parceiro={p} /></Bloco>}
-            {isAdmin && assinado && !abas.some((a) => a.valor === "desligamento") && (
-              <div className="flex justify-end">
-                <Button variant="outline" size="sm" onClick={() => setParams({ aba: "desligamento" }, { replace: true })}>Encerrar parceria</Button>
-              </div>
-            )}
           </div>
         )}
         {aba === "conversas" && (
@@ -131,10 +120,9 @@ export default function FichaParceiro() {
           <div className="space-y-8">
             <Bloco titulo="Proposta de valor e origem"><AbaNossaParceria parceiro={p} /></Bloco>
             {comercial && !!p.data_assinatura && PAPEIS_V2.nivel.includes(papel) && <Bloco titulo="Nível"><AbaNivel parceiro={p} /></Bloco>}
-            <Bloco titulo="Página na comunidade"><AbaFichaApresentacao parceiro={p} /></Bloco>
+            <Bloco titulo="Página na Comunidade"><EscolhaComunidade parceiroId={p.id} empresa={p.nome_fantasia} /><AbaFichaApresentacao parceiro={p} /></Bloco>
           </div>
         )}
-        {aba === "desligamento" && <AbaDesligamento parceiro={p} />}
       </NavegacaoSecoes>
     </div>
   );

@@ -152,19 +152,19 @@ describe("Regras das tarefas", () => {
       expect(await q.sql("select 1 from public.tarefas t join public.perfis f on f.id = t.responsavel_id where t.origem = 'regra' and not f.ativo")).toHaveLength(0);
     }));
 
-  it("concluir a tarefa conclui o próximo passo de onde ela veio", () =>
+  it("concluir a conversa com o parceiro conclui os próximos passos vencidos dele", () =>
     transacao(async (q) => {
       const passo = (await q.um("insert into public.proximos_passos (parceiro_id, descricao, data, responsavel_id) values ($1, 'Ligar', public.hoje() - 1, $2) returning id", [P.A, U.parcerias])).id;
-      await q.sql("select public.sincronizar_tarefas(true)");
-      await q.sql("update public.tarefas set status = 'feito' where chave_regra = 'proximo_passo:' || $1", [passo]);
+      const t = (await q.um("select public._base_tarefa($1, public.hoje()) id", [P.A])).id;
+      await q.sql("update public.tarefas set status = 'feito' where id = $1", [t]);
       expect((await q.um("select estado from public.proximos_passos where id = $1", [passo])).estado).toBe("feito");
     }));
 
   it("empresa de demonstração não vira tarefa do time", () =>
     transacao(async (q) => {
       await q.sql("update public.parceiros set demonstracao = true where id = $1", [P.B]);
-      await q.sql("insert into public.proximos_passos (parceiro_id, descricao, data, responsavel_id) values ($1, 'Ligar', public.hoje() - 1, $2)", [P.B, U.parcerias]);
       await q.sql("select public.sincronizar_tarefas(true)");
-      expect(await q.sql("select 1 from public.tarefas where parceiro_id = $1 and tipo = 'proximo_passo' and status <> 'cancelada'", [P.B])).toHaveLength(0);
+      expect(await q.sql("select 1 from public.tarefas where parceiro_id = $1 and origem = 'regra' and status not in ('feito', 'cancelada')", [P.B])).toHaveLength(0);
+      expect((await q.um("select public._base_tarefa($1, public.hoje()) id", [P.B])).id).toBeNull();
     }));
 });

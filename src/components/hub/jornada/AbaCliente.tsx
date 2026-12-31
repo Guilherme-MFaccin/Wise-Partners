@@ -39,12 +39,8 @@ export function AbaCliente({ indicacaoId, cliente, podeEditar }: { indicacaoId: 
 // ------------------------------------------------------------------ acesso ao portal
 // 22/12/2026 (migração 90): a primeira conta é a principal (com o nome da empresa, vê a Equipe e as tarefas de todas);
 // as seguintes são contas de unidade, com o nome "<Cidade> <Empresa>" para cada uma ser reconhecida no quadro pelas
-// 7 primeiras letras. Toda conta nasce com validade (6 meses por padrão) e com a logo da empresa como foto.
-function seisMeses() {
-  const [a, m, d] = hojeISO().split("-").map(Number);
-  const fim = new Date(Date.UTC(a, m - 1 + 6, d));
-  return fim.toISOString().slice(0, 10);
-}
+// 7 primeiras letras. Toda conta nasce com a logo da empresa como foto.
+// 01/2027 (migração 113): o prazo é da consultoria, 6 meses depois do começo do plano, e vale para todas as contas. A data por conta é opcional.
 
 function AcessoPortal({ indicacaoId, cliente, podeEditar }: { indicacaoId: string; cliente: string; podeEditar: boolean }) {
   const id = useId();
@@ -56,7 +52,7 @@ function AcessoPortal({ indicacaoId, cliente, podeEditar }: { indicacaoId: strin
   const [unidade, setUnidade] = useState("");
   const [email, setEmail] = useState("");
   const [senha, setSenha] = useState("");
-  const [ate, setAte] = useState(seisMeses);
+  const [ate, setAte] = useState("");
   const contas = q.data?.contas ?? [];
   const empresa = q.data?.empresa?.trim() || cliente;
   const temPrincipal = contas.some((c) => c.principal);
@@ -66,7 +62,7 @@ function AcessoPortal({ indicacaoId, cliente, podeEditar }: { indicacaoId: strin
   const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
   const dataOk = !ate || ate >= hojeISO();
 
-  function limpar() { setAbrir(false); setNome(""); setUnidade(""); setEmail(""); setSenha(""); setAte(seisMeses()); }
+  function limpar() { setAbrir(false); setNome(""); setUnidade(""); setEmail(""); setSenha(""); setAte(""); }
 
   return (
     <section aria-labelledby={`${id}-t`} className={cn(CLASSE_CARD, "space-y-4 p-4")}>
@@ -152,11 +148,11 @@ function AcessoPortal({ indicacaoId, cliente, podeEditar }: { indicacaoId: strin
               <Input id={`${id}-senha`} value={senha} minLength={6} autoComplete="new-password" onChange={(e) => setSenha(e.target.value)} />
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor={`${id}-ate`}>Acesso até</Label>
+              <Label htmlFor={`${id}-ate`}>Encerrar antes, em <span className="font-normal text-muted-foreground">(opcional)</span></Label>
               <Input id={`${id}-ate`} type="date" value={ate} min={hojeISO()} onChange={(e) => setAte(e.target.value)} aria-invalid={!dataOk} />
             </div>
           </div>
-          <p className="text-xs text-muted-foreground">Senha com pelo menos 6 caracteres; no primeiro acesso, o portal pede a troca. Depois da data, a conta para de entrar e o cliente fala com a Wise.</p>
+          <p className="text-xs text-muted-foreground">Senha com pelo menos 6 caracteres; no primeiro acesso, o portal pede a troca. Sem data, a conta vale durante a consultoria: 6 meses a partir da publicação do plano.</p>
           <div className="flex flex-wrap gap-2">
             <Button type="submit" disabled={!nomeConta || !emailOk || senha.length < 6 || !dataOk || criar.isPending}>
               {criar.isPending ? <Loader2 className="animate-spin" aria-hidden /> : <KeyRound aria-hidden />}Criar acesso

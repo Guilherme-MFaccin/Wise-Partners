@@ -11,6 +11,7 @@ import { ErroCarga, Vazio } from "@/components/comum/Estados";
 import { Pilula } from "@/components/comum/Selos";
 import { Segmentado } from "@/components/comum/Visoes";
 import { Acompanhamentos } from "@/components/hub/consultoria/Acompanhamentos";
+import { ProrrogarAcesso } from "@/components/hub/consultoria/ProrrogarAcesso";
 import { PainelCronograma } from "@/components/hub/projeto/Cronograma";
 import { EmpresaDoProjeto, SITUACAO } from "@/components/hub/projeto/dados";
 import { Barra, PainelObjetivos } from "@/components/hub/projeto/Objetivos";
@@ -97,6 +98,7 @@ export default function ClienteDaConsultoria() {
         <EmpresaDoProjeto value={c.id}>
           <div ref={partes}><Segmentado<Parte> rotulo="Partes do projeto" opcoes={PARTES} valor={parte} onChange={ir}
             className="mb-5 max-w-full overflow-x-auto [scrollbar-width:none] sm:inline-flex sm:[&>button]:min-w-[7rem] [&>button]:min-h-10 [&>button]:shrink-0 print:hidden" /></div>
+          {parte === "resumo" && <ProrrogarAcesso empresaId={c.id} empresa={c.empresa} pode={cuidaDaRotina} />}
           {parte === "resumo" ? <Resumo c={c} ir={ir} /> : parte === "objetivos" ? <PainelObjetivos /> : parte === "cronograma" ? <PainelCronograma />
             : parte === "resultados" ? <PainelVendas /> : <RelatorioProjeto />}
         </EmpresaDoProjeto>

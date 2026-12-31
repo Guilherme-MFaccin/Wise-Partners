@@ -30,6 +30,7 @@ import { TextoParaCopiar } from "@/components/kit/TextoParaCopiar";
 import { Aviso } from "@/components/kit/Aviso";
 import { BotaoI } from "@/components/kit/BotaoI";
 import { SeloVenda } from "@/components/kit/SeloVenda";
+import { VagasConsultoria } from "@/components/kit/VagasConsultoria";
 import { Midia } from "@/components/kit/Midia";
 import { LinhaDeEtapas } from "@/components/kit/LinhaDeEtapas";
 import { FIGURAS, FiguraDaPergunta } from "@/components/curso/FigurasProva";
@@ -62,6 +63,7 @@ export default function Vitrine() {
       <Exemplo nome="Banner"><Banner foto="/landing/evento.webp" titulo="Uma mensagem só, em destaque" texto="Uma frase que completa. É a primeira coisa de toda tela: o texto está em src/lib/telas.ts." acao={{ rotulo: "Uma ação", to: "#tela" }} /></Exemplo>
       <Exemplo nome="EntendaTela"><TodasAsExplicacoes /></Exemplo>
       <Exemplo nome="SeloVenda"><div className="flex flex-wrap gap-3"><SeloVenda estado="proposta" /><SeloVenda estado="fechou" /></div></Exemplo>
+      <Exemplo nome="VagasConsultoria (e compacto)"><div className="space-y-3"><VagasConsultoria /><VagasConsultoria compacto /></div></Exemplo>
       <Exemplo nome="Aviso"><Aviso titulo="O que falta" botao="Fazer agora" para="#">Por que falta e o que acontece depois.</Aviso></Exemplo>
       <Exemplo nome="BotaoI"><p className="flex items-center gap-1 font-semibold">Um título <BotaoI sobre="Um título">Uma explicação curta, só para quem quer saber.</BotaoI></p></Exemplo>
       <Exemplo nome="AjudaDaEtapa (no i da coluna) e Sequencia"><p className="flex items-center gap-1 font-semibold">Já chamamos <BotaoI sobre="Já chamamos"><AjudaDaEtapa e={etapaDoGuia("novos-parceiros", "chamado")!} seguinte="Reunião marcada" para="/app/guia/novos-parceiros#chamado" /></BotaoI></p>

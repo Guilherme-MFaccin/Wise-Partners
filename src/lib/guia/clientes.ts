@@ -8,7 +8,7 @@ const D: Record<PassoCliente, Omit<EtapaGuia, "id" | "titulo" | "chegou" | "falt
     quem: "Quem vende pela Wise", segue: { pct: 95, base: "inicial" }, tempo: { texto: "Até 1 dia útil", base: "regra" },
     precisa: ["Conferir se está no perfil: pelo menos R$ 300 mil por mês e 2 vendedores.", "Perguntar a quem indicou o que o cliente contou e quem decide.", "Chamar o cliente citando quem indicou."],
     sequencia: [{ dia: 0, quando: "No mesmo dia", canal: "parceiro", faz: "Agradeça a indicação e peça o contexto." }, { dia: 1, quando: "1 dia útil", canal: "whatsapp", faz: "Primeira mensagem ao cliente, com o nome do parceiro logo na primeira linha." }],
-    mensagem: "Olá, [nome]! Aqui é [seu nome], da Wise Makers. O [quem indicou], da [parceiro], me passou o seu contato e contou que vocês querem vender mais. Começamos com um diagnóstico comercial, sem custo para quem vem por ele. Você tem quarenta minutos nesta semana?",
+    mensagem: "Olá, [nome]! Aqui é [seu nome], da Wise Makers. O [quem indicou], da [parceiro], me passou o seu contato e contou que vocês querem vender mais. Começamos com um diagnóstico comercial de 2 horas, sem custo para quem entra nas 50 vagas de consultoria. Qual dia desta semana ou da próxima fica bom?",
     sozinho: "Quem se cadastra pelo link do parceiro entra aqui sozinho. Toque em Atender cliente para criar a página e as tarefas.",
     evite: "Chamar sem dizer quem indicou. O nome do parceiro é o que abre a conversa.",
   },
@@ -26,15 +26,15 @@ const D: Record<PassoCliente, Omit<EtapaGuia, "id" | "titulo" | "chegou" | "falt
     sozinho: "O cartão anda quando o cliente escreve na conversa ligada a ele.",
   },
   reuniao: {
-    quem: "Quem vende pela Wise", segue: { pct: 75, base: "inicial" }, tempo: { texto: "Marcar em 2 dias úteis", base: "regra" },
-    precisa: ["Marcar com quem decide e convidar o parceiro que indicou.", "Reler o que o parceiro contou e pesquisar a empresa antes.", "Fazer o Diagnóstico Comercial 360 e gravar a reunião.", "Combinar o grupo, os dados que a empresa vai mandar e o dia da apresentação."],
+    quem: "Quem vende pela Wise", segue: { pct: 75, base: "inicial" }, tempo: { texto: "Fazer em até 10 dias úteis", base: "regra" },
+    precisa: ["Marcar com quem decide e convidar o parceiro que indicou.", "Reler o que o parceiro contou e pesquisar a empresa antes.", "Antes de começar, abrir o acordo da consultoria. Se o cliente ainda não aceitou no portal, ler em voz alta com a gravação ligada e registrar o que ele respondeu.", "Fazer a reunião de 2 horas e dar as 25 notas da matriz 5x5.", "Combinar o grupo, os dados que a empresa vai mandar e o dia da apresentação."],
     sequencia: [
       { dia: 0, quando: "Ao responder", canal: "whatsapp", faz: "Ofereça dois horários e pergunte quem mais participa." },
       { dia: 4, quando: "Na véspera", canal: "whatsapp", faz: "Confirme horário, link e participantes." },
       { dia: 5, quando: "Se faltar", canal: "ligacao", faz: "Ligue no mesmo dia e remarque na mesma semana." },
     ],
     mensagem: "Olá, [nome]! Nosso diagnóstico está marcado para [dia], às [hora]. Vamos passar por como vocês vendem hoje, do primeiro contato ao fechamento. Se os sócios puderem participar, o plano sai muito mais certeiro.",
-    sozinho: "No dia seguinte à data da reunião, o cartão passa para Faltam informações.",
+    sozinho: "Concluir o diagnóstico, com o acordo aceito e as 25 notas, usa uma das 50 vagas e leva o cartão para Faltam informações. Se o cliente faltar, a vaga continua livre.",
   },
   dados: {
     quem: "O cliente manda, a Wise cobra", segue: { pct: 70, base: "inicial" }, tempo: { texto: "Até 5 dias úteis", base: "regra" },
@@ -51,13 +51,13 @@ const D: Record<PassoCliente, Omit<EtapaGuia, "id" | "titulo" | "chegou" | "falt
   },
   diagnostico: {
     quem: "Consultor da Wise", segue: { pct: 95, base: "inicial" }, tempo: { texto: "Até 5 dias úteis", base: "regra" },
-    precisa: ["Cruzar o que o cliente disse com o que os números mostram.", "Montar o plano: o que fazer, em que ordem e quem cuida de cada parte.", "Combinar o dia da apresentação com os sócios."],
+    precisa: ["Cruzar o que o cliente disse com o que os números mostram.", "Copiar o texto pronto, montar o plano no Claude e colar de volta no portal.", "Conferir o plano: 6 meses, com as tarefas nos 3 primeiros, e as 25 notas da matriz.", "Combinar o dia da apresentação com os sócios."],
     sequencia: [
       { dia: 0, quando: "No mesmo dia", canal: "grupo", faz: "Avise que os dados chegaram e quando o plano fica pronto." },
       { dia: 2, quando: "2 dias úteis", canal: "grupo", faz: "Marque o dia da apresentação com os sócios." },
     ],
     mensagem: "Olá, pessoal! Recebemos tudo. O plano fica pronto até [data]. Vamos marcar a apresentação? Tenho [dia 1] às [hora] e [dia 2] às [hora]. É importante que os sócios participem.",
-    sozinho: "Publicar o plano, em Plano em preparo, leva o cartão para a etapa seguinte.",
+    sozinho: "Publicar o plano leva o cartão para a etapa seguinte. Quem fez o diagnóstico sozinho já entra aqui, com as respostas prontas no texto para o Claude.",
   },
   apresentar: {
     quem: "Consultor e quem vende pela Wise", segue: { pct: 85, base: "inicial" }, tempo: { texto: "Até 5 dias úteis", base: "inicial" },
@@ -82,7 +82,7 @@ const D: Record<PassoCliente, Omit<EtapaGuia, "id" | "titulo" | "chegou" | "falt
     sozinho: "A primeira aula aberta ou tarefa mexida move o cartão.",
   },
   em_uso: {
-    quem: "O cliente, com o consultor", segue: { pct: 60, base: "inicial" }, tempo: { texto: "O prazo do plano, em geral 90 dias", base: "inicial" },
+    quem: "O cliente, com o consultor", segue: { pct: 60, base: "inicial" }, tempo: { texto: "6 meses de plano, com as tarefas nos 3 primeiros", base: "regra" },
     precisa: ["Fazer as tarefas de cada semana.", "Conferir os resultados todo mês e ajustar o plano.", "Contar ao parceiro como o cliente dele está indo."],
     sequencia: [
       { dia: 5, quando: "Toda semana", canal: "grupo", faz: "Comente o que foi feito e o que vem agora." },
@@ -90,11 +90,11 @@ const D: Record<PassoCliente, Omit<EtapaGuia, "id" | "titulo" | "chegou" | "falt
       { dia: 20, quando: "Uma vez por mês", canal: "parceiro", faz: "Conte ao parceiro um avanço do cliente." },
     ],
     mensagem: "Olá, [nome]! Vi que a tarefa [tarefa] ainda está aberta. O que travou? Podemos resolver em dez minutos.",
-    sozinho: "Com aulas e tarefas feitas, o cartão vai para Concluiu.",
+    sozinho: "Com aulas e tarefas feitas, o cartão vai para Concluiu. Se a venda do projeto não acontecer, o cliente continua aqui até o fim dos 6 meses.",
   },
   concluiu: {
     quem: "Consultor e gerente de parcerias", tempo: { texto: "Conversa em até 5 dias úteis", base: "inicial" },
-    precisa: ["Mostrar o antes e o depois, com os números da empresa.", "Conversar sobre como continuar.", "Pedir um depoimento e perguntar quem mais ele conhece com o mesmo problema."],
+    precisa: ["Mostrar o antes e o depois, com os números da empresa.", "Conversar sobre como continuar. O portal avisa 30 dias antes do fim e, no último dia, mostra ao cliente o resumo e o convite.", "Pedir um depoimento e perguntar quem mais ele conhece com o mesmo problema."],
     sequencia: [{ dia: 1, quando: "1 dia útil", canal: "grupo", faz: "Dê os parabéns e marque a conversa de resultados." }, { dia: 5, quando: "5 dias úteis", canal: "reuniao", faz: "Mostre o resultado e combine o próximo ciclo." }, { dia: 6, quando: "No dia seguinte", canal: "parceiro", faz: "Conte ao parceiro como terminou." }],
     mensagem: "Olá, [nome]! Vocês terminaram o plano. Quero mostrar como estavam no começo e como estão agora. Tem meia hora nesta semana?",
   },

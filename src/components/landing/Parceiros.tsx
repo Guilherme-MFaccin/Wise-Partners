@@ -6,7 +6,8 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/compone
 import { DEPOIMENTOS_PARCEIROS, type Depoimento } from "@/components/landing/Blocos";
 import { AREAS_CATEGORIA, rotuloArea } from "@/lib/areasCategoria";
 import type { EmpresaGrupo, ResumoComunidade } from "@/lib/landing";
-import { reais, type Item, type Valores } from "@/lib/paginas";
+import { useVagas } from "@/hooks/useVagas";
+import { reais, variaveisVagas, type Item, type Valores } from "@/lib/paginas";
 import { cn } from "@/lib/utils";
 import { useCarrosselInfinito } from "@/hooks/useCarrosselInfinito";
 
@@ -192,13 +193,15 @@ export function DoisCaminhos({ parceiro, grupo, aba, aoMudar }: { parceiro: Item
 // Benefícios: três blocos com foto em preto e branco bem apagada, que some para o lado do texto
 // ---------------------------------------------------------------------------
 function Conversa({ total }: { total: string }) {
+  const { data: vagas } = useVagas();
+  const oferta = vagas?.gratis === false ? "" : ` Vale ${total}, e é gratuita para as ${variaveisVagas(vagas).primeiras_empresas} do programa.`;
   return (
     <div className="space-y-3 rounded-[18px] border border-white/10 bg-background/70 p-5" aria-hidden>
       <p className="flex items-center gap-2 text-xs text-neutro-300"><MessageCircle className="h-3.5 w-3.5" />WhatsApp</p>
       <p className="w-fit max-w-[85%] rounded-[14px] rounded-bl-[4px] bg-white/[0.08] px-4 py-2.5 text-sm">Gostei da proposta, mas o outro tá mais barato. Consegue um desconto?</p>
       <p className="ml-auto max-w-[85%] rounded-[14px] rounded-br-[4px] border border-white/10 px-4 py-2.5 text-sm text-neutro-300 line-through decoration-neutro-500">Vou ver o que consigo fazer no preço.</p>
       <p className="ml-auto max-w-[85%] rounded-[14px] rounded-br-[4px] border border-menta-500/40 bg-menta-500/10 px-4 py-2.5 text-sm">
-        Melhor: fechando com a gente, você ganha uma consultoria comercial da Wise Makers, nossa parceira, que já estruturou o comercial de mais de 225 empresas. Vale {total} e sai sem custo pra você.
+        Melhor: fechando com a gente, você ganha uma consultoria comercial da Wise Makers, nossa parceira, que já estruturou o comercial de mais de 225 empresas.{oferta}
       </p>
     </div>
   );
@@ -258,9 +261,11 @@ export function Beneficios({ itens, fotos, total, visuais, icones }: { itens: It
 // O que está incluído: duas abas com foto no seletor; no lado do cliente, o recibo
 // ---------------------------------------------------------------------------
 export function Recibo({ valores, frase, legenda = "O recibo do seu cliente", para = "Para o seu cliente" }: { valores: Valores; frase?: string; legenda?: string; para?: string }) {
+  // Sem vaga livre, a consultoria é paga e o consultor passa o valor: o recibo fica sem números
+  const gratis = useVagas().data?.gratis !== false;
   const linhas = [
     { titulo: "Consultoria com especialista e plano de 6 meses", valor: valores.diagnostico },
-    { titulo: "Plataforma com o plano, aulas e ferramentas", valor: valores.hub },
+    { titulo: "6 meses de plataforma, com aulas e ferramentas", valor: valores.hub },
   ];
   return (
     <figure className="rounded-[18px] border border-white/10 bg-background/80 p-6">
@@ -268,18 +273,22 @@ export function Recibo({ valores, frase, legenda = "O recibo do seu cliente", pa
       <ul className="mt-4 space-y-3">
         {linhas.map((l) => (
           <li key={l.titulo} className="flex items-baseline justify-between gap-4 border-b border-dashed border-white/10 pb-3 text-sm">
-            <span className="text-neutro-100">{l.titulo}</span><span className="shrink-0 tabular-nums">{reais(l.valor)}</span>
+            <span className="text-neutro-100">{l.titulo}</span>{gratis && <span className="shrink-0 tabular-nums">{reais(l.valor)}</span>}
           </li>
         ))}
       </ul>
-      <p className="mt-4 flex items-baseline justify-between gap-4 text-sm text-neutro-300">
-        Valor de referência <span className="tabular-nums line-through decoration-neutro-500">{reais(valores.total)}</span>
-      </p>
-      <p className="mt-2 flex items-baseline justify-between gap-4">
-        <span className="font-semibold">{para}</span>
-        <span className="font-display text-[44px] font-extrabold leading-none tabular-nums text-menta-400">R$&nbsp;0</span>
-      </p>
-      {frase && <p className="mt-5 border-t border-white/10 pt-4 text-base font-semibold leading-snug">{frase}</p>}
+      {gratis ? (
+        <>
+          <p className="mt-4 flex items-baseline justify-between gap-4 text-sm text-neutro-300">
+            Valor de referência <span className="tabular-nums line-through decoration-neutro-500">{reais(valores.total)}</span>
+          </p>
+          <p className="mt-2 flex items-baseline justify-between gap-4">
+            <span className="font-semibold">{para}<span className="block text-sm font-normal text-neutro-300">nas vagas gratuitas</span></span>
+            <span className="shrink-0 font-display text-[44px] font-extrabold leading-none tabular-nums text-menta-400">R$&nbsp;0</span>
+          </p>
+          {frase && <p className="mt-5 border-t border-white/10 pt-4 text-base font-semibold leading-snug">{frase}</p>}
+        </>
+      ) : <p className="mt-4 text-base font-semibold leading-snug">O consultor passa o valor na conversa.</p>}
     </figure>
   );
 }
@@ -301,6 +310,7 @@ export function ListaEntregas({ itens, colunas }: { itens: Item[]; colunas: stri
 const ABA_FOTO = "group relative isolate flex min-h-[88px] flex-1 items-end overflow-hidden rounded-[18px] border border-white/10 p-4 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring data-[state=active]:border-menta-500/70 sm:min-h-[112px] sm:p-5";
 
 export function Incluido({ cliente, parceiro, valores, frase }: { cliente: Item[]; parceiro: Item[]; valores: Valores; frase?: string }) {
+  const gratis = useVagas().data?.gratis !== false;
   const aba = (valor: string, titulo: string, sub: string, foto: string) => (
     <TabsPrimitive.Trigger value={valor} className={ABA_FOTO}>
       <img src={foto} alt="" loading="lazy" decoding="async" className="absolute inset-0 -z-20 h-full w-full object-cover opacity-30 grayscale transition-opacity duration-200 group-data-[state=active]:opacity-50" />
@@ -314,7 +324,7 @@ export function Incluido({ cliente, parceiro, valores, frase }: { cliente: Item[
   return (
     <TabsPrimitive.Root defaultValue="cliente" className="mt-10">
       <TabsPrimitive.List aria-label="O que cada um recebe" className="flex gap-3">
-        {aba("cliente", "Seu cliente recebe", `Vale ${reais(valores.total)}, sem custo`, FOTOS_ABAS.cliente)}
+        {aba("cliente", "Seu cliente recebe", gratis ? `Vale ${reais(valores.total)}` : "Consultoria, plano e plataforma", FOTOS_ABAS.cliente)}
         {aba("parceiro", "Você recebe", "Afiliação, treinamento e comissão", FOTOS_ABAS.parceiro)}
       </TabsPrimitive.List>
       <TabsPrimitive.Content value="cliente" className="mt-8 focus-visible:outline-none">
@@ -331,16 +341,21 @@ export function Incluido({ cliente, parceiro, valores, frase }: { cliente: Item[
 }
 
 // ---------------------------------------------------------------------------
-// Jornada paga: a consultoria gratuita abre dois caminhos; em cada plano, o preço e quanto o parceiro recebe
+// Consultoria acompanhada (a paga): o diagnóstico com o plano abre dois caminhos; em cada plano, o preço e quanto o parceiro recebe
 // ---------------------------------------------------------------------------
 // Na página do cliente (cliente=true) não aparece quanto o parceiro recebe
 export function JornadaPaga({ itens, valores, nota, cliente = false }: { itens: Item[]; valores: Valores; nota?: string; cliente?: boolean }) {
+  const gratis = useVagas().data?.gratis !== false;
   return (
     <div className="mt-12">
-      <div className="revelar mx-auto flex w-fit max-w-full flex-wrap items-center gap-x-4 gap-y-1 rounded-full border border-dashed border-menta-500/60 bg-background/80 px-5 py-3">
-        <span className="font-semibold">Consultoria de estruturação</span>
-        <span className="text-sm text-neutro-300">vale <span className="tabular-nums line-through decoration-neutro-500">{reais(valores.total)}</span></span>
-        <span className="font-display text-lg font-extrabold tabular-nums text-menta-400">R$&nbsp;0</span>
+      <div className="revelar mx-auto flex w-fit max-w-full flex-wrap items-center justify-center gap-x-4 gap-y-1 rounded-[24px] border border-dashed border-menta-500/60 bg-background/80 px-5 py-3">
+        <span className="font-semibold">Diagnóstico com plano de 6 meses</span>
+        {gratis && (
+          <>
+            <span className="text-sm text-neutro-300">vale <span className="tabular-nums line-through decoration-neutro-500">{reais(valores.total)}</span></span>
+            <span className="text-sm text-neutro-300"><span className="font-display text-lg font-extrabold tabular-nums text-menta-400">R$&nbsp;0</span> nas vagas gratuitas</span>
+          </>
+        )}
       </div>
       {/* Bifurcação: uma linha desce da consultoria e se abre para os dois formatos */}
       <div className="relative mx-auto hidden h-10 max-w-[calc(50%+2rem)] md:block" aria-hidden>

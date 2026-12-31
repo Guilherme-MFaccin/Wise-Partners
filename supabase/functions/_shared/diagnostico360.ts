@@ -545,7 +545,7 @@ export function planoPorRegras360(cfg: Questionario, r: Respostas, ctx: Contexto
     ret.geral !== null ? `A média das 25 frases da Matriz é ${String(ret.geral).replace(".", ",")} de 5.` : "",
     limita ? `O que mais segura as vendas hoje está em ${limita}.` : "",
     f.valor ? `A empresa fatura ${f.origem === "informado" ? "" : "cerca de "}${brl(f.valor)} por mês${meta ? ` e quer chegar a ${brl(meta)} no ano` : ""}.` : "",
-    "Os 90 dias atacam os três pontos que travam, um a cada 30 dias.",
+    "Os 3 primeiros meses atacam os três pontos que travam, um por mês.",
   ].filter(Boolean).join(" ");
   const percepcao = rv.map((x) => {
     const et = pilares(cfg).find((e) => e.pilar === x.pilar)!;
@@ -554,11 +554,11 @@ export function planoPorRegras360(cfg: Questionario, r: Respostas, ctx: Contexto
   const dados = r?.dados_pedidos?.calc as Record<string, number | null> | undefined;
   return {
     capa: {
-      titulo: "Plano de ação de 90 dias", cliente: ctx.empresa ?? undefined, parceiro: ctx.parceiro ?? undefined,
+      titulo: "Plano de ação", cliente: ctx.empresa ?? undefined, parceiro: ctx.parceiro ?? undefined,
       assinatura: ctx.parceiro ? `Wise Makers em parceria com ${ctx.parceiro}` : "Wise Makers",
       metodologia: "Diagnóstico Comercial 360: formulário guiado e Matriz de Governança Comercial 5x5", inicio_plano: hoje, fim_plano: somaDias(hoje, 90),
     },
-    como_ler: "Primeiro o retrato: a nota de cada pilar e de cada ângulo. Depois os três pontos que mais travam as vendas, cada um com o sintoma, a causa provável, os seus números e o que acontece se nada mudar. Por fim, os 90 dias em três blocos de 30, como uma lista de tarefas. O que tiver a palavra Hipótese é estimativa, não número seu.",
+    como_ler: "Primeiro o retrato: a nota de cada pilar e de cada ângulo. Depois os três pontos que mais travam as vendas, cada um com o sintoma, a causa provável, os seus números e o que acontece se nada mudar. Por fim, os 3 primeiros meses, como uma lista de tarefas. O que tiver a palavra Hipótese é estimativa, não número seu.",
     sumario_executivo: { texto, estagio: ret.geral === null ? undefined : ret.geral < 2.5 ? "Inicial" : ret.geral < 3.6 ? "Em estruturação" : "Estruturado", o_que_os_3_meses_resolvem: pontos.map((p) => p.titulo).join(", ") + "." },
     pilares: {
       escala: 5,
@@ -582,7 +582,7 @@ export function planoPorRegras360(cfg: Questionario, r: Respostas, ctx: Contexto
     dados_ausentes: { resumo: "O que ainda falta para deixar o plano mais preciso.", tabela: dadosQueFaltam(cfg, r) },
     hipoteses: hipotesesUsadas(r, ctx.faixa),
     alertas: alertasCoerencia(r, ctx.faixa).map((a) => ({ risco: a.texto })),
-    acompanhamento: [{ quando: somaDias(hoje, 90), gatilho: "90 dias", mensagem: "Hora da reavaliação: responda de novo as 25 frases e os números essenciais para ver o antes e o depois." }],
+    acompanhamento: [],
   };
 }
 

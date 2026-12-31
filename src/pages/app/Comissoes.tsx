@@ -22,11 +22,12 @@ import { BENEFICIARIOS, ESTADOS_COMISSAO } from "@/lib/rotulos";
 import { cn } from "@/lib/utils";
 
 const TODOS = "__todos";
-type Aba = "pagar" | "receber" | "todas";
+type Aba = "pagar" | "receber" | "caminho" | "todas";
 type Filtros = { estado: string; beneficiario: string; empresa: string; parceiro: string | null; de: string; ate: string };
 const FILTROS_VAZIOS: Filtros = { estado: TODOS, beneficiario: TODOS, empresa: TODOS, parceiro: null, de: "", ate: "" };
 
-// Comissões: admin e parcerias veem tudo; o financeiro vê o que a RLS devolve ("a pagar" em diante) e só marca nota e pagamento.
+// Comissões: a gestão muda tudo; o financeiro (01/2027, migração 113) vê os dois lados, cobra e paga, e registra nota e pagamento.
+// Pergunta da tela: o que precisa ser pago e o que precisa ser cobrado hoje?
 export default function Comissoes() {
   const { veComissao, isFinanceiro, isParcerias } = useAuth();
   // A marcação Financeiro (num consultor, por exemplo) conta como o financeiro; a Gestão sempre vê a tela completa
@@ -48,7 +49,7 @@ function TelaComissoes({ modo }: { modo: "parcerias" | "financeiro" }) {
   const [params, setParams] = useSearchParams();
   const { data: empresas = [] } = useEmpresasGrupo();
   const abaParam = params.get("aba") as Aba | null;
-  const aba: Aba = abaParam === "todas" || (abaParam === "receber" && modo === "parcerias") ? abaParam : "pagar";
+  const aba: Aba = abaParam && ["receber", "caminho", "todas"].includes(abaParam) ? abaParam : "pagar";
   const [filtros, setFiltros] = useState<Filtros>(FILTROS_VAZIOS);
   const set = <K extends keyof Filtros>(k: K, v: Filtros[K]) => setFiltros((x) => ({ ...x, [k]: v }));
   const [edicao, setEdicao] = useState<{ c: Comissao; estados: string[]; inicial?: string } | null>(null);
@@ -66,7 +67,8 @@ function TelaComissoes({ modo }: { modo: "parcerias" | "financeiro" }) {
   const lista = useMemo(() => {
     let l = todas;
     if (aba === "pagar") l = l.filter((c) => c.beneficiario !== "grupo" && (c.estado === "a_pagar" || c.estado === "nf_recebida"));
-    if (aba === "receber") l = l.filter((c) => c.beneficiario === "grupo" && c.estado !== "paga" && c.estado !== "cancelada");
+    if (aba === "receber") l = l.filter((c) => c.beneficiario === "grupo" && (c.estado === "a_pagar" || c.estado === "nf_recebida"));
+    if (aba === "caminho") l = l.filter((c) => c.estado === "aguardando_fechamento" || c.estado === "aguardando_compensacao");
     if (aba === "todas") {
       const f = filtros;
       l = l.filter((c) =>
@@ -77,23 +79,17 @@ function TelaComissoes({ modo }: { modo: "parcerias" | "financeiro" }) {
         && (!f.de || (c.indicacao?.data ?? "") >= f.de)
         && (!f.ate || (c.indicacao?.data ?? "") <= f.ate));
     }
-    // A pagar: as mais antigas primeiro
-    if (aba === "pagar") l = [...l].sort((a, b) => (a.a_pagar_em ?? "").localeCompare(b.a_pagar_em ?? ""));
+    // O que espera há mais tempo vem primeiro
+    if (aba === "pagar" || aba === "receber") l = [...l].sort((a, b) => (a.a_pagar_em ?? "").localeCompare(b.a_pagar_em ?? ""));
     return l;
   }, [todas, aba, filtros]);
 
   const pagaveis = (c: Comissao) => c.beneficiario !== "grupo";
-  const totais = modo === "parcerias"
-    ? [
+  const totais = [
       { rotulo: "A pagar", valor: somar(todas, (c) => pagaveis(c) && ["a_pagar", "nf_recebida"].includes(c.estado)) },
-      { rotulo: "Aguardando fechamento ou compensação", valor: somar(todas, (c) => pagaveis(c) && ["aguardando_fechamento", "aguardando_compensacao"].includes(c.estado)) },
-      { rotulo: "Pagas", valor: somar(todas, (c) => pagaveis(c) && c.estado === "paga") },
-      { rotulo: "A receber do parceiro", valor: somar(todas, (c) => !pagaveis(c) && !["paga", "cancelada"].includes(c.estado)) },
-    ]
-    : [
-      { rotulo: "A pagar", valor: somar(todas, (c) => c.estado === "a_pagar") },
-      { rotulo: "Nota fiscal recebida", valor: somar(todas, (c) => c.estado === "nf_recebida") },
-      { rotulo: "Pagas", valor: somar(todas, (c) => c.estado === "paga") },
+      { rotulo: "A receber dos parceiros", valor: somar(todas, (c) => !pagaveis(c) && ["a_pagar", "nf_recebida"].includes(c.estado)) },
+      { rotulo: "A caminho, para pagar", valor: somar(todas, (c) => pagaveis(c) && ["aguardando_fechamento", "aguardando_compensacao"].includes(c.estado)) },
+      { rotulo: "Já pagas", valor: somar(todas, (c) => pagaveis(c) && c.estado === "paga") },
     ];
 
   function mudarAba(v: string) {
@@ -108,12 +104,10 @@ function TelaComissoes({ modo }: { modo: "parcerias" | "financeiro" }) {
     <div>
       <Cabecalho
         titulo="Comissões"
-        descricao={modo === "financeiro"
-          ? "Comissões a pagar. Registre o recebimento da nota fiscal e o pagamento."
-          : "Comissões a pagar aos parceiros e responsáveis e a receber dos parceiros."}
+        descricao="O que pagar e o que cobrar agora?"
       />
 
-      <div className={cn("mb-4 grid gap-3", modo === "parcerias" ? "grid-cols-2 lg:grid-cols-4" : "grid-cols-1 sm:grid-cols-3")}>
+      <div className={"mb-4 grid grid-cols-2 gap-3 lg:grid-cols-4"}>
         {totais.map((t) => (
           <Indicador key={t.rotulo} rotulo={t.rotulo} valor={moeda(t.valor)} />
         ))}
@@ -122,7 +116,8 @@ function TelaComissoes({ modo }: { modo: "parcerias" | "financeiro" }) {
       <Tabs value={aba} onValueChange={mudarAba} className="mb-4">
         <TabsList className="h-auto flex-wrap">
           <TabsTrigger aria-controls={undefined} value="pagar">A pagar</TabsTrigger>
-          {modo === "parcerias" && <TabsTrigger aria-controls={undefined} value="receber">A receber</TabsTrigger>}
+          <TabsTrigger aria-controls={undefined} value="receber">A receber</TabsTrigger>
+          <TabsTrigger aria-controls={undefined} value="caminho">A caminho</TabsTrigger>
           <TabsTrigger aria-controls={undefined} value="todas">Todas</TabsTrigger>
         </TabsList>
       </Tabs>
@@ -135,7 +130,7 @@ function TelaComissoes({ modo }: { modo: "parcerias" | "financeiro" }) {
                 <SelectTrigger><SelectValue /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value={TODOS}>Todos</SelectItem>
-                  {(modo === "financeiro" ? ["a_pagar", "nf_recebida", "paga"] : ESTADOS_TODOS).map((e) => (
+                  {ESTADOS_TODOS.map((e) => (
                     <SelectItem key={e} value={e}>{ESTADOS_COMISSAO[e]}</SelectItem>
                   ))}
                 </SelectContent>
@@ -147,7 +142,6 @@ function TelaComissoes({ modo }: { modo: "parcerias" | "financeiro" }) {
                 <SelectContent>
                   <SelectItem value={TODOS}>Todos</SelectItem>
                   {Object.entries(BENEFICIARIOS)
-                    .filter(([k]) => modo === "parcerias" || k !== "grupo")
                     .map(([k, v]) => <SelectItem key={k} value={k}>{v}</SelectItem>)}
                 </SelectContent>
               </Select>
@@ -187,7 +181,9 @@ function TelaComissoes({ modo }: { modo: "parcerias" | "financeiro" }) {
       {consulta.isLoading && <Carregando />}
       {consulta.error && <ErroCarga erro={consulta.error} />}
       {consulta.isSuccess && lista.length === 0 && (
-        <Vazio titulo={aba === "pagar" ? "Nenhuma comissão a pagar" : aba === "receber" ? "Nada a receber" : "Nenhuma comissão encontrada"} />
+        <Vazio titulo={{ pagar: "Nada para pagar agora", receber: "Nada para cobrar agora", caminho: "Nenhuma comissão a caminho", todas: "Nenhuma comissão encontrada" }[aba]}>
+          {aba === "todas" ? undefined : "Quando o pagamento de um cliente compensar, a comissão aparece aqui sozinha."}
+        </Vazio>
       )}
 
       <ul className="space-y-3">

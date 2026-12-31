@@ -10,7 +10,7 @@ import { nomeNivel } from "@/lib/rotulos";
 
 // Regras do programa (28/11/2026): ficam no código, não no banco. O parceiro vê o próprio nível e as regras, em texto curto.
 // Mudança de regra é feita pela Wise e publicada aqui. Regra de níveis de 23/12/2026: Aspirante com os termos, Select com a prova,
-// Premium pela primeira reunião de um indicado com a Wise, Elite por 5 contratos com a Wise e carteira de 50 no perfil.
+// Premium pelo diagnóstico feito de um indicado, Elite por 5 contratos da consultoria acompanhada e carteira de 50 no perfil (01/2027).
 // O caminho até o próximo nível vem do banco (meu_nivel), com os requisitos vigentes.
 const REGRAS: { titulo: string; itens: string[] }[] = [
   {
@@ -18,7 +18,17 @@ const REGRAS: { titulo: string; itens: string[] }[] = [
     itens: [
       "Mande o seu link de afiliado, liberado no nível Select, ou registre a indicação no portal, com a empresa, a pessoa e a necessidade.",
       "A Wise confere se o cliente está no perfil e faz o primeiro contato em até 2 dias úteis.",
-      "Você acompanha cada cliente em Clientes indicados.",
+      "Você acompanha cada cliente em Clientes indicados, do diagnóstico aos resultados. Ele aceita isso antes de começar.",
+      "Se a empresa já foi registrada por outra pessoa, o portal avisa na hora e mostra o WhatsApp do seu gerente de parcerias.",
+      "Você pode indicar a sua própria empresa.",
+    ],
+  },
+  {
+    titulo: "O que o seu cliente recebe",
+    itens: [
+      "Reunião de diagnóstico de 2 horas, plano de ação de 6 meses e o portal pelo mesmo período. As tarefas ficam nos 3 primeiros meses.",
+      "É sem custo dentro das 50 vagas de consultoria do programa. Cada unidade de uma empresa usa uma vaga, e só o diagnóstico feito conta.",
+      "Depois das 50 vagas, o diagnóstico é pago. Quem já fez o seu continua sem pagar até o fim do plano.",
     ],
   },
   {
@@ -26,18 +36,18 @@ const REGRAS: { titulo: string; itens: string[] }[] = [
     itens: [
       "Aspirante: começa quando a sua empresa aceita os termos de serviço. Você já pode passar contatos para a Wise e está na Comunidade.",
       "Select: quando uma pessoa da empresa passa na prova, com 70% de acertos. Libera o link de afiliado e a página da sua empresa. As aulas ajudam na prova e são opcionais.",
-      "Premium: quando um cliente indicado por você faz a primeira reunião com a Wise. A partir daí, a Wise também indica a sua empresa aos clientes dela.",
-      "Elite: quando a Wise fecha contrato com 5 clientes indicados por você e a sua carteira tem pelo menos 50 empresas no perfil da Wise. O Elite dá acesso ao programa Base Ativa.",
+      "Premium: quando um cliente indicado por você faz o diagnóstico com a Wise. Vale a reunião feita, não a marcada. A partir daí, a Wise indica a sua empresa aos clientes dela, e você pode entrar nas concorrências (RFP).",
+      "Elite: quando 5 clientes indicados por você contratam a consultoria acompanhada e a sua carteira tem pelo menos 50 empresas no perfil da Wise. O programa Base Ativa é só do Elite.",
       "Contam as indicações para a Wise Makers. O nível sobe sozinho; descer de nível é uma decisão da Wise, conversada com você.",
     ],
   },
   {
     titulo: "Comissão",
     itens: [
-      "Wise Makers: 6% do projeto de escopo fechado (1 ou 2 meses) e 40% da primeira mensalidade do projeto contínuo.",
+      "Wise Makers: 6% do diagnóstico, quando for pago, 6% do projeto de escopo fechado (1 ou 2 meses) e 40% da primeira mensalidade do projeto contínuo. É igual em todos os níveis.",
       "Tríade: 40% da primeira parcela. Swallow: 6% do valor do projeto.",
       "A comissão sai depois que o pagamento do cliente compensar, na conta da sua empresa: com nota fiscal no Brasil, com fatura fora do Brasil.",
-      "O diagnóstico gratuito e o acesso do cliente ao portal Wise Partners não geram comissão.",
+      "O diagnóstico sem custo e o acesso do cliente ao portal não geram comissão. O diagnóstico pago gera, mas não conta entre os 5 contratos do Elite.",
     ],
   },
   {
@@ -56,7 +66,7 @@ const REGRAS: { titulo: string; itens: string[] }[] = [
     titulo: "Compromissos",
     itens: [
       "Sem exclusividade e sem meta de indicação.",
-      "Para sair, basta avisar com 30 dias, sem multa. Comissões já geradas continuam sendo pagas.",
+      "A conta fica aberta: a Wise não encerra a parceria por falta de indicação. Para sair, basta avisar por escrito, sem multa.",
       "As condições completas estão nos termos de serviço, em Empresa.",
     ],
   },
@@ -86,8 +96,8 @@ function Caminho({ m }: { m: MeuNivel }) {
     <div className="space-y-4">
       {r && (
         <div className="grid gap-3 sm:grid-cols-3">
-          <Numero rotulo="Clientes indicados que já tiveram reunião com a Wise" valor={String(r.reunioes_wise)} />
-          <Numero rotulo="Clientes indicados com contrato fechado com a Wise" valor={String(r.contratos_wise)} />
+          <Numero rotulo="Clientes indicados que já fizeram o diagnóstico" valor={String(r.reunioes_wise)} />
+          <Numero rotulo="Clientes indicados com a consultoria acompanhada" valor={String(r.contratos_wise)} />
           <Numero rotulo="Empresas da sua carteira no perfil da Wise" valor={r.carteira_perfil == null ? "A informar" : String(r.carteira_perfil)} />
         </div>
       )}

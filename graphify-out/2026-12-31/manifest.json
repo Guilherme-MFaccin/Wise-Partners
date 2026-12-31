@@ -774,9 +774,9 @@
     "semantic_hash": ""
   },
   "src/lib/navegacao.ts": {
-    "mtime": 1798641526.7053401,
-    "seen": 1798642173.004087,
-    "ast_hash": "eddc0278f933631a68f1dd590aed2a78",
+    "mtime": 1798677551.8584137,
+    "seen": 1798678052.109053,
+    "ast_hash": "f13e4783ae6706ecff5ad9fd7fc08c60",
     "semantic_hash": ""
   },
   "src/lib/paginas.ts": {
@@ -1548,9 +1548,9 @@
     "semantic_hash": "1f64912e363973d74c5b17831b8f9e27"
   },
   "tests/unit/paginas.test.ts": {
-    "mtime": 1798384643.8479433,
-    "seen": 1798385159.921323,
-    "ast_hash": "776bb47c2fc29048db3dd8d70e6f19de",
+    "mtime": 1798677666.1895974,
+    "seen": 1798678052.109506,
+    "ast_hash": "b7414981574a100e0dd988bcd3fa5479",
     "semantic_hash": ""
   },
   "tests/unit/senha.test.ts": {
@@ -1602,9 +1602,9 @@
     "semantic_hash": "f0aa8ec1a96149fb6d6ffa04c417fa26"
   },
   "CLAUDE.md": {
-    "mtime": 1798641977.533303,
-    "seen": 1798642173.004577,
-    "ast_hash": "d7a52b6788ef989d888146c9486a8ba3",
+    "mtime": 1798677971.2864428,
+    "seen": 1798678052.109527,
+    "ast_hash": "8e93b1cfa25c41fea0d29ba29b08ae62",
     "semantic_hash": ""
   },
   "DESIGN.md": {
@@ -2736,15 +2736,15 @@
     "semantic_hash": ""
   },
   "src/components/hub/formacao/Reprodutor.tsx": {
-    "mtime": 1797966108.6870968,
-    "seen": 1798035978.6060321,
-    "ast_hash": "b598566e62c09e2ff76f7efb622d9a3c",
+    "mtime": 1798677666.1681182,
+    "seen": 1798678052.1087306,
+    "ast_hash": "7f7ad8a59eb6fc53c08551747ca9ef7b",
     "semantic_hash": ""
   },
   "src/components/hub/formacao/dados.ts": {
-    "mtime": 1797966108.6870968,
-    "seen": 1798035978.6060357,
-    "ast_hash": "91fd040d167fbc00e419dede2a4ee276",
+    "mtime": 1798677581.1491265,
+    "seen": 1798678052.108732,
+    "ast_hash": "9d286f40ec9b50668b1b8fb2e867dd4b",
     "semantic_hash": ""
   },
   "src/components/hub/formacao/gestao/AbaAutoavaliacoes.tsx": {
@@ -2838,9 +2838,9 @@
     "semantic_hash": ""
   },
   "src/pages/parceiro/hub/Conteudo.tsx": {
-    "mtime": 1798054304.6190248,
-    "seen": 1798054920.299548,
-    "ast_hash": "7a430a96de0e9f4cb2e5e01551db2d8b",
+    "mtime": 1798677581.169018,
+    "seen": 1798678052.1091564,
+    "ast_hash": "5a68bd8b2877daa169e35b69c1cdf7b7",
     "semantic_hash": ""
   },
   "src/pages/parceiro/hub/Ferramenta.tsx": {
@@ -2862,9 +2862,9 @@
     "semantic_hash": ""
   },
   "src/pages/parceiro/hub/Inicio.tsx": {
-    "mtime": 1798382665.3948188,
-    "seen": 1798383015.5424933,
-    "ast_hash": "7867f25acdcd687498d8a769dd91cc76",
+    "mtime": 1798677666.1889925,
+    "seen": 1798678052.109166,
+    "ast_hash": "269d3ae14491d583444052f1fab3530f",
     "semantic_hash": ""
   },
   "src/pages/parceiro/hub/Metodo.tsx": {
@@ -4326,9 +4326,9 @@
     "semantic_hash": ""
   },
   "src/components/entenda/projeto.tsx": {
-    "mtime": 1798423896.8397872,
-    "seen": 1798423992.6652117,
-    "ast_hash": "aa62a4df36ae8f5b64febf92092c4606",
+    "mtime": 1798677977.555879,
+    "seen": 1798678052.1086137,
+    "ast_hash": "9f995a10baa2bea97277e92f33c2620f",
     "semantic_hash": ""
   },
   "src/components/kit/EtapaDoGuia.tsx": {
@@ -4407,6 +4407,42 @@
     "mtime": 1798641594.9075475,
     "seen": 1798642173.004406,
     "ast_hash": "3dd73f61aa401bfad02c8f2722b69fb4",
+    "semantic_hash": ""
+  },
+  "src/components/hub/empresa/TarefaEmAndamento.tsx": {
+    "mtime": 1798677971.2860715,
+    "seen": 1798678052.108711,
+    "ast_hash": "70324e87bab880e56e2915ade95cf52e",
+    "semantic_hash": ""
+  },
+  "src/lib/hub/andamento.ts": {
+    "mtime": 1798677666.1711268,
+    "seen": 1798678052.1090295,
+    "ast_hash": "2eafca6c3339673a138a4ac1f9711269",
+    "semantic_hash": ""
+  },
+  "src/lib/hub/video.ts": {
+    "mtime": 1798677581.1502023,
+    "seen": 1798678052.1090393,
+    "ast_hash": "a29af3358378324dd1426f94e3c622c3",
+    "semantic_hash": ""
+  },
+  "supabase/migrations/20270109000112_posicao_do_video.sql": {
+    "mtime": 1798677551.836146,
+    "seen": 1798678052.109394,
+    "ast_hash": "4128b48eb4b2fba1cd9d454c3f44ba96",
+    "semantic_hash": ""
+  },
+  "tests/db/posicao_do_video.test.ts": {
+    "mtime": 1798677823.9091654,
+    "seen": 1798678052.109455,
+    "ast_hash": "d94cd1cb60e50c50bb3817e0634b5895",
+    "semantic_hash": ""
+  },
+  "tests/unit/tarefaEmAndamento.test.ts": {
+    "mtime": 1798677823.9075177,
+    "seen": 1798678052.109514,
+    "ast_hash": "f1fde36c54cbb79accac60b964cfa475",
     "semantic_hash": ""
   },
   "package-lock.json": {

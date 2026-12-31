@@ -1,6 +1,6 @@
 import type { BlocoRfp } from "@/lib/ia";
 
-// Parceiro elegível devolvido por rfp_candidatos(): assinado, sem encerramento e com ficha publicada.
+// Parceiro elegível devolvido por rfp_candidatos(): Premium ou Elite, com ficha publicada.
 // Os campos vêm pelo rótulo (ex.: "Visão da Wise") e só incluem campos marcados para RFP e não internos.
 export type Candidato = {
   parceiro_id: string;

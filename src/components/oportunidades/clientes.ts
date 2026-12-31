@@ -7,8 +7,7 @@ import type { Acompanhamento, Cliente } from "@/components/app-parceiro/dados";
 import { PASSOS_CLIENTE, fraseDoCliente, passoDoCliente, type PassoCliente } from "@/components/app-parceiro/jornada";
 
 // Clientes indicados, do lado da Wise (01/2027, migração 109): o quadro do parceiro com os clientes de todos. A lista vem pronta do banco,
-// na ordem de quem mais precisa de alguém. A regra da etapa é a mesma do parceiro, com uma diferença: o time vê o andamento de quem não
-// quis mostrá-lo ao parceiro.
+// na ordem de quem mais precisa de alguém. A regra da etapa é a mesma do parceiro: quem indicou acompanha tudo.
 
 const texto = z.string().nullable();
 const PASSOS = PASSOS_CLIENTE.map((p) => p.id) as [PassoCliente, ...PassoCliente[]];
@@ -62,7 +61,7 @@ export const COMO_ANDA: Record<PassoCliente, { ja: string; falta: string; passa:
   sem_resposta: { ja: "A Wise chamou o cliente.", falta: "O cliente responder. As tarefas lembram o dia de chamar de novo.",
     passa: "Sozinho, quando ele escrever na conversa ligada ao cartão. Ou marque \"O cliente respondeu\" na página dele." },
   reuniao: { ja: "O cliente respondeu.", falta: "Marcar e fazer a reunião de diagnóstico.",
-    passa: "Sozinho, no dia seguinte à data da reunião. A data fica na página do cliente." },
+    passa: "Conclua o diagnóstico, em Reunião de diagnóstico, no fim da página dele. Sem isso, muda sozinho no dia seguinte à data da reunião." },
   dados: { ja: "A reunião de diagnóstico aconteceu.", falta: "O cliente mandar os dados da empresa.",
     passa: "Marque \"Informações chegaram no grupo\" na página dele. Pedindo os dados pelo portal e com a venda em Coleta de dados, muda sozinho quando os essenciais chegarem." },
   diagnostico: { ja: "As informações chegaram.", falta: "Montar o diagnóstico e o plano de ação.",

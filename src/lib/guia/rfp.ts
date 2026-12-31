@@ -15,9 +15,9 @@ export const ETAPAS_QUEM_PEDE: Record<Exclude<EtapaRfp, "cancelado">, EtapaGuia>
     sozinho: "Ao abrir o pedido, o portal cria a tarefa de levantar os requisitos.", evite: "Convidar empresa antes de o cliente confirmar o pedido.",
   },
   convites: {
-    id: "convites", titulo: "Convites", chegou: "O pedido está claro e tem data para decidir.", falta: "Convidar as empresas da Comunidade que resolvem isso.", passa: "as empresas aceitarem participar",
+    id: "convites", titulo: "Convites", chegou: "O pedido está claro e tem data para decidir.", falta: "Convidar os parceiros Premium e Elite que resolvem isso.", passa: "as empresas aceitarem participar",
     quem: C, segue: { pct: 90, base: "inicial" }, tempo: { texto: "Até 2 dias úteis", base: "regra" },
-    precisa: [`Escolher ${PROPOSTAS_POR_PEDIDO} empresas, para o cliente comparar.`, "Mandar a cada uma o pedido e a data da proposta.", "Nunca contar a uma empresa quem são as outras."],
+    precisa: [`Escolher ${PROPOSTAS_POR_PEDIDO} empresas, para o cliente comparar. Só parceiro Premium ou Elite concorre.`, "Mandar a cada uma o pedido e a data da proposta.", "Nunca contar a uma empresa quem são as outras."],
     sequencia: [{ dia: 0, quando: "No mesmo dia", canal: "whatsapp", faz: "Convide as empresas, uma por uma." }, { dia: 2, quando: "2 dias úteis", canal: "ligacao", faz: "Ligue para quem não respondeu. Sem resposta, chame outra." }],
     mensagem: "Olá, [nome]! Temos um cliente procurando [solução] e lembramos de vocês. Ele precisa de [resumo] e decide até [data]. Querem participar? Se sim, apresento vocês no grupo ainda hoje.",
   },

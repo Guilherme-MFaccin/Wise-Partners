@@ -9,6 +9,7 @@ import { Parcial, semFontes, TituloParte } from "./RelatorioPlano";
 
 // Os meses do plano, um de cada vez (26/12/2026). O mês mostra o tema, o que ele resolve e as frentes, com quanto já foi feito em cada uma.
 // As tarefas uma a uma ficam só em Tarefas: aqui o link já abre o mês certo. No papel (PDF) saem todos os meses.
+// Sem `tarefas` (o parceiro que indicou), o mês mostra quantas são, sem o que já foi feito e sem o link.
 
 /** "A · Divisão de funções" e "1.1 Governança" viram a marca e o nome */
 export function separarFrente(nome: string) {
@@ -16,9 +17,9 @@ export function separarFrente(nome: string) {
   return m ? { marca: m[1], nome: m[2] } : { marca: null, nome };
 }
 
-export function MesesPlano({ roteiro, tarefas, atual, carregando, resumo }: { roteiro: MesPlano[]; tarefas: Tarefa[]; atual: number | null; carregando: boolean; resumo?: string }) {
+export function MesesPlano({ roteiro, tarefas, atual, carregando, resumo }: { roteiro: MesPlano[]; tarefas: Tarefa[] | null; atual: number | null; carregando: boolean; resumo?: string }) {
   const meses = useMemo(() => [...roteiro].sort((a, b) => a.mes - b.mes), [roteiro]);
-  const feitas = useMemo(() => new Set(tarefas.filter((t) => t.acao_id && t.status === "feito").map((t) => t.acao_id!)), [tarefas]);
+  const feitas = useMemo(() => tarefas && new Set(tarefas.filter((t) => t.acao_id && t.status === "feito").map((t) => t.acao_id!)), [tarefas]);
   const [escolhido, setEscolhido] = useState<number | null>(null);
   const aberto = escolhido ?? atual ?? meses[0]?.mes;
   const titulo = meses.length === 1 ? "O mês do plano" : "O que acontece em cada mês";
@@ -49,9 +50,9 @@ export function MesesPlano({ roteiro, tarefas, atual, carregando, resumo }: { ro
   );
 }
 
-function Mes({ m, feitas, carregando, className }: { m: MesPlano; feitas: Set<string>; carregando: boolean; className?: string }) {
+function Mes({ m, feitas, carregando, className }: { m: MesPlano; feitas: Set<string> | null; carregando: boolean; className?: string }) {
   const rotas = useRotasHub();
-  const conta = (ids: { id: string }[]) => ids.filter((a) => feitas.has(a.id)).length;
+  const conta = (ids: { id: string }[]) => ids.filter((a) => feitas?.has(a.id)).length;
   const acoes = m.frentes.flatMap((f) => f.acoes);
   const prontas = conta(acoes);
   const sinais = m.sinais_alerta ?? [];
@@ -62,14 +63,14 @@ function Mes({ m, feitas, carregando, className }: { m: MesPlano; feitas: Set<st
       <div className="min-w-0">
         <h3 className="text-balance text-[1.375rem] font-bold leading-[1.15] tracking-[-0.02em] sm:text-[1.625rem]">{m.tema ?? `Mês ${m.mes}`}</h3>
         {m.objetivo_de_negocio && <p className="mt-3 max-w-[52ch] text-[0.9375rem] leading-relaxed text-muted-foreground">{semFontes(m.objetivo_de_negocio)}</p>}
-        <Link to={`${rotas.tarefas}?mes=${m.mes}`} className="pressionavel mt-5 inline-flex min-h-11 items-center gap-1.5 rounded-full bg-primary px-5 text-[0.9375rem] font-semibold text-primary-foreground hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card print:hidden">
+        {feitas && <Link to={`${rotas.tarefas}?mes=${m.mes}`} className="pressionavel mt-5 inline-flex min-h-11 items-center gap-1.5 rounded-full bg-primary px-5 text-[0.9375rem] font-semibold text-primary-foreground hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card print:hidden">
           Ver as tarefas do mês {m.mes}<ChevronRight className="size-4" aria-hidden />
-        </Link>
+        </Link>}
       </div>
       <div className="min-w-0">
         <div className="flex items-baseline justify-between gap-3">
           <h4 className="text-[0.9375rem] font-semibold">{m.frentes.length === 1 ? "A frente do mês" : `As ${m.frentes.length} frentes do mês`}</h4>
-          {acoes.length > 0 && !carregando && <p className="text-[0.8125rem] tabular-nums text-muted-foreground">{prontas} de {acoes.length} tarefas feitas</p>}
+          {acoes.length > 0 && !carregando && <p className="text-[0.8125rem] tabular-nums text-muted-foreground">{feitas ? `${prontas} de ${acoes.length} tarefas feitas` : `${acoes.length} tarefas`}</p>}
         </div>
         <ul className="mt-2 divide-y divide-border">
           {m.frentes.map((f) => {
@@ -79,7 +80,7 @@ function Mes({ m, feitas, carregando, className }: { m: MesPlano; feitas: Set<st
               <li key={f.nome} className="flex items-baseline gap-3 py-3">
                 {marca && <span className="w-6 shrink-0 text-sm font-bold tabular-nums text-menta-400">{marca}</span>}
                 <span className={cn("min-w-0 flex-1 text-[0.9375rem] leading-snug", !marca && "sm:pl-9")}>{nome}</span>
-                {!carregando && <span className="shrink-0 text-[0.8125rem] tabular-nums text-muted-foreground">{n === f.acoes.length ? "Pronta" : `${n} de ${f.acoes.length}`}</span>}
+                {!carregando && <span className="shrink-0 text-[0.8125rem] tabular-nums text-muted-foreground">{!feitas ? f.acoes.length : n === f.acoes.length ? "Pronta" : `${n} de ${f.acoes.length}`}</span>}
               </li>
             );
           })}

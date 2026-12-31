@@ -165,11 +165,6 @@ export const ESTADOS_ACAO_WISE: Record<string, string> = {
 export const TIPOS_ACAO: Record<string, string> = {
   marketing: "Marketing", venda: "Venda", relacionamento: "Relacionamento", conteudo: "Conteúdo", evento: "Evento", outro: "Outro",
 };
-export const ESTADOS_DESLIGAMENTO: Record<string, string> = {
-  em_risco: "Em risco", tentativa_1: "Primeira tentativa de retomada", tentativa_2: "Segunda tentativa de retomada",
-  sugerido: "Desligamento sugerido", aprovado: "Aprovado pelo Diretor", avisado: "Aviso enviado", encerrado: "Encerrado", cancelado: "Cancelado",
-};
-export const TIPOS_DESLIGAMENTO: Record<string, string> = { inatividade: "Inatividade", inadequacao: "Inadequação" };
 export const EIXOS_MATURIDADE: Record<string, string> = {
   objetivo: "Objetivo e estratégia", modelo: "Modelo de atuação", aderencia: "Aderência ao ICP", capacitacao: "Capacitação",
   mercado: "Ida ao mercado conjunta", programa: "Engajamento no programa", relacionamento: "Relacionamento", resultado: "Resultado",

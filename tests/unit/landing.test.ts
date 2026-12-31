@@ -1,6 +1,10 @@
 // Validações e utilitários da landing page dos parceiros
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { cnpjValido, fonteVideo, mascaraCnpj, mascaraTelefone } from "@/lib/landing";
+import { fraseVagas } from "@/hooks/useVagas";
+import { cnpjValido as cnpjValidoFuncao, razaoSocial } from "@shared/cnpj";
+
+vi.mock("@/integrations/supabase/client", () => ({ supabase: {} }));
 
 describe("landing", () => {
   it("valida CNPJ pelos dígitos verificadores", () => {
@@ -24,5 +28,34 @@ describe("landing", () => {
     expect(fonteVideo("https://cdn.exemplo.com/video.mp4")?.tipo).toBe("arquivo");
     expect(fonteVideo("javascript:alert(1)")).toBeNull();
     expect(fonteVideo(null)).toBeNull();
+  });
+});
+
+describe("vagas de consultoria", () => {
+  it("usa os números do banco e, sem eles, sai sem número", () => {
+    expect(fraseVagas({ total: 50, restam: 12, gratis: true })).toEqual({ frase: "Consultoria gratuita para as 50 primeiras empresas.", destaque: "Restam 12." });
+    expect(fraseVagas({ total: 50, restam: 1, gratis: true }).destaque).toBe("Resta 1.");
+    expect(fraseVagas(null)).toEqual({ frase: "Consultoria gratuita para as primeiras empresas.", destaque: null });
+    expect(fraseVagas({ total: 50, restam: 0, gratis: false }).frase).toBe("As 50 vagas de consultoria sem custo já foram usadas. O consultor passa o valor na conversa.");
+  });
+});
+
+describe("CNPJ na função do cadastro", () => {
+  it("confere os dígitos igual à tela", () => {
+    for (const c of ["11.222.333/0001-81", "11222333000181", "11.222.333/0001-82", "00.000.000/0000-00", "123", "00000000000191"]) expect(cnpjValidoFuncao(c), c).toBe(cnpjValido(c));
+  });
+  it("manda só o CNPJ para fora e devolve a razão social sem travessão", async () => {
+    const pedidos: [string, RequestInit | undefined][] = [];
+    const buscar = (async (u: string, o?: RequestInit) => { pedidos.push([u, o]); return new Response(JSON.stringify({ razao_social: "ALFA \u2013 COMERCIO  LTDA", qsa: [] })); }) as unknown as typeof fetch;
+    const nome = await razaoSocial("11.222.333/0001-81", buscar);
+    expect(nome).not.toMatch(/[\u2013\u2014]/);
+    expect(nome).toMatch(/^ALFA.*COMERCIO LTDA$/);
+    expect(pedidos).toHaveLength(1);
+    expect(pedidos[0][0]).toBe("https://brasilapi.com.br/api/cnpj/v1/11222333000181");
+    expect(pedidos[0][1]?.body).toBeUndefined();
+  });
+  it("sem resposta, devolve null e a pessoa digita", async () => {
+    expect(await razaoSocial("11222333000181", (async () => new Response("", { status: 404 })) as unknown as typeof fetch)).toBeNull();
+    expect(await razaoSocial("11222333000181", (async () => { throw new Error("tempo"); }) as unknown as typeof fetch)).toBeNull();
   });
 });

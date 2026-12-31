@@ -81,6 +81,23 @@ export const DADOS_TERMO = JSON.stringify({
   nome: "Diana Delta", cargo: "Sócia", poderes: true, ganho: [{ tipo: "mensalidade", pct: 10, parcelas: 12 }, { tipo: "projeto", pct: 5 }],
 });
 
+// As 25 notas da Matriz 5x5, todas iguais ou uma por pilar e critério
+export const PILARES = ["identidade", "demanda", "conversao", "expansao", "governanca"];
+export const CRITERIOS = ["estrategia", "processo", "dados", "tecnologia", "pessoas"];
+export const matriz5x5 = (nota: (pilar: number, criterio: number) => number = () => 3): Record<string, number> =>
+  Object.fromEntries(PILARES.flatMap((p, i) => CRITERIOS.map((c, j) => [`${p}.${c}`, nota(i, j)])));
+
+// Do pedido ao diagnóstico concluído (migração 113): acordo dito na reunião, as 25 notas marcadas pelo consultor e Concluir.
+// Sem isto o plano da consultoria não publica. Termina como superusuário.
+export async function concluirDiagnostico(q: Q, indicacao: string, quem = U.consultor) {
+  await q.como(quem);
+  await q.um("select public.acordo_na_reuniao($1, 'consultoria', true, 'Quem decide')", [indicacao]);
+  await q.sql("insert into public.diagnosticos_lead (indicacao_id, matriz) values ($1, $2::jsonb) on conflict (indicacao_id) do update set matriz = excluded.matriz",
+    [indicacao, JSON.stringify(matriz5x5())]);
+  await q.sql("select public.diagnostico_concluir($1)", [indicacao]);
+  await q.sistema();
+}
+
 let preparado = false;
 
 // Cria (uma vez, com commit) os usuários de cada papel e parceiros fictícios.

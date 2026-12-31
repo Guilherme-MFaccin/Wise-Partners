@@ -20,7 +20,8 @@ async function pessoa(q: Q, id = D1, responsavel = true) {
 }
 async function aceitar(q: Q, quem = D1) {
   await q.como(quem);
-  await q.um("select public.termos_aceitar(4, $1, $2::jsonb)", [FRASE, DADOS_TERMO]);
+  const { v } = await q.um("select public.termos_vigentes()->>'versao' v");
+  await q.um("select public.termos_aceitar($1, $2, $3::jsonb)", [v, FRASE, DADOS_TERMO]);
 }
 async function aulas(q: Q, quem = D1, quantas = 99) {
   await q.sistema();

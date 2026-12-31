@@ -6,7 +6,14 @@ beforeAll(prepararDados);
 
 const quadro = async (q: Q) => (await q.um("select public.base_ativa_quadro() r")).r;
 const ciclo = async (q: Q, id: string) => (await q.um("select public.base_ativa_ciclo($1) r", [id])).r;
-const incluir = async (q: Q, parceiro = P.D, coluna = "fila") => (await q.um("select public.base_ativa_incluir($1, $2) id", [parceiro, coluna])).id as string;
+// O programa é só do Elite (migração 113). O Delta começa sem nível, então o teste sobe o nível dele antes de incluir
+async function incluir(q: Q, parceiro = P.D, coluna = "fila") {
+  const { u } = await q.um("select auth.uid() u");
+  await q.sistema();
+  await q.sql("update public.parceiros set nivel = 'A', nivel_ajuste_motivo = 'Nível de teste' where id = $1 and nivel <> 'A'", [parceiro]);
+  await q.como(u);
+  return (await q.um("select public.base_ativa_incluir($1, $2) id", [parceiro, coluna])).id as string;
+}
 const hoje = async (q: Q, dias = 0) => (await q.um("select (public.hoje() + $1::int)::text d", [dias])).d as string;
 const tarefas = (q: Q, id: string) => q.sql("select titulo, prazo::text, status, sugestao is not null pronta from public.tarefas where tipo = 'base_ativa' and link = $1 order by created_at, titulo", [`/app/base-ativa/${id}`]);
 
@@ -115,16 +122,20 @@ describe("Quadro do Base Ativa", () => {
     expect(await q.falha("select public.base_ativa_ciclo($1)", [id])).toMatch(/permission denied/);
   }));
 
-  it("quem tinha proposta e chega ao Elite vai para a fila, e o Elite não sai dela", () => transacao(async (q) => {
+  it("só o Elite entra; quem tinha proposta antiga e chega ao Elite vai para a fila e não sai dela", () => transacao(async (q) => {
     await q.como(U.admin);
-    const id = await incluir(q, P.C, "proposta");
+    // C é Select, B é Premium
+    for (const p of [P.C, P.B]) expect(await q.falha("select public.base_ativa_incluir($1, 'fila')", [p])).toMatch(/parceiros Elite/);
+    // Quem já estava no quadro antes da regra segue nele
     await q.sistema();
+    const antiga = async (p: string) => (await q.um("insert into public.ciclos_base_ativa (parceiro_id, estado, origem) values ($1, 'proposta', 'proposta') returning id", [p])).id as string;
+    const id = await antiga(P.C);
+    const outro = await antiga(P.B);
     await q.sql("update public.parceiros set nivel = 'A', nivel_ajuste_motivo = 'teste' where id = $1", [P.C]);
     await q.sql("insert into public.ciclos_base_ativa (parceiro_id) values ($1)", [P.C]);
     expect(await q.sql("select id, estado, origem from public.ciclos_base_ativa where parceiro_id = $1", [P.C])).toEqual([{ id, estado: "fila", origem: "elite" }]);
     await q.como(U.admin);
     expect(await q.falha("select public.base_ativa_excluir($1)", [id])).toMatch(/direito do nível/);
-    const outro = await incluir(q, P.D, "proposta");
     await q.sql("select public.base_ativa_excluir($1)", [outro]);
     expect(await ciclo(q, outro)).toBeNull();
   }));
