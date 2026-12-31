@@ -102,9 +102,9 @@
     "semantic_hash": ""
   },
   "src/components/comissoes/ComissaoItem.tsx": {
-    "mtime": 1798734789.1762416,
-    "seen": 1798735154.7459068,
-    "ast_hash": "aa8d46f0ea2c450332b064b6838356e2",
+    "mtime": 1798735209.0872407,
+    "seen": 1798735559.9806497,
+    "ast_hash": "344a1e699d9c25f49f48f9f1958bb20e",
     "semantic_hash": ""
   },
   "src/components/comissoes/EstadoComissaoDialog.tsx": {
@@ -1626,9 +1626,9 @@
     "semantic_hash": "a511c6a74dc2d2da16940b98d123faf6"
   },
   "docs/DEPLOY_PROVISORIO.md": {
-    "mtime": 1798735149.357345,
-    "seen": 1798735154.7467005,
-    "ast_hash": "13d8b6247ba342e9dd5c146f65bc349a",
+    "mtime": 1798735555.934136,
+    "seen": 1798735559.9814088,
+    "ast_hash": "e2d942e8cec6bdbcb335a998352f989b",
     "semantic_hash": ""
   },
   "docs/LANDING_CLIENTES.md": {
